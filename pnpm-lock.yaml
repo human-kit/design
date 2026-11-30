@@ -56,6 +56,9 @@ importers:
       '@human-kit/design-registry':
         specifier: workspace:*
         version: link:../registry
+      '@human-kit/ui':
+        specifier: ^1.7.1
+        version: 1.7.1(svelte@5.57.3(@typescript-eslint/types@8.72.1))
       '@lucide/svelte':
         specifier: ^0.574.0
         version: 0.574.0(svelte@5.57.3(@typescript-eslint/types@8.72.1))
@@ -112,8 +115,8 @@ importers:
         specifier: ^5.3.0
         version: 5.3.0
       '@human-kit/ui':
-        specifier: ^1.5.3
-        version: 1.5.3(svelte@5.57.3(@typescript-eslint/types@8.72.1))
+        specifier: ^1.7.1
+        version: 1.7.1(svelte@5.57.3(@typescript-eslint/types@8.72.1))
       '@lucide/svelte':
         specifier: ^0.574.0
         version: 0.574.0(svelte@5.57.3(@typescript-eslint/types@8.72.1))
@@ -410,8 +413,8 @@ packages:
   '@fontsource/dm-serif-display@5.3.0':
     resolution: {integrity: sha512-ecRclUcYeto9fB7ghkB36H4MtUoaUYFjjornWYYeLCMHzaWEDPk2kIWgZOq0mKBNRxclRSieKcFeLonlMYDTKg==}
 
-  '@human-kit/ui@1.5.3':
-    resolution: {integrity: sha512-SgcFblUa0xJ0IB03gKJeBtWyZ8Ioc6YYqvwNygtNzW+DajhRhMQ04zi9rKOGeiCewfOrf7xxSsN2tGzerP68Fg==}
+  '@human-kit/ui@1.7.1':
+    resolution: {integrity: sha512-fqFFA7Abpkuvbcpy2YbuRaHZT1flJU0kTbLgOCuOAHYk9bSv8unRayWgGAWfonttkfQykUrMLTmKkvP4njWzwQ==}
     engines: {node: '>=20'}
     peerDependencies:
       svelte: ^5.0.0
@@ -2512,7 +2515,7 @@ snapshots:
 
   '@fontsource/dm-serif-display@5.3.0': {}
 
-  '@human-kit/ui@1.5.3(svelte@5.57.3(@typescript-eslint/types@8.72.1))':
+  '@human-kit/ui@1.7.1(svelte@5.57.3(@typescript-eslint/types@8.72.1))':
     dependencies:
       '@floating-ui/dom': 1.8.0
       svelte: 5.57.3(@typescript-eslint/types@8.72.1)
