@@ -41,18 +41,25 @@
 	 * chroma, and every role follows.
 	 */
 
-	/* Surfaces. In light, they all sit at 0.985 and a shadow lifts what stands off the page. */
+	/*
+	 * The neutrals are few on purpose. Light: the ground at 0.985, every box and panel white on
+	 * it, and one tint of the ink for a shade, 4.5%, that falls on either. Dark: three steps 0.03
+	 * apart, 0.17 the ground, 0.2 a box, 0.23 a panel or a box under the pointer, and 0.27 for
+	 * the chip that stands on a sunk rail. A quieter box is the ground's tone.
+	 */
 	--canvas: oklch(0.985 0 0);
-	--surface: oklch(0.985 0 0);
-	--surface-muted: oklch(0.975 0 0);
+	--surface: oklch(1 0 0);
+	--surface-muted: oklch(0.985 0 0);
 	/* A control's box under the pointer and while pressed. In light, its shadow says it. */
-	--surface-hover: oklch(0.985 0 0);
-	--surface-pressed: oklch(0.985 0 0);
-	--overlay: oklch(0.985 0 0);
-	/* The rail of a segmented control, a shade under what it sits on, and its lifted chip. */
-	--segment-rail: oklch(0 0 0 / 0.05);
-	--segment-chip: oklch(0.995 0 0);
-	--hover: oklch(0.955 0 0);
+	--surface-hover: oklch(1 0 0);
+	--surface-pressed: oklch(1 0 0);
+	--overlay: oklch(1 0 0);
+	/* A track sunk under the ground (a segmented control's rail) and a box raised out of it. */
+	--surface-sunken: oklch(0 0 0 / 0.045);
+	--surface-raised: oklch(1 0 0);
+	/* The shade under the pointer and on the current row. A tint of the ink, not a grey: it falls
+	   on the ground and on a white box alike. */
+	--hover: oklch(0 0 0 / 0.045);
 
 	/* Ink: the text, in three weights of emphasis. Subtle is for placeholders and decoration. */
 	--ink: oklch(0.205 0 0);
@@ -84,9 +91,17 @@
 	/* The soft fall under what stands off the page. */
 	--fall: oklch(0 0 0 / 0.08);
 	--fall-strong: oklch(0 0 0 / 0.14);
+	/* The elevation scale's edge and falls, one per height: higher boxes cast darker shadows. */
+	--elevation-edge: oklch(0 0 0 / 0.08);
+	--elevation-contact: oklch(0 0 0 / 0.05);
+	--elevation-near: oklch(0 0 0 / 0.12);
+	--elevation-panel: oklch(0 0 0 / 0.1);
+	--elevation-float: oklch(0 0 0 / 0.18);
+	--elevation-modal: oklch(0 0 0 / 0.3);
 	/* A light along the top edge of a control. Light needs none: the fall below does the work. */
 	--highlight: transparent;
 	--highlight-strong: transparent;
+	--primary-light: oklch(1 0 0 / 0.22);
 
 	--tone-gray-soft: oklch(0.97 0 0);
 	--tone-gray-line: oklch(0.87 0 0);
@@ -165,15 +180,15 @@
 	/* Surfaces. In dark, a shadow does not show: each level up is 0.03 lighter. */
 	--canvas: oklch(0.17 0 0);
 	--surface: oklch(0.2 0 0);
-	--surface-muted: oklch(0.185 0 0);
+	--surface-muted: oklch(0.17 0 0);
 	/* A shadow does not show on a dark page, thus the box itself rises and sinks. */
-	--surface-hover: oklch(0.235 0 0);
-	--surface-pressed: oklch(0.18 0 0);
+	--surface-hover: oklch(0.23 0 0);
+	--surface-pressed: oklch(0.17 0 0);
 	--overlay: oklch(0.23 0 0);
 	/* Sunk under the ground, as in light: a white tint would lift it to the chip's level. */
-	--segment-rail: oklch(0 0 0 / 0.25);
-	--segment-chip: oklch(0.3 0 0);
-	--hover: oklch(0.25 0 0);
+	--surface-sunken: oklch(0 0 0 / 0.25);
+	--surface-raised: oklch(0.27 0 0);
+	--hover: oklch(1 0 0 / 0.07);
 
 	--ink: oklch(0.97 0 0);
 	--ink-muted: oklch(0.72 0 0);
@@ -200,8 +215,17 @@
 	--edge-strong: oklch(1 0 0 / 0.16);
 	--fall: oklch(0 0 0 / 0.3);
 	--fall-strong: oklch(0 0 0 / 0.45);
+	/* On a dark page a shadow barely shows: the edge carries the box, the falls go deeper. */
+	--elevation-edge: oklch(1 0 0 / 0.1);
+	--elevation-contact: oklch(0 0 0 / 0.3);
+	--elevation-near: oklch(0 0 0 / 0.4);
+	--elevation-panel: oklch(0 0 0 / 0.4);
+	--elevation-float: oklch(0 0 0 / 0.5);
+	--elevation-modal: oklch(0 0 0 / 0.6);
 	--highlight: oklch(1 0 0 / 0.07);
 	--highlight-strong: oklch(1 0 0 / 0.12);
+	--primary-light: var(--highlight-strong);
+	--primary-fall: var(--fall-strong);
 
 	--tone-gray-soft: oklch(0.27 0 0);
 	--tone-gray-line: oklch(0.42 0 0);
@@ -285,6 +309,12 @@
 	--selected: var(--primary-soft);
 	--ring: var(--primary-ink);
 
+	/* The empty rail of a value that runs along it (a slider, a progress bar) and the rail of a
+	   switch, a step deeper: a white thumb stands on it and has to read off. Tints of the ink, so
+	   they fall on the ground and on a box alike, and turn in the dark. */
+	--track: color-mix(in oklch, var(--ink) 8%, transparent);
+	--track-strong: color-mix(in oklch, var(--ink) 16%, transparent);
+
 	--danger-soft: var(--tone-red-soft);
 	--danger-line: var(--tone-red-line);
 	--danger-ink: var(--tone-red-ink);
@@ -334,8 +364,13 @@
 	--color-surface-hover: var(--surface-hover);
 	--color-surface-pressed: var(--surface-pressed);
 	--color-overlay: var(--overlay);
-	--color-segment-rail: var(--segment-rail);
-	--color-segment-chip: var(--segment-chip);
+	--color-surface-sunken: var(--surface-sunken);
+	--color-surface-raised: var(--surface-raised);
+	/* The old names, kept for projects that still write them. */
+	--color-segment-rail: var(--surface-sunken);
+	--color-segment-chip: var(--surface-raised);
+	--color-track: var(--track);
+	--color-track-strong: var(--track-strong);
 	--color-hover: var(--hover);
 	--color-selected: var(--selected);
 	--color-ink: var(--ink);
@@ -434,16 +469,51 @@
 	--color-tone-violet-fill: var(--tone-violet-fill);
 	--color-tone-violet-fill-ink: var(--tone-violet-fill-ink);
 
-	/* Shape: soft corners for what you press or type in, rounder for what holds content. */
+	/*
+	 * Corners: Tailwind's radius scale, at its own values, pinned so the kit does not move if
+	 * Tailwind's ever do. What each step is for:
+	 *   sm   4px   a box you tick: at 16px, 8px would draw a circle
+	 *   lg   8px   what you press or type in: a button, a field, a chip
+	 *   xl   12px  what holds content: a card, a popover, a dialog (its buttons' 8px plus the
+	 *              4px between them and its edge)
+	 */
+	--radius-xs: 0.125rem;
+	--radius-sm: 0.25rem;
+	--radius-md: 0.375rem;
+	--radius-lg: 0.5rem;
+	--radius-xl: 0.75rem;
+	--radius-2xl: 1rem;
+	--radius-3xl: 1.5rem;
+	--radius-4xl: 2rem;
+	/* The old names, kept for projects that still write them. */
+	--radius-check: 0.25rem;
 	--radius-control: 0.5rem;
 	--radius-card: 0.75rem;
-	/* A dialog's corner: its footer's buttons' 8px plus the 4px between them and its edge. */
 	--radius-dialog: 0.75rem;
-	/* A box you tick: at 16px, the control's 8px would draw a circle. */
-	--radius-check: 0.25rem;
 
 	/*
-	 * Shadows, each named for what casts it. A control stands a little off the page and sinks
+	 * Elevation: Tailwind's own scale, redrawn. A hairline edge holds each box and one soft fall
+	 * says how high it stands; the fall grows longer and darker with the height. Any shadow-lg
+	 * in a project gets this look. What each step is for:
+	 *   2xs  an edge alone, a box on the page that does not stand off it
+	 *   xs   just set down: a sheet inside a frame
+	 *   sm   a card on the page
+	 *   md   a panel that floats over a card: a toolbar, a dock
+	 *   lg   what opens over the page: a popover, a menu, a select's list, a toast
+	 *   xl   what covers the page: a dialog, a drawer, the command palette
+	 */
+	--shadow-*: initial;
+	--shadow-2xs: 0 0 0 1px var(--elevation-edge);
+	--shadow-xs: 0 0 0 1px var(--elevation-edge), 0 1px 2px var(--elevation-contact);
+	--shadow-sm: 0 0 0 1px var(--elevation-edge), 0 2px 6px -2px var(--elevation-near);
+	--shadow-md:
+		0 0 0 1px var(--elevation-edge), 0 1px 2px var(--elevation-contact),
+		0 4px 12px -4px var(--elevation-panel);
+	--shadow-lg: 0 0 0 1px var(--elevation-edge), 0 12px 32px -8px var(--elevation-float);
+	--shadow-xl: 0 0 0 1px var(--elevation-edge), 0 24px 64px -16px var(--elevation-modal);
+
+	/*
+	 * The relief of controls, named for what casts it. A control stands a little off the page and sinks
 	 * while pressed. Pressed keeps the layers of the lift, only clear: a shadow eased into `none`
 	 * shrinks its blur on the way, and for a few frames it draws a second edge half a pixel off.
 	 */
@@ -464,30 +534,49 @@
 	--shadow-field: 0 0 0 1px var(--edge), 0 1px 2px var(--fall), 0 2px 5px -2px var(--fall);
 	--shadow-field-hover:
 		0 0 0 1px var(--edge-strong), 0 1px 2px var(--fall), 0 2px 5px -2px var(--fall);
-	/* The primary action: a darker edge, a light along its top, and a fall in its own colour. */
+	/*
+	 * The primary action: a darker edge, a light along its top, and a fall in its own colour. In
+	 * dark a fall in colour is lighter than the ground and glows: `--primary-fall` makes it black
+	 * there, and `--primary-light` softens the light. Unset in light, the colour is read on the
+	 * button itself, thus a danger button falls in red.
+	 */
 	--shadow-primary:
-		0 0 0 1px var(--primary-edge), inset 0 1px 0 oklch(1 0 0 / 0.22),
-		0 2px 6px -1px color-mix(in oklch, var(--primary) 35%, transparent);
+		0 0 0 1px var(--primary-edge), inset 0 1px 0 var(--primary-light),
+		0 2px 6px -1px var(--primary-fall, color-mix(in oklch, var(--primary) 35%, transparent));
 	--shadow-primary-pressed:
 		0 0 0 1px var(--primary-edge), inset 0 1px 0 transparent, 0 2px 6px -1px transparent;
-	--shadow-chip: 0 1px 2px var(--fall);
+	/* The primary button at rest: flat, its edge and its fall. The light along its top comes with
+	   the pointer, so the button lifts toward it, and its fill never changes. */
+	--shadow-primary-rest:
+		0 0 0 1px var(--primary-edge), inset 0 1px 0 transparent,
+		0 2px 6px -1px var(--primary-fall, color-mix(in oklch, var(--primary) 35%, transparent));
+	/* A painted chip set on the surface: only the contact under it, no edge. */
+	--shadow-contact: 0 1px 2px var(--fall);
 	/* The chip of a segmented control: a control's edge and fall, without the light along the
 	   top. On a chip this short, in the dark, that line reads as a sheen over the edge. */
-	--shadow-segment-chip: 0 0 0 1px var(--edge), 0 1px 2px var(--fall), 0 2px 5px -2px var(--fall);
+	--shadow-control-flat: 0 0 0 1px var(--edge), 0 1px 2px var(--fall), 0 2px 5px -2px var(--fall);
 	/* A switch: its rail off only has an edge, so a translucent grey on grey still shows. */
-	--shadow-switch-rail: inset 0 0 0 1px var(--edge);
+	--inset-shadow-2xs: inset 0 0 0 1px var(--edge);
 	/* Its rail on: a light along the top and a darker edge of its own colour. */
-	--shadow-switch-on:
+	--shadow-primary-inset:
 		inset 0 1px 1px oklch(1 0 0 / 0.25),
 		inset 0 0 0 1px color-mix(in oklch, var(--primary-edge) 40%, transparent);
 	/* Its thumb: a soft fall and a contact shadow, and a hairline to hold on white. */
+	--shadow-knob:
+		0 2px 6px oklch(0 0 0 / 0.15), 0 2px 1px oklch(0 0 0 / 0.06), 0 0 0 0.5px oklch(0 0 0 / 0.04);
+	/* The old names of the elevation steps, kept for projects that still write them. */
+	--shadow-card: 0 0 0 1px var(--elevation-edge), 0 2px 6px -2px var(--elevation-near);
+	--shadow-popover: 0 0 0 1px var(--elevation-edge), 0 12px 32px -8px var(--elevation-float);
+	--shadow-dialog: 0 0 0 1px var(--elevation-edge), 0 24px 64px -16px var(--elevation-modal);
+	--shadow-tooltip: inset 0 1px 0 oklch(1 0 0 / 0.14), 0 4px 10px -2px oklch(0 0 0 / 0.18);
+	--shadow-chip: 0 1px 2px var(--fall);
+	--shadow-segment-chip: 0 0 0 1px var(--edge), 0 1px 2px var(--fall), 0 2px 5px -2px var(--fall);
+	--shadow-switch-rail: inset 0 0 0 1px var(--edge);
+	--shadow-switch-on:
+		inset 0 1px 1px oklch(1 0 0 / 0.25),
+		inset 0 0 0 1px color-mix(in oklch, var(--primary-edge) 40%, transparent);
 	--shadow-switch-thumb:
 		0 2px 6px oklch(0 0 0 / 0.15), 0 2px 1px oklch(0 0 0 / 0.06), 0 0 0 0.5px oklch(0 0 0 / 0.04);
-	/* A tooltip: a light along its top and a soft fall. */
-	--shadow-tooltip: inset 0 1px 0 oklch(1 0 0 / 0.14), 0 4px 10px -2px oklch(0 0 0 / 0.18);
-	--shadow-card: 0 0 0 1px var(--edge), 0 2px 6px -2px var(--fall-strong);
-	--shadow-popover: 0 0 0 1px var(--edge), 0 12px 32px -8px var(--fall-strong);
-	--shadow-dialog: 0 0 0 1px var(--edge), 0 24px 64px -16px var(--fall-strong);
 	--shadow-focus:
 		0 0 0 1px var(--ring), 0 0 0 4px color-mix(in oklch, var(--ring) 18%, transparent);
 	/*
@@ -516,7 +605,9 @@
 	/* Motion. `move` is for something that travels to a new place; `out-strong` answers a press. */
 	--ease-move: cubic-bezier(0.77, 0, 0.175, 1);
 	--ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
-	/* A drawer's curve: it settles into place instead of stopping. The switch's thumb lands on it. */
+	/* A glide that settles into place instead of stopping: a drawer slides on it, a switch's
+	   thumb lands on it. */
+	--ease-glide: cubic-bezier(0.32, 0.72, 0, 1);
 	--ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 	/* What arrives slows hard into place; what leaves goes quicker, on a softer curve. */
 	--ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
@@ -571,6 +662,20 @@
 		}
 		to {
 			translate: 250% 0;
+		}
+	}
+
+	/*
+	 * A toast comes up 6px from 95% as it fades in. A keyframe, not a transition: the primitive
+	 * holds data-entering for the whole enter, so a transition from it would wait that long first.
+	 */
+	--animate-toast-enter: toast-enter 400ms var(--ease-spring);
+
+	@keyframes toast-enter {
+		from {
+			opacity: 0;
+			translate: 0 6px;
+			scale: 0.95;
 		}
 	}
 }

@@ -8,21 +8,21 @@
 	 */
 	export const alertVariants = tv({
 		slots: {
-			root: 'flex w-full items-start gap-2.5 rounded-card p-3 text-body text-ink',
+			root: 'flex w-full items-start gap-2.5 rounded-xl p-3 text-body text-ink',
 			icon: 'mt-0.5 size-4 shrink-0 [&_svg]:size-4',
 			content: 'flex min-w-0 flex-1 flex-col gap-0.5',
 			title: 'font-medium text-ink',
 			description: 'text-ink-muted',
 			actions: 'mt-1.5 flex flex-wrap gap-1.5',
 			close: [
-				'-my-0.5 -me-1.25 grid size-6 shrink-0 cursor-pointer place-items-center rounded-control text-ink-subtle outline-hidden',
-				'transition-colors duration-150 hover:bg-hover hover:text-ink focus-visible:shadow-focus [&_svg]:size-3.5'
+				'-my-0.5 -me-0.5 grid size-6 shrink-0 cursor-pointer place-items-center rounded-lg text-ink-subtle outline-hidden',
+				'transition-ink hover:bg-hover hover:text-ink focus-visible:shadow-focus [&_svg]:size-3.5'
 			]
 		},
 		variants: {
 			variant: {
 				// A white card: the colour is the mark's alone, as on a toast.
-				outline: { root: 'bg-surface shadow-card' },
+				outline: { root: 'bg-surface shadow-sm' },
 				// The kind's soft fill and its line, for a message that must be seen before the rest. The
 				// line is drawn inside, so the alert stands as tall as the card.
 				soft: { root: 'inset-ring' }
@@ -73,7 +73,7 @@
 		title?: string;
 		/** The words under the title. */
 		children?: Snippet;
-		/** Buttons under the words, small ones: `<Button size="sm">`. */
+		/** Buttons under the words, small ones: `<Button.Root size="sm">`. */
 		actions?: Snippet;
 		/** Your own mark in place of the kind's. */
 		icon?: Snippet;
