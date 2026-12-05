@@ -40,6 +40,15 @@ const PAIRS: Pair[] = [
 	{ fg: 'danger-ink', bg: 'hover', min: TEXT },
 	// The +N count at the end of an avatar group.
 	{ fg: 'avatar-count-ink', bg: 'avatar-count', min: TEXT },
+	// The fill of a progress bar or ring carries the value, thus it is held to the non-text bar
+	// on every ground it sits on, in each tone it takes.
+	...SURFACES.flatMap((bg) =>
+		['primary-ink', 'success-ink', 'warning-ink', 'danger-ink'].map((fg) => ({
+			fg,
+			bg,
+			min: NON_TEXT
+		}))
+	),
 	// Placeholders and icons that only decorate: held to the non-text bar.
 	{ fg: 'ink-subtle', bg: 'canvas', min: NON_TEXT },
 	...TONES.flatMap((tone) => [

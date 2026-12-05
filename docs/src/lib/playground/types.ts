@@ -1,5 +1,5 @@
 /** One row of a playground's panel: what it sets, and how it is set. */
-export type Control =
+export type Control = (
 	| {
 			type: 'choice';
 			name: string;
@@ -14,7 +14,13 @@ export type Control =
 			arrows?: boolean;
 	  }
 	| { type: 'boolean'; name: string; default: boolean }
-	| { type: 'text'; name: string; default: string };
+	| { type: 'text'; name: string; default: string }
+) & {
+	/** Shows the row only when it applies: a prop of one shape of the component, not the other. */
+	when?: (values: Values) => boolean;
+	/** What the panel calls the row, when the prop's name would read poorly. */
+	title?: string;
+};
 
 export type Values = Record<string, string | boolean>;
 

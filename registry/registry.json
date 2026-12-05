@@ -209,7 +209,7 @@
 		"progress": {
 			"type": "registry:ui",
 			"title": "Progress",
-			"description": "How far a task that takes time has gone, or that it is still going."
+			"description": "How far a task that takes time has gone, or that it is still going, as a bar or a ring."
 		},
 		"radio-group": {
 			"type": "registry:ui",

@@ -1,18 +1,31 @@
 <script lang="ts" module>
 	import { tv, type VariantProps } from '@registry/lib/utils';
 
+	/*
+	 * The entrance of the IVF tracker's empty bodies: each piece rises 8px into place on the
+	 * spring, a beat after the one before it (mark, words, actions). A CSS animation, not a script:
+	 * the server's HTML plays it too, a page without JS still ends on the drawn state, and
+	 * hydration does not replay it. `backwards` holds the first frame through the delay only.
+	 * Reduced motion keeps a short fade and drops the rise.
+	 */
+	const enter = [
+		'animate-in fade-in-0 slide-in-from-bottom-2 fill-mode-backwards animation-duration-[600ms] ease-(--ease-spring)',
+		'motion-reduce:animation-duration-[200ms] motion-reduce:ease-out motion-reduce:[--tw-enter-translate-y:0px]'
+	];
+
 	/**
-	 * What a list, a table or a page says while it has nothing to show: a mark, a title, a line
-	 * on why, and the action that fills it. Centred in the space the content would take.
+	 * What a list, a table or a page says while it has nothing to show: a thin mark, a title, a
+	 * line on why, and the action that fills it. Centred in the space the content would take.
 	 */
 	export const emptyStateVariants = tv({
 		slots: {
 			root: 'flex w-full flex-col items-center justify-center text-center',
-			// The mark sits on a small control tile, so a thin icon does not float alone.
-			icon: 'grid shrink-0 place-items-center rounded-lg bg-surface text-ink-subtle shadow-control',
-			title: 'font-medium text-ink',
-			description: 'max-w-80 text-ink-muted',
-			actions: 'flex flex-wrap justify-center gap-1.5'
+			// A bare outline, no tile: it says what kind of nothing this is without asking to be
+			// pressed. Its stroke is thinned to a hairline, lighter than the text under it.
+			icon: [...enter, 'grid shrink-0 place-items-center text-ink-subtle'],
+			title: [...enter, 'font-medium text-ink [--tw-animation-delay:70ms]'],
+			description: [...enter, 'max-w-80 text-ink-muted [--tw-animation-delay:70ms]'],
+			actions: [...enter, 'flex flex-wrap justify-center gap-1.5 [--tw-animation-delay:140ms]']
 		},
 		variants: {
 			variant: {
@@ -24,17 +37,21 @@
 				filled: { root: 'rounded-xl bg-ink/4' }
 			},
 			size: {
-				// Inside a list or a popover: no mark, one line of help.
+				// The body of a table, a list or a popover: a smaller mark, the row's type.
 				sm: {
-					root: 'gap-0.5 px-3 py-4 text-small',
-					icon: 'hidden',
-					actions: 'mt-2'
-				},
-				default: {
-					root: 'gap-1 px-6 py-8 text-body',
-					icon: 'mb-2 size-8 [&_svg]:size-4',
-					title: 'text-emphasis',
+					root: 'px-3 py-6',
+					icon: 'mb-2 [&_svg]:size-6 [&_svg]:stroke-[1.25]',
+					title: 'text-body',
+					description: 'text-small',
 					actions: 'mt-3'
+				},
+				// The body of a page or a panel.
+				default: {
+					root: 'px-6 py-10',
+					icon: 'mb-3 [&_svg]:size-8 [&_svg]:stroke-1',
+					title: 'text-emphasis',
+					description: 'mt-0.5 text-body',
+					actions: 'mt-4'
 				}
 			}
 		},
@@ -57,9 +74,12 @@
 		title?: string;
 		/** The line on why it is empty, or what will appear here. */
 		children?: Snippet;
-		/** Buttons that fill it: `<Button.Root size="sm">`. */
+		/**
+		 * The buttons that fill it: the main one `outline`, a second one `ghost`. No primary: an
+		 * empty state invites, it does not shout over the page around it.
+		 */
 		actions?: Snippet;
-		/** Your own mark in place of the tray. Not drawn at `sm`. */
+		/** Your own mark in place of the tray. */
 		icon?: Snippet;
 	};
 
@@ -78,11 +98,9 @@
 </script>
 
 <div class={styles.root({ class: className })} {...restProps}>
-	{#if size !== 'sm'}
-		<span class={styles.icon()} aria-hidden="true">
-			{#if icon}{@render icon()}{:else}<Inbox />{/if}
-		</span>
-	{/if}
+	<span class={styles.icon()} aria-hidden="true">
+		{#if icon}{@render icon()}{:else}<Inbox />{/if}
+	</span>
 	{#if title}<p class={styles.title()}>{title}</p>{/if}
 	{#if children}<div class={styles.description()}>{@render children()}</div>{/if}
 	{#if actions}<div class={styles.actions()}>{@render actions()}</div>{/if}

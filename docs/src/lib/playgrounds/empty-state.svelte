@@ -8,11 +8,11 @@
 		{
 			type: 'choice',
 			name: 'variant',
-			options: ['outline', 'filled', 'ghost'],
-			default: 'outline'
+			options: ['ghost', 'outline', 'filled'],
+			default: 'ghost'
 		},
 		{ type: 'choice', name: 'size', options: ['sm', 'default'], default: 'default' },
-		{ type: 'text', name: 'title', default: 'No transfers yet' }
+		{ type: 'text', name: 'title', default: 'No transfers scheduled' }
 	];
 </script>
 
@@ -20,6 +20,7 @@
 	import * as Button from '@registry/ui/button';
 	import * as EmptyState from '@registry/ui/empty-state';
 	import { type EmptyStateSize, type EmptyStateVariant } from '@registry/ui/empty-state';
+	import CalendarClock from '@lucide/svelte/icons/calendar-clock';
 	import Plus from '@lucide/svelte/icons/plus';
 	import Playground from '$lib/playground/playground.svelte';
 	import { props, type Values } from '$lib/playground/types';
@@ -28,19 +29,22 @@
 		'Frozen embryo transfers for this patient will appear here once a date is set.';
 
 	function code(values: Values) {
-		// `ghost` is the component's default, though the panel starts on `outline`: write it out.
-		const variant = values.variant === 'ghost' ? '' : ` variant="${values.variant}"`;
+		// The table and the list take the small buttons; a page the default ones.
+		const size = values.size === 'sm' ? ' size="sm"' : '';
 		// A closing script tag in this string would end this block, thus it is split.
 		return `<script lang="ts">
 	import * as EmptyState from '$lib/components/ui/empty-state';
 	import * as Button from '$lib/components/ui/button';
+	import CalendarClock from '@lucide/svelte/icons/calendar-clock';
 	import Plus from '@lucide/svelte/icons/plus';
 </${'script'}>
 
-<EmptyState.Root${variant}${props(values, controls, ['variant', 'title'])} title="${values.title}">
+<EmptyState.Root${props(values, controls, ['title'])} title="${values.title}">
 	${DESCRIPTION}
+	{#snippet icon()}<CalendarClock />{/snippet}
 	{#snippet actions()}
-		<Button.Root size="sm" icon={Plus}>Schedule a transfer</Button.Root>
+		<Button.Root${size} variant="outline" icon={Plus}>Schedule a transfer</Button.Root>
+		<Button.Root${size} variant="ghost">Import from file</Button.Root>
 	{/snippet}
 </EmptyState.Root>`;
 	}
@@ -53,13 +57,14 @@
 			variant={values.variant as EmptyStateVariant}
 			size={values.size as EmptyStateSize}
 			title={values.title as string}
-			actions={schedule}
 		>
 			{DESCRIPTION}
+			{#snippet icon()}<CalendarClock />{/snippet}
+			{#snippet actions()}
+				{@const size = values.size === 'sm' ? 'sm' : 'default'}
+				<Button.Root {size} variant="outline" icon={Plus}>Schedule a transfer</Button.Root>
+				<Button.Root {size} variant="ghost">Import from file</Button.Root>
+			{/snippet}
 		</EmptyState.Root>
 	{/snippet}
 </Playground>
-
-{#snippet schedule()}
-	<Button.Root size="sm" icon={Plus}>Schedule a transfer</Button.Root>
-{/snippet}

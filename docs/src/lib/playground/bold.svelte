@@ -60,7 +60,8 @@
 	const choices = $derived(controls.filter((c): c is Choice => c.type === 'choice'));
 	const flags = $derived(controls.filter((c) => c.type === 'boolean'));
 	const texts = $derived(controls.filter((c) => c.type === 'text'));
-	const title = propTitle;
+	const title = (name: string) =>
+		controls.find((control) => control.name === name)?.title ?? propTitle(name);
 	const tag = $derived([...source.matchAll(/<([A-Z]\w*)/g)].at(-1)?.[1] ?? 'Component');
 
 	const merged = (over: Values) => ({ ...values, ...over });
@@ -201,7 +202,7 @@
      dark dock the subtle ink is lost at 9px, thus the muted one there. -->
 {#snippet dockCaption(text: string)}
 	<span aria-hidden="true" class="text-ink-subtle dark:text-ink-muted pb-0.5 {captionType}"
-		>{propTitle(text)}</span
+		>{title(text)}</span
 	>
 {/snippet}
 
@@ -222,7 +223,7 @@
 		     box still slides back when the value shortens. -->
 		<span class="grid">
 			<span aria-hidden="true" class="invisible col-start-1 row-start-1 h-0 {captionType}"
-				>{propTitle(c.name)}</span
+				>{title(c.name)}</span
 			>
 			<span class="col-start-1 row-start-1 grid">{@render dockSelectInner(c)}</span>
 		</span>

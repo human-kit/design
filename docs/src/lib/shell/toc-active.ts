@@ -34,6 +34,60 @@ export function activeHeading(selector: string): string | null {
 }
 
 /**
+ * `activeHeading` for a scrolling pane, without measuring every heading on every frame. A scroll
+ * moves all the headings together, so their offsets in the pane's content are read once, and
+ * again only after the pane or its content changed size; a frame reads the pane's `scrollTop`.
+ * Reading each heading's box on each frame forced the page's style and layout there, mid-scroll.
+ */
+export function headingTracker(pane: HTMLElement, selector: string, onChange: () => void) {
+	let offsets: { id: string; top: number }[] | null = null;
+	let margin = 0;
+
+	const measure = () => {
+		const list = [...pane.querySelectorAll<HTMLElement>(selector)];
+		// From the top of the pane's content, thus the same at any scroll.
+		const origin = pane.getBoundingClientRect().top - pane.scrollTop;
+		margin = list[0] ? parseFloat(getComputedStyle(list[0]).scrollMarginTop) || 0 : 0;
+		return list.map((el) => ({ id: el.id, top: el.getBoundingClientRect().top - origin }));
+	};
+
+	// A demo that grows, a font that loads, a narrower window: the headings may have moved.
+	const resize = new ResizeObserver(() => {
+		offsets = null;
+		onChange();
+	});
+	resize.observe(pane);
+	for (const child of pane.children) resize.observe(child);
+
+	return {
+		/** The same answer as `activeHeading`, from the offsets. */
+		current(): string | null {
+			const list = (offsets ??= measure());
+			const scroll = pane.scrollTop;
+			let current: string | null = null;
+			for (const heading of list) {
+				if (heading.top - scroll <= margin + 1) current = heading.id;
+				else break;
+			}
+			// At the bottom, as in `activeHeading`: a followed link in view keeps its heading,
+			// otherwise the last section is the one being read.
+			if (scroll >= pane.scrollHeight - pane.clientHeight - 1) {
+				const target = list.find(
+					(heading) => `#${heading.id}` === decodeURIComponent(location.hash)
+				);
+				const at = target ? target.top - scroll : -Infinity;
+				if (target && at >= 0 && at < pane.getBoundingClientRect().height) current = target.id;
+				else current = list.at(-1)?.id ?? current;
+			}
+			return current;
+		},
+		destroy() {
+			resize.disconnect();
+		}
+	};
+}
+
+/**
  * Marks the current link of the outline `nav` while the page is parsed. A reload with a fragment
  * lands on its heading: the pane is taken there first, as the shell would after hydration, so the
  * outline and the pane agree from the first paint instead of moving once the scripts load. The

@@ -68,10 +68,12 @@
 	const id = $props.id();
 	const source = $derived(code(values).trim());
 
-	const fields = $derived(controls.filter((control) => control.type !== 'boolean'));
-	const switches = $derived(controls.filter((control) => control.type === 'boolean'));
+	const shown = $derived(controls.filter((control) => control.when?.(values) ?? true));
+	const fields = $derived(shown.filter((control) => control.type !== 'boolean'));
+	const switches = $derived(shown.filter((control) => control.type === 'boolean'));
 
-	const title = propTitle;
+	const title = (name: string) =>
+		controls.find((control) => control.name === name)?.title ?? propTitle(name);
 	// A short list reads at a glance as a row of segments; a longer one would not fit the panel.
 	const SEGMENTS = 4;
 
@@ -228,7 +230,7 @@
 {/snippet}
 
 {#if bold}
-	<Bold look={bold} bind:values bind:stage {controls} {preview} {source} />
+	<Bold look={bold} bind:values bind:stage controls={shown} {preview} {source} />
 {:else}
 	<div class="doc-block {look.block}">
 		{#if look.layout === 'side'}

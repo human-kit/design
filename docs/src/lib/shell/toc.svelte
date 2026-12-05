@@ -5,7 +5,7 @@
 	import { browser } from '$app/environment';
 	import { getHeadings, type Heading } from './headings.svelte';
 	import { Indicator } from './indicator.svelte';
-	import { activeHeading, markOutlineScript, TOC_SELECTOR } from './toc-active';
+	import { activeHeading, headingTracker, markOutlineScript, TOC_SELECTOR } from './toc-active';
 
 	let { showLabel = true }: { showLabel?: boolean } = $props();
 
@@ -55,10 +55,7 @@
 		void page.url.hash;
 
 		const pane = document.getElementById('main-scroll');
-		const update = () => (active = activeHeading(TOC_SELECTOR));
-		update();
-		// Read once a frame: a wheel fires several scroll events per frame, and each read measures
-		// every heading.
+		// Read once a frame: a wheel fires several scroll events per frame.
 		let frame = 0;
 		const schedule = () => {
 			if (frame) return;
@@ -67,6 +64,9 @@
 				update();
 			});
 		};
+		const tracker = pane ? headingTracker(pane, TOC_SELECTOR, schedule) : null;
+		const update = () => (active = tracker ? tracker.current() : activeHeading(TOC_SELECTOR));
+		update();
 		// While the pane scrolls the current link changes without fading its colour: each frame of
 		// a fade repainted the page, and a long page in a scroll goes through many links. A
 		// pointer on a link still fades it.
@@ -86,6 +86,7 @@
 		return () => {
 			cancelAnimationFrame(frame);
 			clearTimeout(settle);
+			tracker?.destroy();
 			list?.removeAttribute('data-scrolling');
 			scroller.removeEventListener('scroll', scroll);
 			window.removeEventListener('resize', schedule);

@@ -97,7 +97,11 @@ export const tableVariants = tv({
 		// A grip at the column's end, 8px wide, the rule drawn by the primitive in its middle.
 		resizer: [
 			'absolute inset-y-1.5 -end-1 z-1 flex w-2 cursor-col-resize justify-center text-line outline-hidden',
-			'hover:text-ink-subtle data-resizing:text-ink data-focus-visible:text-ink'
+			'hover:text-ink-subtle data-resizing:text-ink data-focus-visible:text-ink',
+			// The primitive's `touch-action: none` keeps a finger's drag from panning the page. With
+			// no touch input it does nothing, and it still cost: drawn inside a scrolling box, it made
+			// Chrome rebuild the compositing layers of the whole page on every frame of that scroll.
+			'not-any-pointer-coarse:touch-auto!'
 		],
 		// The 16px box in a 40px column: 12px at its sides, the inset of every other cell, and 8px
 		// over and under it.

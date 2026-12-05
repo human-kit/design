@@ -8,6 +8,6 @@
 	Check the spelling, or search by document number instead.
 	{#snippet icon()}<SearchX />{/snippet}
 	{#snippet actions()}
-		<Button.Root size="sm" variant="outline">Clear search</Button.Root>
+		<Button.Root variant="outline">Clear search</Button.Root>
 	{/snippet}
 </EmptyState.Root>
