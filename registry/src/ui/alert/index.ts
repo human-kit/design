@@ -1,3 +1,8 @@
-import Root, { alertVariants, type AlertTone, type AlertVariant } from './alert.svelte';
+import Root, {
+	alertVariants,
+	type AlertSize,
+	type AlertTone,
+	type AlertVariant
+} from './alert.svelte';
 
-export { Root, alertVariants, type AlertTone, type AlertVariant };
+export { Root, alertVariants, type AlertSize, type AlertTone, type AlertVariant };

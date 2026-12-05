@@ -14,7 +14,7 @@
 		{#if sent}
 			<Alert.Root
 				tone="success"
-				variant="soft"
+				variant="tint"
 				title="Results sent"
 				onDismiss={() => (sent = false)}
 			>

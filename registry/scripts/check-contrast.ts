@@ -59,7 +59,17 @@ const PAIRS: Pair[] = [
 		// A badge's words on its tint, and its dot, held to the non-text bar like a mark.
 		{ fg: `tone-${tone}-tint-ink`, bg: `tone-${tone}-tint`, min: TEXT },
 		{ fg: `tone-${tone}-tint-dot`, bg: `tone-${tone}-tint`, min: NON_TEXT }
-	])
+	]),
+	// The alert. Its close on a white card is drawn in the subtle grey; its mark and its `bar`
+	// rule carry the tone on that card (the solid fills fall under 3:1 there, thus the ink).
+	{ fg: 'ink-subtle', bg: 'surface', min: NON_TEXT },
+	...['gray', 'blue', 'green', 'amber', 'red'].map((tone) => ({
+		fg: `tone-${tone}-ink`,
+		bg: 'surface',
+		min: NON_TEXT
+	}))
+	// Its `tint` look keeps the words, the mark and the close in the tint's ink and dot, checked
+	// above with the badge: the muted and subtle greys are never set on a tint.
 ];
 
 type Rgb = [number, number, number];

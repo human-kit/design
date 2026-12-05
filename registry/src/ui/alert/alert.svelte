@@ -5,55 +5,146 @@
 	 * A message that stays in the page: a title, words under it, a mark that says its kind, and
 	 * maybe an action and a close. The toast's card at rest, for what the page says about itself
 	 * rather than about something that just happened.
+	 *
+	 * The geometry, per size: the boxes at the ends (the action, the close) sit as far from the
+	 * edge as from the top, and the ink (mark, words) a step further in. The mark, the first line
+	 * of the title, the action and the close share one centre line.
 	 */
 	export const alertVariants = tv({
 		slots: {
-			root: 'flex w-full items-start gap-2.5 rounded-xl p-3 text-body text-ink',
-			icon: 'mt-0.5 size-4 shrink-0 [&_svg]:size-4',
-			content: 'flex min-w-0 flex-1 flex-col gap-0.5',
-			title: 'font-medium text-ink',
-			description: 'text-ink-muted',
-			actions: 'mt-1.5 flex flex-wrap gap-1.5',
+			root: 'relative flex w-full items-start rounded-xl text-body',
+			icon: 'shrink-0',
+			// The words and the action: the action stands at the end of the first line, and drops
+			// under the words once the words would get narrower than their basis.
+			body: 'flex min-w-0 flex-1 flex-wrap items-start',
+			// The 2px above and under the words line them up with the 24px (26px) boxes beside them.
+			content: 'min-w-0 py-0.5',
+			title: 'font-medium',
+			description: '',
+			actions: 'flex shrink-0 flex-wrap gap-1.5',
 			close: [
-				'-my-0.5 -me-0.5 grid size-6 shrink-0 cursor-pointer place-items-center rounded-lg text-ink-subtle outline-hidden',
-				'transition-ink hover:bg-hover hover:text-ink focus-visible:shadow-focus [&_svg]:size-3.5'
-			]
+				'grid shrink-0 cursor-pointer place-items-center rounded-lg outline-hidden',
+				'transition-ink hover:bg-hover focus-visible:shadow-focus'
+			],
+			bar: 'pointer-events-none absolute start-2 hidden w-0.75 rounded-full'
 		},
 		variants: {
 			variant: {
 				// A white card: the colour is the mark's alone, as on a toast.
-				outline: { root: 'bg-surface shadow-sm' },
-				// The kind's soft fill and its line, for a message that must be seen before the rest. The
-				// line is drawn inside, so the alert stands as tall as the card.
-				soft: { root: 'inset-ring' }
+				outline: {
+					root: 'bg-surface text-ink shadow-sm',
+					title: 'text-ink',
+					description: 'text-ink-muted',
+					close: 'text-ink-subtle hover:text-ink'
+				},
+				// A white card with the tone as a short rule inside its start edge, and no mark: the
+				// colour reads at a glance down a stack without tinting the words.
+				bar: {
+					root: 'bg-surface text-ink shadow-sm',
+					icon: 'hidden',
+					bar: 'block',
+					title: 'text-ink',
+					description: 'text-ink-muted',
+					close: 'text-ink-subtle hover:text-ink'
+				},
+				// The badge's muted tint at card size: no edge, no shadow, the words in the tint's ink.
+				// The close keeps that ink too: the subtle grey falls under 3:1 on a tint.
+				tint: {}
+			},
+			size: {
+				// One 32px row: the title runs into the words, the boxes 4px from the edges. Words that do
+				// not fit wrap onto more lines rather than being cut: an alert is read, not skimmed.
+				sm: {
+					root: 'gap-2 py-1 ps-2.5 pe-1',
+					icon: 'mt-1 size-4 [&_svg]:size-4',
+					body: 'gap-x-2 gap-y-1',
+					content: 'flex-[1_1_12rem]',
+					title: 'me-1.5 inline',
+					description: 'inline',
+					close: 'size-6 [&_svg]:size-3.5'
+				},
+				// The card: 12px to the words, 10px to the boxes.
+				default: {
+					root: 'gap-2.5 py-2.5 ps-3 pe-2.5',
+					icon: 'mt-1 size-4 [&_svg]:size-4',
+					body: 'gap-x-3 gap-y-2',
+					content: 'flex flex-[1_1_12rem] flex-col gap-0.5',
+					close: 'size-6 [&_svg]:size-3.5'
+				},
+				// A roomier card: the emphasis title, a 20px mark, default 26px buttons.
+				lg: {
+					root: 'gap-3 py-3.5 ps-4 pe-3.5',
+					icon: 'mt-0.75 size-5 [&_svg]:size-5',
+					body: 'gap-x-4 gap-y-2.5',
+					content: 'flex flex-[1_1_14rem] flex-col gap-0.5',
+					title: 'text-emphasis',
+					close: 'size-6.5 [&_svg]:size-4'
+				}
 			},
 			tone: {
-				neutral: { icon: 'text-ink-subtle' },
-				info: { icon: 'text-info-ink' },
-				success: { icon: 'text-success-ink' },
-				warning: { icon: 'text-warning-ink' },
-				danger: { icon: 'text-danger-ink' }
+				neutral: { icon: 'text-ink-subtle', bar: 'bg-tone-gray-ink' },
+				info: { icon: 'text-info-ink', bar: 'bg-info-ink' },
+				success: { icon: 'text-success-ink', bar: 'bg-success-ink' },
+				warning: { icon: 'text-warning-ink', bar: 'bg-warning-ink' },
+				danger: { icon: 'text-danger-ink', bar: 'bg-danger-ink' }
 			}
 		},
 		compoundVariants: [
-			{ variant: 'soft', tone: 'neutral', class: { root: 'inset-ring-line bg-surface-muted' } },
-			{ variant: 'soft', tone: 'info', class: { root: 'inset-ring-info-line bg-info-soft' } },
+			// The rule spans the words, as far from the top and the bottom as the words are.
+			{ variant: 'bar', size: 'sm', class: { root: 'ps-5', bar: 'inset-y-2' } },
+			{ variant: 'bar', size: 'default', class: { root: 'ps-5', bar: 'inset-y-3' } },
+			{ variant: 'bar', size: 'lg', class: { root: 'ps-6', bar: 'inset-y-4' } },
 			{
-				variant: 'soft',
+				variant: 'tint',
+				tone: 'neutral',
+				class: {
+					root: 'bg-tone-gray-tint text-tone-gray-tint-ink',
+					icon: 'text-tone-gray-tint-dot',
+					close: 'text-tone-gray-tint-ink hover:text-tone-gray-tint-ink'
+				}
+			},
+			{
+				variant: 'tint',
+				tone: 'info',
+				class: {
+					root: 'bg-tone-blue-tint text-tone-blue-tint-ink',
+					icon: 'text-tone-blue-tint-dot',
+					close: 'text-tone-blue-tint-ink hover:text-tone-blue-tint-ink'
+				}
+			},
+			{
+				variant: 'tint',
 				tone: 'success',
-				class: { root: 'inset-ring-success-line bg-success-soft' }
+				class: {
+					root: 'bg-tone-green-tint text-tone-green-tint-ink',
+					icon: 'text-tone-green-tint-dot',
+					close: 'text-tone-green-tint-ink hover:text-tone-green-tint-ink'
+				}
 			},
 			{
-				variant: 'soft',
+				variant: 'tint',
 				tone: 'warning',
-				class: { root: 'inset-ring-warning-line bg-warning-soft' }
+				class: {
+					root: 'bg-tone-amber-tint text-tone-amber-tint-ink',
+					icon: 'text-tone-amber-tint-dot',
+					close: 'text-tone-amber-tint-ink hover:text-tone-amber-tint-ink'
+				}
 			},
-			{ variant: 'soft', tone: 'danger', class: { root: 'inset-ring-danger-line bg-danger-soft' } }
+			{
+				variant: 'tint',
+				tone: 'danger',
+				class: {
+					root: 'bg-tone-red-tint text-tone-red-tint-ink',
+					icon: 'text-tone-red-tint-dot',
+					close: 'text-tone-red-tint-ink hover:text-tone-red-tint-ink'
+				}
+			}
 		],
-		defaultVariants: { variant: 'outline', tone: 'neutral' }
+		defaultVariants: { variant: 'outline', size: 'default', tone: 'neutral' }
 	});
 
 	export type AlertVariant = NonNullable<VariantProps<typeof alertVariants>['variant']>;
+	export type AlertSize = NonNullable<VariantProps<typeof alertVariants>['size']>;
 	export type AlertTone = NonNullable<VariantProps<typeof alertVariants>['tone']>;
 </script>
 
@@ -68,14 +159,19 @@
 
 	type Props = Omit<HTMLAttributes<HTMLDivElement>, 'title' | 'class'> & {
 		class?: string;
-		variant?: AlertVariant;
+		/** `soft` is the old name of `tint`, kept so existing code keeps working. */
+		variant?: AlertVariant | 'soft';
+		size?: AlertSize;
 		tone?: AlertTone;
 		title?: string;
 		/** The words under the title. */
 		children?: Snippet;
-		/** Buttons under the words, small ones: `<Button.Root size="sm">`. */
+		/**
+		 * Buttons at the end of the first line, `size="sm"` (`size="default"` in a large alert).
+		 * They drop under the words when the alert is narrow.
+		 */
 		actions?: Snippet;
-		/** Your own mark in place of the kind's. */
+		/** Your own mark in place of the kind's. `bar` draws none. */
 		icon?: Snippet;
 		/** Called by the close button; without it, there is none. */
 		onDismiss?: () => void;
@@ -85,6 +181,7 @@
 
 	let {
 		variant = 'outline',
+		size = 'default',
 		tone = 'neutral',
 		title,
 		children,
@@ -96,7 +193,9 @@
 		...restProps
 	}: Props = $props();
 
-	const styles = $derived(alertVariants({ variant, tone }));
+	const styles = $derived(
+		alertVariants({ variant: variant === 'soft' ? 'tint' : variant, size, tone })
+	);
 	const marks = {
 		neutral: Info,
 		info: Info,
@@ -113,12 +212,15 @@
 	`role="alert"` (urgent) or `role="status"`.
 -->
 <div class={styles.root({ class: className })} {...restProps}>
+	<span class={styles.bar()} aria-hidden="true"></span>
 	<span class={styles.icon()} aria-hidden="true">
 		{#if icon}{@render icon()}{:else}<Mark />{/if}
 	</span>
-	<div class={styles.content()}>
-		{#if title}<p class={styles.title()}>{title}</p>{/if}
-		{#if children}<div class={styles.description()}>{@render children()}</div>{/if}
+	<div class={styles.body()}>
+		<div class={styles.content()}>
+			{#if title}<p class={styles.title()}>{title}</p>{/if}
+			{#if children}<div class={styles.description()}>{@render children()}</div>{/if}
+		</div>
 		{#if actions}<div class={styles.actions()}>{@render actions()}</div>{/if}
 	</div>
 	{#if onDismiss}

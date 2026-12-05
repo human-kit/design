@@ -12,6 +12,16 @@ const usage = `<script lang="ts">
 export const doc: ComponentDoc = {
 	usage,
 	examples: {
+		variants: {
+			title: 'Variants',
+			description:
+				'`outline`, a white card with a coloured mark, for a message in a page. `tint`, the tone’s muted fill, for a stack or a form. `bar`, a white card with a rule of the tone at its edge, for a list where the colour must read at a glance.'
+		},
+		sizes: {
+			title: 'Sizes',
+			description:
+				'`sm` is one 32px row, the title running into the words, for a table, a panel or a form. `default` is the card. `lg`, with a larger title and mark, heads a page. Give `sm` and `default` small buttons, `lg` default ones.'
+		},
 		status: {
 			title: 'In answer to the user',
 			description:
@@ -20,9 +30,11 @@ export const doc: ComponentDoc = {
 	},
 	guidelines: [
 		'Use an alert for what the page says about itself and stays true while the page is open: a missing form, an account on hold. For what just happened, use a toast.',
-		'Use `outline`, a white card with a coloured mark, for most messages. Use `soft`, the tone’s fill and line, for the one that must be seen before the rest of the page.',
+		'Use `outline` for a message in a page: the card stands on the page as the others do, and only its mark is coloured.',
+		'Use `tint` inside a stack or a form, where a white card would be one box too many: the colour fills it without an edge.',
+		'Use `bar` in a list or a stack of alerts where the kind must read at a glance down the column. It has no mark: the title says the kind.',
 		'Pick the tone from what the message means: `danger` for an error that blocks, `warning` for one that will, `success` for a task done, `info` and `neutral` for the rest.',
-		'Give a `title` that says the matter in a few words, and the words under it that say what to do. Keep `actions` to one or two small buttons.',
+		'Give a `title` that says the matter in a few words, and the words under it that say what to do. Keep `actions` to one or two buttons: they stand at the end of the title’s line, and drop under the words when the alert is narrow.',
 		'Pass `onDismiss` only when the message can go away without being dealt with.'
 	],
 	accessibility: [
@@ -38,20 +50,28 @@ export const doc: ComponentDoc = {
 			props: [
 				{
 					name: 'variant',
-					type: "'outline' | 'soft'",
+					type: "'outline' | 'tint' | 'bar'",
 					default: "'outline'",
-					description: 'A white card, or the tone’s fill and line.'
+					description:
+						'A white card with a coloured mark, the tone’s muted fill, or a white card with a rule of the tone. `soft`, the old name of `tint`, still works.'
+				},
+				{
+					name: 'size',
+					type: "'sm' | 'default' | 'lg'",
+					default: "'default'",
+					description: 'One 32px row, the card, or a larger card with a larger title and mark.'
 				},
 				{
 					name: 'tone',
 					type: "'neutral' | 'info' | 'success' | 'warning' | 'danger'",
 					default: "'neutral'",
-					description: 'What kind of message it is. It sets the mark, and the fill of `soft`.'
+					description:
+						'What kind of message it is. It sets the mark, the fill of `tint` and the rule of `bar`.'
 				},
 				{
 					name: 'title',
 					type: 'string',
-					description: 'The first line, in full ink.'
+					description: 'The first line, in full ink (in the tint’s ink in `tint`).'
 				},
 				{
 					name: 'children',
@@ -61,12 +81,13 @@ export const doc: ComponentDoc = {
 				{
 					name: 'actions',
 					type: 'Snippet',
-					description: 'Buttons under the words. Use small ones: `<Button.Root size="sm">`.'
+					description:
+						'Buttons at the end of the title’s line, under the words when narrow. Small ones, `<Button.Root size="sm">`; default ones in `lg`.'
 				},
 				{
 					name: 'icon',
 					type: 'Snippet',
-					description: 'Your own mark in place of the tone’s.'
+					description: 'Your own mark in place of the tone’s. `bar` draws no mark.'
 				},
 				{
 					name: 'onDismiss',
