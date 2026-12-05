@@ -131,5 +131,7 @@
 <!-- Runs while the prerendered page is parsed, before the first paint: the rail opens on the
      current link instead of at the top and jumping to it once the scripts load. The client's
      build of the function prints differently, and the server's copy is the one that ran. -->
+<!-- eslint-disable-next-line svelte/no-unused-svelte-ignore -- a runtime warning the compiler does honour; the rule only knows compile-time codes. -->
 <!-- svelte-ignore hydration_html_changed -->
+<!-- eslint-disable-next-line svelte/no-at-html-tags -- our own script, built from a function and a boolean: no user input. -->
 {@html placeSidebarScript(remember)}

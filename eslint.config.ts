@@ -12,7 +12,9 @@ export default defineConfig(
 			'**/.svelte-kit/**',
 			'**/dist/**',
 			'**/node_modules/**',
-			'**/.vercel/**'
+			'**/.vercel/**',
+			// Gitignored scratch scripts the Playwright MCP writes; flat config does not read .gitignore.
+			'.playwright-mcp/**'
 		]
 	},
 	js.configs.recommended,

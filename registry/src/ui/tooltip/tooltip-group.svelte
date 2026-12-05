@@ -34,7 +34,7 @@
 	// The segmented control of the IVF tracker slides its piece the same way: 200ms, eased out.
 	const GLIDE_MS = 200;
 	const GLIDE_CURVE: [number, number, number, number] = [0.23, 1, 0.32, 1];
-	const GLIDE: KeyframeAnimationOptions = {
+	const GLIDE = {
 		duration: GLIDE_MS,
 		easing: `cubic-bezier(${GLIDE_CURVE.join(', ')})`
 	};
@@ -173,6 +173,9 @@
 			pointerEvents: 'none',
 			opacity: String(wordsOpacity)
 		});
+		// The ghost goes after the last child of a span whose children Svelte never touches again
+		// once mounted, and is removed by removeGhost: nothing the runtime tracks moves.
+		// eslint-disable-next-line svelte/no-dom-manipulating
 		shell.append(copy);
 		ghost = copy;
 	}
