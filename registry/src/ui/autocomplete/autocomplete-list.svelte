@@ -1,4 +1,4 @@
-<script lang="ts">
+<script lang="ts" generics="T extends object = object">
 	import { Autocomplete as AutocompletePrimitive } from '@human-kit/ui/autocomplete';
 	import type { ComponentProps } from 'svelte';
 	import { autocompleteStyles as styles } from './styles';
@@ -9,7 +9,7 @@
 		selectionBehavior = selectionMode === 'multiple' ? 'toggle' : 'replace',
 		class: className,
 		...restProps
-	}: ComponentProps<typeof AutocompletePrimitive.List> = $props();
+	}: ComponentProps<typeof AutocompletePrimitive.List<T>> = $props();
 </script>
 
 <AutocompletePrimitive.List

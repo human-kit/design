@@ -1,3 +1,3 @@
-import Root, { textareaVariants, type TextareaVariant } from './textarea.svelte';
+import Root, { textareaVariants, type TextareaSize, type TextareaVariant } from './textarea.svelte';
 
-export { Root, Root as Textarea, textareaVariants, type TextareaVariant };
+export { Root, textareaVariants, type TextareaSize, type TextareaVariant };

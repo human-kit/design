@@ -13,8 +13,11 @@
 <!-- In a group, one tooltip travels along the toolbar instead of closing and opening again. -->
 <Tooltip.Group>
 	<div class="flex gap-1">
-		<Button.Root variant="ghost" size="icon" aria-label="Bold" bind:element={bold}><Bold /></Button.Root>
-		<Button.Root variant="ghost" size="icon" aria-label="Italic" bind:element={italic}><Italic /></Button.Root
+		<Button.Root variant="ghost" size="icon" aria-label="Bold" bind:element={bold}
+			><Bold /></Button.Root
+		>
+		<Button.Root variant="ghost" size="icon" aria-label="Italic" bind:element={italic}
+			><Italic /></Button.Root
 		>
 		<Button.Root variant="ghost" size="icon" aria-label="Underline" bind:element={underline}
 			><Underline /></Button.Root

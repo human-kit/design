@@ -1,10 +1,10 @@
 <script lang="ts">
-	import { Checkbox } from '@registry/ui/checkbox';
+	import * as Checkbox from '@registry/ui/checkbox';
 
 	let accepted = $state(false);
 </script>
 
-<Checkbox
+<Checkbox.Root
 	label="I accept the terms of the treatment"
 	description={accepted ? undefined : 'Accept the terms to go on.'}
 	invalid={!accepted}

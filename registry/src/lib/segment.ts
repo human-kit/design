@@ -9,18 +9,19 @@
  * out whole, with its states: Tailwind finds a class only as it reads in the source.
  */
 export const segment = {
-	rail: 'gap-0.5 rounded-control bg-segment-rail p-0.5',
-	chip: 'rounded-[calc(var(--radius-control)-2px)]',
+	rail: 'gap-0.5 rounded-lg bg-surface-sunken p-0.5',
+	chip: 'rounded-[calc(var(--radius-lg)-2px)]',
 	/**
 	 * The picked option drawn as the chip itself, until the sliding chip is measured on the
 	 * client: the server's paint already looks as the page will. Its focus halo wins the shadow.
 	 */
-	picked: 'data-selected:bg-segment-chip data-selected:not-data-focus-visible:shadow-segment-chip',
+	picked:
+		'data-selected:bg-surface-raised data-selected:not-data-focus-visible:shadow-control-flat',
 	/** On the rail, once the sliding chip is there: the picked option hands its look to it. */
 	handedOver:
 		'data-indicator-ready:*:data-selected:bg-transparent data-indicator-ready:*:data-selected:not-data-focus-visible:shadow-none',
 	/** The chip that slides under the picked option: a chip of its own, lifted. */
-	lifted: 'bg-segment-chip shadow-segment-chip',
+	lifted: 'bg-surface-raised shadow-control-flat',
 	/** The slide: a quick ease along the rail, none when motion is reduced. */
 	slide:
 		'transition-[left,top,width,height,opacity] duration-200 ease-out motion-reduce:transition-none'

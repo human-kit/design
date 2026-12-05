@@ -22,15 +22,6 @@ export {
 	Footer,
 	Title,
 	Description,
-	Root as Dialog,
-	Trigger as DialogTrigger,
-	Close as DialogClose,
-	Content as DialogContent,
-	Header as DialogHeader,
-	Body as DialogBody,
-	Footer as DialogFooter,
-	Title as DialogTitle,
-	Description as DialogDescription,
 	dialogContentVariants,
 	type DialogSize
 };

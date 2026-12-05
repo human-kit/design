@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { DateRangePicker } from '@registry/ui/date-range-picker';
+	import * as DateRangePicker from '@registry/ui/date-range-picker';
 </script>
 
-<DateRangePicker aria-label="Treatment dates" class="w-64" />
+<DateRangePicker.Root aria-label="Treatment dates" class="w-64" />

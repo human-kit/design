@@ -11,6 +11,26 @@
 			"title": "Segment",
 			"description": "The segmented look: a sunken rail with the picked option on a chip. Shared by Tabs and Toggle Group."
 		},
+		"field": {
+			"type": "registry:lib",
+			"title": "Field",
+			"description": "The field family's box, its four looks and its three sizes. Shared by every part built on a text box."
+		},
+		"control": {
+			"type": "registry:lib",
+			"title": "Control",
+			"description": "The sizes of a control with a box, with a label or an icon alone. Shared by the button and the toggles."
+		},
+		"disclosure": {
+			"type": "registry:lib",
+			"title": "Disclosure",
+			"description": "The row that opens on what it holds, its chevron at the end, and its boxed looks. Shared by Collapsible and Accordion."
+		},
+		"surface": {
+			"type": "registry:lib",
+			"title": "Surface",
+			"description": "The two boxes a part can stand on, outline and filled, beside ghost. Shared by Collapsible, Accordion and Timeline."
+		},
 		"theme": {
 			"type": "registry:style",
 			"title": "Theme",
@@ -55,11 +75,6 @@
 			"type": "registry:ui",
 			"title": "Calendar",
 			"description": "A month to pick a day or a stretch of days from."
-		},
-		"card": {
-			"type": "registry:ui",
-			"title": "Card",
-			"description": "A box for one subject: a header with its title and action, the content, and a footer."
 		},
 		"checkbox": {
 			"type": "registry:ui",
@@ -176,11 +191,6 @@
 			"title": "Overflow Row",
 			"description": "Items on one line, as many as fit, the rest counted in a chip that names them."
 		},
-		"page-header": {
-			"type": "registry:ui",
-			"title": "Page Header",
-			"description": "The head of a screen: breadcrumbs, its title and a line on it, and its actions on the right."
-		},
 		"pagination": {
 			"type": "registry:ui",
 			"title": "Pagination",
@@ -250,11 +260,6 @@
 			"type": "registry:ui",
 			"title": "Spinner",
 			"description": "Something is loading: a turning circle, alone or with what it waits for in words."
-		},
-		"stat": {
-			"type": "registry:ui",
-			"title": "Stat",
-			"description": "One number that matters, with what it counts and how it moved."
 		},
 		"stepper": {
 			"type": "registry:ui",

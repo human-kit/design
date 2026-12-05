@@ -1,10 +1,10 @@
 <script lang="ts">
-	import { SearchField } from '@registry/ui/search-field';
+	import * as SearchField from '@registry/ui/search-field';
 
 	let query = $state('');
 </script>
 
-<SearchField
+<SearchField.Root
 	class="w-64"
 	aria-label="Search patients"
 	placeholder="Name or ID"

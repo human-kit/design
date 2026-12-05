@@ -21,7 +21,7 @@
 <MenuPrimitive.Content
 	{offset}
 	class={cn(
-		'rounded-card bg-overlay text-ink shadow-popover z-50 flex max-w-80 min-w-48 flex-col gap-0.5 overflow-hidden p-1 outline-hidden',
+		'bg-overlay text-body text-ink z-50 flex max-w-80 min-w-48 flex-col gap-0.5 overflow-hidden rounded-xl p-1 shadow-lg outline-hidden',
 		'data-entering:animate-in data-entering:fade-in-0 data-entering:zoom-in-98 data-entering:animation-duration-[120ms]',
 		'data-exiting:animate-out data-exiting:fade-out-0 data-exiting:zoom-out-98 data-exiting:animation-duration-[100ms]',
 		'data-[placement=bottom]:origin-top data-[placement=left]:origin-right data-[placement=right]:origin-left data-[placement=top]:origin-bottom',

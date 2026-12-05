@@ -1,3 +1,4 @@
+import { field } from '@registry/lib/field';
 import { tv } from '@registry/lib/utils';
 
 /**
@@ -8,12 +9,8 @@ import { tv } from '@registry/lib/utils';
 export const autocompleteVariants = tv({
 	slots: {
 		root: 'flex min-w-0 flex-col text-body text-ink',
-		// A field of its own, grey under the pointer and ringed on focus. It sits 4px in, as the
-		// rows do, so its halo fits; its magnifier and text stand over the rows' check and text.
 		search: [
-			'mx-1 mt-1 flex h-6.5 shrink-0 items-center gap-1.5 rounded-control ps-1 pe-1.5',
-			'transition-[box-shadow,background-color] duration-150',
-			'hover:not-focus-within:bg-hover focus-within:shadow-focus',
+			field.listSearch,
 			'has-[input:disabled]:cursor-not-allowed has-[input:disabled]:opacity-45'
 		],
 		icon: 'pointer-events-none size-3.5 shrink-0 text-ink-subtle',
@@ -22,7 +19,12 @@ export const autocompleteVariants = tv({
 			'disabled:cursor-not-allowed'
 		],
 		list: 'flex max-h-60 flex-col gap-0.5 overflow-y-auto p-1 outline-hidden',
-		empty: 'flex h-6 items-center ps-6 pe-1.5 text-ink-subtle select-none'
+		// The primitive counts the rows once they mount, so the server takes the list for empty: the
+		// row hides itself while the list holds a row, and the first paint has no "No results".
+		empty: [
+			'flex h-6 items-center ps-6 pe-1.5 text-ink-subtle select-none',
+			'[[role=listbox]:has([data-item-id])_&]:hidden'
+		]
 	}
 });
 

@@ -1,8 +1,6 @@
 <script lang="ts" module>
 	import { tv, type VariantProps } from '@registry/lib/utils';
-
-	/** The box's ring darkens under the pointer, as the input's does. */
-	const ringHover = 'hover:not-focus-within:not-data-readonly:shadow-field-hover';
+	import { field, fieldSize } from '@registry/lib/field';
 
 	/**
 	 * The input's box with a button at its end that opens the list and, once there is something
@@ -12,21 +10,19 @@
 	export const comboboxVariants = tv({
 		slots: {
 			root: [
-				'flex w-full min-w-0 items-center rounded-control ps-2 pe-0.5 text-body',
-				'shadow-field transition-[box-shadow,background-color,opacity] duration-150 ease-out',
+				'flex w-full min-w-0 items-center pe-0.5',
+				field.box.within,
 				// The root takes no attribute of its own, thus the error is read off the input.
-				'focus-within:shadow-focus has-aria-invalid:shadow-invalid has-aria-invalid:focus-within:shadow-invalid-focus',
-				'data-disabled:cursor-not-allowed data-disabled:opacity-45',
-				'data-readonly:bg-transparent data-readonly:not-focus-within:shadow-none'
+				'has-aria-invalid:shadow-invalid has-aria-invalid:focus-within:shadow-invalid-focus'
 			],
 			input: [
 				'h-full min-w-0 flex-1 truncate bg-transparent pe-1 text-ink outline-hidden placeholder:text-ink-subtle',
 				'disabled:cursor-not-allowed read-only:cursor-default'
 			],
 			button: [
-				'grid shrink-0 cursor-pointer place-items-center rounded-[calc(var(--radius-control)-2px)] text-ink-subtle outline-hidden',
-				'transition-colors duration-150 data-hovered:bg-hover data-hovered:text-ink data-pressed:text-ink',
-				'[&_svg]:pointer-events-none [&_svg]:size-3.5'
+				'grid shrink-0 cursor-pointer place-items-center text-ink-subtle outline-hidden',
+				'transition-ink data-hovered:bg-hover data-hovered:text-ink data-pressed:text-ink',
+				'[&_svg]:pointer-events-none'
 			],
 			// Gone while there is nothing to clear; its room stays, so the text does not move.
 			clear: 'data-disabled:invisible',
@@ -35,7 +31,7 @@
 			// `duration-*`: that utility also sets the transition's, and the panel then slid each time
 			// its position was corrected.
 			popover: [
-				'z-50 w-(--trigger-width) min-w-32 overflow-hidden rounded-card bg-overlay text-ink shadow-popover outline-hidden',
+				'z-50 w-(--trigger-width) min-w-32 overflow-hidden rounded-xl bg-overlay text-body text-ink shadow-lg outline-hidden',
 				'data-entering:animate-in data-entering:fade-in-0 data-entering:zoom-in-98 data-entering:animation-duration-[100ms]',
 				'data-exiting:animate-out data-exiting:fade-out-0 data-exiting:zoom-out-98 data-exiting:animation-duration-[100ms]',
 				'data-[placement=bottom]:origin-top data-[placement=top]:origin-bottom'
@@ -49,35 +45,27 @@
 		},
 		variants: {
 			variant: {
-				// A faint grey of its own, as the input's default.
-				default: { root: `bg-ink/2 ${ringHover}` },
-				// The white box, for a field on the page rather than on a card.
-				surface: { root: `bg-surface ${ringHover}` },
-				// No box until it is used: grey under the pointer, the ring on focus.
-				ghost: {
-					root: 'bg-transparent shadow-none hover:not-focus-within:not-data-readonly:bg-hover'
-				},
-				// No box, one line under the text that says its state, as the input's underline.
+				default: { root: field.looks.within.default },
+				filled: { root: field.looks.within.filled },
+				ghost: { root: field.looks.within.ghost },
 				underline: {
 					root: [
-						'rounded-none border-b border-line bg-transparent ps-0 shadow-none',
-						'hover:not-focus-within:not-data-readonly:border-ink/40',
-						'data-readonly:not-focus-within:border-transparent',
-						'focus-within:border-primary focus-within:shadow-focus-line',
+						field.looks.within.underline,
 						'has-aria-invalid:border-danger-solid has-aria-invalid:shadow-none has-aria-invalid:focus-within:shadow-invalid-focus-line'
 					]
 				}
 			},
 			size: {
-				// The height of the small button.
-				sm: { root: 'h-6', button: 'size-5' },
-				// The height of the default button, so the field lines up with the ones beside it.
-				default: { root: 'h-6.5', button: 'size-5.5' },
-				// The input's large height, the text kept at the body size.
-				lg: { root: 'h-7.5 ps-2.5', button: 'size-6.5 [&_svg]:size-4' }
+				sm: { root: [fieldSize.box.sm, fieldSize.start.sm], button: fieldSize.addon.sm },
+				default: {
+					root: [fieldSize.box.default, fieldSize.start.default],
+					button: fieldSize.addon.default
+				},
+				lg: { root: [fieldSize.box.lg, fieldSize.start.lg], button: fieldSize.addon.lg }
 			}
 		},
-		compoundVariants: [{ variant: 'underline', size: 'lg', class: { root: 'ps-0' } }],
+		// The text of a line starts where the line does.
+		compoundVariants: [{ variant: 'underline', class: { root: 'ps-0' } }],
 		defaultVariants: { variant: 'default', size: 'default' }
 	});
 
@@ -89,10 +77,21 @@
 	import { ComboBox as ComboboxPrimitive } from '@human-kit/ui/combobox';
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 	import X from '@lucide/svelte/icons/x';
-	import type { ComponentProps } from 'svelte';
+	import type { ComponentProps, Snippet } from 'svelte';
 	import { cn } from '@registry/lib/utils';
 
-	type Props = ComponentProps<typeof ComboboxPrimitive.Root> & {
+	type Props = Omit<ComponentProps<typeof ComboboxPrimitive.Root>, 'children'> & {
+		/**
+		 * The rows: `Combobox.Item`s, or, with `items` and `virtualizer`, a snippet that draws the
+		 * row of one item.
+		 */
+		// eslint-disable-next-line @typescript-eslint/no-explicit-any
+		children?: Snippet | Snippet<[any]>;
+		/**
+		 * Draws only the rows near the viewport, for a list of thousands. It needs `items` on the
+		 * root, which the combobox filters itself, and rows of one height.
+		 */
+		virtualizer?: { rowHeight?: number; overscan?: number };
 		variant?: ComboboxVariant;
 		size?: ComboboxSize;
 		placeholder?: string;
@@ -120,6 +119,7 @@
 		emptyText = 'No results',
 		toggleLabel = 'Show options',
 		listLabel,
+		virtualizer,
 		class: className,
 		children,
 		...restProps
@@ -161,8 +161,8 @@
 			aria-label={listLabel}
 			emptyPlaceholder={emptyText}
 			class={styles.list()}
-		>
-			{@render children?.()}
-		</ComboboxPrimitive.List>
+			{virtualizer}
+			{children}
+		/>
 	</ComboboxPrimitive.Popover>
 </ComboboxPrimitive.Root>

@@ -9,7 +9,6 @@ import Root, {
 
 export {
 	Root,
-	Root as Badge,
 	badgeVariants,
 	badgeTones,
 	badgeDotClass,

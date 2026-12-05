@@ -1,0 +1,86 @@
+<script lang="ts" module>
+	import type { Control } from '$lib/playground/types';
+	import { fieldSizes, fieldVariants } from '$lib/field-docs';
+
+	/** The demos this playground stands in for: the page does not show them again. */
+	export const covers = ['basic'];
+
+	const controls: Control[] = [
+		{
+			type: 'choice',
+			name: 'variant',
+			options: fieldVariants,
+			default: 'default'
+		},
+		{ type: 'choice', name: 'size', options: fieldSizes, default: 'default' },
+		{ type: 'text', name: 'placeholder', default: 'Search a doctor' },
+		{ type: 'boolean', name: 'invalid', default: false },
+		{ type: 'boolean', name: 'readonly', default: false },
+		{ type: 'boolean', name: 'disabled', default: false }
+	];
+</script>
+
+<script lang="ts">
+	import * as Combobox from '@registry/ui/combobox';
+	import type { ComboboxSize, ComboboxVariant } from '@registry/ui/combobox';
+	import Playground from '$lib/playground/playground.svelte';
+	import { props, type Values } from '$lib/playground/types';
+
+	const doctors = [
+		{ id: 'ramirez', name: 'Dr. Ana Ramírez' },
+		{ id: 'ortega', name: 'Dr. Luis Ortega' },
+		{ id: 'castro', name: 'Dr. Marta Castro' },
+		{ id: 'pena', name: 'Dr. Julián Peña' },
+		{ id: 'rojas', name: 'Dr. Sofía Rojas' }
+	];
+
+	let value = $state<string | number | null | (string | number)[]>(null);
+
+	function code(values: Values) {
+		const rows = doctors
+			.map((doctor) => `\n\t\t{ id: '${doctor.id}', name: '${doctor.name}' }`)
+			.join(',');
+		// The placeholder is always written: the panel's default is not the component's.
+		const placeholder = values.placeholder ? `\n\tplaceholder="${values.placeholder}"` : '';
+		// A closing script tag in this string would end this block, thus it is split.
+		return `<script lang="ts">
+	import * as Combobox from '$lib/components/ui/combobox';
+
+	const doctors = [${rows}
+	];
+
+	let value = $state<string | number | null | (string | number)[]>(null);
+</${'script'}>
+
+<Combobox.Root
+	aria-label="Doctor"
+	bind:value
+	items={doctors}${placeholder}${props(values, controls, ['placeholder']).replaceAll(' ', '\n\t')}
+>
+	{#each doctors as doctor (doctor.id)}
+		<Combobox.Item id={doctor.id}>{doctor.name}</Combobox.Item>
+	{/each}
+</Combobox.Root>`;
+	}
+</script>
+
+<Playground {controls} {code}>
+	{#snippet preview(values)}
+		<Combobox.Root
+			class="w-64"
+			aria-label="Doctor"
+			bind:value
+			items={doctors}
+			variant={values.variant as ComboboxVariant}
+			size={values.size as ComboboxSize}
+			placeholder={(values.placeholder as string) || undefined}
+			invalid={values.invalid as boolean}
+			readonly={values.readonly as boolean}
+			disabled={values.disabled as boolean}
+		>
+			{#each doctors as doctor (doctor.id)}
+				<Combobox.Item id={doctor.id}>{doctor.name}</Combobox.Item>
+			{/each}
+		</Combobox.Root>
+	{/snippet}
+</Playground>

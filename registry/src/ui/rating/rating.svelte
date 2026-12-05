@@ -10,15 +10,20 @@
 		slots: {
 			root: 'flex flex-col gap-1 data-disabled:opacity-45',
 			header: 'flex items-baseline justify-between gap-3',
-			output: 'ms-auto shrink-0 text-body text-ink-muted tabular-nums',
+			// Every text the value can take sits in one cell, unseen, so the output is as wide as the
+			// widest of them: the row keeps its width while the pointer moves, and a centred rating
+			// does not shift when "4" turns into "4.5".
+			output: 'ms-auto grid shrink-0 text-end text-body text-ink-muted tabular-nums',
+			outputText: 'col-start-1 row-start-1',
+			outputSizer: 'invisible col-start-1 row-start-1',
 			// With half steps the whole row is one slider and takes the ring; with whole steps each
 			// star is a radio and takes its own.
 			items: [
-				'-ms-0.5 flex w-fit items-center rounded-control transition-shadow duration-150 ease-out',
+				'-ms-0.5 flex w-fit items-center rounded-lg transition-shadow duration-150 ease-out',
 				'in-[[role=slider][data-focus-visible]]:shadow-focus'
 			],
 			item: [
-				'relative grid shrink-0 cursor-pointer place-items-center rounded-control p-0.5 outline-hidden',
+				'relative grid shrink-0 cursor-pointer place-items-center rounded-lg p-0.5 outline-hidden',
 				'transition-[scale,box-shadow] duration-150 ease-out motion-reduce:transition-none',
 				'active:scale-90 data-focus-visible:shadow-focus',
 				'data-disabled:cursor-not-allowed data-readonly:cursor-default data-readonly:active:scale-100'
@@ -49,6 +54,7 @@
 
 <script lang="ts">
 	import { Rating as RatingPrimitive } from '@human-kit/ui/rating';
+	import RatingOutput from './rating-output.svelte';
 	import Star from '@lucide/svelte/icons/star';
 	import type { ComponentProps } from 'svelte';
 	import { cn } from '@registry/lib/utils';
@@ -104,7 +110,11 @@
 				>
 			{/if}
 			{#if showValue}
-				<RatingPrimitive.Output class={styles.output()} />
+				<RatingOutput
+					class={styles.output()}
+					sizerClass={styles.outputSizer()}
+					textClass={styles.outputText()}
+				/>
 			{/if}
 		</div>
 	{/if}

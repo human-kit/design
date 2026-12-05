@@ -16,11 +16,14 @@
 				'relative isolate flex items-center',
 				'mask-[linear-gradient(to_bottom,transparent,black_30%,black_70%,transparent)]'
 			],
-			band: '-z-1 h-6 rounded-control bg-hover',
+			band: '-z-1 h-6 rounded-lg bg-hover',
 			separator: 'text-ink-subtle',
 			// Seven rows of the kit's 24px: the chosen one in the middle, three on each side.
+			// The wheels are scrolled to the time on the client, which the server cannot do: until then
+			// they are not shown, and come in at their place instead of jumping to it.
 			column: [
-				'h-42 w-10 overflow-y-auto rounded-control outline-hidden',
+				'h-42 w-10 overflow-y-auto rounded-lg outline-hidden',
+				'opacity-0 transition-opacity duration-150 ease-out in-data-settled:opacity-100 motion-reduce:transition-none',
 				'[scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
 			],
 			// No fill on the chosen row: the band already marks it. Ink and weight lift it.
@@ -29,14 +32,16 @@
 				'hover:text-ink data-selected:font-medium data-selected:text-ink',
 				// The keyboard focus of a column: the kit's focus drawn inward on the chosen row, as one
 				// outside it would be cut by the scroll.
-				'rounded-control in-data-focus-visible:data-selected:shadow-focus-inset',
+				'rounded-lg in-data-focus-visible:data-selected:shadow-focus-inset',
 				'data-disabled:cursor-not-allowed data-disabled:opacity-45'
 			]
 		},
 		variants: {
 			variant: {
 				// A card of its own around the wheels.
-				outline: { frame: 'rounded-card bg-surface p-1 shadow-card' },
+				outline: { frame: 'rounded-xl bg-surface p-1 shadow-sm' },
+				// On a soft grey with no edge, as a filled field.
+				filled: { frame: 'rounded-xl bg-ink/4 p-1' },
 				// The wheels straight on the surface they sit on, for a clock inside a card or a panel.
 				ghost: {}
 			}
@@ -50,6 +55,7 @@
 <script lang="ts">
 	import { Clock as ClockPrimitive } from '@human-kit/ui/clock';
 	import type { ClockRootProps } from '@human-kit/ui/clock';
+	import { onMount } from 'svelte';
 	import { fieldLabelVariants } from '@registry/ui/field/recipes';
 
 	type Props = ClockRootProps & {
@@ -69,9 +75,22 @@
 
 	const styles = $derived(clockVariants({ variant }));
 	const labelId = $props.id();
+
+	// The wheels center their time a frame after they mount: shown the frame after that.
+	let settled = $state(false);
+	onMount(() => {
+		let frame = requestAnimationFrame(() => {
+			frame = requestAnimationFrame(() => (settled = true));
+		});
+		return () => cancelAnimationFrame(frame);
+	});
 </script>
 
-<div class={styles.root({ class: className })} data-disabled={disabled || undefined}>
+<div
+	class={styles.root({ class: className })}
+	data-disabled={disabled || undefined}
+	data-settled={settled || undefined}
+>
 	{#if label}
 		<span id={labelId} class={fieldLabelVariants()}>{label}</span>
 	{/if}

@@ -14,7 +14,7 @@
 			output: 'ms-auto shrink-0 text-body text-ink-muted tabular-nums',
 			track: [
 				'relative shrink-0 cursor-pointer data-disabled:cursor-not-allowed data-readonly:cursor-default',
-				'before:absolute before:rounded-full before:bg-ink/8',
+				'before:absolute before:rounded-full before:bg-track',
 				// The thumbs travel 8px short of each end and the rail runs on to it, so a thumb at either
 				// end stays inside the field, flush with its label.
 				'data-[orientation=horizontal]:mx-2 data-[orientation=horizontal]:h-4',
@@ -32,12 +32,18 @@
 				'data-[orientation=vertical]:left-1/2 data-[orientation=vertical]:w-1.5 data-[orientation=vertical]:-translate-x-1/2'
 			],
 			thumb: [
-				'block size-4 rounded-full bg-white shadow-switch-thumb outline-hidden',
+				'block size-4 rounded-full bg-white shadow-knob outline-hidden',
 				'transition-[scale,box-shadow] duration-150 ease-out motion-reduce:transition-none',
 				'data-dragging:scale-110',
-				'data-focus-visible:shadow-[var(--shadow-switch-thumb),var(--shadow-focus)]',
-				'data-invalid:shadow-[var(--shadow-switch-thumb),var(--shadow-invalid)]',
-				'data-invalid:data-focus-visible:shadow-[var(--shadow-switch-thumb),var(--shadow-invalid-focus)]'
+				'data-focus-visible:shadow-[var(--shadow-knob),var(--shadow-focus)]',
+				'data-invalid:shadow-[var(--shadow-knob),var(--shadow-invalid)]',
+				'data-invalid:data-focus-visible:shadow-[var(--shadow-knob),var(--shadow-invalid-focus)]'
+			],
+			// A dot on the rail at each value a step lands on: faint on the rail, light on the fill.
+			mark: [
+				'pointer-events-none absolute size-1 rounded-full bg-ink/20 data-filled:bg-on-primary/60',
+				'data-[orientation=horizontal]:top-1/2 data-[orientation=horizontal]:-translate-1/2',
+				'data-[orientation=vertical]:left-1/2 data-[orientation=vertical]:-translate-x-1/2 data-[orientation=vertical]:translate-y-1/2'
 			]
 		}
 	});
@@ -58,6 +64,8 @@
 		showValue?: boolean;
 		/** One name per thumb, for a range: ["Lowest", "Highest"]. */
 		thumbLabels?: string[];
+		/** A dot at each step, for a scale of a few values where each one counts. */
+		marks?: boolean;
 	};
 
 	let {
@@ -69,6 +77,10 @@
 		description,
 		showValue = true,
 		thumbLabels,
+		marks = false,
+		min = 0,
+		max = 100,
+		step = 1,
 		disabled = false,
 		invalid = false,
 		orientation = 'horizontal',
@@ -86,11 +98,28 @@
 	const thumbs = $derived.by(() => {
 		return Array.isArray(value) ? value.length : 1;
 	});
+
+	// The values between the ends, each a step apart: the thumb at an end covers the end's own. Past
+	// fifty they would run into a line, so none are drawn.
+	const stops = $derived.by(() => {
+		if (!marks || step <= 0) return [];
+		const count = Math.floor((max - min) / step);
+		if (count > 50) return [];
+		return Array.from({ length: Math.max(count - 1, 0) }, (_, i) => min + (i + 1) * step);
+	});
+	const filled = (stop: number) => {
+		const values = Array.isArray(value) ? value : [value ?? min];
+		const low = values.length > 1 ? Math.min(...values) : min;
+		return stop >= low && stop <= Math.max(...values);
+	};
 </script>
 
 <SliderPrimitive.Root
 	bind:value
 	bind:element
+	{min}
+	{max}
+	{step}
 	{disabled}
 	{invalid}
 	{orientation}
@@ -112,6 +141,17 @@
 	{/if}
 	<SliderPrimitive.Track class={styles.track()}>
 		<SliderPrimitive.Fill class={styles.fill()} />
+		{#each stops as stop (stop)}
+			{@const at = `${((stop - min) / (max - min)) * 100}%`}
+			<span
+				class={styles.mark()}
+				aria-hidden="true"
+				data-orientation={orientation}
+				data-filled={filled(stop) || undefined}
+				style:left={orientation === 'horizontal' ? at : undefined}
+				style:bottom={orientation === 'vertical' ? at : undefined}
+			></span>
+		{/each}
 		{#each { length: thumbs }, index (index)}
 			<SliderPrimitive.Thumb {index} aria-label={thumbLabels?.[index]} class={styles.thumb()} />
 		{/each}

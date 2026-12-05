@@ -11,7 +11,7 @@
 	     scroll it too (WCAG 2.1.1), and the region role gives that tab stop a name. -->
 	<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 	<pre
-		class="bg-surface-muted text-ink focus-visible:shadow-focus border-frame overflow-x-auto rounded-xl border p-3 pe-11 font-mono text-[0.8125rem] leading-5 outline-hidden"
+		class="bg-block text-ink focus-visible:shadow-focus overflow-x-auto rounded-xl p-3 pe-11 font-mono text-[0.8125rem] leading-5 outline-hidden"
 		role="region"
 		aria-label={label}
 		tabindex="0"><Code code={code.trim()} {lang} /></pre>

@@ -9,11 +9,15 @@
 
 	let { class: className, element = $bindable(null), ...restProps }: Props = $props();
 
-	const look = getToggleGroupLook();
-	// The box of an outline group is drawn by the group: each toggle inside is a bare one.
+	const lookOf = getToggleGroupLook();
+	const look = $derived(lookOf());
+	// A toggle of its own look; on a rail (`segment`) a bare one, the chip is the group's.
 	const classes = $derived(
 		cn(
-			toggleVariants({ variant: 'ghost', size: look.size }),
+			toggleVariants({
+				variant: look.variant === 'outline' ? 'outline' : 'ghost',
+				size: look.size
+			}),
 			toggleGroupVariants({
 				variant: look.variant,
 				orientation: look.orientation,

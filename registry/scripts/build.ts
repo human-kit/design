@@ -36,6 +36,10 @@ const outDir = join(registryDir, '..', 'docs', 'static', 'r');
 const FIXED_FILES: Record<string, string[]> = {
 	utils: ['lib/utils.ts'],
 	segment: ['lib/segment.ts'],
+	field: ['lib/field.ts'],
+	control: ['lib/control.ts'],
+	disclosure: ['lib/disclosure.ts'],
+	surface: ['lib/surface.ts'],
 	theme: ['styles/theme.css']
 };
 

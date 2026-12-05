@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Stepper } from '@registry/ui/stepper';
+	import * as Stepper from '@registry/ui/stepper';
 
 	const steps = [
 		{ label: 'Stimulation' },
@@ -9,4 +9,4 @@
 	];
 </script>
 
-<Stepper {steps} current={2} class="max-w-xl" />
+<Stepper.Root {steps} current={2} class="max-w-xl" />

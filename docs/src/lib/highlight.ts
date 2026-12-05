@@ -46,8 +46,20 @@ export function highlight(code: string, lang: Lang = guessLang(code)) {
 	const html = shiki.codeToHtml(code, {
 		lang: lang === 'ts' ? 'typescript' : lang,
 		themes: THEMES,
-		defaultColor: false
+		defaultColor: false,
+		// No time limit per line. At the default 500ms a busy main thread (a slow phone, the first
+		// call compiling the grammar) stopped a line half coloured: the client then drew other
+		// HTML than the server and hydration warned.
+		tokenizeTimeLimit: 0
 	});
-	// <pre ...><code>…</code></pre>: keep what is inside the code element.
-	return html.replace(/^<pre[^>]*><code>/, '').replace(/<\/code><\/pre>$/, '');
+	// <pre ...><code>…</code></pre>: keep what is inside the code element. The HTML is made
+	// lighter, as a page carries the code of every demo: a token in the plain colour of the
+	// text loses its span, which the block's own colour paints, and the two variables get short
+	// names. Read by `.shiki-code` in app.css.
+	return html
+		.replace(/^<pre[^>]*><code>/, '')
+		.replace(/<\/code><\/pre>$/, '')
+		.replace(/<span style="--shiki-light:#24292e;--shiki-dark:#e1e4e8">([^<]*)<\/span>/gi, '$1')
+		.replaceAll('--shiki-light:', '--l:')
+		.replaceAll('--shiki-dark:', '--d:');
 }

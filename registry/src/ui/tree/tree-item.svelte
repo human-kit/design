@@ -7,7 +7,7 @@
 			// while the tree holds the focus, and on the chosen one. The primitive sets the start
 			// padding for the level, so the first part carries the row's own 4px.
 			row: [
-				'group/item relative flex h-6 shrink-0 cursor-default items-center gap-1 rounded-control pe-1.5',
+				'group/item relative flex h-6 shrink-0 cursor-default items-center gap-1 rounded-lg pe-1.5',
 				'text-body text-ink-muted transition-ink outline-hidden select-none',
 				'data-hovered:bg-hover data-hovered:text-ink in-data-focus-within:data-focused:bg-hover in-data-focus-within:data-focused:text-ink',
 				// With several, the box says which are chosen; the grey would only repeat it.
@@ -16,7 +16,7 @@
 			],
 			// The chevron, and on a row with nothing under it an empty slot as wide, so labels line up.
 			trigger: [
-				'ms-1 grid size-4 shrink-0 cursor-pointer place-items-center rounded-check text-ink-subtle outline-hidden',
+				'ms-1 grid size-4 shrink-0 cursor-pointer place-items-center rounded-sm text-ink-subtle outline-hidden',
 				'hover:text-ink'
 			],
 			chevron:
@@ -63,7 +63,11 @@
 			<ChevronRight class={styles.chevron()} aria-hidden="true" />
 		</TreePrimitive.Trigger>
 	{:else}
-		<span class={styles.spacer()} aria-hidden="true"></span>
+		<!-- Plain markup goes in ItemContent: on the server, while hydrating and on open branches the
+		     item also renders in a hidden pass that registers the nodes, which must not hold a copy. -->
+		<TreePrimitive.ItemContent>
+			<span class={styles.spacer()} aria-hidden="true"></span>
+		</TreePrimitive.ItemContent>
 	{/if}
 	{#if withCheckbox}
 		<TreePrimitive.Checkbox class={box.root({ class: styles.checkbox() })}>
@@ -74,7 +78,9 @@
 		</TreePrimitive.Checkbox>
 	{/if}
 	{#if icon}
-		<span class={styles.icon()} aria-hidden="true">{@render icon()}</span>
+		<TreePrimitive.ItemContent>
+			<span class={styles.icon()} aria-hidden="true">{@render icon()}</span>
+		</TreePrimitive.ItemContent>
 	{/if}
 	<TreePrimitive.Label class={styles.label()}>{title}</TreePrimitive.Label>
 	{#if children}

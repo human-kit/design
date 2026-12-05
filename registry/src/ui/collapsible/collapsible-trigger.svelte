@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { Collapsible as CollapsiblePrimitive } from '@human-kit/ui/collapsible';
-	import ChevronRight from '@lucide/svelte/icons/chevron-right';
+	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 	import type { ComponentProps } from 'svelte';
 	import { collapsibleVariants, getCollapsibleVariant } from './collapsible-variants';
 
@@ -11,16 +11,17 @@
 		...restProps
 	}: ComponentProps<typeof CollapsiblePrimitive.Trigger> = $props();
 
-	const variant = getCollapsibleVariant();
+	const variantOf = getCollapsibleVariant();
+	const variant = $derived(variantOf());
 	const styles = $derived(collapsibleVariants({ variant }));
 </script>
 
-<!-- The chevron points at the text while closed and down at the panel while open. -->
+<!-- The chevron sits at the end, pointing down at the panel, and turns over while it is open. -->
 <CollapsiblePrimitive.Trigger
 	bind:element
 	class={styles.trigger({ class: className })}
 	{...restProps}
 >
-	<ChevronRight class={styles.chevron()} aria-hidden="true" />
 	{@render children?.()}
+	<ChevronDown class={styles.chevron()} aria-hidden="true" />
 </CollapsiblePrimitive.Trigger>

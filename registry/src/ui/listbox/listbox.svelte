@@ -15,9 +15,11 @@
 			variant: {
 				// Rows straight on the surface it sits on, for a list inside a card or a panel. The 4px
 				// inset is the focus halo's room: the list scrolls, so it cuts what reaches past its edge.
-				ghost: 'rounded-control p-1',
+				ghost: 'rounded-lg p-1',
 				// A card of its own around the rows.
-				outline: 'rounded-card bg-surface p-1 shadow-card'
+				outline: 'rounded-xl bg-surface p-1 shadow-sm',
+				// On a soft grey with no edge, as a filled field: lighter than a card.
+				filled: 'rounded-xl bg-ink/4 p-1'
 			}
 		},
 		defaultVariants: { variant: 'outline' }

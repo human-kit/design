@@ -7,15 +7,4 @@ import { accordionVariants, type AccordionVariant } from './accordion-variants';
 // An item only groups its trigger and its panel: it has no look of its own.
 const Item = AccordionPrimitive.Item;
 
-export {
-	Root,
-	Item,
-	Trigger,
-	Panel,
-	Root as Accordion,
-	Item as AccordionItem,
-	Trigger as AccordionTrigger,
-	Panel as AccordionPanel,
-	accordionVariants,
-	type AccordionVariant
-};
+export { Root, Item, Trigger, Panel, accordionVariants, type AccordionVariant };

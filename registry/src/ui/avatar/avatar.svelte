@@ -16,23 +16,23 @@
 		violet: '[--avatar-fill:var(--tone-violet-fill)] [--avatar-ink:var(--tone-violet-fill-ink)]'
 	};
 
-	/** The fill, a step lighter at the top, so the tile reads as lit from above. */
-	const GRADIENT =
-		'bg-linear-to-b from-[color-mix(in_oklch,var(--avatar-fill)_80%,white)] to-(--avatar-fill)';
+	/** A flat fill: no gradient and no light, the muted tone is the whole look. */
+	const FILL = 'bg-(--avatar-fill)';
 
 	/**
-	 * A tile of colour with dark initials in its own hue, its corners at 30% of its side: rounder than a
-	 * button, short of a circle. A light along its top and a hairline round it, drawn over a
-	 * photo too, so a pale picture still keeps its edge. The initials sit on the same scale as
-	 * the rest of the kit: 20px beside a row's text, 24px beside a button, 32px at the head of a
-	 * card.
+	 * A tile of muted colour with white initials, its corners at 30% of its side: rounder than a
+	 * button, short of a circle. The fill is desaturated on purpose, so a row of people reads
+	 * calm, and dark enough that white holds 4.5:1 on every tone. A hairline round it is drawn
+	 * over a photo too, so a pale picture still keeps its edge. The initials sit on the same
+	 * scale as the rest of the kit: 20px beside a row's text, 24px beside a button, 32px at the
+	 * head of a card.
 	 */
 	export const avatarVariants = tv({
 		slots: {
 			root: [
 				'relative inline-grid shrink-0 overflow-hidden rounded-[30%] align-middle select-none',
 				'after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit]',
-				'after:shadow-[inset_0_1px_0_oklch(1_0_0/0.2),inset_0_0_0_1px_oklch(0_0_0/0.1)]'
+				'after:shadow-[inset_0_0_0_1px_var(--avatar-edge)]'
 			],
 			image: 'size-full object-cover',
 			fallback:
@@ -53,10 +53,11 @@
 	/**
 	 * The fill of a tone, for a mark drawn like an avatar.
 	 *
-	 * Its initials take the tone's fill ink, at 4.7:1 or more on the darkest end of the fill. The name is always read out whole, never the letters.
+	 * Its initials take the tone's fill ink, white, at 4.7:1 or more on every tone in light and
+	 * 5.6:1 in dark. The name is always read out whole, never the letters.
 	 */
 	export function avatarFillClass(tone: BadgeTone) {
-		return `${FILLS[tone]} ${GRADIENT}`;
+		return `${FILLS[tone]} ${FILL}`;
 	}
 
 	/** The same name always gets the same tone, from nothing but its letters. */

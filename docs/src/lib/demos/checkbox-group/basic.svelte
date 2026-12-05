@@ -1,17 +1,18 @@
 <script lang="ts">
-	import { Checkbox } from '@registry/ui/checkbox';
-	import { CheckboxGroup } from '@registry/ui/checkbox-group';
+	import * as Checkbox from '@registry/ui/checkbox';
+	import * as CheckboxGroup from '@registry/ui/checkbox-group';
+	import * as Field from '@registry/ui/field';
 
 	let tests = $state<string[]>(['hiv']);
 </script>
 
-<CheckboxGroup
-	label="Screening tests"
-	description="Pick every test the lab will run."
-	bind:value={tests}
->
-	<Checkbox value="hiv" label="HIV" />
-	<Checkbox value="hepatitis-b" label="Hepatitis B" />
-	<Checkbox value="hepatitis-c" label="Hepatitis C" />
-	<Checkbox value="syphilis" label="Syphilis" />
-</CheckboxGroup>
+<Field.Root label="Screening tests" description="Pick every test the lab will run." group>
+	{#snippet children(control)}
+		<CheckboxGroup.Root {...control} bind:value={tests}>
+			<Checkbox.Root value="hiv" label="HIV" />
+			<Checkbox.Root value="hepatitis-b" label="Hepatitis B" />
+			<Checkbox.Root value="hepatitis-c" label="Hepatitis C" />
+			<Checkbox.Root value="syphilis" label="Syphilis" />
+		</CheckboxGroup.Root>
+	{/snippet}
+</Field.Root>

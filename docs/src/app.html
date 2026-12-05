@@ -15,6 +15,14 @@
 					(stored !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
 				document.documentElement.classList.toggle('dark', dark);
 			} catch {}
+			// The package manager of the commands, before the first paint too. The same key and
+			// names as src/lib/package-manager.svelte.ts.
+			try {
+				const pm = localStorage.getItem('pm');
+				document.documentElement.dataset.pm = ['npm', 'yarn', 'bun'].includes(pm) ? pm : 'pnpm';
+			} catch {
+				document.documentElement.dataset.pm = 'pnpm';
+			}
 		</script>
 		%sveltekit.head%
 	</head>

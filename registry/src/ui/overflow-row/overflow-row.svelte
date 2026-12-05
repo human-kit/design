@@ -17,7 +17,13 @@
 				badgeVariants({ variant: 'outline', dot: false }),
 				'text-ink-muted tabular-nums outline-hidden transition-[color,box-shadow] duration-150 ease-out'
 			),
-			moreButton: 'cursor-default hover:text-ink focus-visible:shadow-focus'
+			moreButton: 'cursor-default hover:text-ink focus-visible:shadow-focus',
+			// The primitive lays the row out before the first paint and then sets `data-measured`.
+			// Without JavaScript nothing measures: the edge cuts the last item, and the fade makes
+			// the cut read as "more to the right". A mask clips to the box, and the outline badges'
+			// ring stands outside it: 2px of padding above and below, given back by the margin.
+			unmeasured:
+				'not-data-measured:-my-0.5 not-data-measured:py-0.5 not-data-measured:mask-[linear-gradient(to_right,black_calc(100%-1.5rem),transparent)]'
 		}
 	});
 </script>
@@ -25,7 +31,7 @@
 <script lang="ts" generics="T">
 	import { OverflowRow as OverflowRowPrimitive } from '@human-kit/ui/overflow-row';
 	import type { OverflowRowProps } from '@human-kit/ui/overflow-row';
-	import { Tooltip } from '@registry/ui/tooltip';
+	import More from './overflow-row-more.svelte';
 
 	type Props = Omit<OverflowRowProps<T>, 'overflow' | 'class'> & {
 		/** The name of an item, for the chip's tooltip and for screen readers. */
@@ -38,24 +44,23 @@
 	let { items, getLabel, moreLabel = 'more', class: className, ...restProps }: Props = $props();
 
 	const styles = overflowRowVariants();
-	let chip = $state<HTMLButtonElement | null>(null);
 </script>
 
-<OverflowRowPrimitive {items} class={styles.root({ class: className })} {...restProps}>
+<OverflowRowPrimitive
+	{items}
+	class={styles.root({ class: [styles.unmeasured(), className] })}
+	{...restProps}
+>
 	{#snippet overflow({ count, visible, total })}
-		<!-- The primitive measures a copy of this chip with every item hidden: only the real one,
-			with fewer shown than there are, takes the tooltip's anchor. -->
+		<!-- The primitive measures a copy of this chip with every item shown: that one is the plain
+			count, as wide as the button, and carries no tooltip. -->
 		{#if getLabel && visible < total}
-			{@const hidden = items.slice(visible).map(getLabel).join(', ')}
-			<button
-				type="button"
-				bind:this={chip}
-				class={[styles.more(), styles.moreButton()]}
-				aria-label="{count} {moreLabel}: {hidden}"
-			>
-				+{count}
-			</button>
-			<Tooltip anchor={chip} text={hidden} />
+			<More
+				{count}
+				{moreLabel}
+				hidden={items.slice(visible).map(getLabel).join(', ')}
+				class={styles.more({ class: styles.moreButton() })}
+			/>
 		{:else}
 			<span class={styles.more()}>
 				<span aria-hidden="true">+{count}</span>

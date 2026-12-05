@@ -1,0 +1,176 @@
+import type { ComponentDoc } from './types';
+import { fieldSizeType, fieldVariantType } from '$lib/field-docs';
+
+// A closing script tag in this string would end the page's script block, thus it is split.
+const usage = `<script lang="ts">
+	import * as DatePicker from '$lib/components/ui/date-picker';
+
+	let day = $state<string | null>(null);
+</${'script'}>
+
+<DatePicker.Root aria-label="Appointment day" bind:value={day} />`;
+
+export const doc: ComponentDoc = {
+	usage,
+	examples: {
+		locale: {
+			title: 'Locale',
+			description:
+				'Wrap the picker in a `LocaleProvider`: the order of the day, the month and the year follows it, and so does the calendar. The value stays `YYYY-MM-DD` in every one.'
+		},
+		limits: {
+			title: 'Limits and unavailable days',
+			description:
+				'`minValue` and `maxValue` bound the month, and `isDateUnavailable` turns off days such as weekends. The calendar never lets one be picked, but a typed date is kept as typed and marked invalid, so the form can say why.'
+		}
+	},
+	guidelines: [
+		'Use the date picker for a single day that may be typed or picked: an appointment, a birth date, a due date. For a stretch of days, use the date range picker.',
+		'Typing is often quicker than the calendar for a date far away, such as a birth date. Both stay available: do not make the field read-only to force the calendar.',
+		'Use the `default` variant in a form, `ghost` in a table cell and `underline` in a form drawn with lines.',
+		'Match the `size` to the buttons beside it, so the row lines up.',
+		'Put the rule that refuses a date in the form, and the error text in a `Field.Root`. The picker marks the date invalid; it does not correct it.'
+	],
+	accessibility: [
+		'Each part of the date, the day, the month and the year, is a `role="spinbutton"` named in the language of the locale, in a group named by `aria-label` or by a `Field.Root`.',
+		'Digits fill the focused part and move on by themselves. Up and Down step it, Left and Right move between the parts, Backspace clears it.',
+		'The calendar button is named by `triggerLabel` and the month arrows by `previousLabel` and `nextLabel`, so each can be translated.',
+		'In the calendar, the arrows move by day and by week. An unavailable day still takes the focus and is read as disabled, so the grid has no holes.',
+		'When the calendar closes, the focus goes back to the button that opened it.'
+	],
+	api: [
+		{
+			part: 'DatePicker.Root',
+			note: '`class` styles the box. The picker takes only these props: there is no passthrough of other attributes.',
+			props: [
+				{
+					name: 'value',
+					type: 'string | null',
+					description:
+						'The date, as `YYYY-MM-DD`, or `null` while the parts spell no date. Bindable.'
+				},
+				{
+					name: 'defaultValue',
+					type: 'string | null',
+					description: 'The date at the start, when no `value` is bound.'
+				},
+				{
+					name: 'onChange',
+					type: '(value: string | null) => void',
+					description: 'Runs when the date changes, by typing or in the calendar.'
+				},
+				{
+					name: 'variant',
+					type: fieldVariantType,
+					default: "'default'",
+					description: 'The look of the box, as the input has.'
+				},
+				{
+					name: 'size',
+					type: fieldSizeType,
+					default: "'default'",
+					description: 'The height, matched to the buttons of each size.'
+				},
+				{
+					name: 'minValue',
+					type: 'string',
+					description: 'The first day that can be picked, as `YYYY-MM-DD`.'
+				},
+				{
+					name: 'maxValue',
+					type: 'string',
+					description: 'The last day that can be picked, as `YYYY-MM-DD`.'
+				},
+				{
+					name: 'isDateUnavailable',
+					type: '(date: string) => boolean',
+					description: 'Turns off the days it returns `true` for.'
+				},
+				{
+					name: 'open',
+					type: 'boolean',
+					description: 'Whether the calendar shows. Bindable.'
+				},
+				{
+					name: 'defaultOpen',
+					type: 'boolean',
+					default: 'false',
+					description: 'Whether the calendar starts open, when no `open` is bound.'
+				},
+				{
+					name: 'onOpenChange',
+					type: '(open: boolean, details: DatePickerOpenChangeDetails) => void',
+					description:
+						'Runs when the calendar opens or closes. `details.cancel()` keeps it as it was.'
+				},
+				{
+					name: 'closeOnSelect',
+					type: 'boolean',
+					default: 'true',
+					description: 'Closes the calendar once a day is picked.'
+				},
+				{
+					name: 'invalid',
+					type: 'boolean',
+					default: 'false',
+					description: 'Marks the date as refused, for a `Field.Root` with an error.'
+				},
+				{
+					name: 'disabled',
+					type: 'boolean',
+					default: 'false',
+					description: 'Turns the picker off.'
+				},
+				{
+					name: 'readonly',
+					type: 'boolean',
+					default: 'false',
+					description: 'Shows the date and lets it be read, but not changed.'
+				},
+				{
+					name: 'id',
+					type: 'string',
+					description: 'The id of the hidden input that carries the date in a form.'
+				},
+				{
+					name: 'name',
+					type: 'string',
+					description: 'The name of that hidden input.'
+				},
+				{
+					name: 'aria-label',
+					type: 'string',
+					description: 'The name of the date, when there is no `Field.Root` to name it.'
+				},
+				{
+					name: 'aria-labelledby',
+					type: 'string',
+					description: 'The id of the label that names it, as a `Field.Root` gives.'
+				},
+				{
+					name: 'aria-describedby',
+					type: 'string',
+					description: 'The id of the hint or the error under it.'
+				},
+				{
+					name: 'triggerLabel',
+					type: 'string',
+					default: "'Choose a date'",
+					description: 'The name of the calendar button, read aloud.'
+				},
+				{
+					name: 'previousLabel',
+					type: 'string',
+					default: "'Previous month'",
+					description: 'The name of the arrow to the month before.'
+				},
+				{
+					name: 'nextLabel',
+					type: 'string',
+					default: "'Next month'",
+					description: 'The name of the arrow to the month after.'
+				}
+			]
+		}
+	]
+};

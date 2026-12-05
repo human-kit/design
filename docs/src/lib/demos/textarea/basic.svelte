@@ -1,5 +1,9 @@
 <script lang="ts">
-	import { Textarea } from '@registry/ui/textarea';
+	import * as Textarea from '@registry/ui/textarea';
 </script>
 
-<Textarea aria-label="Notes" placeholder="What the patient said in the consultation" class="w-96" />
+<Textarea.Root
+	aria-label="Notes"
+	placeholder="What the patient said in the consultation"
+	class="w-96"
+/>

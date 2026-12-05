@@ -1,3 +1,7 @@
-import Root, { colorPickerVariants } from './color-picker.svelte';
+import Root, {
+	colorPickerVariants,
+	type ColorPickerFieldVariant,
+	type ColorPickerVariant
+} from './color-picker.svelte';
 
-export { Root, Root as ColorPicker, colorPickerVariants };
+export { Root, colorPickerVariants, type ColorPickerFieldVariant, type ColorPickerVariant };

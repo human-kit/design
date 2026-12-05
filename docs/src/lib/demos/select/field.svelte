@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Field } from '@registry/ui/field';
+	import * as Field from '@registry/ui/field';
 	import * as Select from '@registry/ui/select';
 
 	const terms = [
@@ -12,7 +12,7 @@
 	const error = $derived(value === null ? 'Choose the payment terms.' : undefined);
 </script>
 
-<Field label="Payment terms" required {error} class="w-64">
+<Field.Root label="Payment terms" required {error} class="w-64">
 	{#snippet children(control)}
 		<Select.Root {...control} bind:value items={terms} placeholder="Choose">
 			<Select.Trigger />
@@ -23,4 +23,4 @@
 			</Select.Content>
 		</Select.Root>
 	{/snippet}
-</Field>
+</Field.Root>

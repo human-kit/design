@@ -1,65 +1,132 @@
 import { tv } from '@registry/lib/utils';
 
+/*
+ * The states and edges of the cells are written once, on the table, as rules over its
+ * descendants: written on each cell, the classes were most of the page's weight on a long table.
+ * Tailwind needs every class written out whole, thus each prefix is repeated.
+ */
+
 /**
- * Rows of data in columns. Rows are 32px, a hairline between them; the header is a muted line
- * of names over a rule. The grey of the kit marks the row under the pointer, when a row can be
- * pressed, and the chosen ones. The keyboard's focus is the kit's, drawn inward on a cell or a
- * row: the table scrolls, so one outside would be cut.
+ * The keyboard's focus on a cell, a head or a row: the kit's inset ring, drawn 2px inside the
+ * box. Drawn on the box's own edge it touched the rules and the card's edge, and on a narrow
+ * cell, as the checkbox's, it read as a tinted square beside the box. The checkbox's cell is
+ * left out: the box shows the focus itself, with its own ring.
+ */
+const focusRing = [
+	"[&_:is(td,th,tr)[data-focus-visible]:not(.table-check)]:after:pointer-events-none [&_:is(td,th,tr)[data-focus-visible]:not(.table-check)]:after:absolute [&_:is(td,th,tr)[data-focus-visible]:not(.table-check)]:after:inset-0.5 [&_:is(td,th,tr)[data-focus-visible]:not(.table-check)]:after:z-1 [&_:is(td,th,tr)[data-focus-visible]:not(.table-check)]:after:rounded-md [&_:is(td,th,tr)[data-focus-visible]:not(.table-check)]:after:shadow-focus-inset [&_:is(td,th,tr)[data-focus-visible]:not(.table-check)]:after:content-['']",
+	'[&_.table-check[data-focus-visible]>[data-table-checkbox]]:shadow-focus [&_.table-check>[data-table-checkbox]:focus-visible]:shadow-focus'
+];
+
+/**
+ * A row that a press chooses or opens greys under the pointer, and a chosen one stays grey. The
+ * fill is a variable, so a pinned cell can lay it over its own opaque surface.
+ */
+const rowFill = [
+	'[--row-fill:transparent]',
+	'[&_tbody_tr[data-selected]]:[--row-fill:var(--color-hover)]',
+	'[&_tbody_tr[data-actionable]:not([data-disabled]):hover]:[--row-fill:var(--color-hover)]',
+	'[&[data-selection-mode=single]_tbody_tr:not([data-disabled]):hover]:[--row-fill:var(--color-hover)]',
+	'[&[data-selection-mode=multiple]_tbody_tr:not([data-disabled]):hover]:[--row-fill:var(--color-hover)]'
+];
+
+/**
+ * A pinned cell paints the surface under the row's grey, and the rule between the pinned columns
+ * and the ones scrolling under them, on the inner side of the pinned group only. The edge is
+ * found from the neighbours rather than from `data-pin-edge`, which a header cell can keep from
+ * before the next pinned column registered.
+ */
+const pinned = [
+	'[&_[data-pinned]]:[background:linear-gradient(var(--row-fill),var(--row-fill)),var(--table-surface)]',
+	'[&_[data-pinned=left]:not(:has(+[data-pinned=left]))]:shadow-[inset_-1px_0_0_var(--color-line)]',
+	'[&_[data-pinned=right]:not([data-pinned=right]+*)]:shadow-[inset_1px_0_0_var(--color-line)]'
+];
+
+/**
+ * The rules: none under the last row of the body, which the card's edge closes (a virtualized
+ * body ends in a spacer, thus the last row that is not one); one over the footer. The cell that
+ * names a row is a `th`: medium, never the bold of the browser. The cell after the checkbox
+ * starts its text 4px in, 16px from the box.
+ */
+const cells = [
+	'[&_tbody>tr:nth-last-child(1_of_:not([data-virtual-spacer]))>*]:border-b-0',
+	'[&_tfoot_td]:border-t [&_tfoot_td]:border-b-0 [&_tfoot_td]:font-medium',
+	'[&_tbody_th]:font-medium',
+	'[&_.table-check+*]:ps-1'
+];
+
+/**
+ * Rows of data in columns. Rows are 32px, a hairline between them; the header is a line of
+ * muted names over a rule, and it stays at the top while the rows scroll under it. The grey of
+ * the kit marks the row under the pointer, when a row can be pressed, and the chosen ones; a
+ * chosen row keeps its ink, no colour of the brand. A pinned column paints the surface under
+ * that grey, so the columns scrolling under it never show through.
  */
 export const tableVariants = tv({
 	slots: {
-		frame: 'w-full overflow-auto',
-		table: 'w-full border-separate border-spacing-0 text-body text-ink',
+		// A container, so the empty row can be as wide as the frame rather than the table.
+		frame: '@container/table relative w-full overflow-auto',
+		table: [
+			'w-full border-separate border-spacing-0 text-body text-ink',
+			rowFill,
+			pinned,
+			cells,
+			focusRing
+		],
 		header: '',
 		body: '',
 		footer: '',
-		row: [
-			'group/row transition-colors duration-150 ease-out outline-hidden',
-			// A row that a press chooses or opens greys under the pointer.
-			'not-data-disabled:data-actionable:hover:bg-hover data-selected:bg-hover',
-			'not-data-disabled:in-data-[selection-mode=single]:hover:bg-hover not-data-disabled:in-data-[selection-mode=multiple]:hover:bg-hover',
-			'data-focus-visible:shadow-focus-inset',
-			'data-disabled:text-ink-subtle'
-		],
-		// The rule under each row is drawn by its cells; the last row of the body has none, the
-		// card's edge closes it.
-		cell: [
-			'h-8 border-b border-line px-3 text-start align-middle whitespace-nowrap outline-hidden',
-			'[.table-check+&]:ps-2 group-last/row:border-b-0 in-[tfoot]:border-t in-[tfoot]:border-b-0 in-[tfoot]:font-medium',
-			'data-focus-visible:shadow-focus-inset'
-		],
+		row: 'group/row relative bg-(--row-fill) transition-ink outline-hidden data-disabled:text-ink-subtle',
+		// A text longer than its column ends in an ellipsis rather than running under the next one.
+		cell: 'relative h-8 overflow-hidden border-b border-line px-3 text-start align-middle font-normal text-ellipsis whitespace-nowrap outline-hidden',
+		// Sticky over the rows, on the frame's surface. The primitive sets `position: relative`
+		// on the head for its grip, thus `sticky!`; a pinned head stays sticky on both axes.
 		head: [
-			'relative h-8 border-b border-line px-3 text-start align-middle font-medium whitespace-nowrap text-ink-muted outline-hidden [.table-check+&]:ps-2',
-			'data-focus-visible:shadow-focus-inset'
+			'sticky! top-0 z-2 h-8 border-b border-line bg-(--table-surface) px-3 text-start align-middle text-small font-normal whitespace-nowrap text-ink-muted outline-hidden'
 		],
-		// The column's name is the button: the arrows beside it say which way, faint until used.
+		// The column's name is the button. The arrow says which way once it sorts; before, a faint
+		// pair shows under the pointer only. In a column aligned to the end the arrow leads, so
+		// the name ends where the numbers under it end.
 		sort: [
-			'-mx-1 inline-flex h-6 cursor-pointer items-center gap-1 rounded-control px-1 font-medium outline-hidden',
-			'transition-colors duration-150 ease-out hover:bg-hover hover:text-ink data-sorted:text-ink',
+			'group/sort -mx-1 inline-flex h-6 cursor-pointer items-center gap-1 rounded-md px-1 outline-hidden',
+			'transition-ink hover:bg-hover hover:text-ink data-sorted:text-ink in-[.text-end]:flex-row-reverse',
+			'data-focus-visible:shadow-focus focus-visible:shadow-focus',
 			'[&_svg]:size-3.5 [&_svg]:shrink-0'
 		],
-		sortIcon: 'text-ink-subtle',
+		sortIcon:
+			'text-ink-subtle opacity-0 transition-opacity duration-150 group-hover/sort:opacity-100 group-data-focus-visible/sort:opacity-100',
 		// A grip at the column's end, 8px wide, the rule drawn by the primitive in its middle.
 		resizer: [
-			'absolute inset-y-1.5 -end-1 z-1 flex w-2 cursor-col-resize justify-center text-ink-subtle outline-hidden',
-			'hover:text-ink data-resizing:text-primary data-focus-visible:text-primary'
+			'absolute inset-y-1.5 -end-1 z-1 flex w-2 cursor-col-resize justify-center text-line outline-hidden',
+			'hover:text-ink-subtle data-resizing:text-ink data-focus-visible:text-ink'
 		],
-		// The 16px box in a 32px row has 8px over and under it, so it gets 8px at its sides too:
-		// from the edge, and to the next column's text, whose cell drops to 8px after it.
-		check: 'table-check w-6 ps-2 pe-0 [&>[data-table-checkbox]]:flex',
-		empty: '[&>td]:h-24 [&>td]:text-center [&>td]:text-ink-subtle',
+		// The 16px box in a 40px column: 12px at its sides, the inset of every other cell, and 8px
+		// over and under it.
+		check: 'table-check w-10 px-0 [&>[data-table-checkbox]]:mx-auto [&>[data-table-checkbox]]:flex',
+		// A cell of buttons, as a row's menu: a 24px button with 8px at its sides, so its icon
+		// sits where the text of a cell starts.
+		actions: 'w-10 px-2 [&>*]:mx-auto [&>*]:flex',
+		// The message stays in view on a table wider than its frame: as wide as the frame and
+		// held at its start while the columns scroll.
+		empty: '[&>td]:h-24 [&>td]:p-0 [&>td]:text-ink-subtle',
+		emptyContent: 'sticky start-0 flex w-[100cqw] items-center justify-center px-3 text-center',
 		section: [
-			'outline-hidden [&>td]:h-8 [&>td]:border-b [&>td]:border-line [&>td]:bg-ink/2 [&>td]:px-3',
-			'[&>td]:text-caption [&>td]:font-medium [&>td]:text-ink-muted',
-			'[&>td]:data-focus-visible:shadow-focus-inset'
+			'relative outline-hidden [&>td]:h-8 [&>td]:border-b [&>td]:border-line [&>td]:bg-ink/2 [&>td]:px-3',
+			'[&>td]:text-caption [&>td]:font-medium [&>td]:text-ink-muted'
 		]
 	},
 	variants: {
 		variant: {
 			// A card of its own around the rows.
-			outline: { frame: 'rounded-card bg-surface shadow-card' },
-			// Rows straight on the surface it sits on, for a table inside a card or a panel.
-			ghost: {}
+			outline: { frame: 'rounded-xl bg-surface shadow-sm [--table-surface:var(--color-surface)]' },
+			// On a soft grey with no edge, as a filled field: lighter than a card. The sticky header
+			// and the pinned columns paint the same grey, made opaque over the surface.
+			filled: {
+				frame:
+					'rounded-xl bg-(--table-surface) [--table-surface:color-mix(in_oklch,var(--color-ink)_4%,var(--color-surface))]'
+			},
+			// Rows straight on the surface it sits on, for a table inside a card or a panel. Set
+			// `--table-surface` to that surface when it is not the kit's.
+			ghost: { frame: '[--table-surface:var(--color-surface)]' }
 		}
 	},
 	defaultVariants: { variant: 'outline' }

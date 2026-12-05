@@ -1,14 +1,11 @@
 <script lang="ts" module>
 	import { tv, type VariantProps } from '@registry/lib/utils';
+	import { field, fieldSize } from '@registry/lib/field';
 
 	/*
 	 * The root of the time picker sets no state of its own: the parts group, its direct child,
 	 * holds focus, error, disabled and read-only. The box reads them through `has-[>…]`.
 	 */
-
-	/** The box's ring darkens under the pointer, as the input's does. */
-	const ringHover =
-		'hover:not-has-[>[role=group][data-focus-within]]:not-has-[>[role=group][data-readonly]]:shadow-field-hover';
 
 	/**
 	 * The date picker's twin: the same box with the hours and the minutes as parts to type, and a
@@ -18,13 +15,10 @@
 	export const timePickerVariants = tv({
 		slots: {
 			root: [
-				'flex w-full min-w-0 items-center gap-1 rounded-control ps-1.5 pe-0.5 text-body text-ink',
-				'shadow-field transition-[box-shadow,background-color,opacity] duration-150 ease-out',
-				'has-[>[role=group][data-focus-within]]:shadow-focus',
+				'flex w-full min-w-0 items-center gap-1 pe-0.5 text-ink',
+				field.box.group,
 				'has-[>[role=group][data-invalid]]:shadow-invalid',
-				'has-[>[role=group][data-invalid][data-focus-within]]:shadow-invalid-focus',
-				'has-[>[role=group][data-disabled]]:cursor-not-allowed has-[>[role=group][data-disabled]]:opacity-45',
-				'has-[>[role=group][data-readonly]]:bg-transparent has-[>[role=group][data-readonly]]:not-has-[>[role=group][data-focus-within]]:shadow-none'
+				'has-[>[role=group][data-invalid][data-focus-within]]:shadow-invalid-focus'
 			],
 			input: 'flex h-full min-w-0 flex-1 items-center tabular-nums outline-hidden',
 			segment: [
@@ -33,14 +27,14 @@
 				'data-focused:bg-primary data-focused:text-on-primary data-placeholder:data-focused:text-on-primary'
 			],
 			trigger: [
-				'grid shrink-0 cursor-pointer place-items-center rounded-[calc(var(--radius-control)-2px)] text-ink-subtle outline-hidden',
-				'transition-colors duration-150 data-hovered:bg-hover data-hovered:text-ink data-pressed:text-ink',
+				'grid shrink-0 cursor-pointer place-items-center text-ink-subtle outline-hidden',
+				'transition-ink data-hovered:bg-hover data-hovered:text-ink data-pressed:text-ink',
 				'data-focus-visible:shadow-focus disabled:cursor-not-allowed',
-				'[&_svg]:pointer-events-none [&_svg]:size-3.5'
+				'[&_svg]:pointer-events-none'
 			],
 			// The panel grows from the corner that faces the box.
 			popover: [
-				'z-50 overflow-hidden rounded-card bg-overlay p-1 text-ink shadow-popover outline-hidden',
+				'z-50 overflow-hidden rounded-xl bg-overlay text-body p-1 text-ink shadow-lg outline-hidden',
 				'data-entering:animate-in data-entering:fade-in-0 data-entering:zoom-in-98 data-entering:animation-duration-[100ms]',
 				'data-exiting:animate-out data-exiting:fade-out-0 data-exiting:zoom-out-98 data-exiting:animation-duration-[100ms]',
 				'data-[placement=bottom-start]:origin-top-left data-[placement=bottom-end]:origin-top-right',
@@ -50,13 +44,13 @@
 			wheels: 'relative',
 			// Behind the wheels and not inside them: the columns scroll, and a marker inside one
 			// would go away with the scroll.
-			band: 'pointer-events-none absolute inset-x-0 top-1/2 h-6 -translate-y-1/2 rounded-control bg-hover',
+			band: 'pointer-events-none absolute inset-x-0 top-1/2 h-6 -translate-y-1/2 rounded-lg bg-hover',
 			clock:
 				'relative flex items-center mask-[linear-gradient(to_bottom,transparent,black_30%,black_70%,transparent)]',
 			separator: 'text-ink-subtle',
 			// Seven rows of the kit's 24px: the chosen one in the middle, three on each side.
 			column: [
-				'h-42 w-10 overflow-y-auto rounded-control outline-hidden',
+				'h-42 w-10 overflow-y-auto rounded-lg outline-hidden',
 				'[scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
 			],
 			// No fill on the chosen row: the band already marks it. Ink and weight lift it.
@@ -65,42 +59,36 @@
 				'hover:text-ink data-selected:font-medium data-selected:text-ink',
 				// The keyboard focus of a column: the kit's focus drawn inward on the chosen row, as one
 				// outside it would be cut by the scroll.
-				'rounded-control in-data-focus-visible:data-selected:shadow-focus-inset',
+				'rounded-lg in-data-focus-visible:data-selected:shadow-focus-inset',
 				'data-disabled:cursor-not-allowed data-disabled:opacity-45'
 			]
 		},
 		variants: {
 			variant: {
-				// A faint grey of its own, as the input's default.
-				default: { root: `bg-ink/2 ${ringHover}` },
-				// The white box, for a field on the page rather than on a card.
-				surface: { root: `bg-surface ${ringHover}` },
-				// No box until it is used: grey under the pointer, the ring on focus.
-				ghost: {
-					root: 'bg-transparent shadow-none hover:not-has-[>[role=group][data-focus-within]]:not-has-[>[role=group][data-readonly]]:bg-hover'
-				},
-				// No box, one line under the text that says its state.
+				default: { root: field.looks.group.default },
+				filled: { root: field.looks.group.filled },
+				ghost: { root: field.looks.group.ghost },
 				underline: {
 					root: [
-						'rounded-none border-b border-line bg-transparent ps-0 shadow-none',
-						'hover:not-has-[>[role=group][data-focus-within]]:not-has-[>[role=group][data-readonly]]:border-ink/40',
-						'has-[>[role=group][data-focus-within]]:border-primary has-[>[role=group][data-focus-within]]:shadow-focus-line',
-						'has-[>[role=group][data-invalid]]:border-danger-solid has-[>[role=group][data-invalid]]:shadow-none',
-						'has-[>[role=group][data-invalid][data-focus-within]]:shadow-invalid-focus-line',
-						'has-[>[role=group][data-readonly]]:not-has-[>[role=group][data-focus-within]]:border-transparent'
+						field.looks.group.underline,
+						[
+							'has-[>[role=group][data-invalid]]:border-danger-solid has-[>[role=group][data-invalid]]:shadow-none',
+							'has-[>[role=group][data-invalid][data-focus-within]]:shadow-invalid-focus-line'
+						]
 					]
 				}
 			},
 			size: {
-				// The height of the small button.
-				sm: { root: 'h-6', trigger: 'size-5' },
-				// The height of the default button, so the field lines up with the ones beside it.
-				default: { root: 'h-6.5', trigger: 'size-5.5' },
-				// The input's large height, the text kept at the body size.
-				lg: { root: 'h-7.5 ps-2', trigger: 'size-6.5 [&_svg]:size-4' }
+				sm: { root: [fieldSize.box.sm, fieldSize.segmentStart.sm], trigger: fieldSize.addon.sm },
+				default: {
+					root: [fieldSize.box.default, fieldSize.segmentStart.default],
+					trigger: fieldSize.addon.default
+				},
+				lg: { root: [fieldSize.box.lg, fieldSize.segmentStart.lg], trigger: fieldSize.addon.lg }
 			}
 		},
-		compoundVariants: [{ variant: 'underline', size: 'lg', class: { root: 'ps-0' } }],
+		// The date of a line starts where the line does.
+		compoundVariants: [{ variant: 'underline', class: { root: 'ps-0' } }],
 		defaultVariants: { variant: 'default', size: 'default' }
 	});
 

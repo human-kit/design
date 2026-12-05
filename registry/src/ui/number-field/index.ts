@@ -4,10 +4,4 @@ import Root, {
 	type NumberFieldVariant
 } from './number-field.svelte';
 
-export {
-	Root,
-	Root as NumberField,
-	numberFieldVariants,
-	type NumberFieldSize,
-	type NumberFieldVariant
-};
+export { Root, numberFieldVariants, type NumberFieldSize, type NumberFieldVariant };

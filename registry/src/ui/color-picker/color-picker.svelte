@@ -1,5 +1,6 @@
 <script lang="ts" module>
-	import { cn, tv } from '@registry/lib/utils';
+	import { field as fieldRecipe, fieldSize } from '@registry/lib/field';
+	import { cn, tv, type VariantProps } from '@registry/lib/utils';
 
 	/** A checkerboard under a colour with an alpha, so a see-through colour reads as one. */
 	const checker =
@@ -21,7 +22,7 @@
 	export const colorPickerVariants = tv({
 		slots: {
 			root: 'flex w-62 flex-col gap-1 text-body text-ink data-disabled:opacity-45',
-			card: 'flex flex-col overflow-hidden rounded-card bg-surface shadow-card',
+			card: 'flex flex-col overflow-hidden rounded-xl bg-surface shadow-sm',
 			// The square, edge to edge: the card's corners round it. White to the hue across, black
 			// up from the foot.
 			area: [
@@ -58,7 +59,14 @@
 			row: 'flex items-center gap-1',
 			// The field holds the colour at its start, so what is typed and what it makes sit
 			// together. A label, so a press on the colour lands in the input.
-			field: 'flex flex-1 items-center gap-1.5 ps-1',
+			// It is a label around the input, so its state is read as a box that holds the control.
+			field: [
+				'flex flex-1 items-center gap-1.5',
+				fieldRecipe.box.within,
+				fieldSize.box.sm,
+				'ps-1 pe-1.5',
+				'in-data-invalid:shadow-invalid in-data-invalid:focus-within:shadow-invalid-focus'
+			],
 			preview: cn(
 				'relative size-4 shrink-0 overflow-hidden rounded-[4px] inset-ring inset-ring-ink/10',
 				checker
@@ -71,12 +79,48 @@
 				'size-5 cursor-pointer rounded-full bg-(--color-picker-swatch-color) inset-ring inset-ring-ink/10 outline-hidden',
 				'transition-shadow duration-150 ease-out',
 				// The chosen one wears a ring, a gap of the card between.
-				'data-selected:shadow-[0_0_0_2px_var(--color-surface),0_0_0_3.5px_var(--color-ink)]',
-				'data-focus-visible:shadow-[0_0_0_2px_var(--color-surface),0_0_0_3px_var(--ring),0_0_0_6px_color-mix(in_oklch,var(--ring)_18%,transparent)]',
+				'data-selected:shadow-[0_0_0_2px_var(--picker-ground,var(--color-surface)),0_0_0_3.5px_var(--color-ink)]',
+				'data-focus-visible:shadow-[0_0_0_2px_var(--picker-ground,var(--color-surface)),0_0_0_3px_var(--ring),0_0_0_6px_color-mix(in_oklch,var(--ring)_18%,transparent)]',
 				'data-disabled:cursor-not-allowed'
 			]
-		}
+		},
+		variants: {
+			variant: {
+				// On a card of its own, for a picker standing on the page.
+				outline: {},
+				// On a soft grey with no edge, as a filled field: lighter than a card.
+				filled: {
+					// The gap around a chosen swatch is the card's own grey.
+					card: 'bg-ink/4 shadow-none [--picker-ground:color-mix(in_oklch,var(--ink)_4%,var(--surface))]'
+				},
+				// No card, for a picker inside a popover or a panel that already has a box: the
+				// square takes the corner of a field, and the rest sits on the surface.
+				ghost: {
+					card: 'overflow-visible rounded-none bg-transparent shadow-none',
+					area: 'rounded-lg',
+					body: 'px-0 pb-0'
+				}
+			},
+			/** The look of the field the colour is typed in, as any field of the kit. */
+			fieldVariant: {
+				default: { field: fieldRecipe.looks.within.default },
+				filled: { field: fieldRecipe.looks.within.filled },
+				ghost: { field: fieldRecipe.looks.within.ghost },
+				underline: {
+					field: [
+						fieldRecipe.looks.within.underline,
+						'ps-0 in-data-invalid:border-danger-solid in-data-invalid:shadow-none'
+					]
+				}
+			}
+		},
+		defaultVariants: { variant: 'outline', fieldVariant: 'default' }
 	});
+
+	export type ColorPickerVariant = NonNullable<VariantProps<typeof colorPickerVariants>['variant']>;
+	export type ColorPickerFieldVariant = NonNullable<
+		VariantProps<typeof colorPickerVariants>['fieldVariant']
+	>;
 </script>
 
 <script lang="ts">
@@ -85,7 +129,6 @@
 	import type { ComponentProps } from 'svelte';
 	import { buttonVariants } from '@registry/ui/button';
 	import { fieldLabelVariants } from '@registry/ui/field/recipes';
-	import { inputVariants } from '@registry/ui/input';
 
 	type Props = Omit<ComponentProps<typeof ColorPickerPrimitive.Root>, 'children'> & {
 		/** The name over the picker. Without it, name the picker with `aria-label`. */
@@ -94,6 +137,10 @@
 		swatches?: string[];
 		/** The button that takes a colour from the screen, where the browser has one. */
 		eyeDropper?: boolean;
+		/** The card: of its own, a soft grey, or none. */
+		variant?: ColorPickerVariant;
+		/** The look of the field the colour is typed in, as any field of the kit. */
+		fieldVariant?: ColorPickerFieldVariant;
 	};
 
 	let {
@@ -104,14 +151,15 @@
 		label,
 		swatches,
 		eyeDropper = true,
+		variant = 'outline',
+		fieldVariant = 'default',
 		alpha = false,
 		invalid = false,
 		class: className,
 		...restProps
 	}: Props = $props();
 
-	const styles = colorPickerVariants();
-	const field = inputVariants({ variant: 'default', size: 'sm' });
+	const styles = $derived(colorPickerVariants({ variant, fieldVariant }));
 	const iconButton = buttonVariants({ variant: 'ghost', size: 'icon-sm' });
 
 	// The alpha as a share, beside the hex: the strip is where it is changed.
@@ -144,7 +192,7 @@
 				</ColorPickerPrimitive.Slider>
 			{/if}
 			<div class={styles.row()}>
-				<label class={cn(field, styles.field())}>
+				<label class={styles.field()}>
 					<ColorPickerPrimitive.Preview class={styles.preview()}>
 						<span class={styles.previewFill()}></span>
 					</ColorPickerPrimitive.Preview>

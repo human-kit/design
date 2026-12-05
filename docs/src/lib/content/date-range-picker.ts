@@ -1,0 +1,183 @@
+import type { ComponentDoc } from './types';
+import { fieldSizeType, fieldVariantType } from '$lib/field-docs';
+
+// A closing script tag in this string would end the page's script block, thus it is split.
+const usage = `<script lang="ts">
+	import * as DateRangePicker from '$lib/components/ui/date-range-picker';
+
+	let dates = $state<{ start: string; end: string } | null>(null);
+</${'script'}>
+
+<DateRangePicker.Root aria-label="Treatment dates" bind:value={dates} />`;
+
+export const doc: ComponentDoc = {
+	usage,
+	examples: {
+		locale: {
+			title: 'Locale',
+			description:
+				'Wrap the picker in a `LocaleProvider`: both ends are written as the locale writes a date, and the calendars follow it. The value stays `YYYY-MM-DD` in every one.'
+		}
+	},
+	guidelines: [
+		'Use the date range picker for a stretch with a start and an end: a treatment, a leave, the period of a report. For one day, use the date picker.',
+		'Keep two months side by side where there is room: a stretch that crosses the end of a month is then picked in one view. Show one with `visibleMonths={1}` in a narrow column.',
+		'Use the `default` variant in a form, `ghost` in a toolbar and `underline` in a form drawn with lines.',
+		'Rename `startLabel` and `endLabel` to what the dates mean, "Check-in" and "Check-out", when the general words read poorly.',
+		'In a form, give `startName` and `endName`: each date travels in a hidden input of its own.'
+	],
+	accessibility: [
+		'The range is a group named by `aria-label`. Each date in it is a group of its own, named by `startLabel` and `endLabel`.',
+		'Each part of a date is a `role="spinbutton"`: digits fill it and move on, Up and Down step it, Left and Right move between the parts.',
+		'In the calendar, the first press starts the range, the arrows stretch it, and Enter or Space ends it.',
+		'An unavailable day still takes the focus and is read as disabled, so the grid has no holes.',
+		'The calendar button and the month arrows are named by `triggerLabel`, `previousLabel` and `nextLabel`, so each can be translated.'
+	],
+	api: [
+		{
+			part: 'DateRangePicker.Root',
+			note: '`class` styles the box. The picker takes only these props: there is no passthrough of other attributes.',
+			props: [
+				{
+					name: 'value',
+					type: '{ start: string; end: string } | null',
+					description:
+						'The two dates, each as `YYYY-MM-DD`, or `null` while there is no whole range. Bindable.'
+				},
+				{
+					name: 'defaultValue',
+					type: '{ start: string; end: string } | null',
+					description: 'The range at the start, when no `value` is bound.'
+				},
+				{
+					name: 'onChange',
+					type: '(value: { start: string; end: string } | null) => void',
+					description: 'Runs when the range changes, by typing or in the calendar.'
+				},
+				{
+					name: 'variant',
+					type: fieldVariantType,
+					default: "'default'",
+					description: 'The look of the box, as the input has.'
+				},
+				{
+					name: 'size',
+					type: fieldSizeType,
+					default: "'default'",
+					description: 'The height, matched to the buttons of each size.'
+				},
+				{
+					name: 'visibleMonths',
+					type: 'number',
+					default: '2',
+					description: 'How many months the calendar shows side by side.'
+				},
+				{
+					name: 'minValue',
+					type: 'string',
+					description: 'The first day that can be picked, as `YYYY-MM-DD`.'
+				},
+				{
+					name: 'maxValue',
+					type: 'string',
+					description: 'The last day that can be picked, as `YYYY-MM-DD`.'
+				},
+				{
+					name: 'isDateUnavailable',
+					type: '(date: string) => boolean',
+					description: 'Turns off the days it returns `true` for.'
+				},
+				{
+					name: 'open',
+					type: 'boolean',
+					description: 'Whether the calendar shows. Bindable.'
+				},
+				{
+					name: 'defaultOpen',
+					type: 'boolean',
+					default: 'false',
+					description: 'Whether the calendar starts open, when no `open` is bound.'
+				},
+				{
+					name: 'onOpenChange',
+					type: '(open: boolean, details: DateRangePickerOpenChangeDetails) => void',
+					description: 'Runs when the calendar opens or closes.'
+				},
+				{
+					name: 'closeOnSelect',
+					type: 'boolean',
+					default: 'true',
+					description: 'Closes the calendar once the range is complete.'
+				},
+				{
+					name: 'invalid',
+					type: 'boolean',
+					default: 'false',
+					description: 'Marks both dates as refused, for a `Field.Root` with an error.'
+				},
+				{
+					name: 'disabled',
+					type: 'boolean',
+					default: 'false',
+					description: 'Turns the picker off.'
+				},
+				{
+					name: 'readonly',
+					type: 'boolean',
+					default: 'false',
+					description: 'Shows the range and lets it be read, but not changed.'
+				},
+				{
+					name: 'aria-label',
+					type: 'string',
+					description: 'The name of the range as a whole.'
+				},
+				{
+					name: 'aria-describedby',
+					type: 'string',
+					description: 'The id of the hint or the error under it, read with each date.'
+				},
+				{
+					name: 'startLabel',
+					type: 'string',
+					default: "'Start date'",
+					description: 'The name of the first date, read aloud.'
+				},
+				{
+					name: 'endLabel',
+					type: 'string',
+					default: "'End date'",
+					description: 'The name of the second date, read aloud.'
+				},
+				{
+					name: 'startName',
+					type: 'string',
+					description: 'The name of the hidden input that carries the first date in a form.'
+				},
+				{
+					name: 'endName',
+					type: 'string',
+					description: 'The name of the hidden input that carries the second date.'
+				},
+				{
+					name: 'triggerLabel',
+					type: 'string',
+					default: "'Choose dates'",
+					description: 'The name of the calendar button, read aloud.'
+				},
+				{
+					name: 'previousLabel',
+					type: 'string',
+					default: "'Previous month'",
+					description: 'The name of the arrow to the month before.'
+				},
+				{
+					name: 'nextLabel',
+					type: 'string',
+					default: "'Next month'",
+					description: 'The name of the arrow to the month after.'
+				}
+			]
+		}
+	]
+};

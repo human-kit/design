@@ -2,12 +2,10 @@ import type { Component } from 'svelte';
 
 type Demo = { name: string; component: Component; source: string };
 
-const components = import.meta.glob<Component>('./demos/*/*.svelte', {
-	eager: true,
-	import: 'default'
-});
+// Lazy: a page loads the demos of its own component, not the hundred of the whole site. Eager,
+// every page of the dev server waited on all of them.
+const components = import.meta.glob<Component>('./demos/*/*.svelte', { import: 'default' });
 const sources = import.meta.glob<string>('./demos/*/*.svelte', {
-	eager: true,
 	query: '?raw',
 	import: 'default'
 });
@@ -22,6 +20,7 @@ const DEMO_ORDER = [
 	'horizontal',
 	'shortcut',
 	'groups',
+	'submenu',
 	'icon',
 	'indeterminate',
 	'invalid',
@@ -32,19 +31,20 @@ const DEMO_ORDER = [
 	'form'
 ];
 
-export function demosOf(component: string): Demo[] {
-	return Object.keys(components)
-		.filter((path) => path.startsWith(`./demos/${component}/`))
-		.map((path) => ({
+export async function demosOf(component: string): Promise<Demo[]> {
+	const paths = Object.keys(components).filter((path) => path.startsWith(`./demos/${component}/`));
+	const demos = await Promise.all(
+		paths.map(async (path) => ({
 			name: path.slice(path.lastIndexOf('/') + 1, -'.svelte'.length),
-			component: components[path],
-			source: sources[path]
+			component: await components[path](),
+			source: (await sources[path]())
 				.replaceAll("'@registry/ui/", "'$lib/components/ui/")
 				.replaceAll("'@registry/lib/", "'$lib/")
 		}))
-		.sort((a, b) => {
-			const ia = DEMO_ORDER.indexOf(a.name);
-			const ib = DEMO_ORDER.indexOf(b.name);
-			return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
-		});
+	);
+	return demos.sort((a, b) => {
+		const ia = DEMO_ORDER.indexOf(a.name);
+		const ib = DEMO_ORDER.indexOf(b.name);
+		return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+	});
 }

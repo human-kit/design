@@ -1,3 +1,3 @@
 import Root, { kbdVariants, type KbdVariant } from './kbd.svelte';
 
-export { Root, Root as Kbd, kbdVariants, type KbdVariant };
+export { Root, kbdVariants, type KbdVariant };

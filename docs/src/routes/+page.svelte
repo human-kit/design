@@ -1,9 +1,8 @@
 <script lang="ts">
-	import '@fontsource/dm-serif-display/400.css';
-	import '@fontsource/dm-serif-display/400-italic.css';
 	import type { Component } from 'svelte';
 	import { buttonVariants } from '@registry/ui/button';
 	import { resolve } from '$app/paths';
+	import CliCommand from '$lib/components/cli-command.svelte';
 	import CodeBlock from '$lib/components/code-block.svelte';
 	import FamilyLogo from '$lib/components/family-logo.svelte';
 	import AvatarGroups from '$lib/demos/avatar/groups.svelte';
@@ -21,9 +20,10 @@
 	import ToggleGroupBasic from '$lib/demos/toggle-group/basic.svelte';
 	import Chapter from '$lib/landing/chapter.svelte';
 	import Exhibit from '$lib/landing/exhibit.svelte';
+	import { primaryToken } from '$lib/landing/hues';
 	import Repaint from '$lib/landing/repaint.svelte';
 	import { nav } from '$lib/nav';
-	import { CLI, components } from '$lib/registry';
+	import { components } from '$lib/registry';
 	import Header from '$lib/shell/header.svelte';
 
 	// The page is the catalogue of an exhibition. These are the works on its walls: the part,
@@ -57,9 +57,7 @@
 	const two = (value: number) => String(value).padStart(2, '0');
 
 	let hue = $state(277);
-	const tokens = $derived(`:root {
-	--primary: oklch(0.55 0.2 ${hue});
-}`);
+	const tokens = $derived(primaryToken(hue));
 
 	const notice = [
 		['On show', `${components.length} parts for Svelte 5`],
@@ -117,8 +115,12 @@
 				>, and this kit adds the look.
 			</p>
 			<div class="mt-9 flex flex-wrap items-center gap-2">
-				<a href={resolve('/docs/installation')} class={buttonVariants()}>Get started</a>
-				<a href="#checklist" class={buttonVariants({ variant: 'outline' })}>Read the checklist</a>
+				<a href={resolve('/docs/installation')} class={buttonVariants({ size: 'lg' })}
+					>Get started</a
+				>
+				<a href="#checklist" class={buttonVariants({ variant: 'ghost', size: 'lg' })}
+					>Read the checklist</a
+				>
 			</div>
 
 			<dl class="border-ink mt-20 grid grid-cols-2 border-t sm:mt-28 lg:grid-cols-4">
@@ -169,8 +171,8 @@
 				<p>Change a class, a variant or the whole file. Nothing comes back to undo it.</p>
 			{/snippet}
 			<div class="flex flex-col gap-3">
-				<CodeBlock code={`${CLI} init`} label="Set the project up" />
-				<CodeBlock code={`${CLI} add button dialog select`} label="Add components" />
+				<CliCommand args="init" />
+				<CliCommand args="add button dialog select" />
 			</div>
 		</Chapter>
 

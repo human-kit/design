@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { override } from './snippets';
+	import Eyebrow from '$lib/shell/eyebrow.svelte';
 	import Heading from '$lib/shell/heading.svelte';
 	import DocToolbar from '$lib/shell/doc-toolbar.svelte';
 	import CodeBlock from '$lib/components/code-block.svelte';
@@ -24,22 +26,10 @@
 		],
 		[
 			'tone-{gray, blue, cyan, teal, green, amber, orange, red, pink, violet}',
-			'The palette for tags and charts, with the same four roles.'
+			'The palette for tags and charts, with the same four roles, plus -fill for an avatar and -tint, -tint-ink and -tint-dot for a badge.'
 		],
 		['ring', 'The focus ring.']
 	];
-
-	const override = `:root {
-	--primary: oklch(0.55 0.2 260);
-	--primary-hover: oklch(0.51 0.21 260);
-	--primary-ink: oklch(0.47 0.2 260);
-	--ring: oklch(0.55 0.2 260);
-}
-
-.dark {
-	--primary-ink: oklch(0.78 0.12 260);
-	--ring: oklch(0.7 0.15 260);
-}`;
 </script>
 
 <svelte:head>
@@ -50,6 +40,7 @@
 <article class="doc-prose relative">
 	<DocToolbar />
 	<header>
+		<Eyebrow />
 		<h1>Theming</h1>
 		<p>
 			The components use semantic tokens. A token names the use of a color, not the color. Change a
@@ -63,7 +54,7 @@
 			Each token is a CSS variable, and a Tailwind CSS utility: <code>--primary</code> gives
 			<code>bg-primary</code>, <code>text-primary</code> and <code>border-primary</code>.
 		</p>
-		<div class="doc-block overflow-x-auto">
+		<div class="mt-4 overflow-x-auto">
 			<table>
 				<thead>
 					<tr>

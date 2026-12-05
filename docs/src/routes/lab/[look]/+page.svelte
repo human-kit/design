@@ -16,5 +16,14 @@
 
 <!-- The real page of a component, with its playground in the look under review. -->
 <DocsShell>
-	<ComponentPage data={{ entry: data.entry, demos: data.demos }} />
+	<ComponentPage
+		data={{
+			entry: data.entry,
+			demos: data.demos,
+			doc: data.doc,
+			playground: data.playground,
+			// No server load here: the code blocks colour themselves in the browser.
+			highlighted: {}
+		}}
+	/>
 </DocsShell>

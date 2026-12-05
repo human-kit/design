@@ -1,5 +1,6 @@
 <script lang="ts" module>
 	import { tv, type VariantProps } from '@registry/lib/utils';
+	import { controlSize } from '@registry/lib/control';
 
 	/**
 	 * A button that stays in when pressed: bold in an editor, a filter left on. In, it keeps its
@@ -8,9 +9,9 @@
 	 */
 	export const toggleVariants = tv({
 		base: [
-			'relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-control font-medium whitespace-nowrap select-none',
-			'text-small text-ink-muted outline-hidden',
-			'transition-[box-shadow,color,background-color] duration-150 ease-out',
+			'relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg font-medium whitespace-nowrap select-none',
+			'text-ink-muted outline-hidden',
+			'transition-[box-shadow,color] duration-150 ease-out',
 			'data-hovered:text-ink',
 			'data-pressed:bg-hover data-selected:bg-hover data-selected:text-ink',
 			'data-focus-visible:shadow-focus',
@@ -21,18 +22,20 @@
 			variant: {
 				// No box until the pointer is on it: for a toolbar of icons.
 				ghost: 'data-hovered:not-data-pressed:not-data-selected:bg-hover',
-				// A box with an edge, as a button has, kept in and out: beside the buttons of a form.
+				// A box with an edge, as a button has: beside the buttons of a form. In, it sinks: it
+				// keeps its edge but loses its lift, as a key held down. Its grey is laid over the white
+				// box, not in its place, so a neighbour's edge never shows through it in a group.
 				outline: [
 					'bg-surface not-data-focus-visible:shadow-control',
-					'data-hovered:not-data-pressed:not-data-selected:bg-surface-hover'
+					'data-hovered:not-data-pressed:not-data-selected:bg-surface-hover',
+					'data-pressed:bg-surface data-selected:bg-surface',
+					'data-pressed:bg-linear-to-b data-pressed:from-hover data-pressed:to-hover',
+					'data-selected:bg-linear-to-b data-selected:from-hover data-selected:to-hover',
+					'data-selected:not-data-focus-visible:shadow-control-pressed'
 				]
 			},
-			size: {
-				default: 'h-6.5 px-2',
-				sm: 'h-6 px-1.5 [&_svg]:size-3.5',
-				icon: 'size-6.5',
-				'icon-sm': 'size-6 [&_svg]:size-3.5'
-			}
+			// A button's sizes: a toggle beside a button stands as tall as it.
+			size: controlSize
 		},
 		defaultVariants: { variant: 'ghost', size: 'default' }
 	});

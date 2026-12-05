@@ -4,10 +4,4 @@ import Root, {
 	type TimePickerVariant
 } from './time-picker.svelte';
 
-export {
-	Root,
-	Root as TimePicker,
-	timePickerVariants,
-	type TimePickerSize,
-	type TimePickerVariant
-};
+export { Root, timePickerVariants, type TimePickerSize, type TimePickerVariant };

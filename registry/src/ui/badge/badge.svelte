@@ -10,43 +10,53 @@
 	 */
 	const TONES = {
 		gray: {
-			soft: 'border-tone-gray-line bg-tone-gray-soft text-tone-gray-ink',
+			tint: 'bg-tone-gray-tint text-tone-gray-tint-ink',
+			tintDot: 'bg-tone-gray-tint-dot',
 			dot: 'bg-tone-gray-solid'
 		},
 		blue: {
-			soft: 'border-tone-blue-line bg-tone-blue-soft text-tone-blue-ink',
+			tint: 'bg-tone-blue-tint text-tone-blue-tint-ink',
+			tintDot: 'bg-tone-blue-tint-dot',
 			dot: 'bg-tone-blue-solid'
 		},
 		cyan: {
-			soft: 'border-tone-cyan-line bg-tone-cyan-soft text-tone-cyan-ink',
+			tint: 'bg-tone-cyan-tint text-tone-cyan-tint-ink',
+			tintDot: 'bg-tone-cyan-tint-dot',
 			dot: 'bg-tone-cyan-solid'
 		},
 		teal: {
-			soft: 'border-tone-teal-line bg-tone-teal-soft text-tone-teal-ink',
+			tint: 'bg-tone-teal-tint text-tone-teal-tint-ink',
+			tintDot: 'bg-tone-teal-tint-dot',
 			dot: 'bg-tone-teal-solid'
 		},
 		green: {
-			soft: 'border-tone-green-line bg-tone-green-soft text-tone-green-ink',
+			tint: 'bg-tone-green-tint text-tone-green-tint-ink',
+			tintDot: 'bg-tone-green-tint-dot',
 			dot: 'bg-tone-green-solid'
 		},
 		amber: {
-			soft: 'border-tone-amber-line bg-tone-amber-soft text-tone-amber-ink',
+			tint: 'bg-tone-amber-tint text-tone-amber-tint-ink',
+			tintDot: 'bg-tone-amber-tint-dot',
 			dot: 'bg-tone-amber-solid'
 		},
 		orange: {
-			soft: 'border-tone-orange-line bg-tone-orange-soft text-tone-orange-ink',
+			tint: 'bg-tone-orange-tint text-tone-orange-tint-ink',
+			tintDot: 'bg-tone-orange-tint-dot',
 			dot: 'bg-tone-orange-solid'
 		},
 		red: {
-			soft: 'border-tone-red-line bg-tone-red-soft text-tone-red-ink',
+			tint: 'bg-tone-red-tint text-tone-red-tint-ink',
+			tintDot: 'bg-tone-red-tint-dot',
 			dot: 'bg-tone-red-solid'
 		},
 		pink: {
-			soft: 'border-tone-pink-line bg-tone-pink-soft text-tone-pink-ink',
+			tint: 'bg-tone-pink-tint text-tone-pink-tint-ink',
+			tintDot: 'bg-tone-pink-tint-dot',
 			dot: 'bg-tone-pink-solid'
 		},
 		violet: {
-			soft: 'border-tone-violet-line bg-tone-violet-soft text-tone-violet-ink',
+			tint: 'bg-tone-violet-tint text-tone-violet-tint-ink',
+			tintDot: 'bg-tone-violet-tint-dot',
 			dot: 'bg-tone-violet-solid'
 		}
 	} as const;
@@ -55,25 +65,27 @@
 	export const badgeTones = Object.keys(TONES) as BadgeTone[];
 
 	export const badgeVariants = tv({
-		// A 15px line, not the caption's 16: with its border, the chip stands 19px, which fits a
-		// table row and a line of text without growing either. Aligned on the baseline, so the
-		// badge sits on the line of the sentence around it; the dot centres itself.
-		base: 'inline-flex w-fit shrink-0 items-baseline gap-1.5 rounded-control text-caption leading-3.75 font-medium whitespace-nowrap',
+		// Aligned on the baseline, so the badge sits on the line of the sentence around it; the
+		// dot centres itself.
+		base: 'inline-flex w-fit shrink-0 items-baseline rounded-lg font-medium whitespace-nowrap',
 		variants: {
 			variant: {
-				// The tone painted whole: its surface, its words and its edge.
-				default: 'border py-px shadow-chip',
+				// The tone as a muted tint, Avatar's hue at a light step, with no edge and no shadow. The
+				// border stays, transparent, so the chip keeps its 16, 19 and 22px.
+				default: 'border border-transparent',
 				// A chip like a button, the words in ink and the tone in a dot. For a list where
-				// many badges sit together: a column of painted chips is loud.
-				// Its edge is a ring outside the box, so one pixel less padding stands it as tall as
-				// the bordered chip.
-				outline: 'bg-surface py-px text-ink shadow-control',
+				// many badges sit together: a column of tinted chips is loud.
+				outline: 'bg-surface text-ink shadow-control',
 				// No chip at all: the dot and the words. For a place that already is a box.
 				text: 'text-ink'
 			},
+			// Three steps of 3px, under the 24px row: 16, 19 and 22 with the edge. The default's 15px
+			// line, not the caption's 16, keeps it inside a table row and a line of text without
+			// growing either. The type steps with the box, so the sizes read apart.
 			size: {
-				sm: '',
-				default: ''
+				sm: 'gap-1 text-[0.625rem] leading-3.5',
+				default: 'gap-1.5 text-caption leading-3.75',
+				lg: 'gap-1.5 text-small leading-4.5'
 			},
 			// The dot is drawn by the instance; here it only makes room for it.
 			dot: {
@@ -82,13 +94,15 @@
 			}
 		},
 		compoundVariants: [
-			{ variant: 'default', size: 'sm', class: 'px-1.5' },
-			{ variant: 'default', size: 'default', class: 'px-2' },
-			{ variant: 'default', size: 'default', dot: true, class: 'pl-1.5' },
+			// A chip's padding, the same for the tinted and the outline one: the outline's edge is a
+			// ring outside the box, so the same padding stands it as tall as the bordered chip.
+			{ variant: ['default', 'outline'], size: 'sm', class: 'px-1.5' },
+			{ variant: ['default', 'outline'], size: 'default', class: 'px-2 py-px' },
+			{ variant: ['default', 'outline'], size: 'lg', class: 'px-2.5 py-px' },
 			// Tighter where the dot is: even padding around it left the words against the far edge.
-			{ variant: 'outline', dot: true, class: 'pr-2 pl-1.5' },
-			// Without the dot, the plain chip: a label, a tag, a count, with no state to say.
-			{ variant: 'outline', dot: false, class: 'px-2' }
+			{ variant: ['default', 'outline'], size: 'sm', dot: true, class: 'pl-1' },
+			{ variant: ['default', 'outline'], size: 'default', dot: true, class: 'pl-1.5' },
+			{ variant: ['default', 'outline'], size: 'lg', dot: true, class: 'pl-2' }
 		],
 		defaultVariants: { variant: 'default', size: 'default' }
 	});
@@ -96,15 +110,21 @@
 	export type BadgeVariant = NonNullable<VariantProps<typeof badgeVariants>['variant']>;
 	export type BadgeSize = NonNullable<VariantProps<typeof badgeVariants>['size']>;
 
-	/** The tone's classes for a chip of the given look: only `default` paints it whole. */
+	/** The tone's classes for a chip of the given look: only `default` paints the chip. */
 	export function badgeToneClass(tone: BadgeTone, variant: BadgeVariant) {
-		return variant === 'default' ? TONES[tone].soft : '';
+		return variant === 'default' ? TONES[tone].tint : '';
 	}
 
-	/** The saturated fill of a tone, for a mark too small to read at its soft step. */
-	export function badgeDotClass(tone: BadgeTone) {
-		return TONES[tone].dot;
+	/**
+	 * The dot of a tone. On the tint it is the tone's muted fill, of a piece with the chip; on a
+	 * white chip or on the page it is the saturated mark, which has to carry the tone alone.
+	 */
+	export function badgeDotClass(tone: BadgeTone, variant: BadgeVariant = 'text') {
+		return variant === 'default' ? TONES[tone].tintDot : TONES[tone].dot;
 	}
+
+	/** The dot grows with the large chip's type; the small ones keep the 4px dot. */
+	const DOT_SIZES: Record<BadgeSize, string> = { sm: 'size-1', default: 'size-1', lg: 'size-1.5' };
 </script>
 
 <script lang="ts">
@@ -121,7 +141,9 @@
 
 	let {
 		variant = 'default',
-		tone = 'gray',
+		// A colour, not grey: a badge is there to be noticed. Blue says no state of its own, as
+		// green, amber or red would. Give `gray` for a label that should stay quiet.
+		tone = 'blue',
 		size = 'default',
 		dot = true,
 		class: className,
@@ -145,7 +167,7 @@
 	{#if withDot}
 		<!-- Only drawn: the words say what the badge means. -->
 		<span
-			class={cn('size-1 shrink-0 self-center rounded-full', badgeDotClass(tone))}
+			class={cn('shrink-0 self-center rounded-full', DOT_SIZES[size], badgeDotClass(tone, variant))}
 			aria-hidden="true"
 		></span>
 	{/if}

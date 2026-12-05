@@ -14,7 +14,7 @@
 			header: 'flex items-baseline justify-between gap-3 text-small',
 			label: 'min-w-0 truncate font-medium text-ink',
 			value: 'ms-auto shrink-0 text-ink-muted tabular-nums',
-			track: 'w-full rounded-full bg-ink/8',
+			track: 'w-full rounded-full bg-track',
 			indicator: [
 				'rounded-full bg-primary transition-[width] duration-300 ease-out motion-reduce:transition-none',
 				'data-indeterminate:absolute data-indeterminate:inset-y-0 data-indeterminate:w-2/5',

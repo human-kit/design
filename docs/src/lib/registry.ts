@@ -6,5 +6,8 @@ export const components: ComponentEntry[] = Object.entries(manifest.items)
 	.filter(([, item]) => item.type === 'registry:ui')
 	.map(([name, item]) => ({ name, title: item.title, description: item.description }));
 
-/** The command that a reader copies. It is the same for every package manager except the runner. */
-export const CLI = 'npx @human-kit/design';
+/** The package of the CLI. The pages run it with the reader's package manager (cli-command). */
+export const PACKAGE = '@human-kit/design';
+
+/** The command as plain text, where there is no picker: npm's runner, the one every Node has. */
+export const CLI = `npx ${PACKAGE}`;

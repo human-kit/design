@@ -1,9 +1,14 @@
 <script lang="ts">
-	import { RadioGroup, RadioGroupItem } from '@registry/ui/radio-group';
+	import * as Field from '@registry/ui/field';
+	import * as RadioGroup from '@registry/ui/radio-group';
 </script>
 
-<RadioGroup label="Shift" orientation="horizontal" value="morning">
-	<RadioGroupItem value="morning" label="Morning" />
-	<RadioGroupItem value="afternoon" label="Afternoon" />
-	<RadioGroupItem value="night" label="Night" />
-</RadioGroup>
+<Field.Root label="Shift" group>
+	{#snippet children(control)}
+		<RadioGroup.Root {...control} orientation="horizontal" value="morning">
+			<RadioGroup.Item value="morning" label="Morning" />
+			<RadioGroup.Item value="afternoon" label="Afternoon" />
+			<RadioGroup.Item value="night" label="Night" />
+		</RadioGroup.Root>
+	{/snippet}
+</Field.Root>

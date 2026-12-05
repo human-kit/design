@@ -1,38 +1,39 @@
 <script lang="ts">
-	import { Button } from '@registry/ui/button';
-	import { Toaster, type ToastManager } from '@registry/ui/toast';
+	import * as Button from '@registry/ui/button';
+	import * as Toast from '@registry/ui/toast';
+	import { type ToastManager } from '@registry/ui/toast';
 
-	// In an app the Toaster wraps the layout once, and a page calls `useToastManager()`.
+	// In an app the Toast.Provider wraps the layout once, and a page calls `useToastManager()`.
 	let manager = $state<ToastManager>();
 </script>
 
-<Toaster bind:manager closeLabel="Close">
+<Toast.Provider bind:manager closeLabel="Close">
 	<div class="flex flex-wrap gap-2">
-		<Button
+		<Button.Root
 			variant="outline"
 			onclick={() =>
 				manager?.add({
 					type: 'success',
 					title: 'Appointment booked',
 					description: 'Thursday 14 at 9:30, with Dr. Ramírez.'
-				})}>Book</Button
+				})}>Book</Button.Root
 		>
-		<Button
+		<Button.Root
 			variant="outline"
 			onclick={() =>
 				manager?.add({
 					title: 'Note archived',
 					data: { action: { label: 'Undo', onClick: () => {} } }
-				})}>Archive</Button
+				})}>Archive</Button.Root
 		>
-		<Button
+		<Button.Root
 			variant="outline"
 			onclick={() =>
 				manager?.add({
 					type: 'error',
 					title: 'The lab did not answer',
 					description: 'The results will be fetched again in a minute.'
-				})}>Fail</Button
+				})}>Fail</Button.Root
 		>
 	</div>
-</Toaster>
+</Toast.Provider>

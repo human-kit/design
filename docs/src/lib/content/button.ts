@@ -1,11 +1,12 @@
 import type { ComponentDoc } from './types';
+import { buttonVariantType, controlSizeType } from '$lib/field-docs';
 
 // A closing script tag in this string would end the page's script block, thus it is split.
 const usage = `<script lang="ts">
-	import { Button } from '$lib/components/ui/button';
+	import * as Button from '$lib/components/ui/button';
 </${'script'}>
 
-<Button onclick={save}>Save changes</Button>`;
+<Button.Root onclick={save}>Save changes</Button.Root>`;
 
 export const doc: ComponentDoc = {
 	usage,
@@ -29,6 +30,7 @@ export const doc: ComponentDoc = {
 	guidelines: [
 		'Use the `default` variant for the one action that the screen is for. One per screen, or per dialog.',
 		'Use `outline` for every other action of a toolbar or a form.',
+		'Use `filled` for a secondary action that should read lighter than an outlined box: a soft grey, no edge.',
 		'Use `ghost` for icons and for actions that repeat down a list, where a box on each row would be noise.',
 		'Use `link` for an action that reads as part of a sentence.',
 		'Start the label with a verb and say what happens: "Save changes", not "OK".'
@@ -42,12 +44,12 @@ export const doc: ComponentDoc = {
 	],
 	api: [
 		{
-			part: 'Button',
+			part: 'Button.Root',
 			note: 'Plus every attribute of a native `<button>`.',
 			props: [
 				{
 					name: 'variant',
-					type: "'default' | 'outline' | 'ghost' | 'link'",
+					type: buttonVariantType,
 					default: "'default'",
 					description: 'How much the button stands out.'
 				},
@@ -59,7 +61,7 @@ export const doc: ComponentDoc = {
 				},
 				{
 					name: 'size',
-					type: "'sm' | 'default' | 'icon' | 'icon-sm' | 'icon-xs' | 'icon-2xs'",
+					type: `${controlSizeType} | 'icon-xs' | 'icon-2xs'`,
 					default: "'default'",
 					description: 'The height. The `icon` sizes make a square for an icon alone.'
 				},

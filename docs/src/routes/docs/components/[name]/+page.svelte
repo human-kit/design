@@ -1,20 +1,19 @@
 <script lang="ts">
+	import Eyebrow from '$lib/shell/eyebrow.svelte';
 	import Heading from '$lib/shell/heading.svelte';
+	import CliCommand from '$lib/components/cli-command.svelte';
 	import CodeBlock from '$lib/components/code-block.svelte';
 	import Demo from '$lib/components/demo.svelte';
 	import Inline from '$lib/components/inline.svelte';
-	import { docOf } from '$lib/content';
-	import { playgroundOf } from '$lib/playgrounds';
-	import { CLI } from '$lib/registry';
 	import DocToolbar from '$lib/shell/doc-toolbar.svelte';
 
 	let { data } = $props();
 
-	const doc = $derived(docOf(data.entry.name));
+	const doc = $derived(data.doc);
 
 	// With a playground, it leads the page and the demos that it covers go. Without one, the
 	// first demo leads. The rest are the examples, in the order the content file names them.
-	const playground = $derived(playgroundOf(data.entry.name));
+	const playground = $derived(data.playground);
 	const demos = $derived(
 		playground ? data.demos.filter((demo) => !playground.covers.includes(demo.name)) : data.demos
 	);
@@ -37,6 +36,7 @@
 <article class="doc-prose relative">
 	<DocToolbar />
 	<header>
+		<Eyebrow />
 		<h1>{data.entry.title}</h1>
 		<p>{data.entry.description}</p>
 	</header>
@@ -49,7 +49,7 @@
 
 	<section>
 		<Heading id="installation" text="Installation" />
-		<CodeBlock code={`${CLI} add ${data.entry.name}`} label="Install command" />
+		<CliCommand args="add {data.entry.name}" />
 		<p>
 			The command copies the files to <code>src/lib/components/ui/{data.entry.name}</code>. It also
 			installs the packages that the files import.
@@ -104,9 +104,13 @@
 			<Heading id="api" text="API reference" />
 			{#each doc.api as part (part.part)}
 				{#if doc.api.length > 1}
-					<Heading level={3} id="api-{part.part.toLowerCase()}" text={part.part} />
+					<Heading
+						level={3}
+						id="api-{part.part.toLowerCase().replace('.', '-')}"
+						text={part.part}
+					/>
 				{/if}
-				<div class="doc-block overflow-x-auto">
+				<div class="mt-4 overflow-x-auto">
 					<table>
 						<thead>
 							<tr>

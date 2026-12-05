@@ -39,7 +39,7 @@
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import Ellipsis from '@lucide/svelte/icons/ellipsis';
 	import type { HTMLAttributes } from 'svelte/elements';
-	import { Button } from '@registry/ui/button';
+	import * as Button from '@registry/ui/button';
 
 	type Props = Omit<HTMLAttributes<HTMLElement>, 'class'> & {
 		/** The current page, from 1. */
@@ -84,7 +84,7 @@
 <nav aria-label={label} class={styles.root({ class: className })} {...restProps}>
 	<!-- At an end the arrow stays, disabled: a row whose buttons come and go moves under the
 		pointer. -->
-	<Button
+	<Button.Root
 		variant="ghost"
 		size="icon"
 		class={styles.step()}
@@ -93,12 +93,12 @@
 		onclick={() => go(page - 1)}
 	>
 		<ChevronLeft aria-hidden="true" />
-	</Button>
+	</Button.Root>
 	<ul class={styles.list()}>
 		{#each places as place (place)}
 			<li>
 				{#if typeof place === 'number'}
-					<Button
+					<Button.Root
 						variant="ghost"
 						size="icon"
 						class={styles.page()}
@@ -107,14 +107,14 @@
 						onclick={() => go(place)}
 					>
 						{place}
-					</Button>
+					</Button.Root>
 				{:else}
 					<span class={styles.ellipsis()} aria-hidden="true"><Ellipsis /></span>
 				{/if}
 			</li>
 		{/each}
 	</ul>
-	<Button
+	<Button.Root
 		variant="ghost"
 		size="icon"
 		class={styles.step()}
@@ -123,5 +123,5 @@
 		onclick={() => go(page + 1)}
 	>
 		<ChevronRight aria-hidden="true" />
-	</Button>
+	</Button.Root>
 </nav>

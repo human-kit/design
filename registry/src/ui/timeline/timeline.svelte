@@ -1,14 +1,15 @@
 <script lang="ts">
 	import type { HTMLOlAttributes } from 'svelte/elements';
-	import { timelineVariants, type TimelineVariant } from './timeline-variants';
+	import { setTimelineVariant, timelineVariants, type TimelineVariant } from './timeline-variants';
 
 	type Props = Omit<HTMLOlAttributes, 'class'> & { class?: string; variant?: TimelineVariant };
 
-	let { variant = 'outline', class: className, children, ...restProps }: Props = $props();
+	let { variant = 'ghost', class: className, children, ...restProps }: Props = $props();
 
-	const styles = timelineVariants();
+	setTimelineVariant(() => variant);
+	const styles = $derived(timelineVariants({ variant }));
 </script>
 
-<ol data-variant={variant} class={styles.root({ class: className })} {...restProps}>
+<ol class={styles.root({ class: className })} {...restProps}>
 	{@render children?.()}
 </ol>

@@ -17,7 +17,7 @@
 -->
 <ComboboxPrimitive.Item
 	class={cn(
-		'rounded-control relative grid h-6 shrink-0 cursor-default grid-cols-[0.875rem_minmax(0,1fr)] items-center gap-1.5 pr-1.5 pl-1',
+		'relative grid h-6 shrink-0 cursor-default grid-cols-[0.875rem_minmax(0,1fr)] items-center gap-1.5 rounded-lg pr-1.5 pl-1',
 		'text-body text-ink-muted transition-ink outline-hidden select-none',
 		'data-focused:bg-hover data-focused:text-ink data-selected:text-ink',
 		'data-focus-visible:shadow-focus',

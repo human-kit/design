@@ -1,24 +1,10 @@
 <script lang="ts">
+	import Eyebrow from '$lib/shell/eyebrow.svelte';
 	import Heading from '$lib/shell/heading.svelte';
 	import DocToolbar from '$lib/shell/doc-toolbar.svelte';
+	import CliCommand from '$lib/components/cli-command.svelte';
 	import CodeBlock from '$lib/components/code-block.svelte';
-	import { CLI } from '$lib/registry';
-
-	const config = `{
-	"registry": "https://design.human-kit.com/r",
-	"css": "src/app.css",
-	"aliases": {
-		"lib": "$lib",
-		"ui": "$lib/components/ui"
-	}
-}`;
-
-	// A closing script tag in the markup would end this block, thus it is split.
-	const usage = `<script lang="ts">
-	import { Button } from '$lib/components/ui/button';
-</${'script'}>
-
-<Button variant="outline">Save</Button>`;
+	import { config, usage } from './snippets';
 </script>
 
 <svelte:head>
@@ -29,13 +15,14 @@
 <article class="doc-prose relative">
 	<DocToolbar />
 	<header>
+		<Eyebrow />
 		<h1>Installation</h1>
 		<p>Set up the kit in a SvelteKit project. The project must use Svelte 5 and Tailwind CSS v4.</p>
 	</header>
 
 	<section>
-		<Heading id="run-init" text="1. Run init" />
-		<CodeBlock code={`${CLI} init`} label="Init command" />
+		<Heading id="run-init" text="Run init" />
+		<CliCommand args="init" />
 		<p>The command does these steps:</p>
 		<ul>
 			<li>It writes <code>human-kit.json</code> at the root of the project.</li>
@@ -50,8 +37,8 @@
 	</section>
 
 	<section>
-		<Heading id="add-components" text="2. Add components" />
-		<CodeBlock code={`${CLI} add button dialog select`} label="Add command" />
+		<Heading id="add-components" text="Add components" />
+		<CliCommand args="add button dialog select" />
 		<p>
 			The command copies the files of each component and of the components that it needs. It does
 			not replace a file that you changed. Use <code>--overwrite</code> to replace it.
@@ -59,7 +46,7 @@
 	</section>
 
 	<section>
-		<Heading id="use-them" text="3. Use them" />
+		<Heading id="use-them" text="Use them" />
 		<CodeBlock code={usage} label="Usage" />
 	</section>
 

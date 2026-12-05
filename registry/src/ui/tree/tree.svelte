@@ -16,9 +16,11 @@
 			variant: {
 				// Rows straight on the surface it sits on. The 4px inset is the focus halo's room: the
 				// tree scrolls, so it cuts what reaches past its edge.
-				ghost: 'rounded-control p-1',
+				ghost: 'rounded-lg p-1',
 				// A card of its own around the rows.
-				outline: 'rounded-card bg-surface p-1 shadow-card'
+				outline: 'rounded-xl bg-surface p-1 shadow-sm',
+				// On a soft grey with no edge, as a filled field: lighter than a card.
+				filled: 'rounded-xl bg-ink/4 p-1'
 			}
 		},
 		defaultVariants: { variant: 'outline' }
@@ -39,6 +41,10 @@
 		// One row: a press moves the choice, as in a file list. Several: each press adds or takes
 		// away a row, so a plain click never wipes the rest.
 		selectionBehavior = selectionMode === 'multiple' ? 'toggle' : 'replace',
+		// Several rows draw a checkbox on each row, and a branch's box is read as "all of these":
+		// checking it checks its rows, and it shows checked or mixed from them. Without this a
+		// branch stayed empty over a checked row. `none` keeps each row on its own.
+		selectionPropagation = selectionMode === 'multiple' ? 'descendants' : 'none',
 		// Rows that open slide down and fade in, the accordion's motion.
 		itemTransition = (node) => collapseMotion(node, { duration: 150 }),
 		class: className,
@@ -49,6 +55,7 @@
 <TreePrimitive.Root
 	{selectionMode}
 	{selectionBehavior}
+	{selectionPropagation}
 	{itemTransition}
 	class={treeVariants({ variant, class: className })}
 	{...restProps}

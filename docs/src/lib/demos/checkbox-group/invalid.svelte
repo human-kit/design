@@ -1,20 +1,24 @@
 <script lang="ts">
-	import { Checkbox } from '@registry/ui/checkbox';
-	import { CheckboxGroup } from '@registry/ui/checkbox-group';
+	import * as Checkbox from '@registry/ui/checkbox';
+	import * as CheckboxGroup from '@registry/ui/checkbox-group';
+	import * as Field from '@registry/ui/field';
 
 	let days = $state<string[]>([]);
 </script>
 
-<CheckboxGroup
+<Field.Root
 	label="Days the clinic is open"
-	orientation="horizontal"
 	required
-	bind:value={days}
+	group
 	error={days.length ? undefined : 'Pick at least one day.'}
 >
-	<Checkbox value="mon" label="Mon" />
-	<Checkbox value="tue" label="Tue" />
-	<Checkbox value="wed" label="Wed" />
-	<Checkbox value="thu" label="Thu" />
-	<Checkbox value="fri" label="Fri" />
-</CheckboxGroup>
+	{#snippet children(control)}
+		<CheckboxGroup.Root {...control} orientation="horizontal" bind:value={days}>
+			<Checkbox.Root value="mon" label="Mon" />
+			<Checkbox.Root value="tue" label="Tue" />
+			<Checkbox.Root value="wed" label="Wed" />
+			<Checkbox.Root value="thu" label="Thu" />
+			<Checkbox.Root value="fri" label="Fri" />
+		</CheckboxGroup.Root>
+	{/snippet}
+</Field.Root>

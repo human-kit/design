@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Button } from '@registry/ui/button';
+	import * as Button from '@registry/ui/button';
 
 	let pending = $state(false);
 
@@ -9,4 +9,4 @@
 	}
 </script>
 
-<Button {pending} onclick={save}>Save changes</Button>
+<Button.Root {pending} onclick={save}>Save changes</Button.Root>

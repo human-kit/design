@@ -1,11 +1,5 @@
 <script lang="ts">
-	import {
-		Autocomplete,
-		AutocompleteEmpty,
-		AutocompleteInput,
-		AutocompleteItem,
-		AutocompleteList
-	} from '@registry/ui/autocomplete';
+	import * as Autocomplete from '@registry/ui/autocomplete';
 
 	const tests = [
 		'Blood count',
@@ -20,14 +14,14 @@
 </script>
 
 <!-- It has no card of its own: here a card holds it, as a panel or a popover would. -->
-<div class="rounded-card bg-surface shadow-card w-60">
-	<Autocomplete>
-		<AutocompleteInput aria-label="Search tests" placeholder="Search tests…" />
-		<AutocompleteList aria-label="Tests">
+<div class="bg-surface w-60 rounded-xl shadow-sm">
+	<Autocomplete.Root>
+		<Autocomplete.Input aria-label="Search tests" placeholder="Search tests…" />
+		<Autocomplete.List aria-label="Tests">
 			{#each tests as test (test)}
-				<AutocompleteItem id={test}>{test}</AutocompleteItem>
+				<Autocomplete.Item id={test}>{test}</Autocomplete.Item>
 			{/each}
-			<AutocompleteEmpty>No tests match</AutocompleteEmpty>
-		</AutocompleteList>
-	</Autocomplete>
+			<Autocomplete.Empty>No tests match</Autocomplete.Empty>
+		</Autocomplete.List>
+	</Autocomplete.Root>
 </div>

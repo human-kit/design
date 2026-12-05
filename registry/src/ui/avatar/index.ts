@@ -7,14 +7,4 @@ import Root, {
 	type AvatarSize
 } from './avatar.svelte';
 
-export {
-	Root,
-	Group,
-	Root as Avatar,
-	Group as AvatarGroup,
-	avatarFillClass,
-	avatarVariants,
-	initialsOf,
-	toneForName,
-	type AvatarSize
-};
+export { Root, Group, avatarFillClass, avatarVariants, initialsOf, toneForName, type AvatarSize };

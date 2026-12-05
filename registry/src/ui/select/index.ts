@@ -8,17 +8,4 @@ import Trigger from './select-trigger.svelte';
 const Root = SelectPrimitive.Root;
 const Value = SelectPrimitive.Value;
 
-export {
-	Root,
-	Label,
-	Trigger,
-	Value,
-	Content,
-	Item,
-	Root as Select,
-	Label as SelectLabel,
-	Trigger as SelectTrigger,
-	Value as SelectValue,
-	Content as SelectContent,
-	Item as SelectItem
-};
+export { Root, Label, Trigger, Value, Content, Item };

@@ -1,28 +1,21 @@
 <script lang="ts">
-	import {
-		Breadcrumbs,
-		BreadcrumbsEllipsis,
-		BreadcrumbsItem,
-		BreadcrumbsLink,
-		BreadcrumbsList,
-		BreadcrumbsSeparator
-	} from '@registry/ui/breadcrumbs';
+	import * as Breadcrumbs from '@registry/ui/breadcrumbs';
 
 	const trail = ['Clinics', 'North clinic', 'Laboratory', 'Embryology', 'Cycle 2'];
 </script>
 
-<Breadcrumbs maxItems={3}>
-	<BreadcrumbsList>
+<Breadcrumbs.Root maxItems={3}>
+	<Breadcrumbs.List>
 		{#each trail as page, index (page)}
-			<BreadcrumbsItem>
+			<Breadcrumbs.Item>
 				{#if index === trail.length - 1}
-					<BreadcrumbsLink current>{page}</BreadcrumbsLink>
+					<Breadcrumbs.Link current>{page}</Breadcrumbs.Link>
 				{:else}
-					<BreadcrumbsLink href="#{index}">{page}</BreadcrumbsLink>
-					<BreadcrumbsSeparator />
+					<Breadcrumbs.Link href="#{index}">{page}</Breadcrumbs.Link>
+					<Breadcrumbs.Separator />
 				{/if}
-			</BreadcrumbsItem>
-			{#if index === 0}<BreadcrumbsEllipsis />{/if}
+			</Breadcrumbs.Item>
+			{#if index === 0}<Breadcrumbs.Ellipsis />{/if}
 		{/each}
-	</BreadcrumbsList>
-</Breadcrumbs>
+	</Breadcrumbs.List>
+</Breadcrumbs.Root>

@@ -1,8 +1,6 @@
 <script lang="ts" module>
 	import { tv, type VariantProps } from '@registry/lib/utils';
-
-	/** A boxed cell's ring darkens under the pointer, as the input's does. */
-	const ringHover = 'hover:not-data-focused:not-data-invalid:not-data-readonly:shadow-field-hover';
+	import { field, fieldSize } from '@registry/lib/field';
 
 	/**
 	 * One box per character, each the input's own box, the character centred in it at a size read
@@ -12,29 +10,22 @@
 		slots: {
 			root: 'flex w-fit items-center gap-1.5',
 			cell: [
-				'rounded-control text-center text-ink tabular-nums caret-transparent outline-hidden placeholder:text-ink-subtle',
-				'shadow-field transition-[box-shadow,opacity] duration-150 ease-out',
-				'data-focused:shadow-focus data-invalid:shadow-invalid data-invalid:data-focused:shadow-invalid-focus',
-				'data-disabled:cursor-not-allowed data-disabled:opacity-45',
-				'data-readonly:cursor-default data-readonly:bg-transparent data-readonly:not-data-focused:shadow-none'
+				'rounded-lg text-center text-ink tabular-nums caret-transparent outline-hidden placeholder:text-ink-subtle',
+				field.box.within,
+				'data-invalid:shadow-invalid data-invalid:focus-within:shadow-invalid-focus data-readonly:cursor-default'
 			],
 			// A short dash between two runs of cells, as a code is read aloud: "482 – 913".
 			separator: 'h-px w-2 shrink-0 bg-ink-subtle'
 		},
 		variants: {
 			variant: {
-				// A faint grey of its own, as the input's default.
-				default: { cell: `bg-ink/2 ${ringHover}` },
-				// The white box, for a field on the page rather than on a card.
-				surface: { cell: `bg-surface ${ringHover}` },
-				// No box, one line under each character that says its state, as the input's underline.
+				default: { cell: field.looks.within.default },
+				filled: { cell: field.looks.within.filled },
+				ghost: { cell: field.looks.within.ghost },
 				underline: {
 					cell: [
-						'rounded-none border-b border-line bg-transparent shadow-none',
-						'hover:not-data-focused:not-data-invalid:not-data-readonly:border-ink/40',
-						'data-readonly:not-data-focused:border-transparent',
-						'data-focused:border-primary data-focused:shadow-focus-line',
-						'data-invalid:border-danger-solid data-invalid:shadow-none data-invalid:data-focused:shadow-invalid-focus-line'
+						field.looks.within.underline,
+						'data-invalid:border-danger-solid data-invalid:shadow-none data-invalid:focus-within:shadow-invalid-focus-line'
 					]
 				}
 			},

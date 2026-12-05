@@ -270,7 +270,8 @@
 			const oldUntil = !fitsOld(0) ? 0 : change < GLIDE_MS ? change - 1 : Infinity;
 			// The first millisecond at which the paint is nearer the new control.
 			const halfway = from.left === to.left ? Infinity : firstChange((progress) => progress < 0.5);
-			const left = (end: number, at: number) => opacity * (1 - glideProgress(Math.min(1, at / end)));
+			const left = (end: number, at: number) =>
+				opacity * (1 - glideProgress(Math.min(1, at / end)));
 			outEnd = Math.min(WORDS_OUT_MS, oldUntil);
 			while (outEnd > 1 && left(outEnd, halfway) > OLD_AT_HALFWAY) outEnd -= 1;
 			if (outEnd <= 1 || opacity <= 0) {

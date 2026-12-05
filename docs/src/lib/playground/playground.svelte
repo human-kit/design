@@ -1,12 +1,12 @@
 <script lang="ts">
-	import { Checkbox } from '@registry/ui/checkbox';
-	import { Input } from '@registry/ui/input';
+	import * as Checkbox from '@registry/ui/checkbox';
+	import * as Input from '@registry/ui/input';
 	import * as Popover from '@registry/ui/popover';
-	import { RadioGroup, RadioGroupItem } from '@registry/ui/radio-group';
+	import * as RadioGroup from '@registry/ui/radio-group';
 	import * as Select from '@registry/ui/select';
-	import { Switch } from '@registry/ui/switch';
-	import { Toggle } from '@registry/ui/toggle';
-	import { ToggleGroup, ToggleGroupItem } from '@registry/ui/toggle-group';
+	import * as Switch from '@registry/ui/switch';
+	import * as Toggle from '@registry/ui/toggle';
+	import * as ToggleGroup from '@registry/ui/toggle-group';
 	import SlidersIcon from '@lucide/svelte/icons/sliders-horizontal';
 	import { getContext, type Snippet } from 'svelte';
 	import Code from '$lib/components/code.svelte';
@@ -14,8 +14,9 @@
 	import CodeToggle from './code-toggle.svelte';
 	import { LOOKS, LOOK_KEY, type Look } from './looks';
 	import { play, snapshot } from './morph';
+	import Arrows from './arrows.svelte';
 	import Source from './source.svelte';
-	import { optionLabel, type Control, type Values } from './types';
+	import { optionLabel, propTitle, type Control, type Values } from './types';
 	import Bold, { isBold } from './bold.svelte';
 
 	let {
@@ -41,9 +42,23 @@
 	// change is drawn and played after. Both read every value, so any change runs them.
 	let stage = $state<HTMLElement | null>(null);
 	let before: ReturnType<typeof snapshot> | null = null;
+	// A change made in the preview itself (a box ticked there) is drawn by the component, which
+	// animates it on its own: the morph is only for a change from the panel.
+	let touched = 0;
+	$effect(() => {
+		if (!stage) return;
+		const touch = () => (touched = performance.now());
+		const events = ['pointerdown', 'keydown', 'input'] as const;
+		for (const event of events) stage.addEventListener(event, touch, true);
+		return () => {
+			for (const event of events) stage?.removeEventListener(event, touch, true);
+		};
+	});
 	$effect.pre(() => {
 		void JSON.stringify(values);
-		if (stage) before = snapshot(stage);
+		// Taken afresh or dropped every time: a snapshot left over (the one taken as the stage
+		// mounted) would morph the first tick made in the preview from a stale picture.
+		before = stage && performance.now() - touched > 500 ? snapshot(stage) : null;
 	});
 	$effect(() => {
 		void JSON.stringify(values);
@@ -56,7 +71,7 @@
 	const fields = $derived(controls.filter((control) => control.type !== 'boolean'));
 	const switches = $derived(controls.filter((control) => control.type === 'boolean'));
 
-	const title = (name: string) => name.charAt(0).toUpperCase() + name.slice(1);
+	const title = propTitle;
 	// A short list reads at a glance as a row of segments; a longer one would not fit the panel.
 	const SEGMENTS = 4;
 
@@ -71,13 +86,15 @@
 	{@const labelId = `${id}-${control.name}`}
 	{@const choice = control.type === 'choice' ? control : null}
 	{@const useSelect =
-		choice !== null && (look.choices === 'select' || choice.options.length > SEGMENTS)}
+		choice !== null &&
+		!choice.arrows &&
+		(look.choices === 'select' || choice.options.length > SEGMENTS)}
 	<div class={look.field}>
 		{#if !useSelect}
 			<span class="text-small text-ink-muted shrink-0" id={labelId}>{title(control.name)}</span>
 		{/if}
 		{#if control.type === 'text'}
-			<Input
+			<Input.Root
 				variant={look.layout === 'top' || look.layout === 'bottom' ? 'default' : 'underline'}
 				size="sm"
 				class={look.layout === 'top' || look.layout === 'bottom' ? 'w-32' : ''}
@@ -85,6 +102,11 @@
 				bind:value={
 					() => values[control.name] as string, (text) => (values[control.name] = text ?? '')
 				}
+			/>
+		{:else if choice?.arrows}
+			<Arrows
+				control={choice}
+				bind:value={() => values[choice.name] as string, (next) => (values[choice.name] = next)}
 			/>
 		{:else if choice && useSelect}
 			<Select.Root
@@ -105,7 +127,7 @@
 				</Select.Content>
 			</Select.Root>
 		{:else if choice && look.choices === 'radio'}
-			<RadioGroup
+			<RadioGroup.Root
 				aria-labelledby={labelId}
 				bind:value={
 					() => values[choice.name] as string,
@@ -113,11 +135,11 @@
 				}
 			>
 				{#each choice.options as option (option)}
-					<RadioGroupItem value={option} label={optionLabel(choice, option)} />
+					<RadioGroup.Item value={option} label={optionLabel(choice, option)} />
 				{/each}
-			</RadioGroup>
+			</RadioGroup.Root>
 		{:else if choice}
-			<ToggleGroup
+			<ToggleGroup.Root
 				selectionMode="single"
 				disallowEmptySelection
 				variant={look.choices === 'outline' ? 'outline' : 'segment'}
@@ -130,11 +152,11 @@
 				}
 			>
 				{#each choice.options as option (option)}
-					<ToggleGroupItem value={option} class="flex-1"
-						>{optionLabel(choice, option)}</ToggleGroupItem
+					<ToggleGroup.Item value={option} class="flex-1"
+						>{optionLabel(choice, option)}</ToggleGroup.Item
 					>
 				{/each}
-			</ToggleGroup>
+			</ToggleGroup.Root>
 		{/if}
 	</div>
 {/snippet}
@@ -145,22 +167,22 @@
 		<div class={look.booleansRow}>
 			{#each switches as control (control.name)}
 				{#if look.booleans === 'toggle'}
-					<Toggle
+					<Toggle.Root
 						variant="outline"
 						size="sm"
 						bind:selected={
 							() => values[control.name] as boolean, (on) => (values[control.name] = on ?? false)
-						}>{title(control.name)}</Toggle
+						}>{title(control.name)}</Toggle.Root
 					>
 				{:else if look.booleans === 'checkbox'}
-					<Checkbox
+					<Checkbox.Root
 						label={title(control.name)}
 						bind:checked={
 							() => values[control.name] as boolean, (on) => (values[control.name] = on ?? false)
 						}
 					/>
 				{:else}
-					<Switch
+					<Switch.Root
 						size="sm"
 						label={title(control.name)}
 						bind:checked={

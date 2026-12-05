@@ -1,10 +1,10 @@
 <script lang="ts">
-	import { ColorPicker } from '@registry/ui/color-picker';
+	import * as ColorPicker from '@registry/ui/color-picker';
 
 	let colour = $state('#4f46e5');
 </script>
 
-<ColorPicker
+<ColorPicker.Root
 	label="Calendar colour"
 	bind:value={colour}
 	swatches={[

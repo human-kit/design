@@ -1,6 +1,6 @@
 <script lang="ts">
 	import * as NavList from '@registry/ui/nav-list';
-	import { Sidebar } from '@registry/ui/sidebar';
+	import * as Sidebar from '@registry/ui/sidebar';
 	import Calendar from '@lucide/svelte/icons/calendar';
 	import FlaskConical from '@lucide/svelte/icons/flask-conical';
 	import Inbox from '@lucide/svelte/icons/inbox';
@@ -10,8 +10,8 @@
 	let collapsed = $state(false);
 </script>
 
-<div class="rounded-card shadow-card flex h-96 overflow-hidden">
-	<Sidebar bind:collapsed>
+<div class="flex h-96 overflow-hidden rounded-xl shadow-sm">
+	<Sidebar.Root bind:collapsed>
 		{#snippet brand()}Clínica Norte{/snippet}
 		<NavList.Root>
 			<NavList.Group>
@@ -30,6 +30,6 @@
 				</NavList.Group>
 			</NavList.Root>
 		{/snippet}
-	</Sidebar>
+	</Sidebar.Root>
 	<div class="bg-canvas text-body text-ink-muted flex-1 p-4">The page.</div>
 </div>

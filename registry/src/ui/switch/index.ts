@@ -1,3 +1,3 @@
 import Root, { switchVariants, type SwitchSize } from './switch.svelte';
 
-export { Root, Root as Switch, switchVariants, type SwitchSize };
+export { Root, switchVariants, type SwitchSize };

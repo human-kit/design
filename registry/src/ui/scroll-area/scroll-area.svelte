@@ -22,24 +22,9 @@
 			fade: { true: '', false: '' }
 		},
 		compoundVariants: [
-			{
-				orientation: ['vertical', 'horizontal'],
-				fade: true,
-				class:
-					'[--fade-end:0px] [--fade-start:0px] data-more-end:[--fade-end:1.5rem] data-more-start:[--fade-start:1.5rem]'
-			},
-			{
-				orientation: 'vertical',
-				fade: true,
-				class:
-					'mask-[linear-gradient(to_bottom,transparent,black_var(--fade-start),black_calc(100%-var(--fade-end)),transparent)]'
-			},
-			{
-				orientation: 'horizontal',
-				fade: true,
-				class:
-					'mask-[linear-gradient(to_right,transparent,black_var(--fade-start),black_calc(100%-var(--fade-end)),transparent)]'
-			}
+			// Each edge fades over what is left to scroll toward it, up to 1.5rem (theme.css).
+			{ orientation: 'vertical', fade: true, class: 'scroll-fade-y' },
+			{ orientation: 'horizontal', fade: true, class: 'scroll-fade-x' }
 		],
 		defaultVariants: { orientation: 'vertical', fade: false }
 	});
@@ -76,6 +61,9 @@
 	let overflows = $state(false);
 	let moreStart = $state(false);
 	let moreEnd = $state(false);
+	// Only where CSS cannot drive the fade from the scroll: the lengths left to scroll, in px.
+	let fadeStart = $state<string>();
+	let fadeEnd = $state<string>();
 
 	function measure() {
 		if (!element) return;
@@ -88,7 +76,14 @@
 			element.scrollWidth > element.clientWidth + 1;
 		moreStart = position > 1;
 		moreEnd = position + size < total - 1;
+		if (fade && orientation !== 'both' && !scrollDriven) {
+			const edge = parseFloat(getComputedStyle(document.documentElement).fontSize) * 1.5 || 24;
+			fadeStart = `${Math.min(position, edge)}px`;
+			fadeEnd = `${Math.min(Math.max(total - size - position, 0), edge)}px`;
+		}
 	}
+
+	const scrollDriven = typeof CSS !== 'undefined' && CSS.supports('animation-timeline: scroll()');
 
 	$effect(() => {
 		if (!element) return;
@@ -110,6 +105,8 @@
 	tabindex={overflows ? 0 : undefined}
 	data-more-start={moreStart || undefined}
 	data-more-end={moreEnd || undefined}
+	style:--scroll-fade-start={fadeStart}
+	style:--scroll-fade-end={fadeEnd}
 	class={scrollAreaVariants({ orientation, fade, class: className })}
 	onscroll={(event) => {
 		measure();

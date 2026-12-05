@@ -4,7 +4,8 @@
  *   - 4.5:1 for text on its surface (1.4.3).
  *   - 3:1 for the focus ring on a surface, and for decorative ink (1.4.11).
  *
- * The tokens must be plain `oklch(L C H)` values. Exits with 1 when a pair fails.
+ * The tokens must be `oklch(L C H)` values. A translucent one, `oklch(L C H / A)`, is a tint: it is
+ * blended over each ground it can rest on and judged on the worst. Exits with 1 when a pair fails.
  */
 import { readFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
@@ -37,18 +38,25 @@ const PAIRS: Pair[] = [
 	{ fg: 'on-danger', bg: 'danger', min: TEXT },
 	{ fg: 'on-danger', bg: 'danger-hover', min: TEXT },
 	{ fg: 'danger-ink', bg: 'hover', min: TEXT },
+	// The +N count at the end of an avatar group.
+	{ fg: 'avatar-count-ink', bg: 'avatar-count', min: TEXT },
 	// Placeholders and icons that only decorate: held to the non-text bar.
 	{ fg: 'ink-subtle', bg: 'canvas', min: NON_TEXT },
 	...TONES.flatMap((tone) => [
 		{ fg: `tone-${tone}-ink`, bg: `tone-${tone}-soft`, min: TEXT },
 		{ fg: `tone-${tone}-ink`, bg: 'canvas', min: TEXT },
-		// An avatar's initials, on the darkest end of its fill.
-		{ fg: `tone-${tone}-fill-ink`, bg: `tone-${tone}-fill`, min: TEXT }
+		// An avatar's white initials on its muted fill.
+		{ fg: `tone-${tone}-fill-ink`, bg: `tone-${tone}-fill`, min: TEXT },
+		// A badge's words on its tint, and its dot, held to the non-text bar like a mark.
+		{ fg: `tone-${tone}-tint-ink`, bg: `tone-${tone}-tint`, min: TEXT },
+		{ fg: `tone-${tone}-tint-dot`, bg: `tone-${tone}-tint`, min: NON_TEXT }
 	])
 ];
 
-/** OKLCH to linear sRGB, then the WCAG relative luminance. */
-function luminance(l: number, c: number, h: number) {
+type Rgb = [number, number, number];
+
+/** OKLCH to sRGB, gamma encoded, each channel from 0 to 1. */
+function rgb(l: number, c: number, h: number): Rgb {
 	const hr = (h * Math.PI) / 180;
 	const a = c * Math.cos(hr);
 	const b = c * Math.sin(hr);
@@ -57,13 +65,30 @@ function luminance(l: number, c: number, h: number) {
 	const m_ = (l - 0.1055613458 * a - 0.0638541728 * b) ** 3;
 	const s_ = (l - 0.0894841775 * a - 1.291485548 * b) ** 3;
 
-	const clamp = (v: number) => Math.min(1, Math.max(0, v));
-	const r = clamp(4.0767416621 * l_ - 3.3077115913 * m_ + 0.2309699292 * s_);
-	const g = clamp(-1.2684380046 * l_ + 2.6097574011 * m_ - 0.3413193965 * s_);
-	const bl = clamp(-0.0041960863 * l_ - 0.7034186147 * m_ + 1.707614701 * s_);
-
-	return 0.2126 * r + 0.7152 * g + 0.0722 * bl;
+	const encode = (v: number) => {
+		const x = Math.min(1, Math.max(0, v));
+		return x <= 0.0031308 ? 12.92 * x : 1.055 * x ** (1 / 2.4) - 0.055;
+	};
+	return [
+		encode(4.0767416621 * l_ - 3.3077115913 * m_ + 0.2309699292 * s_),
+		encode(-1.2684380046 * l_ + 2.6097574011 * m_ - 0.3413193965 * s_),
+		encode(-0.0041960863 * l_ - 0.7034186147 * m_ + 1.707614701 * s_)
+	];
 }
+
+/** The WCAG relative luminance of a gamma-encoded sRGB colour. */
+function luminance([r, g, b]: Rgb) {
+	const decode = (v: number) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+	return 0.2126 * decode(r) + 0.7152 * decode(g) + 0.0722 * decode(b);
+}
+
+/** A tint over a ground, blended as a browser does: in gamma-encoded sRGB. */
+function blend(tint: Rgb, alpha: number, ground: Rgb): Rgb {
+	return [0, 1, 2].map((i) => tint[i] * alpha + ground[i] * (1 - alpha)) as Rgb;
+}
+
+/** The grounds a tint can rest on: the page, a box, and a floating panel. */
+const GROUNDS = ['canvas', 'surface', 'overlay'];
 
 function contrast(a: number, b: number) {
 	const [hi, lo] = a > b ? [a, b] : [b, a];
@@ -74,13 +99,16 @@ function parseBlock(css: string, selector: string) {
 	const start = css.indexOf(`\n${selector} {`);
 	if (start === -1) throw new Error(`theme.css has no "${selector}" block.`);
 	const body = css.slice(start, css.indexOf('\n}', start));
-	const tokens = new Map<string, number>();
-	for (const [, name, l, c, h] of body.matchAll(
-		/--([a-z-]+):\s*oklch\(([\d.]+)\s+([\d.]+)\s+([\d.]+)\)/g
+	const opaque = new Map<string, Rgb>();
+	const tints = new Map<string, { color: Rgb; alpha: number }>();
+	for (const [, name, l, c, h, alpha] of body.matchAll(
+		/--([a-z-]+):\s*oklch\(([\d.]+)\s+([\d.]+)\s+([\d.]+)(?:\s*\/\s*([\d.]+))?\)/g
 	)) {
-		tokens.set(name, luminance(Number(l), Number(c), Number(h)));
+		const color = rgb(Number(l), Number(c), Number(h));
+		if (alpha === undefined) opaque.set(name, color);
+		else tints.set(name, { color, alpha: Number(alpha) });
 	}
-	return tokens;
+	return { opaque, tints };
 }
 
 /** The aliases, such as `--danger-ink: var(--tone-red-ink)`, from the block both themes share. */
@@ -101,7 +129,16 @@ for (const [mode, selector] of [
 	['light', ':root'],
 	['dark', '.dark']
 ] as const) {
-	const tokens = parseBlock(css, selector);
+	const { opaque, tints } = parseBlock(css, selector);
+	// A token is a list of colours: one for an opaque token, one per ground for a tint.
+	const tokens = new Map<string, Rgb[]>([...opaque].map(([name, color]) => [name, [color]]));
+	for (const [name, { color, alpha }] of tints) {
+		const grounds = GROUNDS.map((ground) => opaque.get(ground)).filter((g) => g !== undefined);
+		tokens.set(
+			name,
+			grounds.map((ground) => blend(color, alpha, ground))
+		);
+	}
 	for (const [name, target] of parseAliases(css)) {
 		const value = tokens.get(target);
 		if (value !== undefined) tokens.set(name, value);
@@ -115,7 +152,8 @@ for (const [mode, selector] of [
 			failures++;
 			continue;
 		}
-		const ratio = contrast(a, b);
+		// The worst of every pairing: a tint is judged on the ground where it reads least.
+		const ratio = Math.min(...a.flatMap((x) => b.map((y) => contrast(luminance(x), luminance(y)))));
 		const ok = ratio >= min;
 		if (!ok) failures++;
 		console.log(

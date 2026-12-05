@@ -22,7 +22,7 @@ export const tabsVariants = tv({
 		tab: [
 			'relative z-10 inline-flex shrink-0 cursor-default items-center justify-center gap-1.5 whitespace-nowrap',
 			'text-body font-medium text-ink-muted outline-hidden select-none',
-			'transition-[color,box-shadow,background-color] duration-150',
+			'transition-[color,box-shadow] duration-150',
 			'data-hovered:text-ink data-selected:text-ink',
 			'data-focus-visible:shadow-focus',
 			'data-disabled:pointer-events-none data-disabled:cursor-not-allowed data-disabled:opacity-45',
@@ -44,7 +44,7 @@ export const tabsVariants = tv({
 				// the focus halo, and the line steps in by it. 16px between two words, padding included.
 				list: 'w-full gap-2 border-b border-line data-indicator-ready:*:after:hidden',
 				tab: [
-					'h-9 rounded-control px-1',
+					'h-9 rounded-lg px-1',
 					'after:absolute after:inset-x-1 after:bottom-0 after:h-0.5 after:rounded-full after:bg-primary',
 					'after:opacity-0 data-selected:after:opacity-100'
 				],
@@ -53,7 +53,7 @@ export const tabsVariants = tv({
 					'bottom-0 z-20 h-0.5 rounded-full bg-primary',
 					'left-[calc(var(--active-tab-left)+--spacing(1))] w-[calc(var(--active-tab-width)-(--spacing(2)))]'
 				],
-				panel: 'rounded-control pt-4'
+				panel: 'rounded-lg pt-4'
 			},
 			segment: {
 				// The rail and the chip of lib/segment, as the segmented toggle group draws them. 26px
@@ -63,7 +63,7 @@ export const tabsVariants = tv({
 				// draw it: the server's paint does not change once the indicator takes over.
 				tab: ['h-5.5 px-2 text-small [&_svg]:size-3.5', segment.chip, segment.picked],
 				indicator: ['top-(--active-tab-top) h-(--active-tab-height)', segment.chip, segment.lifted],
-				panel: 'rounded-control pt-3'
+				panel: 'rounded-lg pt-3'
 			}
 		}
 	},
@@ -79,6 +79,8 @@ export function setTabsVariant(read: () => TabsVariant) {
 	setContext(KEY, read);
 }
 
-export function getTabsVariant(): TabsVariant {
-	return getContext<(() => TabsVariant) | undefined>(KEY)?.() ?? 'line';
+/** The variant of the root, as a getter: read it in a `$derived`, so a part follows a change. */
+export function getTabsVariant(): () => TabsVariant {
+	const read = getContext<(() => TabsVariant) | undefined>(KEY);
+	return () => read?.() ?? 'line';
 }

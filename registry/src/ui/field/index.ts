@@ -4,13 +4,4 @@ import Message from './field-error.svelte';
 import Label from './field-label.svelte';
 
 export { fieldLabelVariants, fieldMessageVariants } from './recipes';
-export {
-	Root,
-	Root as Field,
-	Label,
-	Label as FieldLabel,
-	Description,
-	Description as FieldDescription,
-	Message as FieldError,
-	type FieldControlProps
-};
+export { Root, Label, Description, Message as Error, type FieldControlProps };

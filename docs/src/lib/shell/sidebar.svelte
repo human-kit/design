@@ -3,10 +3,19 @@
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import type { NavGroup } from '$lib/nav';
+	import { pad, type NavGroup } from '$lib/nav';
 	import { Indicator } from './indicator.svelte';
+	import {
+		placeSidebar,
+		placeSidebarScript,
+		revealCurrent,
+		scrollerOf,
+		SIDEBAR_SCROLL_KEY
+	} from './sidebar-scroll';
 
-	let { nav }: { nav: NavGroup[] } = $props();
+	// `remember`: the rail keeps its scroll for the tab and puts it back on a reload. The drawer's
+	// copy only brings the current link into view when it opens.
+	let { nav, remember = false }: { nav: NavGroup[]; remember?: boolean } = $props();
 
 	// The current link is matched on the route, not on the resolved href: during the prerender
 	// that href is relative and would never equal the pathname.
@@ -20,24 +29,70 @@
 		void page.url.pathname;
 		indicator.measure();
 	});
+
+	// On mount the scroller is placed at once (a prerendered page did it already, inline; a
+	// sidebar mounted by the client has had no such script). A scroller that gets its size later,
+	// the drawer as it opens or a rail shown at a wider window, brings the link back into view
+	// then; the kept place is only restored the first time.
+	$effect(() => {
+		const nav = container;
+		const scroller = nav && scrollerOf(nav);
+		if (!nav || !scroller) return;
+		let placed = placeSidebar(nav, remember);
+		const resize = new ResizeObserver(() => {
+			placed = placeSidebar(nav, remember && !placed) || placed;
+		});
+		resize.observe(scroller);
+		return () => resize.disconnect();
+	});
+	// After that, a new page brings its link into view only when it is out of it.
+	let first = true;
+	$effect(() => {
+		void page.url.pathname;
+		if (!container) return;
+		if (!first) revealCurrent(container);
+		first = false;
+	});
+	$effect(() => {
+		const scroller = container && remember ? scrollerOf(container) : null;
+		if (!scroller) return;
+		let frame = 0;
+		const keep = () => {
+			cancelAnimationFrame(frame);
+			frame = requestAnimationFrame(() => {
+				try {
+					sessionStorage.setItem(SIDEBAR_SCROLL_KEY, String(Math.round(scroller.scrollTop)));
+				} catch {
+					// Storage blocked: the reload centres the link instead.
+				}
+			});
+		};
+		scroller.addEventListener('scroll', keep, { passive: true });
+		return () => {
+			cancelAnimationFrame(frame);
+			scroller.removeEventListener('scroll', keep);
+		};
+	});
 </script>
 
 <nav aria-label="Docs" class="relative isolate flex flex-col gap-4 py-6" bind:this={container}>
 	<!-- The current page's mark, under the links. It slides from the last page to this one. -->
 	<span
 		aria-hidden="true"
-		class="border-line bg-hover rounded-control pointer-events-none absolute top-0 left-0 -z-10 border {indicator.settled
-			? 'transition-[transform,width,height,opacity] duration-250 ease-(--ease-move) motion-reduce:transition-none'
-			: ''}"
+		class="bg-hover pointer-events-none absolute top-0 left-0 -z-10 rounded-lg {!indicator.moving
+			? ''
+			: indicator.glide
+				? 'transition-[transform,width,height,opacity] duration-[250ms,250ms,250ms,200ms] ease-[var(--ease-move),var(--ease-move),var(--ease-move),ease-out] motion-reduce:transition-none'
+				: 'transition-opacity duration-200 ease-out motion-reduce:transition-none'}"
 		style={indicator.style}
 	></span>
 	{#each nav as group (group.label)}
 		<!-- Each section folds on its own and starts open. -->
 		<Collapsible.Root defaultOpen>
-			<!-- The trigger's own chevron leads; here the group reads as a row, its chevron at the
-			     end, pointing at the name while folded. -->
+			<!-- The trigger's own chevron, the last child, points down and turns over; here the
+			     group's points at the name while folded and down while open. -->
 			<Collapsible.Trigger
-				class="group/nav mx-0 h-auto w-full justify-between px-3 font-normal data-hovered:bg-transparent [&>svg:first-child]:hidden"
+				class="group/nav mx-0 h-auto w-full justify-between px-3 font-normal data-hovered:bg-transparent [&>svg:last-child]:hidden"
 			>
 				{group.label}
 				<ChevronDown
@@ -54,11 +109,17 @@
 							<a
 								href={resolve(item.href as '/docs/installation')}
 								aria-current={on ? 'page' : undefined}
-								class="text-body focus-visible:shadow-focus rounded-control flex h-6.5 w-full items-center truncate border px-2 outline-hidden transition-colors duration-150 {on
-									? `text-ink ${indicator.settled ? 'border-transparent' : 'border-line bg-hover'}`
-									: 'text-ink-muted hover:bg-hover hover:text-ink border-transparent'}"
+								class="text-body focus-visible:shadow-focus transition-ink flex h-6.5 w-full items-center rounded-lg px-2 outline-hidden {on
+									? `text-ink transition-none ${indicator.settled ? '' : 'bg-hover'}`
+									: 'text-ink-muted hover:bg-hover hover:text-ink'}"
 							>
-								{item.title}
+								<!-- The page's place in the docs, the number its title is filed under. -->
+								<span
+									aria-hidden="true"
+									class="text-ink-subtle me-3 font-mono text-[0.625rem] leading-none tabular-nums"
+									>{pad(item.n)}</span
+								>
+								<span class="truncate">{item.title}</span>
 							</a>
 						</li>
 					{/each}
@@ -67,3 +128,8 @@
 		</Collapsible.Root>
 	{/each}
 </nav>
+<!-- Runs while the prerendered page is parsed, before the first paint: the rail opens on the
+     current link instead of at the top and jumping to it once the scripts load. The client's
+     build of the function prints differently, and the server's copy is the one that ran. -->
+<!-- svelte-ignore hydration_html_changed -->
+{@html placeSidebarScript(remember)}

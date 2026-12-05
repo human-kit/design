@@ -1,25 +1,21 @@
 import { getContext, setContext } from 'svelte';
+import { disclosure } from '@registry/lib/disclosure';
 import { tv, type VariantProps } from '@registry/lib/utils';
 
 /**
  * A stack of rows that each open on what they hold, ruled off from one another.
- * - `card`: on a card of its own, for a page.
- * - `flush`: the rules only, for a place that already frames it, such as a dialog's body.
+ * - `outline`: on a card of its own, for a page.
+ * - `filled`: on a soft grey panel with no edge, lighter than a card, as a filled field.
+ * - `ghost`: the rules only, for a place that already frames it, such as a dialog's body.
  */
 export const accordionVariants = tv({
 	slots: {
 		root: 'flex flex-col divide-y divide-line',
-		header: 'flex',
-		// The row lights under the pointer as a menu's row does. Its halo is drawn inward: the
-		// card clips what a row draws outside it.
-		trigger: [
-			'group/accordion-trigger flex h-8 w-full cursor-pointer items-center justify-between gap-3 px-3 text-left',
-			'text-body font-medium text-ink outline-hidden transition-[background-color,box-shadow] duration-150',
-			'data-hovered:bg-hover data-focus-visible:shadow-focus-inset',
-			'data-disabled:cursor-not-allowed data-disabled:opacity-45'
-		],
+		// A column, so the row stretches across it, its gap to the rules kept as a margin.
+		header: 'flex flex-col',
+		trigger: ['group/accordion-trigger', disclosure.trigger],
 		chevron: [
-			'size-4 shrink-0 text-ink-subtle transition-transform duration-150 ease-out motion-reduce:transition-none',
+			disclosure.chevron,
 			'group-data-hovered/accordion-trigger:text-ink-muted group-data-open/accordion-trigger:rotate-180'
 		],
 		// The primitive measures the content into `--accordion-panel-height` and marks the start
@@ -29,22 +25,30 @@ export const accordionVariants = tv({
 			'data-starting-style:h-0 data-starting-style:opacity-0 data-ending-style:h-0 data-ending-style:opacity-0',
 			'motion-reduce:transition-none'
 		],
-		content: 'px-3 pt-0.5 pb-2.5 text-body text-ink-muted'
+		content: disclosure.content
 	},
 	variants: {
 		variant: {
-			card: { root: 'overflow-hidden rounded-card bg-surface shadow-card' },
-			// The rules only. Each row lights within them, rounded as a menu's row, its text and its
-			// chevron 8px in, and 2px clear of the rules above and below; with no card to clip it, the
-			// halo goes back outside. The panel's text starts where the row's does.
-			flush: {
-				header: 'py-0.5',
-				trigger: 'h-7 rounded-control px-2 data-focus-visible:shadow-focus',
-				content: 'px-2'
+			outline: {
+				root: disclosure.boxed.outline.box,
+				trigger: disclosure.boxed.outline.trigger,
+				content: disclosure.boxed.outline.content
+			},
+			filled: {
+				root: disclosure.boxed.filled.box,
+				trigger: disclosure.boxed.filled.trigger,
+				content: disclosure.boxed.filled.content
+			},
+			// The rules only. Each row lights within them, rounded as a menu's row, 2px clear of the
+			// rules on every side, its text 8px into it: 10px from the rule's end. The panel's text
+			// keeps those 10px at its sides and at its foot.
+			ghost: {
+				trigger: 'm-0.5 h-7 rounded-lg px-2 data-hovered:bg-hover',
+				content: 'px-2.5 pb-2.5'
 			}
 		}
 	},
-	defaultVariants: { variant: 'card' }
+	defaultVariants: { variant: 'outline' }
 });
 
 export type AccordionVariant = NonNullable<VariantProps<typeof accordionVariants>['variant']>;
@@ -55,6 +59,8 @@ export function setAccordionVariant(read: () => AccordionVariant) {
 	setContext(KEY, read);
 }
 
-export function getAccordionVariant(): AccordionVariant {
-	return getContext<(() => AccordionVariant) | undefined>(KEY)?.() ?? 'card';
+/** The variant of the root, as a getter: read it in a `$derived`, so a part follows a change. */
+export function getAccordionVariant(): () => AccordionVariant {
+	const read = getContext<(() => AccordionVariant) | undefined>(KEY);
+	return () => read?.() ?? 'outline';
 }

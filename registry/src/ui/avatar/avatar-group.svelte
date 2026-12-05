@@ -36,7 +36,8 @@
 			// The fallback's look in the avatar's box: its `size-full` would stretch the count.
 			styles.fallback(),
 			styles.root(),
-			'bg-hover text-ink-muted place-items-center tabular-nums'
+			// A plain grey chip with no hairline: the count is not a person, so it carries no edge.
+			'bg-avatar-count text-avatar-count-ink place-items-center tabular-nums after:hidden'
 		)}
 	/>
 </AvatarPrimitive.Group>

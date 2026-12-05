@@ -1,11 +1,11 @@
 <script lang="ts">
-	import { Collapsible, CollapsibleTrigger, CollapsiblePanel } from '@registry/ui/collapsible';
+	import * as Collapsible from '@registry/ui/collapsible';
 </script>
 
-<Collapsible class="w-80">
-	<CollapsibleTrigger>Previous cycles</CollapsibleTrigger>
-	<CollapsiblePanel>
+<Collapsible.Root class="w-80">
+	<Collapsible.Trigger>Previous cycles</Collapsible.Trigger>
+	<Collapsible.Panel>
 		Two stimulation cycles in 2025, one transfer. The second cycle was cancelled on day 6 for a low
 		response.
-	</CollapsiblePanel>
-</Collapsible>
+	</Collapsible.Panel>
+</Collapsible.Root>

@@ -1,5 +1,6 @@
 <script lang="ts" module>
 	import { tv, type VariantProps } from '@registry/lib/utils';
+	import { controlSize } from '@registry/lib/control';
 
 	/**
 	 * A control with a box stands off the page and sinks while it is pressed. In light the shadow
@@ -13,7 +14,7 @@
 
 	export const buttonVariants = tv({
 		base: [
-			'relative inline-flex max-w-full min-w-0 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-control font-medium whitespace-nowrap select-none',
+			'relative inline-flex max-w-full min-w-0 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg font-medium whitespace-nowrap select-none',
 			// A press shows in the shadow and the fill alone: the box does not shrink under it.
 			'transition-[opacity,box-shadow,color,background-color] duration-150 ease-out outline-hidden',
 			// The ring follows `data-focus-visible`, not `:focus-visible`: the primitive also
@@ -26,20 +27,26 @@
 		variants: {
 			/** The shape: how much the button stands out. */
 			variant: {
-				// The one action the screen is for.
+				// The one action the screen is for. Its fill holds: the pointer brings the light along
+				// its top, and a press takes the light and the fall away.
 				default:
-					'bg-primary text-on-primary shadow-primary data-hovered:bg-primary-hover data-pressed:shadow-primary-pressed',
+					'bg-primary text-on-primary shadow-primary-rest data-hovered:not-data-pressed:shadow-primary data-pressed:shadow-primary-pressed',
 				// Every other action of a toolbar or a form.
 				outline: `text-ink-muted data-hovered:text-ink ${lifted}`,
+				// A soft grey with no edge, a shade deeper under the pointer and deeper still while
+				// pressed: an action that stays visible without the weight of a box, as a filled field.
+				filled: 'bg-ink/4 text-ink data-hovered:not-data-pressed:bg-ink/7 data-pressed:bg-ink/9',
 				// Icons and actions that repeat down a list: no box until the pointer is on it.
-				ghost: 'text-ink-muted data-hovered:bg-hover data-hovered:text-ink data-pressed:bg-hover',
+				// Its fill under the pointer is there at once, as a menu item's: only the ink eases.
+				ghost:
+					'transition-[opacity,box-shadow,color] text-ink-muted data-hovered:bg-hover data-hovered:text-ink data-pressed:bg-hover',
 				link: 'text-ink underline-offset-4 data-hovered:underline data-focus-visible:underline'
 			},
 			/**
 			 * The colour: what the action means. Any shape takes any intent.
 			 *
 			 * `danger` points the primary and the ring at the danger tokens for this button only, so
-			 * the filled shape and the focus ring follow with no rule of their own. The other shapes
+			 * the primary shape and the focus ring follow with no rule of their own. The other shapes
 			 * keep their neutral fills: only the words turn red. A washed red behind them reads as a
 			 * stain, not as a warning.
 			 */
@@ -49,10 +56,8 @@
 					'[--on-primary:var(--on-danger)] [--primary-edge:var(--danger-edge)] [--primary-hover:var(--danger-hover)] [--primary:var(--danger)] [--ring:var(--danger-ink)]'
 			},
 			size: {
-				default: 'h-6.5 px-2 text-small',
-				sm: 'h-6 px-1.5 text-small [&_svg]:size-3.5',
-				icon: 'size-6.5',
-				'icon-sm': 'size-6 [&_svg]:size-3.5',
+				...controlSize,
+				// Below the scale, for a button inside another part: a clear in a chip, a step in a list.
 				'icon-xs': 'size-5.5 [&_svg]:size-3.5',
 				// Its corner follows its size: the 8px corner on an 18px box makes a circle.
 				'icon-2xs': 'size-4.5 rounded-md [&_svg]:size-3'
@@ -78,7 +83,7 @@
 				]
 			},
 			{
-				variant: ['outline', 'ghost', 'link'],
+				variant: ['outline', 'filled', 'ghost', 'link'],
 				intent: 'danger',
 				class: 'text-danger-ink data-hovered:text-danger-ink'
 			},
@@ -86,6 +91,7 @@
 			// a label led by an icon stands further from its left edge than from its right one.
 			{ iconed: true, size: 'sm', class: 'pl-1' },
 			{ iconed: true, size: 'default', class: 'pl-1.5' },
+			{ iconed: true, size: 'lg', class: 'pl-2' },
 			// The count ends the button as far from its edge as the icon's ink starts it.
 			{ counted: true, size: 'sm', class: 'pr-1.25' },
 			// On an 18px box the lift of the hover reads as the border swelling. It keeps its rest.
@@ -111,6 +117,7 @@
 			variant: {
 				default: 'text-on-primary/70',
 				outline: 'text-ink-subtle',
+				filled: 'text-ink-subtle',
 				ghost: 'text-ink-subtle',
 				link: 'text-ink-subtle'
 			},
@@ -118,7 +125,7 @@
 		},
 		compoundVariants: [
 			{
-				variant: ['outline', 'ghost', 'link'],
+				variant: ['outline', 'filled', 'ghost', 'link'],
 				intent: 'danger',
 				class: 'text-danger-ink/70'
 			}

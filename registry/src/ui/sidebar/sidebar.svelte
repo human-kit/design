@@ -29,8 +29,8 @@
 	import PanelLeft from '@lucide/svelte/icons/panel-left';
 	import type { Snippet } from 'svelte';
 	import type { HTMLAttributes } from 'svelte/elements';
-	import { Button } from '@registry/ui/button';
-	import { ScrollArea } from '@registry/ui/scroll-area';
+	import * as Button from '@registry/ui/button';
+	import * as ScrollArea from '@registry/ui/scroll-area';
 	import { setSidebarContext } from './context';
 
 	type Props = Omit<HTMLAttributes<HTMLElement>, 'class'> & {
@@ -76,7 +76,7 @@
 <aside data-collapsed={collapsed} class={styles.root({ class: className })} {...restProps}>
 	<div class={styles.header()}>
 		{#if brand}<div class={styles.brand()}>{@render brand()}</div>{/if}
-		<Button
+		<Button.Root
 			variant="ghost"
 			size="icon-sm"
 			class="ms-auto shrink-0 group-data-[collapsed=true]/sidebar:mx-auto"
@@ -86,10 +86,10 @@
 			onclick={toggle}
 		>
 			<PanelLeft aria-hidden="true" class="rtl:-scale-x-100" />
-		</Button>
+		</Button.Root>
 	</div>
-	<ScrollArea id={contentId} class={styles.content()} fade>
+	<ScrollArea.Root id={contentId} class={styles.content()} fade>
 		{@render children?.()}
-	</ScrollArea>
+	</ScrollArea.Root>
 	{#if footer}<div class={styles.footer()}>{@render footer()}</div>{/if}
 </aside>

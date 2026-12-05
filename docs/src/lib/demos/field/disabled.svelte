@@ -1,10 +1,10 @@
 <script lang="ts">
-	import { Field } from '@registry/ui/field';
-	import { Input } from '@registry/ui/input';
+	import * as Field from '@registry/ui/field';
+	import * as Input from '@registry/ui/input';
 </script>
 
-<Field label="Currency" description="Set by the company." disabled class="w-64">
+<Field.Root label="Currency" description="Set by the company." disabled class="w-64">
 	{#snippet children(control)}
-		<Input {...control} value="COP" />
+		<Input.Root {...control} value="COP" />
 	{/snippet}
-</Field>
+</Field.Root>

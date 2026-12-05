@@ -10,7 +10,8 @@
 		...restProps
 	}: ComponentProps<typeof TabsPrimitive.List> = $props();
 
-	const variant = getTabsVariant();
+	const variantOf = getTabsVariant();
+	const variant = $derived(variantOf());
 	const styles = $derived(tabsVariants({ variant }));
 
 	// The indicator is measured on the client: from then on the picked tab stops drawing its own.

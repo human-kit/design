@@ -11,8 +11,8 @@
 		slots: {
 			root: [
 				'relative inline-flex shrink-0 cursor-pointer items-center rounded-full pl-0.5 outline-hidden select-none',
-				'bg-ink/16 shadow-switch-rail transition-[background-color,box-shadow,opacity] duration-200 ease-out',
-				'data-checked:bg-primary data-checked:shadow-switch-on',
+				'bg-track-strong inset-shadow-2xs transition-[background-color,box-shadow,opacity] duration-200 ease-out',
+				'data-checked:bg-primary data-checked:shadow-primary-inset',
 				// The colour says the state, the halo says the focus.
 				'data-focus-visible:shadow-focus',
 				'data-invalid:shadow-invalid data-invalid:data-focus-visible:shadow-invalid-focus',
@@ -20,8 +20,8 @@
 				'data-readonly:cursor-default'
 			],
 			thumb: [
-				'pointer-events-none block rounded-full bg-white shadow-switch-thumb',
-				'transition-[translate,width] duration-260 ease-(--ease-drawer) motion-reduce:transition-none'
+				'pointer-events-none block rounded-full bg-white shadow-knob',
+				'transition-[translate,width] duration-260 ease-(--ease-glide) motion-reduce:transition-none'
 			]
 		},
 		// Read-only keeps its focus, but the thumb no longer reaches for the other side.

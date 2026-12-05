@@ -7,17 +7,4 @@ import Trigger from './popover-trigger.svelte';
 
 const Root = PopoverPrimitive.Root;
 
-export {
-	Root,
-	Trigger,
-	Content,
-	Header,
-	Title,
-	Description,
-	Root as Popover,
-	Trigger as PopoverTrigger,
-	Content as PopoverContent,
-	Header as PopoverHeader,
-	Title as PopoverTitle,
-	Description as PopoverDescription
-};
+export { Root, Trigger, Content, Header, Title, Description };

@@ -1,0 +1,62 @@
+import type { ComponentDoc } from './types';
+
+// A closing script tag in this string would end the page's script block, thus it is split.
+const usage = `<script lang="ts">
+	import * as ScrollArea from '$lib/components/ui/scroll-area';
+</${'script'}>
+
+<ScrollArea.Root label="Visit notes" class="h-48">
+	<VisitNotes />
+</ScrollArea.Root>`;
+
+export const doc: ComponentDoc = {
+	usage,
+	guidelines: [
+		'Use it for a part of the screen that holds more than its box: a list in a panel, a sidebar, the body of a dialog. Let the page itself scroll as the browser does.',
+		'Give it a height, or put it in a flex box that sets one: it scrolls only when something holds it smaller than its content.',
+		'Turn `fade` on where the cut would read as the end of the list, as a list with no edge of its own. It fades only an edge that the content goes on past.',
+		'Use `horizontal` for a row of items, as chips or days, and `both` for a wide table. `fade` does nothing with `both`.',
+		'Keep one scrolling region per direction in a view. A region inside a region traps the wheel.'
+	],
+	accessibility: [
+		"It keeps the browser's own scrolling: the wheel, touch, the scrollbar and the keyboard work as they do on the page.",
+		'While its content overflows it takes the focus, so the arrow keys and `Page Up` and `Page Down` scroll it. With nothing to scroll it is no stop for `Tab`.',
+		'Give `label` and it becomes a `role="region"` with that name, so a screen reader can find it and say what the focus landed on.',
+		'The focus ring is drawn inside its edge, where an outer ring would be cut by its own box.'
+	],
+	api: [
+		{
+			part: 'ScrollArea.Root',
+			note: 'Plus every attribute of a `<div>`.',
+			props: [
+				{
+					name: 'orientation',
+					type: "'vertical' | 'horizontal' | 'both'",
+					default: "'vertical'",
+					description: 'The direction it scrolls in. The other one is clipped.'
+				},
+				{
+					name: 'fade',
+					type: 'boolean',
+					default: 'false',
+					description: 'Thins the content out at an edge it goes on past. Not for `both`.'
+				},
+				{
+					name: 'label',
+					type: 'string',
+					description: 'The name of the region, read when the keyboard reaches it.'
+				},
+				{
+					name: 'element',
+					type: 'HTMLDivElement | null',
+					description: 'The scrolling element, to scroll it from code. Bindable.'
+				},
+				{
+					name: 'class',
+					type: 'string',
+					description: 'Classes for the scrolling element: its height and its padding.'
+				}
+			]
+		}
+	]
+};

@@ -17,7 +17,8 @@
 		...restProps
 	}: Props = $props();
 
-	const variant = getAccordionVariant();
+	const variantOf = getAccordionVariant();
+	const variant = $derived(variantOf());
 	const styles = $derived(accordionVariants({ variant }));
 </script>
 

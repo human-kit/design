@@ -1,35 +1,28 @@
 <script lang="ts">
-	import { Button } from '@registry/ui/button';
-	import { Field } from '@registry/ui/field';
-	import { Input } from '@registry/ui/input';
-	import {
-		Popover,
-		PopoverContent,
-		PopoverDescription,
-		PopoverHeader,
-		PopoverTitle,
-		PopoverTrigger
-	} from '@registry/ui/popover';
+	import * as Button from '@registry/ui/button';
+	import * as Field from '@registry/ui/field';
+	import * as Input from '@registry/ui/input';
+	import * as Popover from '@registry/ui/popover';
 
 	let open = $state(false);
 	let dose = $state('150');
 </script>
 
-<Popover bind:open>
-	<PopoverTrigger>Adjust dose</PopoverTrigger>
-	<PopoverContent>
-		<PopoverHeader>
-			<PopoverTitle>Daily dose</PopoverTitle>
-			<PopoverDescription>From tomorrow on, for the rest of the cycle.</PopoverDescription>
-		</PopoverHeader>
-		<Field label="Units">
+<Popover.Root bind:open>
+	<Popover.Trigger>Adjust dose</Popover.Trigger>
+	<Popover.Content>
+		<Popover.Header>
+			<Popover.Title>Daily dose</Popover.Title>
+			<Popover.Description>From tomorrow on, for the rest of the cycle.</Popover.Description>
+		</Popover.Header>
+		<Field.Root label="Units">
 			{#snippet children(control)}
-				<Input {...control} bind:value={dose} inputmode="numeric" />
+				<Input.Root {...control} bind:value={dose} inputmode="numeric" />
 			{/snippet}
-		</Field>
+		</Field.Root>
 		<div class="flex justify-end gap-2">
-			<Button variant="ghost" onclick={() => (open = false)}>Cancel</Button>
-			<Button onclick={() => (open = false)}>Save</Button>
+			<Button.Root variant="ghost" onclick={() => (open = false)}>Cancel</Button.Root>
+			<Button.Root onclick={() => (open = false)}>Save</Button.Root>
 		</div>
-	</PopoverContent>
-</Popover>
+	</Popover.Content>
+</Popover.Root>

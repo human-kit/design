@@ -2,7 +2,7 @@
 	import type { Component, Snippet } from 'svelte';
 	import type { HTMLAnchorAttributes } from 'svelte/elements';
 	import { getSidebarContext } from '@registry/ui/sidebar/context';
-	import { Tooltip } from '@registry/ui/tooltip';
+	import * as Tooltip from '@registry/ui/tooltip';
 	import { navListVariants } from './nav-list-variants';
 
 	type Props = Omit<HTMLAnchorAttributes, 'class'> & {
@@ -49,6 +49,6 @@
 		{#if count !== undefined}<span class={styles.count()}>{count}</span>{/if}
 	</a>
 	{#if folded}
-		<Tooltip anchor={link} text={label?.textContent ?? ''} placement="right" />
+		<Tooltip.Root anchor={link} text={label?.textContent ?? ''} placement="right" />
 	{/if}
 </li>

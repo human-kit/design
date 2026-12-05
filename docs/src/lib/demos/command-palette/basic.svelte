@@ -1,7 +1,8 @@
 <script lang="ts">
-	import { Button } from '@registry/ui/button';
-	import { CommandPalette, type CommandPaletteItem } from '@registry/ui/command-palette';
-	import { Kbd } from '@registry/ui/kbd';
+	import * as Button from '@registry/ui/button';
+	import * as CommandPalette from '@registry/ui/command-palette';
+	import { type CommandPaletteItem } from '@registry/ui/command-palette';
+	import * as Kbd from '@registry/ui/kbd';
 	import Calendar from '@lucide/svelte/icons/calendar';
 	import FlaskConical from '@lucide/svelte/icons/flask-conical';
 	import Plus from '@lucide/svelte/icons/plus';
@@ -42,8 +43,8 @@
 </script>
 
 <div class="text-body text-ink-muted flex items-center gap-3">
-	<Button variant="outline" onclick={() => (open = true)}>Open the palette</Button>
-	<span>or press <Kbd keys={['Ctrl', 'K']} /></span>
+	<Button.Root variant="outline" onclick={() => (open = true)}>Open the palette</Button.Root>
+	<span>or press <Kbd.Root keys={['Ctrl', 'K']} /></span>
 	{#if last}<span>Ran: {last}</span>{/if}
 </div>
-<CommandPalette bind:open {items} />
+<CommandPalette.Root bind:open {items} />

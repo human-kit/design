@@ -1,19 +1,12 @@
 <script lang="ts">
 	import { onDestroy } from 'svelte';
+	import { HUES } from './hues';
 
 	/**
 	 * The hue of the primary, changed for the whole page with a press. It shows what the one
 	 * file of tokens does: every work on the walls above is repainted at once.
 	 */
-	const hues = [
-		{ name: 'Indigo', hue: 277 },
-		{ name: 'Blue', hue: 250 },
-		{ name: 'Teal', hue: 190 },
-		{ name: 'Green', hue: 150 },
-		{ name: 'Orange', hue: 50 },
-		{ name: 'Red', hue: 25 },
-		{ name: 'Pink', hue: 350 }
-	];
+	const hues = HUES;
 
 	let { hue = $bindable(277) }: { hue?: number } = $props();
 

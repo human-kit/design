@@ -9,7 +9,7 @@
 		slots: {
 			root: 'flex w-full flex-col items-center justify-center text-center',
 			// The mark sits on a small control tile, so a thin icon does not float alone.
-			icon: 'grid shrink-0 place-items-center rounded-control bg-surface text-ink-subtle shadow-control',
+			icon: 'grid shrink-0 place-items-center rounded-lg bg-surface text-ink-subtle shadow-control',
 			title: 'font-medium text-ink',
 			description: 'max-w-80 text-ink-muted',
 			actions: 'flex flex-wrap justify-center gap-1.5'
@@ -19,7 +19,9 @@
 				// Bare, for the body of a table, a panel or a page that is already a surface.
 				ghost: {},
 				// A card of its own, for a page section that would otherwise be blank.
-				outline: { root: 'rounded-card bg-surface shadow-card' }
+				outline: { root: 'rounded-xl bg-surface shadow-sm' },
+				// On a soft grey with no edge, as a filled field: lighter than a card.
+				filled: { root: 'rounded-xl bg-ink/4' }
 			},
 			size: {
 				// Inside a list or a popover: no mark, one line of help.
@@ -55,7 +57,7 @@
 		title?: string;
 		/** The line on why it is empty, or what will appear here. */
 		children?: Snippet;
-		/** Buttons that fill it: `<Button size="sm">`. */
+		/** Buttons that fill it: `<Button.Root size="sm">`. */
 		actions?: Snippet;
 		/** Your own mark in place of the tray. Not drawn at `sm`. */
 		icon?: Snippet;

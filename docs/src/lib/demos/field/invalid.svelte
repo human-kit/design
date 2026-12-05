@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { Field } from '@registry/ui/field';
-	import { Input } from '@registry/ui/input';
+	import * as Field from '@registry/ui/field';
+	import * as Input from '@registry/ui/input';
 
 	let taxId = $state('900.123');
 	const error = $derived(
@@ -8,8 +8,8 @@
 	);
 </script>
 
-<Field label="Tax ID" description="Nine digits, dots optional." {error} class="w-64">
+<Field.Root label="Tax ID" description="Nine digits, dots optional." {error} class="w-64">
 	{#snippet children(control)}
-		<Input {...control} bind:value={taxId} />
+		<Input.Root {...control} bind:value={taxId} />
 	{/snippet}
-</Field>
+</Field.Root>

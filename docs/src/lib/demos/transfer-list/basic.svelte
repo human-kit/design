@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { TransferList } from '@registry/ui/transfer-list';
+	import * as TransferList from '@registry/ui/transfer-list';
 
 	const columns = [
 		{ id: 'name', label: 'Patient name' },
@@ -13,7 +13,7 @@
 	let shown = $state(['name', 'cycle']);
 </script>
 
-<TransferList
+<TransferList.Root
 	class="max-w-lg"
 	aria-label="Table columns"
 	items={columns}

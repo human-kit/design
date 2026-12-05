@@ -67,7 +67,7 @@ export const LOOKS: Record<Look, LookSpec> = {
 		labels: 'above',
 		block: `${block} bg-[radial-gradient(var(--line-strong)_1px,transparent_1px)] bg-size-[14px_14px]`,
 		stage: '',
-		panel: `bg-surface shadow-card m-1.5 mt-0 flex flex-col gap-3 rounded-md p-3 md:my-1.5 md:ms-0 ${side}`,
+		panel: `bg-surface shadow-sm m-1.5 mt-0 flex flex-col gap-3 rounded-md p-3 md:my-1.5 md:ms-0 ${side}`,
 		field: 'flex flex-col gap-1',
 		booleansRow: 'grid grid-cols-2 gap-x-3 gap-y-2.5 pt-1'
 	},

@@ -11,7 +11,8 @@
 		...restProps
 	}: ComponentProps<typeof CollapsiblePrimitive.Panel> = $props();
 
-	const variant = getCollapsibleVariant();
+	const variantOf = getCollapsibleVariant();
+	const variant = $derived(variantOf());
 	const styles = $derived(collapsibleVariants({ variant }));
 </script>
 

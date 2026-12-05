@@ -1,6 +1,7 @@
 <script lang="ts" module>
 	import { getContext, setContext } from 'svelte';
 	import { segment } from '@registry/lib/segment';
+	import { controlSize, type ControlSize } from '@registry/lib/control';
 	import { tv } from '@registry/lib/utils';
 	import type { ToggleSize, ToggleVariant } from '@registry/ui/toggle';
 
@@ -11,21 +12,24 @@
 
 	const KEY = Symbol('toggle-group-look');
 
-	/** The look the group gives its toggles. */
-	export function getToggleGroupLook(): Look {
-		return (
-			getContext<(() => Look) | undefined>(KEY)?.() ?? {
-				variant: 'ghost',
-				size: 'default',
-				orientation: 'horizontal'
-			}
-		);
+	const LOOSE: Look = { variant: 'ghost', size: 'default', orientation: 'horizontal' };
+
+	/**
+	 * The look the group gives its toggles, as a getter: read it where it is used (in a `$derived`),
+	 * so a toggle follows a change of the group's variant, size or orientation.
+	 */
+	export function getToggleGroupLook(): () => Look {
+		const look = getContext<(() => Look) | undefined>(KEY);
+		return () => look?.() ?? LOOSE;
 	}
 
 	/**
-	 * The toggles of a group make one piece: no gap between them, the corners only at its two ends.
-	 * In `outline` the piece is one box with one edge, ruled inside between its toggles; the toggles
-	 * themselves are drawn bare, so two edges never meet.
+	 * The toggles of a group are the toggle's own, in its looks and its sizes: a change to the
+	 * toggle reaches the group.
+	 *
+	 * In `ghost` they stand 2px apart, each with its corners, as icons in a toolbar. In `outline`
+	 * they make one piece: no gap, the corners only at its two ends, each toggle with its own edge
+	 * laid over its neighbour's so one line parts them. The picked one sinks, the others stand.
 	 *
 	 * In `segment` it is the rail and chips of lib/segment, as the segmented tabs draw them: a
 	 * value picked, where tabs pick a view. For a choice of one on a grey panel, where the hover
@@ -33,14 +37,14 @@
 	 */
 	export const toggleGroupVariants = tv({
 		slots: {
-			root: 'flex w-fit items-center rounded-control',
-			item: 'rounded-none data-focus-visible:z-10',
+			root: 'flex w-fit items-center rounded-lg',
+			item: 'data-focus-visible:z-10',
 			indicator: 'hidden'
 		},
 		variants: {
 			variant: {
-				ghost: {},
-				outline: { root: 'bg-surface shadow-control', item: 'border-line' },
+				ghost: { root: 'gap-0.5' },
+				outline: { item: 'rounded-none' },
 				segment: {
 					// Once the chip is measured it slides under the picked toggle, which stops drawing
 					// its own look. Until then (and with several picked) each picked one draws it.
@@ -61,30 +65,35 @@
 					]
 				}
 			},
-			size: { default: {}, sm: {}, icon: {}, 'icon-sm': {} },
+			// The sizes are the toggle's; only the chips on a rail (below) take a step of their own.
+			size: Object.fromEntries(Object.keys(controlSize).map((key) => [key, {}])) as Record<
+				ControlSize,
+				object
+			>,
 			orientation: {
 				horizontal: {},
 				vertical: { root: 'flex-col items-stretch' }
 			}
 		},
 		compoundVariants: [
-			// Joined into one piece, the corners only at its two ends. Chips on a rail keep all four.
+			// Joined into one piece, the corners only at its two ends.
 			{
-				variant: ['ghost', 'outline'],
+				variant: 'outline',
 				orientation: 'horizontal',
-				class: { item: 'first:rounded-l-control last:rounded-r-control' }
+				class: { item: 'first:rounded-l-lg last:rounded-r-lg' }
 			},
 			{
-				variant: ['ghost', 'outline'],
+				variant: 'outline',
 				orientation: 'vertical',
-				class: { item: 'first:rounded-t-control last:rounded-b-control' }
+				class: { item: 'first:rounded-t-lg last:rounded-b-lg' }
 			},
-			{ variant: 'segment', size: 'default', class: { item: 'h-5.5' } },
+			// A chip is 4px shorter than its toggle, for the rail around it.
 			{ variant: 'segment', size: 'sm', class: { item: 'h-5' } },
-			{ variant: 'segment', size: 'icon', class: { item: 'size-5.5' } },
+			{ variant: 'segment', size: 'default', class: { item: 'h-5.5' } },
+			{ variant: 'segment', size: 'lg', class: { item: 'h-6.5' } },
 			{ variant: 'segment', size: 'icon-sm', class: { item: 'size-5' } },
-			{ variant: 'outline', orientation: 'horizontal', class: { item: 'not-first:border-l' } },
-			{ variant: 'outline', orientation: 'vertical', class: { item: 'not-first:border-t' } }
+			{ variant: 'segment', size: 'icon', class: { item: 'size-5.5' } },
+			{ variant: 'segment', size: 'icon-lg', class: { item: 'size-6.5' } }
 		],
 		defaultVariants: { variant: 'ghost', orientation: 'horizontal' }
 	});
@@ -153,16 +162,20 @@
 	});
 </script>
 
-{#snippet withChip()}
-	<span
-		class={styles.indicator()}
-		aria-hidden="true"
-		data-hidden={!chip || undefined}
-		style:--chip-left={chip && `${chip.left}px`}
-		style:--chip-top={chip && `${chip.top}px`}
-		style:--chip-width={chip && `${chip.width}px`}
-		style:--chip-height={chip && `${chip.height}px`}
-	></span>
+<!-- The toggles are always rendered by this one snippet, the chip coming and going before them:
+	swapped for another, they would mount again while the old ones are still registered. -->
+{#snippet content()}
+	{#if sliding}
+		<span
+			class={styles.indicator()}
+			aria-hidden="true"
+			data-hidden={!chip || undefined}
+			style:--chip-left={chip && `${chip.left}px`}
+			style:--chip-top={chip && `${chip.top}px`}
+			style:--chip-width={chip && `${chip.width}px`}
+			style:--chip-height={chip && `${chip.height}px`}
+		></span>
+	{/if}
 	{@render restProps.children?.()}
 {/snippet}
 
@@ -178,5 +191,5 @@
 	class={styles.root({ class: className })}
 	data-indicator-ready={(sliding && chip !== null) || undefined}
 	{...restProps}
-	children={sliding ? withChip : restProps.children}
+	children={content}
 />

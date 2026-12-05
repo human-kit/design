@@ -1,23 +1,18 @@
 <script lang="ts">
-	import {
-		Accordion,
-		AccordionItem,
-		AccordionPanel,
-		AccordionTrigger
-	} from '@registry/ui/accordion';
+	import * as Accordion from '@registry/ui/accordion';
 </script>
 
-<Accordion value={['stimulation']} class="w-full max-w-md">
-	<AccordionItem value="stimulation">
-		<AccordionTrigger>Stimulation</AccordionTrigger>
-		<AccordionPanel>Ten days of daily injections, with a scan every other day.</AccordionPanel>
-	</AccordionItem>
-	<AccordionItem value="retrieval">
-		<AccordionTrigger>Retrieval</AccordionTrigger>
-		<AccordionPanel>A short procedure under sedation, about twenty minutes.</AccordionPanel>
-	</AccordionItem>
-	<AccordionItem value="transfer" disabled>
-		<AccordionTrigger>Transfer</AccordionTrigger>
-		<AccordionPanel>Scheduled once the embryos are ready.</AccordionPanel>
-	</AccordionItem>
-</Accordion>
+<Accordion.Root value={['stimulation']} class="w-full max-w-md">
+	<Accordion.Item value="stimulation">
+		<Accordion.Trigger>Stimulation</Accordion.Trigger>
+		<Accordion.Panel>Ten days of daily injections, with a scan every other day.</Accordion.Panel>
+	</Accordion.Item>
+	<Accordion.Item value="retrieval">
+		<Accordion.Trigger>Retrieval</Accordion.Trigger>
+		<Accordion.Panel>A short procedure under sedation, about twenty minutes.</Accordion.Panel>
+	</Accordion.Item>
+	<Accordion.Item value="transfer" disabled>
+		<Accordion.Trigger>Transfer</Accordion.Trigger>
+		<Accordion.Panel>Scheduled once the embryos are ready.</Accordion.Panel>
+	</Accordion.Item>
+</Accordion.Root>

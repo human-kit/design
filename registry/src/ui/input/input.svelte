@@ -1,63 +1,23 @@
 <script lang="ts" module>
 	import { cn, tv, type VariantProps } from '@registry/lib/utils';
+	import { field, fieldSize } from '@registry/lib/field';
 
-	/** A boxed field's ring darkens under the pointer, as a button's edge does. */
-	const ringHover =
-		'data-hovered:not-data-focused:not-data-invalid:not-data-readonly:shadow-field-hover';
-
+	/** The kit's field: the family's box, looks and sizes, on the native input. */
 	export const inputVariants = tv({
 		base: [
-			'w-full min-w-0 truncate rounded-control text-body text-ink outline-hidden placeholder:text-ink-subtle',
-			// A ring and a fall instead of a border: a field sits at the height of the outline
-			// buttons beside it. The ring is the only thing that changes, so it is the only thing
-			// that transitions. Focus shows on any focus, not only from the keyboard: the caret
-			// lands in the field either way.
-			'shadow-field transition-[box-shadow,opacity] duration-150 ease-out',
-			'data-focused:shadow-focus data-invalid:shadow-invalid data-invalid:data-focused:shadow-invalid-focus',
-			'data-disabled:cursor-not-allowed data-disabled:opacity-45',
-			// A value that cannot be changed reads as a value, not as a place to type: no box and
-			// no ring, until the focus lands on it. `data-readonly`, not `:read-only`, which a
-			// disabled field matches too.
-			'data-readonly:cursor-default data-readonly:bg-transparent data-readonly:not-data-focused:shadow-none'
+			'w-full min-w-0 truncate text-ink outline-hidden placeholder:text-ink-subtle',
+			field.box.self
 		],
 		variants: {
-			variant: {
-				// A faint grey of its own: on a card, a white field reads as nothing but its outline.
-				default: `bg-ink/2 ${ringHover}`,
-				// The white box, for a field on the page rather than on a card.
-				surface: `bg-surface ${ringHover}`,
-				// Reads as the text it holds until it is used: no box, the ring only on focus. For a
-				// value edited in place, in a row that would jump if a box came and went around it.
-				ghost:
-					'h-auto bg-transparent px-1 py-0 shadow-none data-hovered:not-data-readonly:bg-hover',
-				// No box, one line under the value that says its state. For a value on a surface that
-				// already is a box, where a boxed field draws a frame inside a frame.
-				underline: [
-					'rounded-none border-b border-line bg-transparent px-0 shadow-none',
-					'data-hovered:not-data-focused:not-data-readonly:border-ink/40',
-					'data-readonly:not-data-focused:border-transparent',
-					// The focus brings the halo of a boxed field, under the line only.
-					'data-focused:border-primary data-focused:shadow-focus-line',
-					'data-invalid:border-danger-solid data-invalid:shadow-none data-invalid:data-focused:shadow-invalid-focus-line'
-				]
-			},
+			variant: field.looks.self,
 			size: {
-				// The height of the small button: for a toolbar or a dense row.
-				sm: 'h-6 px-2',
-				// The height of the default button, so a field and the buttons beside it line up.
-				default: 'h-6.5 px-2',
-				// The value a record is read by, written as its title: a name, a lot. As wide as what
-				// it holds, the placeholder while empty, and growing as it is typed, never past its
-				// column: a title drawn the whole width puts what stands beside it far off.
-				lg: 'h-7.5 w-auto max-w-full px-2.5 text-heading font-[450] field-sizing-content placeholder:font-normal'
+				sm: [fieldSize.box.sm, fieldSize.inline.sm],
+				default: [fieldSize.box.default, fieldSize.inline.default],
+				lg: [fieldSize.box.lg, fieldSize.inline.lg]
 			}
 		},
-		compoundVariants: [
-			// The variant decides the padding of these two, not the size: the text starts where
-			// the line does, and a ghost field keeps close to the text around it.
-			{ variant: 'underline', class: 'px-0' },
-			{ variant: 'ghost', class: 'h-auto px-1' }
-		],
+		// The text of a line starts where the line does.
+		compoundVariants: [{ variant: 'underline', class: 'px-0' }],
 		defaultVariants: {
 			variant: 'default',
 			size: 'default'

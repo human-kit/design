@@ -22,15 +22,5 @@ export {
 	GroupLabel,
 	SubmenuRoot,
 	SubmenuTrigger,
-	Root as Menu,
-	Trigger as MenuTrigger,
-	ContextTrigger as MenuContextTrigger,
-	Content as MenuContent,
-	Item as MenuItem,
-	Separator as MenuSeparator,
-	Group as MenuGroup,
-	GroupLabel as MenuGroupLabel,
-	SubmenuRoot as MenuSubmenu,
-	SubmenuTrigger as MenuSubmenuTrigger,
 	menuItemVariants
 };

@@ -9,8 +9,8 @@
 	export const dropzoneVariants = tv({
 		slots: {
 			root: [
-				'flex w-full cursor-pointer rounded-card border text-body text-ink outline-hidden',
-				'transition-[background-color,border-color,box-shadow] duration-150 ease-out',
+				'flex w-full cursor-pointer rounded-xl border text-body text-ink outline-hidden',
+				'transition-[border-color,box-shadow] duration-150 ease-out',
 				'data-focus-visible:shadow-focus',
 				// A file held over it: only the edge turns to the primary, solid. The icon and the
 				// text stay as they are, so nothing inside jumps while the file moves.
@@ -18,7 +18,7 @@
 				'disabled:cursor-not-allowed disabled:opacity-45'
 			],
 			// The icon sits on a small grey tile, the same in the three variants.
-			tile: 'grid size-7 shrink-0 place-items-center rounded-control bg-hover text-ink-muted',
+			tile: 'grid size-7 shrink-0 place-items-center rounded-lg bg-hover text-ink-muted',
 			icon: 'size-4 stroke-[1.75]',
 			text: 'flex min-w-0 flex-col gap-0.5',
 			title: 'font-medium',

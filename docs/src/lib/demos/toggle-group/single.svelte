@@ -1,15 +1,15 @@
 <script lang="ts">
-	import { ToggleGroup, ToggleGroupItem } from '@registry/ui/toggle-group';
+	import * as ToggleGroup from '@registry/ui/toggle-group';
 </script>
 
-<ToggleGroup
+<ToggleGroup.Root
 	selectionMode="single"
 	disallowEmptySelection
 	variant="outline"
 	defaultValue={['all']}
 	aria-label="Show"
 >
-	<ToggleGroupItem value="all">All</ToggleGroupItem>
-	<ToggleGroupItem value="mine">Mine</ToggleGroupItem>
-	<ToggleGroupItem value="unread">Unread</ToggleGroupItem>
-</ToggleGroup>
+	<ToggleGroup.Item value="all">All</ToggleGroup.Item>
+	<ToggleGroup.Item value="mine">Mine</ToggleGroup.Item>
+	<ToggleGroup.Item value="unread">Unread</ToggleGroup.Item>
+</ToggleGroup.Root>

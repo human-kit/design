@@ -12,7 +12,7 @@
 		size?: InputSize;
 		/**
 		 * A field among fields, or a button among buttons: in a toolbar or a dock the trigger is the
-		 * kit's ghost button, muted at rest as the toggles beside it.
+		 * kit's button of the same weight as `variant`, the outline, the filled or the ghost one.
 		 */
 		look?: 'field' | 'button';
 		/** The content of the trigger. The default is the selected value. */
@@ -27,25 +27,38 @@
 		children: content,
 		...restProps
 	}: Props = $props();
+
+	// As a button, each look of a field is the button of the same weight: the white box is the
+	// outline button, the grey the filled one. A line under a button reads as a link, thus the
+	// underline is the ghost button there.
+	const buttonLook = {
+		default: 'outline',
+		filled: 'filled',
+		ghost: 'ghost',
+		underline: 'ghost'
+	} as const;
+	// Its list open, the button holds its pressed state, as a menu's trigger: the ring does not.
+	const buttonOpen = {
+		outline:
+			'data-[state=open]:bg-surface-pressed data-[state=open]:shadow-control-pressed data-[state=open]:text-ink',
+		filled: 'data-[state=open]:bg-ink/9',
+		ghost: 'data-[state=open]:bg-hover data-[state=open]:text-ink'
+	} as const;
+	const buttonVariant = $derived(buttonLook[variant]);
 </script>
 
 <!--
 	The trigger is drawn as a field by default: in a form it sits among inputs and reads as one of
-	them. With `look="button"` it is the kit's ghost button instead, for a toolbar: muted at rest, in
-	full ink under the pointer and while open. It keeps the focus ring while its list is open, since the focus is still its own.
-	A large one stays as wide as its column: a select that took the width of its value would jump
-	at each choice.
+	them. With `look="button"` it is the kit's button instead, for a toolbar, pressed while open. It keeps the focus ring while its list is open, since the focus is still its own.
 -->
 <SelectPrimitive.Trigger
 	class={look === 'button'
 		? buttonVariants({
-				variant: 'ghost',
-				size: size === 'sm' ? 'sm' : 'default',
-				// Pressed while its list is open, as a menu's trigger: the grey stays, the ring does not.
-				class: cn(
-					'data-[state=open]:bg-hover data-[state=open]:text-ink gap-1 [&_svg]:size-3.5',
-					className
-				)
+				variant: buttonVariant,
+				size,
+				// An inline box sits on the baseline of the root's line, which then stands a pixel
+				// taller than the button and pushes it down in a row. At the top it is as tall.
+				class: cn(buttonOpen[buttonVariant], 'gap-1 align-top [&_svg]:size-3.5', className)
 			})
 		: inputVariants({
 				variant,
@@ -56,7 +69,6 @@
 					// A line has its halo under it only, as on its focus.
 					variant === 'underline' &&
 						'data-[state=open]:border-primary data-[state=open]:shadow-focus-line',
-					size === 'lg' && 'w-full',
 					'[&_svg]:pointer-events-none [&_svg]:shrink-0',
 					className
 				)

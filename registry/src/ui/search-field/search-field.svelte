@@ -1,8 +1,6 @@
 <script lang="ts" module>
 	import { tv, type VariantProps } from '@registry/lib/utils';
-
-	/** The box's ring darkens under the pointer, as the input's does. */
-	const ringHover = 'hover:not-focus-within:not-data-invalid:not-data-readonly:shadow-field-hover';
+	import { field, fieldSize } from '@registry/lib/field';
 
 	/**
 	 * The input's box with a magnifier at its start and, once there is text, a cross at its end
@@ -12,13 +10,11 @@
 	export const searchFieldVariants = tv({
 		slots: {
 			root: [
-				'flex w-full min-w-0 items-center rounded-control ps-2 pe-0.5 text-body',
-				'shadow-field transition-[box-shadow,background-color,opacity] duration-150 ease-out',
-				'focus-within:shadow-focus data-invalid:shadow-invalid data-invalid:focus-within:shadow-invalid-focus',
-				'data-disabled:cursor-not-allowed data-disabled:opacity-45',
-				'data-readonly:bg-transparent data-readonly:not-focus-within:shadow-none'
+				'flex w-full min-w-0 items-center pe-0.5',
+				field.box.within,
+				'data-invalid:shadow-invalid data-invalid:focus-within:shadow-invalid-focus'
 			],
-			icon: 'pointer-events-none size-3.5 shrink-0 text-ink-subtle',
+			icon: 'pointer-events-none shrink-0 text-ink-subtle',
 			input: [
 				'h-full min-w-0 flex-1 truncate bg-transparent ps-1.5 pe-1 text-ink outline-hidden placeholder:text-ink-subtle',
 				// The browser's own cross would stand beside ours.
@@ -26,45 +22,45 @@
 				'data-disabled:cursor-not-allowed data-readonly:cursor-default'
 			],
 			clear: [
-				'grid shrink-0 cursor-pointer place-items-center rounded-[calc(var(--radius-control)-2px)] text-ink-muted outline-hidden',
-				'transition-colors duration-150 data-hovered:bg-hover data-hovered:text-ink data-pressed:bg-ink/8',
+				'grid shrink-0 cursor-pointer place-items-center text-ink-muted outline-hidden',
+				'transition-ink data-hovered:bg-hover data-hovered:text-ink data-pressed:bg-ink/8',
 				// Gone while there is nothing to clear; its room stays, so the text does not move.
 				'data-empty:invisible data-readonly:invisible',
-				'[&_svg]:pointer-events-none [&_svg]:size-3.5'
+				'[&_svg]:pointer-events-none'
 			]
 		},
 		variants: {
 			variant: {
-				// A faint grey of its own, as the input's default.
-				default: { root: `bg-ink/2 ${ringHover}` },
-				// The white box, for a field on the page rather than on a card.
-				surface: { root: `bg-surface ${ringHover}` },
-				// No box until it is used: grey under the pointer, the ring on focus. For a search at
-				// the head of a list or in a toolbar.
-				ghost: {
-					root: 'bg-transparent shadow-none hover:not-focus-within:not-data-readonly:bg-hover'
-				},
-				// No box, one line under the text that says its state, as the input's underline.
+				default: { root: field.looks.within.default },
+				filled: { root: field.looks.within.filled },
+				ghost: { root: field.looks.within.ghost },
 				underline: {
 					root: [
-						'rounded-none border-b border-line bg-transparent ps-0 shadow-none',
-						'hover:not-focus-within:not-data-readonly:border-ink/40',
-						'data-readonly:not-focus-within:border-transparent',
-						'focus-within:border-primary focus-within:shadow-focus-line',
+						field.looks.within.underline,
 						'data-invalid:border-danger-solid data-invalid:shadow-none data-invalid:focus-within:shadow-invalid-focus-line'
 					]
 				}
 			},
 			size: {
-				// The height of the small button.
-				sm: { root: 'h-6', clear: 'size-5' },
-				// The height of the default button, so the field lines up with the ones beside it.
-				default: { root: 'h-6.5', clear: 'size-5.5' },
-				// The input's large height, the text kept at the body size.
-				lg: { root: 'h-7.5 ps-2.5', icon: 'size-4', clear: 'size-6.5' }
+				sm: {
+					root: [fieldSize.box.sm, fieldSize.start.sm],
+					icon: fieldSize.icon.sm,
+					clear: fieldSize.addon.sm
+				},
+				default: {
+					root: [fieldSize.box.default, fieldSize.start.default],
+					icon: fieldSize.icon.default,
+					clear: fieldSize.addon.default
+				},
+				lg: {
+					root: [fieldSize.box.lg, fieldSize.start.lg],
+					icon: fieldSize.icon.lg,
+					clear: fieldSize.addon.lg
+				}
 			}
 		},
-		compoundVariants: [{ variant: 'underline', size: 'lg', class: { root: 'ps-0' } }],
+		// The text of a line starts where the line does.
+		compoundVariants: [{ variant: 'underline', class: { root: 'ps-0' } }],
 		defaultVariants: { variant: 'default', size: 'default' }
 	});
 

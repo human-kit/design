@@ -21,17 +21,23 @@
 </script>
 
 <script lang="ts">
-	import { Button } from '@registry/ui/button';
-	import { Input } from '@registry/ui/input';
+	import Arrows from './arrows.svelte';
+	import PropTip from './prop-tip.svelte';
+	import SlideWidth from './slide-width.svelte';
+	import '@fontsource-variable/roboto-serif';
+	import * as Button from '@registry/ui/button';
+	import * as Input from '@registry/ui/input';
 	import * as Select from '@registry/ui/select';
-	import { Toggle } from '@registry/ui/toggle';
-	import { ToggleGroup, ToggleGroupItem } from '@registry/ui/toggle-group';
+	import * as Toggle from '@registry/ui/toggle';
+	import * as ToggleGroup from '@registry/ui/toggle-group';
 	import type { Snippet } from 'svelte';
 	import CopyButton from '$lib/components/copy-button.svelte';
 	import CodeToggle from './code-toggle.svelte';
 	import Source from './source.svelte';
 	import Spotlight from './spotlight.svelte';
-	import { optionLabel, props as writeProps, type Control, type Values } from './types';
+	import { optionLabel, propTitle, props as writeProps, type Control, type Values } from './types';
+	import { fitDock, fitDockScript } from './dock-fit';
+	import type { Attachment } from 'svelte/attachments';
 
 	let {
 		look,
@@ -54,7 +60,7 @@
 	const choices = $derived(controls.filter((c): c is Choice => c.type === 'choice'));
 	const flags = $derived(controls.filter((c) => c.type === 'boolean'));
 	const texts = $derived(controls.filter((c) => c.type === 'text'));
-	const title = (name: string) => name.charAt(0).toUpperCase() + name.slice(1);
+	const title = propTitle;
 	const tag = $derived([...source.matchAll(/<([A-Z]\w*)/g)].at(-1)?.[1] ?? 'Component');
 
 	const merged = (over: Values) => ({ ...values, ...over });
@@ -112,16 +118,61 @@
 	// A grain of paper: fractal noise, multiplied onto the ground.
 	// Specks of ink, not a grey veil: the noise becomes the alpha of black dots, so the ground
 	// keeps its white and only the grain shows. Inverted in the dark.
-	const GRAIN = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.2 1.35'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")`;
 
 	const id = $props.id();
 	let expanded = $state(false);
 
 	let context = $state<'dialog' | 'toolbar' | 'form'>('dialog');
 
+	// Fitted again whenever the room or a control's width changes: a value that slides to a new
+	// width, a label typed, the window resized. Fitting never resizes the columns or the block,
+	// so this never feeds itself.
+	// In the observer's own callback, after layout and before paint: a frame late, a control
+	// sliding wider would push a fitted line over and wrap it for that frame.
+	const fitted: Attachment<HTMLElement> = (dock) => {
+		const fit = () => fitDock(dock);
+		fit();
+		const observer = new ResizeObserver(fit);
+		if (dock.parentElement) observer.observe(dock.parentElement);
+		const watch = () => {
+			for (const col of dock.querySelectorAll(':scope > [data-dock-col]')) observer.observe(col);
+		};
+		watch();
+		// Controls come and go with the props: the new ones are watched, and the dock refitted.
+		const mutations = new MutationObserver(() => {
+			watch();
+			fit();
+		});
+		mutations.observe(dock, { childList: true });
+		return () => {
+			observer.disconnect();
+			mutations.disconnect();
+		};
+	};
+
+	/**
+	 * The type of a dock caption, also laid unseen under a pick to hold it as wide. Inset 8px at
+	 * both sides, as the words of the controls are: with the start alone, a caption wider than its
+	 * control ran to the column's edge, 4px from the dock's end ("State" over "Dot"). The end is
+	 * the tracking short, since the last letter carries it too.
+	 */
+	const captionType =
+		'ps-2 pe-[calc(0.5rem-0.12em)] font-mono text-[0.5625rem] leading-3 tracking-[0.12em] whitespace-nowrap uppercase';
+
 	const tokenAttr = 'text-[#953800] dark:text-[#ffa657]';
 	const tokenTag = 'text-[#0550ae] dark:text-[#79c0ff]';
 </script>
+
+{#snippet listHeading(c: Choice)}
+	<!-- The trigger shows only the value, thus the open list says which prop it sets, in line with
+	     the text of its rows. The list is already named by the label, thus a reader skips this. -->
+	<div
+		class="text-caption text-ink-subtle shrink-0 pt-1 pb-0.5 pl-6 font-medium"
+		aria-hidden="true"
+	>
+		{title(c.name)}
+	</div>
+{/snippet}
 
 {#snippet choiceSelect(
 	c: Choice,
@@ -133,8 +184,11 @@
 		bind:value={() => values[c.name] as string, (n) => (values[c.name] = String(n ?? c.default))}
 	>
 		<Select.Label class="sr-only">{title(c.name)}</Select.Label>
-		<Select.Trigger size="sm" {variant} class={cls} />
+		<PropTip name={c.name}>
+			<Select.Trigger size="sm" {variant} class={cls} />
+		</PropTip>
 		<Select.Content>
+			{@render listHeading(c)}
 			{#each c.options as o (o)}
 				<Select.Item id={o}>{optionLabel(c, o)}</Select.Item>
 			{/each}
@@ -142,15 +196,48 @@
 	</Select.Root>
 {/snippet}
 
+<!-- What a control of the dock sets, over it: the value alone ("Default") does not say which
+     prop it is. Its name is already the control's label, so this one is only drawn. On the
+     dark dock the subtle ink is lost at 9px, thus the muted one there. -->
+{#snippet dockCaption(text: string)}
+	<span aria-hidden="true" class="text-ink-subtle dark:text-ink-muted pb-0.5 {captionType}"
+		>{propTitle(text)}</span
+	>
+{/snippet}
+
+<!-- Where a line of the dock may break: unseen and out of the layout until `fitDock` turns it on,
+     then a full-width step of 4px between the lines. -->
+{#snippet dockBreak()}
+	<span data-dock-break aria-hidden="true" class="hidden h-1 basis-full data-on:block"></span>
+{/snippet}
+
 {#snippet dockSelect(c: Choice)}
-	<!-- A pick of the dock is a button among the toggles beside it, not a field. -->
+	<!-- A pick of the dock is a button among the toggles beside it, not a field. A new value
+	     changes its width: the box slides to it, so the dock and everything after it slide too
+	     rather than jump. The clip keeps room for the focus ring. -->
+	<SlideWidth>
+		<!-- At least as wide as its caption, which is laid unseen in the same cell: a short value
+		     under a long caption ("1" under "Visible months") left the column's spare width after
+		     the button, at the dock's end too. Read from the caption, not from the column, so the
+		     box still slides back when the value shortens. -->
+		<span class="grid">
+			<span aria-hidden="true" class="invisible col-start-1 row-start-1 h-0 {captionType}"
+				>{propTitle(c.name)}</span
+			>
+			<span class="col-start-1 row-start-1 grid">{@render dockSelectInner(c)}</span>
+		</span>
+	</SlideWidth>
+{/snippet}
+
+{#snippet dockSelectInner(c: Choice)}
 	<Select.Root
 		items={c.options.map((o) => ({ id: o, label: optionLabel(c, o) }))}
 		bind:value={() => values[c.name] as string, (n) => (values[c.name] = String(n ?? c.default))}
 	>
 		<Select.Label class="sr-only">{title(c.name)}</Select.Label>
-		<Select.Trigger look="button" />
+		<Select.Trigger look="button" variant="ghost" class="w-full justify-between" />
 		<Select.Content>
+			{@render listHeading(c)}
 			{#each c.options as o (o)}
 				<Select.Item id={o}>{optionLabel(c, o)}</Select.Item>
 			{/each}
@@ -159,7 +246,7 @@
 {/snippet}
 
 {#snippet segments(c: Choice)}
-	<ToggleGroup
+	<ToggleGroup.Root
 		selectionMode="single"
 		disallowEmptySelection
 		variant="segment"
@@ -170,25 +257,25 @@
 		}
 	>
 		{#each c.options as o (o)}
-			<ToggleGroupItem value={o}>{optionLabel(c, o)}</ToggleGroupItem>
+			<ToggleGroup.Item value={o}>{optionLabel(c, o)}</ToggleGroup.Item>
 		{/each}
-	</ToggleGroup>
+	</ToggleGroup.Root>
 {/snippet}
 
 {#snippet flagChips(variant: 'outline' | 'ghost')}
 	{#each flags as f (f.name)}
-		<Toggle
+		<Toggle.Root
 			{variant}
 			size="sm"
 			bind:selected={() => values[f.name] as boolean, (on) => (values[f.name] = on ?? false)}
-			>{title(f.name)}</Toggle
+			>{title(f.name)}</Toggle.Root
 		>
 	{/each}
 {/snippet}
 
 {#snippet textField(cls: string, variant: 'default' | 'ghost')}
 	{#each texts as t (t.name)}
-		<Input
+		<Input.Root
 			{variant}
 			size="sm"
 			class={cls}
@@ -213,7 +300,7 @@
 		aria-checked={on}
 		aria-label={label || undefined}
 		class="focus-visible:shadow-focus flex cursor-pointer flex-col items-center justify-center gap-2 rounded-lg p-2 transition-[background-color,box-shadow] outline-none {on
-			? 'bg-surface shadow-segment-chip'
+			? 'bg-surface shadow-control-flat'
 			: 'hover:bg-hover/70'}"
 		onclick={toggle}
 		onkeydown={(e) => {
@@ -232,58 +319,101 @@
 	</div>
 {/snippet}
 
-<div class="doc-block border-frame bg-canvas overflow-hidden rounded-xl border">
+<div class="doc-block bg-block overflow-hidden rounded-xl">
 	{#if look === 'paper-dock'}
-		<!-- A sheet of paper: the kit's light grey, lit at the middle, with a grain. The props sit
-		     in a dock that floats over it, like a design tool's bottom bar. -->
-		<div
-			class="relative isolate flex min-h-96 items-center justify-center pb-16"
-			style="background: var(--canvas)"
-		>
-			<div
-				class="pointer-events-none absolute inset-0 -z-10"
-				style="background: radial-gradient(ellipse at 50% 40%, transparent 45%, color-mix(in oklch, var(--chrome) 50%, transparent))"
-			></div>
-			<div
-				class="pointer-events-none absolute inset-0 -z-10 opacity-[0.09] dark:opacity-[0.07] dark:invert"
-				style="background-image: {GRAIN}"
-			></div>
+		<!-- One flat light grey, no border: the block reads as a shape on the white page, as the
+		     code blocks do. The props sit in a dock that floats over it, like a design tool's
+		     bottom bar. -->
+		<div class="bg-block relative isolate flex min-h-96 flex-col items-center pt-12">
 			<CodeToggle bind:expanded controls={id} {source} />
-			<div bind:this={stage} class="contents">{@render preview(values)}</div>
+			<!-- The preview takes the room the dock leaves, so a tall one is never under it. -->
+			<div class="flex w-full min-w-0 flex-1 items-center justify-center px-4 pb-6">
+				<div bind:this={stage} class="contents">{@render preview(values)}</div>
+			</div>
 			<!-- Its corners follow the controls inside, 4px out: a pill would leave the ends of the
-			     dock wider than its top and bottom. -->
+			     dock wider than its top and bottom. Where it wraps, `fitDock` breaks the lines and
+			     sets it as wide as the widest. -->
 			<div
-				class="bg-surface shadow-card absolute bottom-4 left-1/2 flex -translate-x-1/2 items-center gap-0.5 rounded-[calc(var(--radius-control)+4px)] p-1 whitespace-nowrap"
+				{@attach fitted}
+				class="bg-block-dock mb-4 flex max-w-[calc(100%-2rem)] flex-wrap items-end justify-center gap-x-0.5 rounded-[calc(var(--radius-lg)+4px)] p-1 pt-1.5 whitespace-nowrap shadow-md"
 			>
-				{#each choices as c (c.name)}
-					{@render dockSelect(c)}
+				{#each choices as c, i (c.name)}
+					{#if i > 0}{@render dockBreak()}{/if}
+					<div data-dock-col class="flex flex-col">
+						{@render dockCaption(c.name)}
+						{#if c.arrows}
+							<Arrows
+								control={c}
+								bind:value={() => values[c.name] as string, (next) => (values[c.name] = next)}
+							/>
+						{:else}
+							{@render dockSelect(c)}
+						{/if}
+					</div>
 				{/each}
+				<!-- A rule stands between two groups, never before the first. -->
 				{#if texts.length > 0}
-					<span class="bg-line mx-1 h-4 w-px"></span>
-					{@render textField('h-6.5 w-28 rounded-control px-2', 'ghost')}
+					{#if choices.length > 0}
+						{@render dockBreak()}
+						<span data-dock-rule class="bg-line mx-1 mb-1.25 h-4 w-px"></span>
+					{/if}
+					<!-- Each text its own column, as wide as what it holds, so all of it shows. -->
+					{#each texts as t, i (t.name)}
+						{#if i > 0}{@render dockBreak()}{/if}
+						<div data-dock-col class="flex flex-col">
+							{@render dockCaption(t.name)}
+							<Input.Root
+								variant="ghost"
+								size="sm"
+								class="field-sizing-content h-6.5 max-w-72 min-w-20 rounded-lg px-2"
+								aria-label={title(t.name)}
+								autocomplete="off"
+								bind:value={() => values[t.name] as string, (v) => (values[t.name] = v ?? '')}
+							/>
+						</div>
+					{/each}
 				{/if}
 				{#if flags.length > 0}
-					<span class="bg-line mx-1 h-4 w-px"></span>
+					{#if choices.length > 0 || texts.length > 0}
+						{@render dockBreak()}
+						<span data-dock-rule class="bg-line mx-1 mb-1.25 h-4 w-px"></span>
+					{/if}
 					<!-- The states as a set of toggles: any of them on at once. -->
-					<ToggleGroup
-						selectionMode="multiple"
-						variant="ghost"
-						size="default"
-						aria-label="State"
-						class="gap-0.5"
-						bind:value={
-							() => flags.filter((f) => values[f.name]).map((f) => f.name),
-							(next) => flags.forEach((f) => (values[f.name] = next?.includes(f.name) ?? false))
-						}
-					>
-						{#each flags as f (f.name)}
-							<ToggleGroupItem value={f.name} class="rounded-control"
-								>{title(f.name)}</ToggleGroupItem
-							>
-						{/each}
-					</ToggleGroup>
+					<!-- Never wider than the dock: on a narrow screen the toggles wrap inside their column. -->
+					<div data-dock-col class="flex max-w-full flex-col">
+						{@render dockCaption('state')}
+						<ToggleGroup.Root
+							selectionMode="multiple"
+							variant="ghost"
+							size="default"
+							aria-label="State"
+							class="w-auto flex-wrap gap-0.5"
+							bind:value={
+								() => flags.filter((f) => values[f.name]).map((f) => f.name),
+								(next) => flags.forEach((f) => (values[f.name] = next?.includes(f.name) ?? false))
+							}
+						>
+							{#each flags as f (f.name)}
+								<!-- The last one grown to the caption when it is the wider: a lone short
+								     toggle ("Dot") left the column's spare width after its fill, at the
+								     dock's end. Its word then starts under the caption's, as a pick's value
+								     does. Only the last: wrapped on a narrow screen, the others keep their
+								     place instead of spreading over the line. -->
+								<ToggleGroup.Item value={f.name} class="justify-start rounded-lg last:grow"
+									>{title(f.name)}</ToggleGroup.Item
+								>
+							{/each}
+						</ToggleGroup.Root>
+					</div>
 				{/if}
 			</div>
+			<!-- Runs while the prerendered page is parsed, before the first paint: a dock that wraps
+			     is fitted before it is seen. The client's build of the function prints differently,
+			     and the server's copy is the one that ran. -->
+			<!-- eslint-disable svelte/no-unused-svelte-ignore, svelte/no-at-html-tags -- the ignore is read at runtime; the script is our own -->
+			<!-- svelte-ignore hydration_html_changed -->
+			{@html fitDockScript()}
+			<!-- eslint-enable svelte/no-unused-svelte-ignore, svelte/no-at-html-tags -->
 		</div>
 		<Source {id} code={source} hidden={!expanded} />
 	{:else if look === 'dock'}
@@ -294,7 +424,7 @@
 			<CopyButton text={source} class="absolute top-2 right-2" />
 			{@render preview(values)}
 			<div
-				class="bg-surface shadow-card absolute bottom-4 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-full p-1 ps-2 whitespace-nowrap"
+				class="bg-surface absolute bottom-4 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-full p-1 ps-2 whitespace-nowrap shadow-[0_0_0_1px_var(--line),0_1px_2px_oklch(0_0_0/0.04)]"
 			>
 				{#each choices as c (c.name)}
 					{@render choiceSelect(c, 'ghost')}
@@ -489,7 +619,7 @@
 	{:else if look === 'context'}
 		<!-- In a real place: a dialog, a toolbar or a form, with the parts around it. -->
 		<div class="border-frame flex flex-wrap items-center gap-2 border-b px-3 py-2">
-			<ToggleGroup
+			<ToggleGroup.Root
 				selectionMode="single"
 				disallowEmptySelection
 				variant="segment"
@@ -497,36 +627,36 @@
 				aria-label="Context"
 				bind:value={() => [context], (n) => (context = (n?.[0] ?? 'dialog') as typeof context)}
 			>
-				<ToggleGroupItem value="dialog">In a dialog</ToggleGroupItem>
-				<ToggleGroupItem value="toolbar">In a toolbar</ToggleGroupItem>
-				<ToggleGroupItem value="form">In a form</ToggleGroupItem>
-			</ToggleGroup>
+				<ToggleGroup.Item value="dialog">In a dialog</ToggleGroup.Item>
+				<ToggleGroup.Item value="toolbar">In a toolbar</ToggleGroup.Item>
+				<ToggleGroup.Item value="form">In a form</ToggleGroup.Item>
+			</ToggleGroup.Root>
 			<CopyButton text={source} class="ms-auto" />
 		</div>
 		<div class="bg-hover/50 flex min-h-80 items-center justify-center p-8">
 			{#if context === 'dialog'}
-				<div class="bg-surface shadow-card w-full max-w-sm rounded-xl p-5">
+				<div class="bg-surface w-full max-w-sm rounded-xl p-5 shadow-sm">
 					<p class="text-ink text-[0.9375rem] font-medium">Discard the draft?</p>
 					<p class="text-ink-muted text-small mt-1">
 						The notes of this visit will be lost. You cannot undo it.
 					</p>
 					<div class="mt-5 flex items-center justify-end gap-2">
-						<Button variant="ghost">Cancel</Button>
+						<Button.Root variant="ghost">Cancel</Button.Root>
 						{@render preview(values)}
 					</div>
 				</div>
 			{:else if context === 'toolbar'}
-				<div class="bg-surface shadow-card flex w-full max-w-xl items-center gap-2 rounded-xl p-2">
-					<Input placeholder="Search patients" aria-label="Search" class="flex-1" />
-					<Button variant="ghost">Filters</Button>
+				<div class="bg-surface flex w-full max-w-xl items-center gap-2 rounded-xl p-2 shadow-sm">
+					<Input.Root placeholder="Search patients" aria-label="Search" class="flex-1" />
+					<Button.Root variant="ghost">Filters</Button.Root>
 					{@render preview(values)}
 				</div>
 			{:else}
-				<div class="bg-surface shadow-card flex w-full max-w-sm flex-col gap-3 rounded-xl p-5">
+				<div class="bg-surface flex w-full max-w-sm flex-col gap-3 rounded-xl p-5 shadow-sm">
 					<span class="text-small text-ink-muted">Name</span>
-					<Input aria-label="Name" value="Ana Gómez" />
+					<Input.Root aria-label="Name" value="Ana Gómez" />
 					<span class="text-small text-ink-muted">Email</span>
-					<Input aria-label="Email" value="ana@clinic.co" />
+					<Input.Root aria-label="Email" value="ana@clinic.co" />
 					<div class="pt-1">{@render preview(values)}</div>
 				</div>
 			{/if}
@@ -541,7 +671,7 @@
 		<div class="flex min-h-64 items-center justify-center p-8">{@render preview(values)}</div>
 		<div class="border-frame bg-surface-muted border-t p-3">
 			<div
-				class="bg-surface shadow-card flex items-center gap-2 rounded-lg px-3 py-2 font-mono text-[0.8125rem]"
+				class="bg-surface flex items-center gap-2 rounded-lg px-3 py-2 font-mono text-[0.8125rem] shadow-sm"
 			>
 				<span class="text-primary select-none">›</span>
 				<input

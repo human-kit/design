@@ -1,0 +1,59 @@
+import type { ComponentDoc } from './types';
+
+// A closing script tag in this string would end the page's script block, thus it is split.
+const usage = `<script lang="ts">
+	import * as Link from '$lib/components/ui/link';
+</${'script'}>
+
+<p>Read the <Link.Root href="/consent">consent guide</Link.Root> before the visit.</p>`;
+
+export const doc: ComponentDoc = {
+	usage,
+	examples: {
+		muted: {
+			title: 'Among quiet words',
+			description:
+				'`variant="muted"` takes the grey of a caption or a footer, and its line shows only under the pointer. Use it where a full link in each line would be louder than the text around it.'
+		}
+	},
+	guidelines: [
+		'Use a link to go somewhere, a page or a place on it. For an action that changes something, use a `Button.Root`, with `variant="link"` if it has to sit in a sentence.',
+		'Use `default` inside a paragraph. Use `muted` in captions, footers and metadata, where the words around it are muted too.',
+		'Make the linked words say where they go: "the consent guide", not "here" or "click this".',
+		'Set `external` for a link to another site: it opens in a new tab and says so.'
+	],
+	accessibility: [
+		"It renders a native `<a href>`, so it is reached with Tab, opened with Enter, and keeps the browser's own menu.",
+		'It is underlined, not only coloured, so it is found by people who do not tell the colours apart.',
+		'With `external`, the arrow is hidden from assistive technology and the words in `externalLabel` are read in its place. Translate them with the rest of the page.',
+		'An external link gets `rel="noopener noreferrer"`, so the new tab cannot reach back to the page.',
+		'Mark the link to the page being shown with `aria-current="page"`, which it passes through.'
+	],
+	api: [
+		{
+			part: 'Link.Root',
+			note: 'Plus every attribute of a native `<a>`.',
+			props: [
+				{ name: 'href', type: 'string', description: 'Where it goes. Required.' },
+				{
+					name: 'variant',
+					type: "'default' | 'muted'",
+					default: "'default'",
+					description: 'The ink of the text around it, or the muted grey.'
+				},
+				{
+					name: 'external',
+					type: 'boolean',
+					default: 'false',
+					description: 'Off to another site: a new tab, an arrow, and words that say so.'
+				},
+				{
+					name: 'externalLabel',
+					type: 'string',
+					default: "'(opens in a new tab)'",
+					description: 'The words a screen reader hears in place of the arrow.'
+				}
+			]
+		}
+	]
+};

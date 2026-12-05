@@ -1,8 +1,6 @@
 <script lang="ts" module>
 	import { tv, type VariantProps } from '@registry/lib/utils';
-
-	/** The box's ring darkens under the pointer, as the input's does. */
-	const ringHover = 'hover:not-data-focus-within:not-data-readonly:shadow-field-hover';
+	import { field, fieldSize } from '@registry/lib/field';
 
 	/**
 	 * The date picker's box holding two dates, the start and the end, with a dash between them
@@ -13,14 +11,13 @@
 	export const dateRangePickerVariants = tv({
 		slots: {
 			root: [
-				'flex w-full min-w-0 items-center gap-1 rounded-control ps-1.5 pe-0.5 text-body text-ink',
-				'shadow-field transition-[box-shadow,background-color,opacity] duration-150 ease-out',
-				'data-focus-within:shadow-focus',
+				'flex w-full min-w-0 items-center gap-1 pe-0.5 text-ink',
+				field.box.segments,
 				// Either date spells no date, or a `Field` marks the range invalid: each input shows
 				// it in `data-invalid`.
 				'has-[[data-date-range-picker-input][data-invalid]]:shadow-invalid has-[[data-date-range-picker-input][data-invalid]]:data-focus-within:shadow-invalid-focus',
 				'data-disabled:cursor-not-allowed data-disabled:opacity-45',
-				'data-readonly:bg-transparent data-readonly:not-data-focus-within:shadow-none'
+				'data-readonly:bg-ink/3'
 			],
 			input: 'flex h-full shrink-0 items-center tabular-nums outline-hidden',
 			dash: 'shrink-0 px-1 text-ink-subtle select-none',
@@ -30,14 +27,14 @@
 				'data-focused:bg-primary data-focused:text-on-primary data-placeholder:data-focused:text-on-primary'
 			],
 			trigger: [
-				'ms-auto grid shrink-0 cursor-pointer place-items-center rounded-[calc(var(--radius-control)-2px)] text-ink-subtle outline-hidden',
-				'transition-colors duration-150 data-hovered:bg-hover data-hovered:text-ink data-pressed:text-ink',
+				'ms-auto grid shrink-0 cursor-pointer place-items-center text-ink-subtle outline-hidden',
+				'transition-ink data-hovered:bg-hover data-hovered:text-ink data-pressed:text-ink',
 				'data-focus-visible:shadow-focus disabled:cursor-not-allowed',
-				'[&_svg]:pointer-events-none [&_svg]:size-3.5'
+				'[&_svg]:pointer-events-none'
 			],
 			// The panel grows from the corner that faces the box.
 			popover: [
-				'z-50 overflow-hidden rounded-card bg-overlay p-1.5 text-ink shadow-popover outline-hidden',
+				'z-50 overflow-hidden rounded-xl bg-overlay text-body p-1.5 text-ink shadow-lg outline-hidden',
 				'data-entering:animate-in data-entering:fade-in-0 data-entering:zoom-in-98 data-entering:animation-duration-[100ms]',
 				'data-exiting:animate-out data-exiting:fade-out-0 data-exiting:zoom-out-98 data-exiting:animation-duration-[100ms]',
 				'data-[placement=bottom-start]:origin-top-left data-[placement=bottom-end]:origin-top-right',
@@ -47,36 +44,30 @@
 		},
 		variants: {
 			variant: {
-				// A faint grey of its own, as the input's default.
-				default: { root: `bg-ink/2 ${ringHover}` },
-				// The white box, for a field on the page rather than on a card.
-				surface: { root: `bg-surface ${ringHover}` },
-				// No box until it is used: grey under the pointer, the ring on focus.
-				ghost: {
-					root: 'bg-transparent shadow-none hover:not-data-focus-within:not-data-readonly:bg-hover'
-				},
-				// No box, one line under the text that says its state.
+				default: { root: field.looks.segments.default },
+				filled: { root: field.looks.segments.filled },
+				ghost: { root: field.looks.segments.ghost },
 				underline: {
 					root: [
-						'rounded-none border-b border-line bg-transparent ps-0 shadow-none',
-						'hover:not-data-focus-within:not-data-readonly:border-ink/40',
-						'data-readonly:not-data-focus-within:border-transparent',
-						'data-focus-within:border-primary data-focus-within:shadow-focus-line',
-						'has-[[data-date-range-picker-input][data-invalid]]:border-danger-solid has-[[data-date-range-picker-input][data-invalid]]:shadow-none',
-						'has-[[data-date-range-picker-input][data-invalid]]:data-focus-within:shadow-invalid-focus-line'
+						field.looks.segments.underline,
+						[
+							'has-[[data-date-range-picker-input][data-invalid]]:border-danger-solid has-[[data-date-range-picker-input][data-invalid]]:shadow-none',
+							'has-[[data-date-range-picker-input][data-invalid]]:data-focus-within:shadow-invalid-focus-line'
+						]
 					]
 				}
 			},
 			size: {
-				// The height of the small button.
-				sm: { root: 'h-6', trigger: 'size-5' },
-				// The height of the default button, so the field lines up with the ones beside it.
-				default: { root: 'h-6.5', trigger: 'size-5.5' },
-				// The input's large height, the text kept at the body size.
-				lg: { root: 'h-7.5 ps-2', trigger: 'size-6.5 [&_svg]:size-4' }
+				sm: { root: [fieldSize.box.sm, fieldSize.segmentStart.sm], trigger: fieldSize.addon.sm },
+				default: {
+					root: [fieldSize.box.default, fieldSize.segmentStart.default],
+					trigger: fieldSize.addon.default
+				},
+				lg: { root: [fieldSize.box.lg, fieldSize.segmentStart.lg], trigger: fieldSize.addon.lg }
 			}
 		},
-		compoundVariants: [{ variant: 'underline', size: 'lg', class: { root: 'ps-0' } }],
+		// The date of a line starts where the line does.
+		compoundVariants: [{ variant: 'underline', class: { root: 'ps-0' } }],
 		defaultVariants: { variant: 'default', size: 'default' }
 	});
 
@@ -95,6 +86,7 @@
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import type { ComponentProps } from 'svelte';
 	import { buttonVariants } from '@registry/ui/button';
+	import * as Calendar from '@registry/ui/calendar';
 	import { calendarVariants } from '@registry/ui/calendar';
 
 	type Props = ComponentProps<typeof DateRangePickerPrimitive.Root> & {
@@ -213,6 +205,7 @@
 					{/snippet}
 				</DateRangePickerPrimitive.GridBody>
 			</DateRangePickerPrimitive.Grid>
+			<Calendar.Motion />
 		</DateRangePickerPrimitive.Calendar>
 	</DateRangePickerPrimitive.Popover>
 </DateRangePickerPrimitive.Root>

@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { Table as TablePrimitive } from '@human-kit/ui/table';
-	import type { TableRootProps } from '@human-kit/ui/table';
+	import type { TableRootProps, TableSortDescriptor } from '@human-kit/ui/table';
 	import { tableVariants } from './styles';
 
 	type Props = TableRootProps & {
-		variant?: 'outline' | 'ghost';
+		variant?: 'outline' | 'filled' | 'ghost';
 		/** The class of the box around the table, which scrolls. */
 		frameClass?: string;
 	};
@@ -25,12 +25,24 @@
 	if (sortDescriptor === undefined) sortDescriptor = defaultSortDescriptor;
 
 	const styles = $derived(tableVariants({ variant }));
+
+	// The primitive keeps the sort in a deep `$state` and compares the next one with what it
+	// holds: handed a plain object twice, it compares its own proxy of the object with the object,
+	// and Svelte warns that the two differ. Handed a proxy, it keeps that same proxy, and the two
+	// are one.
+	class SortProxy {
+		value = $state<TableSortDescriptor | undefined>();
+		constructor(descriptor: TableSortDescriptor | undefined) {
+			this.value = descriptor && { ...descriptor };
+		}
+	}
+	const forwardedSort = $derived(new SortProxy(sortDescriptor).value);
 </script>
 
 <!-- The box scrolls, so a wide table keeps its columns and the page keeps its width. -->
 <div class={styles.frame({ class: frameClass })}>
 	<TablePrimitive.Root
-		{sortDescriptor}
+		sortDescriptor={forwardedSort}
 		onSortChange={(next) => {
 			sortDescriptor = next;
 			onSortChange?.(next);

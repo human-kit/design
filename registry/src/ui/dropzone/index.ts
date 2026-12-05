@@ -1,3 +1,4 @@
 import Root, { dropzoneVariants, type DropzoneVariant } from './dropzone.svelte';
+import Files, { dropzoneFilesVariants, formatSize } from './dropzone-files.svelte';
 
-export { Root, Root as Dropzone, dropzoneVariants, type DropzoneVariant };
+export { Root, Files, dropzoneVariants, dropzoneFilesVariants, formatSize, type DropzoneVariant };

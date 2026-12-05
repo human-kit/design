@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Button } from '@registry/ui/button';
+	import * as Button from '@registry/ui/button';
 	import Moon from '@lucide/svelte/icons/moon';
 	import Sun from '@lucide/svelte/icons/sun';
 	import { onMount } from 'svelte';
@@ -34,7 +34,7 @@
 	}
 </script>
 
-<Button
+<Button.Root
 	bind:element={button}
 	variant="ghost"
 	size="icon"
@@ -44,4 +44,4 @@
 >
 	<Sun class="theme-sun dark:hidden" />
 	<Moon class="theme-moon hidden dark:block" />
-</Button>
+</Button.Root>

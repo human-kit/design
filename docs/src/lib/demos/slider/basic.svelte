@@ -1,10 +1,10 @@
 <script lang="ts">
-	import { Slider } from '@registry/ui/slider';
+	import * as Slider from '@registry/ui/slider';
 
 	let weight = $state(72);
 </script>
 
-<Slider
+<Slider.Root
 	class="w-72"
 	label="Weight"
 	bind:value={weight}

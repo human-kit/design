@@ -2,7 +2,7 @@
 	import type { Snippet } from 'svelte';
 	import type { HTMLLiAttributes } from 'svelte/elements';
 	import { badgeDotClass, type BadgeTone } from '@registry/ui/badge';
-	import { timelineVariants } from './timeline-variants';
+	import { getTimelineVariant, timelineVariants } from './timeline-variants';
 
 	type Props = Omit<HTMLLiAttributes, 'class' | 'title'> & {
 		class?: string;
@@ -30,7 +30,8 @@
 		...restProps
 	}: Props = $props();
 
-	const styles = timelineVariants();
+	const variant = getTimelineVariant();
+	const styles = $derived(timelineVariants({ variant: variant() }));
 </script>
 
 <li class={styles.item({ class: className })} {...restProps}>
