@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { Component } from 'svelte';
+	import { untrack, type Component } from 'svelte';
 	import CodeToggle from '$lib/playground/code-toggle.svelte';
 	import Source from '$lib/playground/source.svelte';
 	import { deferOffscreen } from '$lib/shell/defer-offscreen';
@@ -15,8 +15,12 @@
 	let tallest = $state(0);
 	$effect(() => {
 		if (!frame) return;
+		const box = frame;
+		// Keep the high-water mark untracked so reading it inside the effect never subscribes the
+		// effect to `tallest` (which tore down the observers and re-measured synchronously).
+		let max = untrack(() => tallest);
 		const measure = () => {
-			const top = frame!.getBoundingClientRect().top;
+			const top = box.getBoundingClientRect().top;
 			let height = 0;
 			// A wrapper drawn as `display: contents` has no box: its children stand for it.
 			const reach = (element: Element) => {
@@ -24,17 +28,21 @@
 					for (const child of element.children) reach(child);
 				} else height = Math.max(height, element.getBoundingClientRect().bottom - top);
 			};
-			for (const child of frame!.children) reach(child);
-			if (height > tallest) tallest = Math.ceil(height);
+			for (const child of box.children) reach(child);
+			const next = Math.ceil(height);
+			if (next > max) {
+				max = next;
+				tallest = next;
+			}
 		};
 		const resize = new ResizeObserver(measure);
 		const watch = () => {
 			resize.disconnect();
-			for (const child of frame!.children) resize.observe(child);
+			for (const child of box.children) resize.observe(child);
 			measure();
 		};
 		const mutation = new MutationObserver(watch);
-		mutation.observe(frame, { childList: true });
+		mutation.observe(box, { childList: true });
 		watch();
 		return () => {
 			resize.disconnect();

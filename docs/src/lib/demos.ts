@@ -31,20 +31,29 @@ const DEMO_ORDER = [
 	'form'
 ];
 
+export function demoNamesOf(component: string): string[] {
+	return Object.keys(components)
+		.filter((path) => path.startsWith(`./demos/${component}/`))
+		.map((path) => path.slice(path.lastIndexOf('/') + 1, -'.svelte'.length))
+		.sort((a, b) => {
+			const ia = DEMO_ORDER.indexOf(a);
+			const ib = DEMO_ORDER.indexOf(b);
+			return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+		});
+}
+
 export async function demosOf(component: string): Promise<Demo[]> {
-	const paths = Object.keys(components).filter((path) => path.startsWith(`./demos/${component}/`));
-	const demos = await Promise.all(
-		paths.map(async (path) => ({
-			name: path.slice(path.lastIndexOf('/') + 1, -'.svelte'.length),
-			component: await components[path](),
-			source: (await sources[path]())
-				.replaceAll("'@registry/ui/", "'$lib/components/ui/")
-				.replaceAll("'@registry/lib/", "'$lib/")
-		}))
+	const names = demoNamesOf(component);
+	return Promise.all(
+		names.map(async (name) => {
+			const path = `./demos/${component}/${name}.svelte`;
+			return {
+				name,
+				component: await components[path](),
+				source: (await sources[path]())
+					.replaceAll("'@registry/ui/", "'$lib/components/ui/")
+					.replaceAll("'@registry/lib/", "'$lib/")
+			};
+		})
 	);
-	return demos.sort((a, b) => {
-		const ia = DEMO_ORDER.indexOf(a.name);
-		const ib = DEMO_ORDER.indexOf(b.name);
-		return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
-	});
 }

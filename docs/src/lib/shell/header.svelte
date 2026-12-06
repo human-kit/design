@@ -4,6 +4,7 @@
 	import Logo from '$lib/components/logo.svelte';
 	import ThemeToggle from '$lib/components/theme-toggle.svelte';
 	import { nav } from '$lib/nav';
+	import DocsSearch from './docs-search.svelte';
 	import Github from './github.svelte';
 	import MobileNav from './mobile-nav.svelte';
 	import MobileToc from './mobile-toc.svelte';
@@ -35,8 +36,11 @@
 	</a>
 
 	<div class="ms-auto flex items-center gap-1">
+		<div class="flex items-center md:absolute md:top-0 md:bottom-0 md:left-1/2 md:-translate-x-1/2">
+			<DocsSearch />
+		</div>
 		{#if docs}<MobileToc />{/if}
-		<!-- Below `md` the docs header has room for the logo and two buttons only. -->
+		<!-- Below `md` the docs header has room for the logo and the icon buttons only. -->
 		<div class="items-center gap-1 {docs ? 'hidden md:flex' : 'flex'}">
 			<a href="https://ui.human-kit.com" class={buttonVariants({ variant: 'ghost', size: 'sm' })}>
 				@human-kit/ui
