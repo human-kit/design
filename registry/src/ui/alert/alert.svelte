@@ -26,7 +26,7 @@
 				'grid shrink-0 cursor-pointer place-items-center rounded-lg outline-hidden',
 				'transition-ink hover:bg-hover focus-visible:shadow-focus'
 			],
-			bar: 'pointer-events-none absolute start-2 hidden w-0.75 rounded-full'
+			bar: 'pointer-events-none absolute start-2 w-0.75 rounded-full'
 		},
 		variants: {
 			variant: {
@@ -41,8 +41,6 @@
 				// colour reads at a glance down a stack without tinting the words.
 				bar: {
 					root: 'bg-surface text-ink shadow-sm',
-					icon: 'hidden',
-					bar: 'block',
 					title: 'text-ink',
 					description: 'text-ink-muted',
 					close: 'text-ink-subtle hover:text-ink'
@@ -193,9 +191,8 @@
 		...restProps
 	}: Props = $props();
 
-	const styles = $derived(
-		alertVariants({ variant: variant === 'soft' ? 'tint' : variant, size, tone })
-	);
+	const resolvedVariant = $derived<AlertVariant>(variant === 'soft' ? 'tint' : variant);
+	const styles = $derived(alertVariants({ variant: resolvedVariant, size, tone }));
 	const marks = {
 		neutral: Info,
 		info: Info,
@@ -212,10 +209,13 @@
 	`role="alert"` (urgent) or `role="status"`.
 -->
 <div class={styles.root({ class: className })} {...restProps}>
-	<span class={styles.bar()} aria-hidden="true"></span>
-	<span class={styles.icon()} aria-hidden="true">
-		{#if icon}{@render icon()}{:else}<Mark />{/if}
-	</span>
+	{#if resolvedVariant === 'bar'}
+		<span class={styles.bar()} aria-hidden="true"></span>
+	{:else}
+		<span class={styles.icon()} aria-hidden="true">
+			{#if icon}{@render icon()}{:else}<Mark />{/if}
+		</span>
+	{/if}
 	<div class={styles.body()}>
 		<div class={styles.content()}>
 			{#if title}<p class={styles.title()}>{title}</p>{/if}

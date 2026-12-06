@@ -49,8 +49,9 @@ export const tabsVariants = tv({
 					'after:opacity-0 data-selected:after:opacity-100'
 				],
 				indicator: [
-					// Over the tabs, so the focus halo of the picked one doesn't cover it.
-					'bottom-0 z-20 h-0.5 rounded-full bg-primary',
+					// Over the tabs, so the focus halo of the picked one doesn't cover it. Placed from the
+					// top (as the segment chip is), so switching between line and segment slides `top` too.
+					'top-[calc(var(--active-tab-top)+var(--active-tab-height)-0.125rem)] z-20 h-0.5 rounded-full bg-primary',
 					'left-[calc(var(--active-tab-left)+--spacing(1))] w-[calc(var(--active-tab-width)-(--spacing(2)))]'
 				],
 				panel: 'rounded-lg pt-4'

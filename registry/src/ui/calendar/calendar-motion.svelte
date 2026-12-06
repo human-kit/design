@@ -13,21 +13,29 @@
 	const start = $derived(calendar.months[0]?.monthStart.getTime() ?? 0);
 	const timing = { duration: 220, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' };
 	let last: number | undefined;
-	// The height of the month last drawn, taken after each change: the one a new month replaces.
-	let height = 0;
+	// Taken right before the new month renders, so a prior variant or layout change never leaves a
+	// stale height behind.
+	let fromHeight: number | null = null;
+
+	$effect.pre(() => {
+		const now = start;
+		const root = mark?.parentElement;
+		fromHeight =
+			last !== undefined && last !== now && root ? root.getBoundingClientRect().height : null;
+	});
 
 	$effect(() => {
 		const now = start;
 		const previous = last;
 		last = now;
 		const root = mark?.parentElement;
-		if (!root) return;
-		const from = height;
-		const next = root.getBoundingClientRect().height;
-		height = next;
-		if (previous === undefined || previous === now) return;
+		if (!root || previous === undefined || previous === now) return;
 		if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-		const side = now > previous ? 1 : -1;
+		const from = fromHeight;
+		fromHeight = null;
+		const next = root.getBoundingClientRect().height;
+		const dir = getComputedStyle(root).direction === 'rtl' ? -1 : 1;
+		const side = (now > previous ? 1 : -1) * dir;
 		for (const body of root.querySelectorAll('tbody')) {
 			body.animate(
 				[
@@ -37,7 +45,7 @@
 				timing
 			);
 		}
-		if (from && Math.abs(next - from) > 0.5) {
+		if (from !== null && Math.abs(next - from) > 0.5) {
 			root.animate(
 				[
 					{ height: `${from}px`, overflow: 'clip' },

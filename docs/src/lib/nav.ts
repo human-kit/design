@@ -45,7 +45,10 @@ const sections: [label: string, names: string[]][] = [
 	],
 	['Overlays', ['command-palette', 'dialog', 'drawer', 'menu', 'popover', 'toast', 'tooltip']],
 	['Navigation', ['breadcrumbs', 'link', 'nav-list', 'pagination', 'stepper', 'tabs']],
-	['Layout', ['accordion', 'collapsible', 'overflow-row', 'resizable', 'scroll-area', 'separator']],
+	[
+		'Layout',
+		['accordion', 'collapsible', 'morph', 'overflow-row', 'resizable', 'scroll-area', 'separator']
+	],
 	['Data display', ['avatar', 'badge', 'description-list', 'kbd', 'table', 'timeline', 'tree']],
 	['Feedback', ['alert', 'empty-state', 'progress', 'spinner']]
 ];

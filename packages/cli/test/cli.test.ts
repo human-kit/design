@@ -83,6 +83,21 @@ describe('add', () => {
 		expect(existsSync(join(cwd, 'src/lib/components/ui/dialog/index.ts'))).toBe(true);
 	});
 
+	it('copies Morph with its engine and needs no UI primitive packages', async () => {
+		await init();
+		logs = [];
+		await add('morph');
+
+		const wrapper = await read('src/lib/components/ui/morph/morph.svelte');
+		expect(wrapper).toContain("from '$lib/utils'");
+		expect(wrapper).not.toContain('@registry/');
+		expect(existsSync(join(cwd, 'src/lib/components/ui/morph/morph.ts'))).toBe(true);
+		expect(existsSync(join(cwd, 'src/lib/components/ui/morph/index.ts'))).toBe(true);
+		const line = logs.find((message) => message.startsWith('Install the dependencies:')) ?? '';
+		expect(line).not.toMatch(/@human-kit\/ui/);
+		expect(line).not.toMatch(/@lucide\/svelte/);
+	});
+
 	it('shows the missing npm packages with their version range', async () => {
 		await init();
 		logs = [];

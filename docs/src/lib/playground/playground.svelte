@@ -13,7 +13,7 @@
 	import CopyButton from '$lib/components/copy-button.svelte';
 	import CodeToggle from './code-toggle.svelte';
 	import { LOOKS, LOOK_KEY, type Look } from './looks';
-	import { play, snapshot } from './morph';
+	import { play, snapshot } from '@registry/ui/morph';
 	import Arrows from './arrows.svelte';
 	import Source from './source.svelte';
 	import { optionLabel, propTitle, type Control, type Values } from './types';

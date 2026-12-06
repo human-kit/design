@@ -25,6 +25,7 @@ const CORE = [
 	'badge',
 	'checkbox-group',
 	'kbd',
+	'morph',
 	'separator',
 	'spinner'
 ];

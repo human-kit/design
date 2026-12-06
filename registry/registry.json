@@ -176,6 +176,11 @@
 			"title": "Menu",
 			"description": "A list of actions that opens from a button or a right click."
 		},
+		"morph": {
+			"type": "registry:ui",
+			"title": "Morph",
+			"description": "Eases changes inside it — size, layout, surface and parts coming or going — instead of redrawing them at once."
+		},
 		"nav-list": {
 			"type": "registry:ui",
 			"title": "Nav List",

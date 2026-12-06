@@ -20,7 +20,7 @@ export const fieldLabelVariants = tv({
  * is one, so a field that goes wrong does not push the form down.
  */
 export const fieldMessageVariants = tv({
-	base: 'text-caption leading-3.75 transition-[color]',
+	base: 'text-caption leading-3.75 transition-[color,opacity]',
 	variants: {
 		tone: {
 			hint: 'text-ink-muted',
