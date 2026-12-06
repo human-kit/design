@@ -4,14 +4,16 @@
 
 	/**
 	 * The hue of the primary, changed for the whole page with a press. It shows what the one
-	 * file of tokens does: every work on the walls above is repainted at once.
+	 * file of tokens does: every part on the page is repainted at once. With a `label` the
+	 * swatches say what they are and nothing after them changes width, so a group that hangs
+	 * from the right edge stays where it is. Without one, the name of the hue follows them.
 	 */
-	const hues = HUES;
-
-	let { hue = $bindable(277) }: { hue?: number } = $props();
+	let { hue = $bindable(277), label }: { hue?: number; label?: string } = $props();
 
 	// The page shows the swatches twice, and each group of radios needs a name of its own.
 	const id = $props.id();
+
+	const name = $derived(HUES.find((option) => option.hue === hue)?.name ?? '');
 
 	$effect(() => {
 		const root = document.documentElement;
@@ -26,31 +28,51 @@
 	});
 </script>
 
-<div role="radiogroup" aria-label="The colour of the walls" class="flex flex-wrap gap-2">
-	{#each hues as option (option.hue)}
-		<label class="group relative cursor-pointer">
-			<input
-				type="radio"
-				name="hue-{id}"
-				value={option.hue}
-				bind:group={hue}
-				class="peer absolute inset-0 cursor-pointer opacity-0"
-			/>
-			<span
-				class="border-line-strong text-small text-ink-muted peer-checked:text-ink peer-checked:border-ink peer-focus-visible:shadow-focus flex items-center gap-2 rounded-lg border py-1 ps-1.5 pe-2.5"
-			>
+<div class="flex items-center gap-3">
+	{#if label}
+		<span class="text-small text-ink-muted" aria-hidden="true">{label}</span>
+	{/if}
+	<!-- Each swatch is a 24px target round a 14px dot; the picked one wears a ring of its colour. -->
+	<div role="radiogroup" aria-label="The hue of the primary" class="-mx-1.25 flex">
+		{#each HUES as option (option.hue)}
+			<label class="relative grid size-6 cursor-pointer place-items-center" title={option.name}>
+				<input
+					type="radio"
+					name="hue-{id}"
+					value={option.hue}
+					bind:group={hue}
+					aria-label={option.name}
+					class="peer absolute inset-0 cursor-pointer opacity-0"
+				/>
 				<span
-					class="size-3.5 rounded-[4px]"
-					style="background: oklch(0.55 0.2 {option.hue})"
+					class="swatch size-3.5 rounded-full"
+					style="--swatch: oklch(0.55 0.2 {option.hue})"
 					aria-hidden="true"
 				></span>
-				{option.name}
-			</span>
-		</label>
-	{/each}
+			</label>
+		{/each}
+	</div>
+	{#if !label}
+		<span class="text-small text-ink-muted" aria-hidden="true">{name}</span>
+	{/if}
 </div>
 
 <style>
+	/* The ring of the picked swatch is an outline, in its own colour: the gap between the two
+	   shows whatever the swatches stand on, a sheet or the page. */
+	.swatch {
+		background: var(--swatch);
+	}
+
+	input:checked + .swatch {
+		outline: 1.5px solid var(--swatch);
+		outline-offset: 2px;
+	}
+
+	input:focus-visible + .swatch {
+		box-shadow: 0 0 0 6px color-mix(in oklch, var(--swatch) 24%, transparent);
+	}
+
 	/* The six tokens of the primary, with the hue taken from the page. The values are those of
 	   the theme of the kit; only the hue moves. */
 	:global(:root.repaint) {

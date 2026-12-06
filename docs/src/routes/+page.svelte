@@ -1,70 +1,34 @@
 <script lang="ts">
-	import type { Component } from 'svelte';
+	import * as Button from '@registry/ui/button';
 	import { buttonVariants } from '@registry/ui/button';
+	import * as Checkbox from '@registry/ui/checkbox';
+	import * as Progress from '@registry/ui/progress';
+	import * as Switch from '@registry/ui/switch';
 	import { resolve } from '$app/paths';
 	import CliCommand from '$lib/components/cli-command.svelte';
 	import CodeBlock from '$lib/components/code-block.svelte';
 	import FamilyLogo from '$lib/components/family-logo.svelte';
-	import AvatarGroups from '$lib/demos/avatar/groups.svelte';
-	import BadgeTones from '$lib/demos/badge/tones.svelte';
-	import ButtonVariants from '$lib/demos/button/variants.svelte';
-	import CalendarBasic from '$lib/demos/calendar/basic.svelte';
-	import CheckboxGroupBasic from '$lib/demos/checkbox-group/basic.svelte';
-	import PinInputBasic from '$lib/demos/pin-input/basic.svelte';
-	import ProgressBasic from '$lib/demos/progress/basic.svelte';
-	import RatingBasic from '$lib/demos/rating/basic.svelte';
-	import SelectBasic from '$lib/demos/select/basic.svelte';
-	import SliderBasic from '$lib/demos/slider/basic.svelte';
-	import SwitchBasic from '$lib/demos/switch/basic.svelte';
-	import TabsBasic from '$lib/demos/tabs/basic.svelte';
-	import ToggleGroupBasic from '$lib/demos/toggle-group/basic.svelte';
-	import Chapter from '$lib/landing/chapter.svelte';
-	import Exhibit from '$lib/landing/exhibit.svelte';
+	import CommandLine from '$lib/landing/command-line.svelte';
 	import { primaryToken } from '$lib/landing/hues';
+	import Measure from '$lib/landing/measure.svelte';
+	import Motion from '$lib/landing/motion.svelte';
+	import Note from '$lib/landing/note.svelte';
+	import Plate from '$lib/landing/plate.svelte';
 	import Repaint from '$lib/landing/repaint.svelte';
 	import { nav } from '$lib/nav';
-	import { components } from '$lib/registry';
 	import Header from '$lib/shell/header.svelte';
+	import { usage } from './docs/installation/snippets';
 
-	// The page is the catalogue of an exhibition. These are the works on its walls: the part,
-	// the demo that shows it, and the place it takes on the wall.
-	const hung: [name: string, work: Component, place: string][] = [
-		['calendar', CalendarBasic, 'md:col-span-3 lg:col-span-4'],
-		['tabs', TabsBasic, 'md:col-span-3 lg:col-span-8'],
-		['switch', SwitchBasic, 'md:col-span-3 lg:col-span-4'],
-		['slider', SliderBasic, 'md:col-span-3 lg:col-span-4'],
-		['select', SelectBasic, 'md:col-span-3 lg:col-span-4'],
-		['checkbox-group', CheckboxGroupBasic, 'md:col-span-3 lg:col-span-4'],
-		['pin-input', PinInputBasic, 'md:col-span-3 lg:col-span-4'],
-		['progress', ProgressBasic, 'md:col-span-3 lg:col-span-4'],
-		['button', ButtonVariants, 'md:col-span-3 lg:col-span-4'],
-		['rating', RatingBasic, 'md:col-span-3 lg:col-span-4'],
-		['badge', BadgeTones, 'md:col-span-3 lg:col-span-4'],
-		['avatar', AvatarGroups, 'md:col-span-3 lg:col-span-6'],
-		['toggle-group', ToggleGroupBasic, 'md:col-span-6 lg:col-span-6']
-	];
-	const entries = new Map(components.map((entry) => [entry.name, entry]));
-	const works = hung.map(([name, work, place]) => ({ ...entries.get(name)!, work, place }));
-
-	// The checklist names every part, by room: the first group of the sidebar is the guides.
-	// The numbers run on from one room to the next.
-	let count = 0;
-	const rooms = nav.slice(1).map((group) => ({
-		label: group.label,
-		items: group.items.map((item) => ({ ...item, number: ++count }))
-	}));
-
-	const two = (value: number) => String(value).padStart(2, '0');
+	// The index names every part, by group: the first group of the sidebar is the guides. The
+	// groups come in the order that fills its columns evenly, two of them or three.
+	const ORDER = ['Form', 'Feedback', 'Pickers', 'Overlays', 'Navigation', 'Layout', 'Data display'];
+	const place = (label: string) => (ORDER.indexOf(label) + 1 || ORDER.length + 1) - 1;
+	const groups = nav.slice(1).toSorted((a, b) => place(a.label) - place(b.label));
+	// The number the page gives is the number of parts the index names, one for one.
+	const total = groups.reduce((sum, group) => sum + group.items.length, 0);
 
 	let hue = $state(277);
 	const tokens = $derived(primaryToken(hue));
-
-	const notice = [
-		['On show', `${components.length} parts for Svelte 5`],
-		['Admission', 'Free, under the MIT licence'],
-		['Hours', 'Open in light and in dark'],
-		['To take home', 'Any of them, as source']
-	];
 
 	// What a search engine reads about the site: the registry, where its code lives, its family.
 	const LD = {
@@ -79,6 +43,9 @@
 		license: 'https://opensource.org/licenses/MIT',
 		isPartOf: { '@type': 'WebSite', name: 'human-kit', url: 'https://human-kit.com/' }
 	};
+
+	const eyebrow = 'text-caption text-ink-subtle font-mono tracking-[0.15em] uppercase';
+	const link = 'text-ink whitespace-nowrap underline decoration-1 underline-offset-4';
 </script>
 
 <svelte:head>
@@ -92,154 +59,151 @@
 </svelte:head>
 
 <!-- eslint-disable svelte/no-navigation-without-resolve -->
+<!-- The whole page hangs from one left edge: the logo, every title and every sheet start on it. -->
 <div class="bg-canvas min-h-dvh px-3 py-2 sm:px-8">
-	<div class="mx-auto max-w-[1536px]">
+	<div class="mx-auto max-w-[1120px]">
 		<Header />
 	</div>
 
 	<main id="main" class="mx-auto max-w-[1120px] px-3">
-		<!-- The poster of the exhibition: its name, large, and the notice a poster carries. -->
-		<section class="pt-20 sm:pt-32">
-			<p class="text-ink-muted text-emphasis">An exhibition of parts for Svelte 5</p>
+		<section class="pt-16 pb-12 sm:pt-28 sm:pb-16">
+			<p class={eyebrow}>{total} parts for Svelte 5</p>
 			<h1
-				class="font-display mt-5 text-[clamp(3.25rem,10.5vw,7.5rem)] leading-[0.95] tracking-[-0.02em]"
+				class="font-display mt-5 text-[clamp(2.75rem,7vw,4.5rem)] leading-[1.02] tracking-[-0.02em]"
 			>
 				Parts that look <i>finished</i>
 			</h1>
-			<p class="text-ink-muted mt-8 max-w-[34rem] text-[1.1875rem] leading-[1.5]">
-				Styled components that you copy into your project. From then on the code is yours. The
-				behaviour and the accessibility come from
-				<a
-					class="text-ink underline decoration-1 underline-offset-4"
-					href="https://ui.human-kit.com">human-kit ui</a
-				>, and this kit adds the look.
+			<p class="text-ink-muted mt-6 max-w-[31rem] text-[1.0625rem] leading-[1.55] text-pretty">
+				Styled, accessible components that you copy into your project. From then on the code is
+				yours.
 			</p>
-			<div class="mt-9 flex flex-wrap items-center gap-2">
+			<div class="mt-8 flex flex-wrap items-center gap-2">
 				<a href={resolve('/docs/installation')} class={buttonVariants({ size: 'lg' })}
 					>Get started</a
 				>
-				<a href="#checklist" class={buttonVariants({ variant: 'ghost', size: 'lg' })}
-					>Read the checklist</a
-				>
-			</div>
-
-			<dl class="border-ink mt-20 grid grid-cols-2 border-t sm:mt-28 lg:grid-cols-4">
-				{#each notice as [term, fact] (term)}
-					<div class="border-line border-b py-4 pe-6 lg:border-b-0">
-						<dt class="text-small text-ink-muted">{term}</dt>
-						<dd class="text-emphasis text-ink mt-1">{fact}</dd>
-					</div>
-				{/each}
-			</dl>
-		</section>
-
-		<!-- The room. A museum asks not to touch; here the works are live, and it asks the
-		     other thing. -->
-		<section class="border-line border-t pt-14 pb-10 sm:pt-20" aria-labelledby="room">
-			<div class="flex flex-wrap items-end justify-between gap-x-12 gap-y-4 pb-10 sm:pb-14">
-				<h2
-					id="room"
-					class="font-display text-[2.75rem] leading-[1] tracking-[-0.015em] sm:text-[4.25rem]"
-				>
-					Please <i>touch</i><br />the works
-				</h2>
-				<div class="flex max-w-[23rem] flex-col gap-4">
-					<p class="text-ink-muted text-[0.9375rem] leading-[1.65]">
-						{works.length} of the {components.length}, live and at the size they have in an app.
-						Each label gives the size of the work as it hangs in your window. The colour is yours to
-						change.
-					</p>
-					<Repaint bind:hue />
-				</div>
-			</div>
-			<div class="grid grid-cols-1 gap-x-3 gap-y-5 md:grid-cols-6 lg:grid-cols-12">
-				{#each works as { name, title, description, work: Work, place }, index (name)}
-					<Exhibit number={index + 1} {name} {title} {description} class={place}>
-						<Work />
-					</Exhibit>
-				{/each}
+				<CommandLine args="init" />
 			</div>
 		</section>
 
-		<Chapter figure="i">
-			{#snippet title()}Take one <i>home</i>.{/snippet}
-			{#snippet text()}
-				<p>
-					The command writes the component into your project as source. There is no package to
-					update and no wrapper to work around.
+		<!-- The plate: one screen made of the parts, to prove they look finished together. -->
+		<section id="plate" class="scroll-mt-6 pb-14 sm:pb-20" aria-labelledby="plate-title">
+			<h2 id="plate-title" class="sr-only">One screen, built with the kit</h2>
+			<Plate />
+			<div class="flex flex-wrap items-center justify-between gap-x-8 gap-y-3 pt-4">
+				<p class="text-small text-ink-muted">
+					One screen, fifteen parts, nothing else. All of it works, with a pointer or with the
+					keyboard.
 				</p>
-				<p>Change a class, a variant or the whole file. Nothing comes back to undo it.</p>
-			{/snippet}
-			<div class="flex flex-col gap-3">
-				<CliCommand args="init" />
-				<CliCommand args="add button dialog select" />
+				<Repaint bind:hue label="Primary" />
 			</div>
-		</Chapter>
+		</section>
 
-		<Chapter figure="ii">
-			{#snippet title()}Nothing is behind <i>glass</i>.{/snippet}
+		<Note number="01">
+			{#snippet title()}One <i>measure</i>{/snippet}
 			{#snippet text()}
 				<p>
-					Under each part there is a primitive of human-kit ui. The keyboard, the focus, the roles
-					and the states are set there, and tested there.
+					A button and the field beside it share one height. It is 24, 26 or 30 pixels, and no part
+					has a size of its own.
 				</p>
-				<p>This kit never writes that again. It only says how the part looks.</p>
+				<p>
+					Rows keep the same rule, 24 in a menu and 32 in a table. Every field comes in the same
+					four looks.
+				</p>
 			{/snippet}
-			<dl class="text-body">
-				{#each [['Keyboard', 'Every part can be used without a pointer.'], ['Focus', 'It goes where it must, and it comes back.'], ['Screen readers', 'Roles, names and states, set for you.'], ['Forms', 'Native names and values, and their errors.']] as [term, fact] (term)}
-					<div class="border-line flex gap-6 border-b py-3.5 first:border-t">
-						<dt class="text-ink w-32 shrink-0 font-medium">{term}</dt>
-						<dd class="text-ink-muted">{fact}</dd>
-					</div>
-				{/each}
-			</dl>
-		</Chapter>
+			<Measure />
+		</Note>
 
-		<Chapter figure="iii">
-			{#snippet title()}Repaint the <i>walls</i>.{/snippet}
+		<Note number="02">
+			{#snippet title()}One <i>motion</i>{/snippet}
 			{#snippet text()}
 				<p>
-					Colours, corners and heights live in one stylesheet. Change the hue of the primary and
-					every part follows, in light and in dark.
+					What travels across the screen rides one spring. It runs a hair past its mark and settles
+					back in 600 milliseconds.
 				</p>
-				<p>The swatches here are the ones of the room above. Pick one, and the token changes.</p>
 				<p>
-					<a
-						class="text-ink underline decoration-1 underline-offset-4"
-						href={resolve('/docs/theming')}>Read about theming</a
-					>
+					The curve is a token, as a colour is. Ask the system for less motion and nothing travels.
 				</p>
 			{/snippet}
-			<div class="flex flex-col gap-4">
+			<Motion />
+		</Note>
+
+		<Note number="03">
+			{#snippet title()}One <i>colour</i>{/snippet}
+			{#snippet text()}
+				<p>
+					The greys carry no tint, so one hue sets the tone of the whole kit. Change it and every
+					part follows, in light and in dark.
+				</p>
+				<p>
+					Pick a hue here. The screen above takes it too.
+					<a class={link} href={resolve('/docs/theming')}>Read about theming</a>
+				</p>
+			{/snippet}
+			<div class="flex h-11 items-center px-5">
 				<Repaint bind:hue />
+			</div>
+			<div class="flex flex-wrap items-center gap-x-5 gap-y-3 p-5">
+				<Button.Root>Save changes</Button.Root>
+				<Checkbox.Root checked aria-label="Signed" />
+				<Switch.Root checked aria-label="Reminders" />
+				<Progress.Root
+					value={62}
+					showValue={false}
+					aria-label="Cycle, 62 percent done"
+					class="min-w-24 flex-1"
+				/>
+			</div>
+			<div class="p-2 [--block:transparent]">
 				<CodeBlock code={tokens} label="The token of the primary" lang="css" />
 			</div>
-		</Chapter>
+		</Note>
 
-		<!-- The checklist of the exhibition: every part by its number, as at the back of a
-		     catalogue. -->
-		<section id="checklist" class="border-line scroll-mt-8 border-t py-14 sm:py-20">
-			<h2 class="font-display text-[2.25rem] leading-[1.05] tracking-[-0.01em] sm:text-[2.75rem]">
-				The <i>checklist</i>
-			</h2>
-			<p class="text-ink-muted mt-4 text-[0.9375rem]">
-				All {components.length} works, room by room.
-			</p>
-			<div class="mt-10 columns-2 gap-x-8 sm:columns-3 lg:columns-4">
-				{#each rooms as room (room.label)}
-					<div class="mb-10 break-inside-avoid">
-						<h3 class="text-small text-ink-muted border-line border-b pb-2">{room.label}</h3>
-						<ul class="text-body mt-1.5 flex flex-col">
-							{#each room.items as item (item.href)}
+		<Note number="04">
+			{#snippet title()}One <i>command</i>{/snippet}
+			{#snippet text()}
+				<p>
+					The command writes each part into your project as source. There is no package to update
+					and no wrapper to work around.
+				</p>
+				<p>
+					The behaviour and the accessibility come from
+					<a class={link} href="https://ui.human-kit.com">human-kit ui</a>. The look is a file of
+					yours.
+				</p>
+			{/snippet}
+			<div class="p-2 [--block:transparent]"><CliCommand args="init" /></div>
+			<div class="p-2 [--block:transparent]"><CliCommand args="add button dialog select" /></div>
+			<div class="p-2 [--block:transparent]">
+				<CodeBlock code={usage} label="A part, used" lang="svelte" />
+			</div>
+		</Note>
+
+		<!-- Every part, by group, on the columns of the notes. -->
+		<section
+			id="parts"
+			class="border-line grid scroll-mt-6 gap-x-8 gap-y-8 border-t py-14 sm:py-20 lg:grid-cols-12"
+		>
+			<div class="lg:col-span-5">
+				<p class={eyebrow}>Index</p>
+				<h2 class="font-display mt-4 text-[2rem] leading-[1.1] tracking-[-0.01em] sm:text-[2.5rem]">
+					All {total} <i>parts</i>
+				</h2>
+				<p class="text-ink-muted mt-4 max-w-[23rem] text-[0.9375rem] leading-[1.65]">
+					Each with its demos, its code and its props.
+				</p>
+			</div>
+			<div class="columns-2 gap-x-8 sm:columns-3 lg:col-span-7">
+				{#each groups as group (group.label)}
+					<div class="mb-8 break-inside-avoid">
+						<h3 class="text-small text-ink-subtle border-line border-b pb-2">{group.label}</h3>
+						<ul class="text-body mt-1.5">
+							{#each group.items as item (item.href)}
 								<li>
 									<a
 										href={item.href}
-										class="group focus-visible:shadow-focus flex gap-3 rounded-sm py-1 outline-hidden"
+										class="text-ink-muted hover:text-ink focus-visible:shadow-focus transition-ink block rounded-sm py-[3px] outline-hidden"
 									>
-										<span class="text-ink-subtle tabular-nums">{two(item.number)}</span>
-										<span class="text-ink underline-offset-4 group-hover:underline"
-											>{item.title}</span
-										>
+										{item.title}
 									</a>
 								</li>
 							{/each}
@@ -250,13 +214,11 @@
 		</section>
 	</main>
 
-	<!-- The colophon: what the catalogue is made with, and who signs it. -->
 	<footer
-		class="border-ink text-small text-ink-muted mx-3 flex max-w-[1096px] flex-wrap items-end justify-between gap-x-12 gap-y-6 border-t py-8 min-[1144px]:mx-auto"
+		class="border-line text-small text-ink-muted mx-3 flex max-w-[1096px] flex-wrap items-center justify-between gap-x-12 gap-y-4 border-t py-8 min-[1144px]:mx-auto"
 	>
-		<p class="max-w-[30rem]">
-			<span class="text-ink">Colophon.</span> Set in DM Serif Display and Geist. Built on human-kit
-			ui. Free under the MIT licence.
+		<p>
+			Free under the MIT licence.
 			<a class="hover:text-ink underline underline-offset-4" href={resolve('/docs/installation')}
 				>Docs</a
 			>,
