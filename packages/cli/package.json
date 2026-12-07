@@ -1,6 +1,6 @@
 {
 	"name": "@human-kit/design",
-	"version": "0.0.0",
+	"version": "0.1.0",
 	"description": "Copies styled, accessible Svelte 5 components into your project. The components are built on @human-kit/ui.",
 	"license": "MIT",
 	"author": "Agustin Delgado <agustindariodelgado@gmail.com>",
