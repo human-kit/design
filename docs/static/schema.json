@@ -1,0 +1,42 @@
+{
+	"$schema": "http://json-schema.org/draft-07/schema#",
+	"$id": "https://design.human-kit.com/schema.json",
+	"title": "human-kit.json",
+	"description": "The configuration of the @human-kit/design CLI.",
+	"type": "object",
+	"required": ["registry", "css", "aliases"],
+	"properties": {
+		"$schema": {
+			"type": "string"
+		},
+		"registry": {
+			"type": "string",
+			"description": "A URL, or a folder on the disk, that holds one <name>.json file for each item.",
+			"default": "https://design.human-kit.com/r"
+		},
+		"css": {
+			"type": "string",
+			"description": "The CSS file that imports Tailwind. The theme goes into it.",
+			"default": "src/app.css"
+		},
+		"aliases": {
+			"type": "object",
+			"description": "The import paths of the copied files.",
+			"required": ["lib", "ui"],
+			"properties": {
+				"lib": {
+					"type": "string",
+					"description": "The import path of the helpers. It must start with $lib.",
+					"pattern": "^\\$lib(/.*)?$",
+					"default": "$lib"
+				},
+				"ui": {
+					"type": "string",
+					"description": "The import path of the components. It must start with $lib.",
+					"pattern": "^\\$lib(/.*)?$",
+					"default": "$lib/components/ui"
+				}
+			}
+		}
+	}
+}

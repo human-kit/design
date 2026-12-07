@@ -51,9 +51,10 @@ export function installCommand(manager: PackageManager, specs: string[]) {
 export function install(cwd: string, specs: string[]) {
 	const [command, ...args] = installCommand(detectPackageManager(cwd), specs);
 	// A shell finds `pnpm.cmd` and `npm.cmd` on Windows. The specs are `name@range` from the
-	// registry. They are quoted, thus a `^` or a `>` stays a part of the argument.
-	const quoted = args.map((arg) => `"${arg}"`);
-	const result = spawnSync(command, quoted, { cwd, stdio: 'inherit', shell: true });
+	// registry. They are quoted, thus a `^` or a `>` stays a part of the argument. One string,
+	// because Node 24+ deprecates an args array together with `shell: true` (DEP0190).
+	const line = [command, ...args.map((arg) => `"${arg}"`)].join(' ');
+	const result = spawnSync(line, { cwd, stdio: 'inherit', shell: true });
 	if (result.status !== 0) {
 		throw new Error(`${command} ${args.join(' ')} failed.`);
 	}

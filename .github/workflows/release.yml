@@ -1,0 +1,119 @@
+name: Release
+#
+# The same flow as human-kit/ui. Two paths, decided by whether there are
+# unreleased changesets:
+#
+#   changesets pending → version, and push the result to `changeset-release/main`
+#                        for review. Merging that branch is what releases.
+#   none pending       → publish `@human-kit/design` to npm, tag, and create the
+#                        GitHub Releases.
+#
+# Deliberately does NOT open the pull request itself. That call is the one thing
+# GitHub refuses from the default token unless "Allow GitHub Actions to create and
+# approve pull requests" is on, and that single switch also grants approval —
+# letting a workflow approve its own PR. The branch push is allowed, so the job
+# pushes it and links the PR instead: one click, no new permission, no credential
+# to store and rotate.
+#
+# Only `@human-kit/design` is published: `docs` and `@human-kit/design-registry`
+# are private, and `.changeset/config.json` ignores them.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+# The whole permission surface: push the release branch, publish, tag.
+permissions:
+  contents: write
+  # npm trusted publishing: the job asks GitHub for an OIDC token, and pnpm
+  # exchanges it for a short npm token that can publish `@human-kit/design` only.
+  # There is no npm secret.
+  id-token: write
+
+jobs:
+  release:
+    name: Release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # `changeset version` reads the tags to work out what is already released.
+          fetch-depth: 0
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Configure git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Version
+        id: version
+        env:
+          # Not optional: the changelog generator is `@changesets/changelog-github`,
+          # which calls the API to turn each changeset into a line crediting a PR
+          # and an author. Without a token `changeset version` aborts before
+          # touching anything.
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          pnpm exec changeset version
+
+          # Asking whether the version command changed anything, rather than
+          # counting `.changeset/*.md`, also holds in prerelease mode, where the
+          # consumed changesets stay on disk.
+          if git diff --quiet; then
+            echo "versioned=false" >> "$GITHUB_OUTPUT"
+            echo "No unreleased changesets — nothing to version."
+            exit 0
+          fi
+
+          echo "versioned=true" >> "$GITHUB_OUTPUT"
+          git add -A
+          git commit -m "chore: version packages"
+          git push --force origin HEAD:changeset-release/main
+
+          VERSION=$(node -p "require('./packages/cli/package.json').version")
+          {
+            echo "### Release ready: \`$VERSION\`"
+            echo
+            echo "[Open the release pull request](${{ github.server_url }}/${{ github.repository }}/compare/main...changeset-release/main?expand=1)"
+            echo
+            echo "Merging it publishes to npm."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # Only when there was nothing left to version — that is, the release branch
+      # has been merged. `changeset publish` skips versions already on npm, so a
+      # rerun is a no-op, and it recovers a release whose version commit landed
+      # but whose publish did not. No `.npmrc` carries a token, so a failed OIDC
+      # exchange stops the publish instead of falling back to a stale credential.
+      - name: Publish
+        if: steps.version.outputs.versioned == 'false'
+        run: pnpm run release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # `changeset publish` creates the `@human-kit/design@<version>` tags locally;
+      # nothing else pushes them.
+      - name: Push tags
+        if: steps.version.outputs.versioned == 'false'
+        run: git push origin --tags
+
+      # A tag is not a Release. The script is idempotent, so it also backfills
+      # anything an earlier run missed.
+      - name: Create GitHub releases
+        if: steps.version.outputs.versioned == 'false'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/gh-releases.mjs

@@ -1,5 +1,5 @@
 <script lang="ts" module>
-	import { field as fieldRecipe, fieldSize } from '@registry/lib/field';
+	import { field as fieldRecipe, fieldSize } from '@registry/lib/field-recipe';
 	import { cn, tv, type VariantProps } from '@registry/lib/utils';
 
 	/** A checkerboard under a colour with an alpha, so a see-through colour reads as one. */

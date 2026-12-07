@@ -1,4 +1,4 @@
-import { field } from '@registry/lib/field';
+import { field } from '@registry/lib/field-recipe';
 import { tv } from '@registry/lib/utils';
 
 /**

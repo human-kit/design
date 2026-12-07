@@ -1,6 +1,6 @@
 <script lang="ts" module>
 	import { tv, type VariantProps } from '@registry/lib/utils';
-	import { field } from '@registry/lib/field';
+	import { field } from '@registry/lib/field-recipe';
 
 	/**
 	 * One box per character, each the input's own box, the character centred in it at a size read

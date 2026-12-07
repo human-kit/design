@@ -3,6 +3,8 @@
  *
  * The files of an item and its dependencies are not written by hand. The script finds them:
  *   - `registry:ui` items are the folders in `src/ui`, with every file in the folder.
+ *   - `registry:lib` items are the files in `src/lib`: the item `<name>` is `lib/<name>.ts`.
+ *   - lib and ui items share one namespace, because the CLI fetches `<name>.json` for both.
  *   - an import of `@registry/lib/<name>` or `@registry/ui/<name>` is a registry dependency.
  *   - any other bare import (except `svelte`) is an npm dependency. Its version range comes
  *     from `registry/package.json`, thus the CLI installs the version the docs are built with.
@@ -33,13 +35,7 @@ const registryDir = join(dirname(fileURLToPath(import.meta.url)), '..');
 const srcDir = join(registryDir, 'src');
 const outDir = join(registryDir, '..', 'docs', 'static', 'r');
 
-const FIXED_FILES: Record<string, string[]> = {
-	utils: ['lib/utils.ts'],
-	segment: ['lib/segment.ts'],
-	field: ['lib/field.ts'],
-	control: ['lib/control.ts'],
-	disclosure: ['lib/disclosure.ts'],
-	surface: ['lib/surface.ts'],
+const STYLE_FILES: Record<string, string[]> = {
 	theme: ['styles/theme.css']
 };
 
@@ -51,17 +47,24 @@ function packageName(specifier: string) {
 }
 
 async function filesOf(name: string, type: ItemType) {
-	if (FIXED_FILES[name]) return FIXED_FILES[name];
-	if (type !== 'registry:ui') throw new Error(`No files are known for the item "${name}".`);
+	if (type === 'registry:lib') return [`lib/${name}.ts`];
+	if (type === 'registry:style') {
+		const files = STYLE_FILES[name];
+		if (!files) throw new Error(`No files are known for the style "${name}".`);
+		return files;
+	}
 	const entries = await readdir(join(srcDir, 'ui', name));
 	return entries.sort().map((entry) => `ui/${name}/${entry}`);
 }
+
+/** The name of the item of each type, as `registry.json` gives it. */
+type Known = Record<ItemType, Set<string>>;
 
 async function buildItem(
 	name: string,
 	meta: Manifest['items'][string],
 	versions: Record<string, string>,
-	known: Set<string>
+	known: Known
 ): Promise<RegistryItem> {
 	const dependencies = new Set<string>();
 	const registryDependencies = new Set<string>();
@@ -75,7 +78,7 @@ async function buildItem(
 			if (specifier.startsWith('.')) continue;
 			if (specifier.startsWith('@registry/lib/')) {
 				const dependency = specifier.slice('@registry/lib/'.length);
-				if (!FIXED_FILES[dependency]?.includes(`lib/${dependency}.ts`)) {
+				if (!known['registry:lib'].has(dependency)) {
 					throw new Error(`${path} imports the unknown lib "${dependency}".`);
 				}
 				registryDependencies.add(dependency);
@@ -83,8 +86,8 @@ async function buildItem(
 			}
 			if (specifier.startsWith('@registry/ui/')) {
 				const dependency = specifier.slice('@registry/ui/'.length).split('/')[0];
-				if (!known.has(dependency)) {
-					throw new Error(`${path} imports the unknown item "${dependency}".`);
+				if (!known['registry:ui'].has(dependency)) {
+					throw new Error(`${path} imports the unknown component "${dependency}".`);
 				}
 				registryDependencies.add(dependency);
 				continue;
@@ -119,12 +122,34 @@ export async function buildRegistry() {
 	const manifest: Manifest = JSON.parse(await readFile(join(registryDir, 'registry.json'), 'utf8'));
 	const pkg = JSON.parse(await readFile(join(registryDir, 'package.json'), 'utf8'));
 	const versions: Record<string, string> = pkg.dependencies ?? {};
-	const known = new Set(Object.keys(manifest.items));
+	const known: Known = {
+		'registry:lib': new Set(),
+		'registry:style': new Set(),
+		'registry:ui': new Set()
+	};
+	for (const [name, item] of Object.entries(manifest.items)) known[item.type].add(name);
 
+	// Every source file is an item of its own type. A lib file and a ui folder with the same
+	// name would be one `<name>.json`, and one of the two would never reach a project.
 	const uiFolders = await readdir(join(srcDir, 'ui'));
-	const missing = uiFolders.filter((folder) => manifest.items[folder]?.type !== 'registry:ui');
-	if (missing.length > 0) {
-		throw new Error(`registry.json has no registry:ui entry for: ${missing.join(', ')}.`);
+	const libNames = (await readdir(join(srcDir, 'lib'))).map((file) => file.replace(/\.ts$/, ''));
+	const clashes = libNames.filter((name) => uiFolders.includes(name));
+	if (clashes.length > 0) {
+		throw new Error(`A lib file and a ui folder have the same name: ${clashes.join(', ')}.`);
+	}
+	const unlisted = [
+		...uiFolders.filter((name) => !known['registry:ui'].has(name)).map((n) => `ui/${n}`),
+		...libNames.filter((name) => !known['registry:lib'].has(name)).map((n) => `lib/${n}.ts`)
+	];
+	if (unlisted.length > 0) {
+		throw new Error(`registry.json has no entry of the right type for: ${unlisted.join(', ')}.`);
+	}
+	const sourceless = [
+		...[...known['registry:ui']].filter((name) => !uiFolders.includes(name)),
+		...[...known['registry:lib']].filter((name) => !libNames.includes(name))
+	];
+	if (sourceless.length > 0) {
+		throw new Error(`registry.json lists items with no source: ${sourceless.join(', ')}.`);
 	}
 
 	const items: RegistryItem[] = [];

@@ -1,6 +1,6 @@
 <script lang="ts" module>
 	import { tv, type VariantProps } from '@registry/lib/utils';
-	import { field, fieldSize } from '@registry/lib/field';
+	import { field, fieldSize } from '@registry/lib/field-recipe';
 
 	/**
 	 * The input's box with a magnifier at its start and, once there is text, a cross at its end

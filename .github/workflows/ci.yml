@@ -1,0 +1,130 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  # Also on main: a cache saved by a pull request is visible only to that pull
+  # request, and one saved on main is visible to all of them.
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm run lint
+
+  check:
+    name: Typecheck
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm run check
+
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm run test
+
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm run build
+
+      # The tarball is what npm gets. Install it into an empty project and run the
+      # binary from there: a missing file in `files`, or a `bin` that points at
+      # nothing, fails here and not after the publish.
+      - name: Run the packed CLI
+        run: |
+          pack_dir="$RUNNER_TEMP/pack"
+          app_dir="$RUNNER_TEMP/app"
+          mkdir -p "$pack_dir" "$app_dir"
+          pnpm --filter @human-kit/design pack --pack-destination "$pack_dir"
+          cd "$app_dir"
+          npm init -y > /dev/null
+          npm install --no-audit --no-fund "$pack_dir"/*.tgz
+          npx --no-install human-kit-design --version
+          npx --no-install human-kit-design --help
+
+  changeset-check:
+    name: Changeset Check
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check for changeset
+        run: |
+          # Only a change to the source of the published package needs a changeset.
+          # The registry and the docs deploy with the site, not to npm. Not
+          # `package.json`: the release pull request changes it and has no changeset.
+          CHANGED=$(git diff --name-only origin/main...HEAD -- 'packages/cli/src/**' || true)
+          if [ -z "$CHANGED" ]; then
+            echo "No package changes detected, skipping changeset check."
+            exit 0
+          fi
+
+          CHANGESETS=$(find .changeset -name '*.md' ! -name 'README.md' 2>/dev/null || true)
+          if [ -z "$CHANGESETS" ]; then
+            echo "::error::This PR changes @human-kit/design but is missing a changeset."
+            echo "Run 'pnpm exec changeset' to add one describing your changes."
+            exit 1
+          fi
+
+          echo "Changeset found:"
+          echo "$CHANGESETS"

@@ -1,6 +1,6 @@
 <script lang="ts" module>
 	import { cn, tv, type VariantProps } from '@registry/lib/utils';
-	import { field, fieldSize } from '@registry/lib/field';
+	import { field, fieldSize } from '@registry/lib/field-recipe';
 
 	/** The kit's field: the family's box, looks and sizes, on the native input. */
 	export const inputVariants = tv({

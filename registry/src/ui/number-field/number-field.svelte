@@ -1,6 +1,6 @@
 <script lang="ts" module>
 	import { tv, type VariantProps } from '@registry/lib/utils';
-	import { field, fieldSize } from '@registry/lib/field';
+	import { field, fieldSize } from '@registry/lib/field-recipe';
 
 	/**
 	 * The box of the input, with a minus and a plus at its start and the number at its end, so a

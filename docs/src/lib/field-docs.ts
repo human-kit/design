@@ -1,4 +1,4 @@
-import { fieldSizes, fieldVariants } from '@registry/lib/field';
+import { fieldSizes, fieldVariants } from '@registry/lib/field-recipe';
 import { controlSizes } from '@registry/lib/control';
 import { buttonVariants } from '@registry/ui/button';
 

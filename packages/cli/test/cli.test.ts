@@ -1,14 +1,15 @@
-import { existsSync } from 'node:fs';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { existsSync, statSync } from 'node:fs';
+import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join, relative, sep } from 'node:path';
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { buildRegistry } from '../../../registry/scripts/build.ts';
+import { buildRegistry, type RegistryItem } from '../../../registry/scripts/build.ts';
 import { injectTheme } from '../src/css.ts';
 import { run } from '../src/index.ts';
 import type { Logger } from '../src/types.ts';
 
 let registryDir: string;
+let items: RegistryItem[];
 let cwd: string;
 let logs: string[];
 
@@ -21,7 +22,8 @@ const read = (path: string) => readFile(join(cwd, path), 'utf8');
 
 beforeAll(async () => {
 	registryDir = await mkdtemp(join(tmpdir(), 'hk-registry-'));
-	for (const item of await buildRegistry()) {
+	items = await buildRegistry();
+	for (const item of items) {
 		await writeFile(join(registryDir, `${item.name}.json`), JSON.stringify(item));
 	}
 });
@@ -142,6 +144,70 @@ describe('add', () => {
 
 	it('stops when the config does not exist', async () => {
 		await expect(add('button')).rejects.toThrow('human-kit.json does not exist');
+	});
+});
+
+describe('registry', () => {
+	it('has one item per name, and each file has the type of its item', () => {
+		const names = items.map((item) => item.name);
+		expect(names.filter((name, index) => names.indexOf(name) !== index)).toEqual([]);
+		const mistyped = items.flatMap((item) =>
+			item.files
+				.filter((file) => file.type !== item.type)
+				.map((file) => `${item.name}: ${file.path}`)
+		);
+		expect(mistyped).toEqual([]);
+		// A lib file lands in `$lib`, a component in `$lib/components/ui`.
+		for (const item of items) {
+			const prefix = { 'registry:lib': 'lib/', 'registry:ui': 'ui/', 'registry:style': 'styles/' }[
+				item.type
+			];
+			for (const file of item.files) expect(file.path.startsWith(prefix)).toBe(true);
+		}
+	});
+});
+
+const IMPORT = /(?:from\s+|import\s+|import\(\s*)['"]([^'"]+)['"]/g;
+
+/** Every file under `dir`, as an absolute path. */
+async function walk(dir: string): Promise<string[]> {
+	const entries = await readdir(dir, { withFileTypes: true });
+	const files = await Promise.all(
+		entries.map((entry) => {
+			const path = join(dir, entry.name);
+			return entry.isDirectory() ? walk(path) : [path];
+		})
+	);
+	return files.flat();
+}
+
+/** True when an import resolves the way Vite and SvelteKit resolve it. */
+function resolves(from: string, specifier: string) {
+	const base = specifier.startsWith('$lib/')
+		? join(cwd, 'src/lib', specifier.slice('$lib/'.length))
+		: join(dirname(from), specifier);
+	const candidates = [base, `${base}.ts`, `${base}.svelte`, join(base, 'index.ts')];
+	if (base.endsWith('.js')) candidates.push(base.replace(/\.js$/, '.ts'));
+	return candidates.some((path) => existsSync(path) && statSync(path).isFile());
+}
+
+describe('add every item', () => {
+	it('writes every file that the copied files import', async () => {
+		await init();
+		await add(...items.filter((item) => item.type === 'registry:ui').map((item) => item.name));
+
+		const missing: string[] = [];
+		for (const file of await walk(join(cwd, 'src/lib'))) {
+			const content = await readFile(file, 'utf8');
+			for (const [, specifier] of content.matchAll(IMPORT)) {
+				if (!specifier.startsWith('$lib') && !specifier.startsWith('.')) continue;
+				if (!resolves(file, specifier)) {
+					missing.push(`${relative(cwd, file).split(sep).join('/')} -> ${specifier}`);
+				}
+			}
+			expect(content).not.toContain('@registry/');
+		}
+		expect(missing).toEqual([]);
 	});
 });
 

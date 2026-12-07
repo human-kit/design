@@ -19,6 +19,7 @@ npx @human-kit/design add button dialog select
 
 - `registry/` holds the source of the components, the theme and the helpers.
   - `registry/src/ui/<name>/` holds one component. Each folder is one registry item.
+  - `registry/src/lib/<name>.ts` holds one helper. Each file is one registry item. A helper and a component cannot have the same name: the CLI fetches both as `<name>.json`.
   - `registry/registry.json` holds the title and the description of each item.
   - `registry/scripts/build.ts` writes one JSON file per item to `docs/static/r`. It finds the files and the dependencies from the imports.
 - `packages/cli/` is the `@human-kit/design` package: the `init` and `add` commands.

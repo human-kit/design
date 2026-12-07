@@ -16,6 +16,11 @@
 			"title": "Field",
 			"description": "The field family's box, its four looks and its three sizes. Shared by every part built on a text box."
 		},
+		"field-recipe": {
+			"type": "registry:lib",
+			"title": "Field Recipe",
+			"description": "The field family's box, looks and sizes. Shared by the input, the textarea, the select, the combobox, and the search, number, date and pin fields."
+		},
 		"control": {
 			"type": "registry:lib",
 			"title": "Control",

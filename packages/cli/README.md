@@ -1,0 +1,75 @@
+# @human-kit/design
+
+Styled, accessible components for Svelte 5. The CLI copies them into your project, and then the code is yours.
+
+The behavior and the accessibility come from [`@human-kit/ui`](https://ui.human-kit.com). This kit adds the look: design tokens, a light and a dark theme, variants, and Tailwind CSS classes.
+
+Documentation and the list of components: [design.human-kit.com](https://design.human-kit.com).
+
+## Requirements
+
+- SvelteKit with Svelte 5
+- Tailwind CSS v4, imported in a CSS file (`@import 'tailwindcss';`)
+- Node.js 20.16 or later
+
+## Set up
+
+Run `init` in the root of the project:
+
+```bash
+npx @human-kit/design init
+```
+
+`init` does these steps:
+
+- It writes `human-kit.json`, the configuration of the kit.
+- It copies the `cn()` helper to `src/lib/utils.ts`.
+- It adds the theme to `src/app.css`. Use `--css <path>` for a different file.
+- It installs the packages that the helper and the theme import.
+
+## Add components
+
+```bash
+npx @human-kit/design add button dialog select
+```
+
+`add` copies the components to `src/lib/components/ui`, together with the components that they import. Then it installs the missing npm packages with the package manager of the project (pnpm, yarn, bun or npm, from the lockfile).
+
+If a file in the project has changes, `add` does not replace it. Use `--overwrite` to replace it.
+
+With pnpm, yarn or bun, use `pnpm dlx`, `yarn dlx` or `bunx` in place of `npx`.
+
+## Options
+
+| Option             | Command | Effect                                                                  |
+| ------------------ | ------- | ----------------------------------------------------------------------- |
+| `--css <path>`     | `init`  | The CSS file that imports Tailwind. Default: `src/app.css`.             |
+| `--registry <src>` | both    | A registry URL or folder. It replaces the registry in `human-kit.json`. |
+| `--overwrite`      | `add`   | Replace the files that have changes.                                    |
+| `--no-install`     | both    | Show the missing packages, but do not install them.                     |
+| `-h`, `--help`     |         | Show the help.                                                          |
+| `-v`, `--version`  |         | Show the version.                                                       |
+
+## Configuration
+
+`init` writes `human-kit.json`:
+
+```json
+{
+	"$schema": "https://design.human-kit.com/schema.json",
+	"registry": "https://design.human-kit.com/r",
+	"css": "src/app.css",
+	"aliases": {
+		"lib": "$lib",
+		"ui": "$lib/components/ui"
+	}
+}
+```
+
+- `registry`: the URL, or a folder on the disk, that holds one `<name>.json` file for each item.
+- `css`: the CSS file that gets the theme.
+- `aliases`: the import paths of the copied files. Both must start with `$lib`.
+
+## License
+
+MIT

@@ -60,7 +60,7 @@ export async function run(argv: string[], cwd = process.cwd(), logger = consoleL
 			install: values.install,
 			logger
 		});
-		logger.info('Done. Add a component: human-kit-design add button');
+		logger.info('Done. Add a component: npx @human-kit/design add button');
 		return;
 	}
 

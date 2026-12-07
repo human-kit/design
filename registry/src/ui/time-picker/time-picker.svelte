@@ -1,6 +1,6 @@
 <script lang="ts" module>
 	import { tv, type VariantProps } from '@registry/lib/utils';
-	import { field, fieldSize } from '@registry/lib/field';
+	import { field, fieldSize } from '@registry/lib/field-recipe';
 
 	/*
 	 * The root of the time picker sets no state of its own: the parts group, its direct child,

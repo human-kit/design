@@ -1,5 +1,5 @@
 <script lang="ts" module>
-	import { field, fieldSize } from '@registry/lib/field';
+	import { field, fieldSize } from '@registry/lib/field-recipe';
 	import { tv } from '@registry/lib/utils';
 
 	/**

@@ -1,6 +1,6 @@
 <script lang="ts" module>
 	import { cn, tv, type VariantProps } from '@registry/lib/utils';
-	import { field, fieldSize } from '@registry/lib/field';
+	import { field, fieldSize } from '@registry/lib/field-recipe';
 
 	/** The box of an input, grown to hold paragraphs: the same ring, focus and states. */
 	export const textareaVariants = tv({
