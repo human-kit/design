@@ -4,6 +4,7 @@
 		overlayFooterVariants,
 		type OverlayFooterOrientation
 	} from '@registry/lib/overlay-footer';
+	import { cn } from '@registry/lib/utils';
 
 	type Props = HTMLAttributes<HTMLDivElement> & {
 		/** `horizontal`: in a row from `sm` up. `vertical`: stacked at every width. */
@@ -15,7 +16,7 @@
 
 <!-- The dialog's ledge, pushed to the foot of the panel. -->
 <div
-	class={overlayFooterVariants({ orientation, class: ['mt-auto', className] })}
+	class={overlayFooterVariants({ orientation, class: cn('mt-auto', className) })}
 	data-orientation={orientation}
 	{...restProps}
 >
