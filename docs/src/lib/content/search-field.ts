@@ -120,6 +120,12 @@ export const doc: ComponentDoc = {
 					name: 'aria-describedby',
 					type: 'string',
 					description: 'The id of the element that describes the input, as an error message.'
+				},
+				{
+					name: 'clearLabel',
+					type: 'string',
+					default: 'labels.clearSearch',
+					description: 'The name of the clear button, read aloud.'
 				}
 			]
 		}

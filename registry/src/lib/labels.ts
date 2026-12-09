@@ -35,6 +35,11 @@ export type Labels = {
 	/** The combobox's button that opens its list, and what an empty list says. */
 	showOptions: string;
 	noResults: string;
+	/** The name of the list of a combobox or an autocomplete. */
+	options: string;
+	/** The combobox's clear button, with a value chosen and with only typed text. */
+	clearSelection: string;
+	clearInput: string;
 	/** The command palette: its name, its search, its empty list, and the hints at its foot. */
 	commandPalette: string;
 	commandPlaceholder: string;
@@ -73,6 +78,7 @@ export type Labels = {
 	selected: string;
 	search: string;
 	searchIn: (list: string) => string;
+	/** The clear button of a transfer list's search and of a search field. */
 	clearSearch: string;
 	nothingHere: string;
 	noMatches: string;
@@ -93,6 +99,9 @@ export const defaultLabels: Labels = {
 	time: 'Time',
 	showOptions: 'Show options',
 	noResults: 'No results',
+	options: 'Options',
+	clearSelection: 'Clear selection',
+	clearInput: 'Clear input',
 	commandPalette: 'Command palette',
 	commandPlaceholder: 'Search for a page or an action…',
 	nothingMatches: 'Nothing matches',

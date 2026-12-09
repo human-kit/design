@@ -40,7 +40,7 @@ export const doc: ComponentDoc = {
 		'Down and Up open the list and move through it, Home, End, Page Up and Page Down jump, and Enter takes the row. Escape closes the list, and in a dialog it closes only the list.',
 		'The open button and the clear button take no tab stop: the keys above already do their work.',
 		'A hidden live region says how many rows match while the list is open.',
-		'Name it with `aria-label`, or with `aria-labelledby` from a `Field.Root`. `toggleLabel` names the open button and `listLabel` the list.'
+		'Name it with `aria-label`, or with `aria-labelledby` from a `Field.Root`. `toggleLabel` names the open button, `clearLabel` the clear button and `listLabel` the list.'
 	],
 	api: [
 		{
@@ -173,8 +173,15 @@ export const doc: ComponentDoc = {
 					description: 'The name of the open button, read aloud.'
 				},
 				{
+					name: 'clearLabel',
+					type: 'string',
+					default: 'labels.clearSelection, or labels.clearInput with no value',
+					description: 'The name of the clear button, read aloud.'
+				},
+				{
 					name: 'listLabel',
 					type: 'string',
+					default: 'labels.options',
 					description: 'The name of the list, read aloud.'
 				},
 				{

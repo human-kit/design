@@ -103,6 +103,7 @@
 		emptyText?: string;
 		/** The names of the two buttons and of the list, read aloud. */
 		toggleLabel?: string;
+		clearLabel?: string;
 		listLabel?: string;
 	};
 
@@ -119,6 +120,7 @@
 		'aria-describedby': describedBy,
 		emptyText,
 		toggleLabel,
+		clearLabel,
 		listLabel,
 		items,
 		virtualizer,
@@ -128,6 +130,7 @@
 	}: Props = $props();
 
 	const labels = useLabels();
+	const hasSelection = $derived(Array.isArray(value) ? value.length > 0 : value != null);
 
 	const styles = $derived(comboboxVariants({ variant, size }));
 </script>
@@ -154,7 +157,10 @@
 		aria-invalid={invalid || undefined}
 		class={styles.input()}
 	/>
-	<ComboboxPrimitive.Clear class={styles.button({ class: styles.clear() })}>
+	<ComboboxPrimitive.Clear
+		aria-label={clearLabel ?? (hasSelection ? labels.clearSelection : labels.clearInput)}
+		class={styles.button({ class: styles.clear() })}
+	>
 		<X aria-hidden="true" />
 	</ComboboxPrimitive.Clear>
 	<ComboboxPrimitive.Trigger aria-label={toggleLabel ?? labels.showOptions} class={styles.button()}>
@@ -163,7 +169,7 @@
 	<ComboboxPrimitive.Status />
 	<ComboboxPrimitive.Popover offset={4} class={styles.popover()}>
 		<ComboboxList
-			aria-label={listLabel}
+			aria-label={listLabel ?? labels.options}
 			emptyPlaceholder={emptyText ?? labels.noResults}
 			class={styles.list()}
 			{virtualizer}

@@ -70,6 +70,7 @@
 
 <script lang="ts">
 	import { SearchField as SearchFieldPrimitive } from '@human-kit/ui/search-field';
+	import { useLabels } from '@registry/lib/labels';
 	import Search from '@lucide/svelte/icons/search';
 	import X from '@lucide/svelte/icons/x';
 	import type { ComponentProps } from 'svelte';
@@ -81,6 +82,8 @@
 		'aria-label'?: string;
 		'aria-labelledby'?: string;
 		'aria-describedby'?: string;
+		/** Names the clear button. Default: the `clearSearch` label. */
+		clearLabel?: string;
 	};
 
 	let {
@@ -91,10 +94,12 @@
 		'aria-label': ariaLabel,
 		'aria-labelledby': labelledBy,
 		'aria-describedby': describedBy,
+		clearLabel,
 		class: className,
 		...restProps
 	}: Props = $props();
 
+	const labels = useLabels();
 	const styles = $derived(searchFieldVariants({ variant, size }));
 </script>
 
@@ -111,5 +116,7 @@
 		aria-describedby={describedBy}
 		class={styles.input()}
 	/>
-	<SearchFieldPrimitive.Clear class={styles.clear()}><X /></SearchFieldPrimitive.Clear>
+	<SearchFieldPrimitive.Clear aria-label={clearLabel ?? labels.clearSearch} class={styles.clear()}
+		><X /></SearchFieldPrimitive.Clear
+	>
 </SearchFieldPrimitive.Root>
