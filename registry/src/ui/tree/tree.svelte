@@ -47,12 +47,16 @@
 		selectionPropagation = selectionMode === 'multiple' ? 'descendants' : 'none',
 		// Rows that open slide down and fade in, the accordion's motion.
 		itemTransition = (node) => collapseMotion(node, { duration: 150 }),
+		selectedKeys = $bindable(),
+		expandedKeys = $bindable(),
 		class: className,
 		...restProps
 	}: Props = $props();
 </script>
 
 <TreePrimitive.Root
+	bind:selectedKeys
+	bind:expandedKeys
 	{selectionMode}
 	{selectionBehavior}
 	{selectionPropagation}
