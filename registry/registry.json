@@ -330,7 +330,8 @@
 		"toggle": {
 			"type": "registry:ui",
 			"title": "Toggle",
-			"description": "A button that stays in when pressed, and out when pressed again."
+			"description": "A button that stays in when pressed, and out when pressed again.",
+			"dependencies": ["@lucide/svelte"]
 		},
 		"toggle-group": {
 			"type": "registry:ui",

@@ -8,6 +8,8 @@
  *   - an import of `@registry/lib/<name>` or `@registry/ui/<name>` is a registry dependency.
  *   - `registryDependencies` in `registry.json` adds the items that the part does not import but
  *     is used with, as its documented usage shows: a checkbox group holds checkboxes.
+ *   - `dependencies` in `registry.json` adds the npm packages that the documented usage imports
+ *     and the part does not: the icon in a toggle.
  *   - any other bare import (except `svelte`) is an npm dependency. Its version range comes
  *     from `registry/package.json`, thus the CLI installs the version the docs are built with.
  */
@@ -20,7 +22,14 @@ type ItemType = 'registry:lib' | 'registry:style' | 'registry:ui';
 type Manifest = {
 	items: Record<
 		string,
-		{ type: ItemType; title: string; description: string; registryDependencies?: string[] }
+		{
+			type: ItemType;
+			title: string;
+			description: string;
+			registryDependencies?: string[];
+			/** npm package names, without a version: the range comes from `package.json`. */
+			dependencies?: string[];
+		}
 	>;
 };
 
@@ -117,6 +126,16 @@ async function buildItem(
 		registryDependencies.add(dependency);
 	}
 	registryDependencies.delete(name);
+
+	for (const pkg of meta.dependencies ?? []) {
+		const range = versions[pkg];
+		if (!range) {
+			throw new Error(
+				`registry.json: "${name}" needs "${pkg}", which is not in registry/package.json.`
+			);
+		}
+		dependencies.add(`${pkg}@${range}`);
+	}
 
 	return {
 		name,
