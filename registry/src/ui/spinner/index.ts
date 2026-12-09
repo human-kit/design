@@ -1,3 +1,4 @@
-import Root, { spinnerVariants, type SpinnerSize } from './spinner.svelte';
+import Root from './spinner.svelte';
+import { spinnerVariants, type SpinnerSize } from './spinner-variants';
 
 export { Root, spinnerVariants, type SpinnerSize };

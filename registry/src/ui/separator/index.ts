@@ -1,3 +1,4 @@
-import Root, { separatorVariants } from './separator.svelte';
+import Root from './separator.svelte';
+import { separatorVariants } from './separator-variants';
 
 export { Root, separatorVariants };

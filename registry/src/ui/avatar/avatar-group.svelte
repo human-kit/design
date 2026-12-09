@@ -2,7 +2,7 @@
 	import { Avatar as AvatarPrimitive } from '@human-kit/ui/avatar';
 	import type { ComponentProps } from 'svelte';
 	import { cn } from '@registry/lib/utils';
-	import { avatarVariants, type AvatarSize } from './avatar.svelte';
+	import { avatarVariants, type AvatarSize } from './avatar-variants';
 
 	type Props = ComponentProps<typeof AvatarPrimitive.Group> & {
 		/** The size of the count at the end: the size of the avatars in the row. */

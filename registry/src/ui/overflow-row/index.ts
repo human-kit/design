@@ -1,3 +1,4 @@
-import Root, { overflowRowVariants } from './overflow-row.svelte';
+import Root from './overflow-row.svelte';
+import { overflowRowVariants } from './overflow-row-variants';
 
 export { Root, overflowRowVariants };

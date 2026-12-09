@@ -1,36 +1,5 @@
-<script lang="ts" module>
-	import { tv } from '@registry/lib/utils';
-
-	export const radioVariants = tv({
-		slots: {
-			radio: [
-				'relative inline-flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-full outline-hidden select-none',
-				// The circle is 16px, the target 24px: the band around it presses it too (WCAG 2.5.8).
-				"before:absolute before:-inset-1 before:content-['']",
-				// The ring eases under the pointer; the fill does not. The ring of a ticked box cannot be
-				// eased into from an empty one's, so it swaps at once, and a fill that eased behind it
-				// showed a white box in a coloured ring for a few frames.
-				'transition-[box-shadow] duration-75 ease-out',
-				// Empty, it is a field: the ring of an input, darker under the pointer. Chosen, it is
-				// the primary colour, as a ticked checkbox is.
-				'bg-surface shadow-field hover:shadow-field-hover',
-				'data-checked:bg-primary data-checked:shadow-primary-rest data-checked:hover:shadow-primary',
-				// The colour says the state, the halo says the focus.
-				'data-focus-visible:shadow-focus',
-				'group-data-invalid/radio-group:shadow-invalid group-data-invalid/radio-group:data-focus-visible:shadow-invalid-focus',
-				// Red stays red under the pointer, as an input's ring does: the hover would wash the error out.
-				'group-data-invalid/radio-group:hover:shadow-invalid group-data-invalid/radio-group:data-focus-visible:hover:shadow-invalid-focus',
-				'data-disabled:cursor-not-allowed data-disabled:opacity-45',
-				// Read-only keeps its answer and its focus, and stops looking pressable.
-				'group-data-readonly/radio-group:cursor-default group-data-readonly/radio-group:hover:shadow-field',
-				'group-data-readonly/radio-group:data-checked:hover:shadow-primary-rest'
-			],
-			dot: 'pointer-events-none size-1.5 rounded-full bg-on-primary'
-		}
-	});
-</script>
-
 <script lang="ts">
+	import { radioVariants } from './radio-group-item-variants';
 	import {
 		RadioGroup as RadioGroupPrimitive,
 		getRadioGroupContext

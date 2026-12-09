@@ -2,7 +2,7 @@
 	import { Menu as MenuPrimitive } from '@human-kit/ui/menu';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import type { Component, ComponentProps } from 'svelte';
-	import { menuItemVariants } from './menu-item.svelte';
+	import { menuItemVariants } from './menu-item-variants';
 
 	type Props = ComponentProps<typeof MenuPrimitive.SubmenuTrigger> & {
 		/** The icon before the label. */

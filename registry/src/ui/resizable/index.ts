@@ -1,3 +1,4 @@
-import Root, { resizableVariants } from './resizable.svelte';
+import Root from './resizable.svelte';
+import { resizableVariants } from './resizable-variants';
 
 export { Root, resizableVariants };

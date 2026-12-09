@@ -1,10 +1,7 @@
 import { Drawer as DrawerPrimitive } from '@human-kit/ui/drawer';
 import Body from './drawer-body.svelte';
-import Content, {
-	drawerContentVariants,
-	type DrawerSide,
-	type DrawerSize
-} from './drawer-content.svelte';
+import Content from './drawer-content.svelte';
+import { drawerContentVariants, type DrawerSide, type DrawerSize } from './drawer-content-variants';
 import Description from './drawer-description.svelte';
 import Footer from './drawer-footer.svelte';
 import Header from './drawer-header.svelte';

@@ -262,6 +262,26 @@ describe('registry', () => {
 	});
 });
 
+describe('recipes', () => {
+	// A recipe in a component's `<script module>` loads the component with it: importing
+	// `searchFieldVariants` alone pulled the whole SearchField. Recipes live in plain modules.
+	it('keeps every recipe and helper out of the .svelte files', () => {
+		const offenders = items.flatMap((item) =>
+			item.files
+				.filter((file) => file.path.endsWith('.svelte'))
+				.filter((file) => {
+					const module = /<script[^>]*\bmodule\b[^>]*>([\s\S]*?)<\/script>/.exec(file.content);
+					return (
+						/\btv\(/.test(file.content) ||
+						/^\s*export\s+(const|let|function)\b/m.test(module?.[1] ?? '')
+					);
+				})
+				.map((file) => file.path)
+		);
+		expect(offenders).toEqual([]);
+	});
+});
+
 describe('registry dependencies', () => {
 	// The docs' content of each component: its `usage` is the smallest code that uses it.
 	const contentDir = fileURLToPath(new URL('../../../docs/src/lib/content/', import.meta.url));
@@ -443,7 +463,7 @@ describe('a SvelteKit 3 project from sv create', () => {
 			await init();
 			await add(...items.filter((item) => item.type === 'registry:ui').map((item) => item.name));
 
-			const button = await read('src/lib/components/ui/button/button.svelte');
+			const button = await read('src/lib/components/ui/button/button-variants.ts');
 			expect(button).toContain("from '#lib/utils.ts'");
 			const field = await read('src/lib/components/ui/select/select-trigger.svelte');
 			expect(field).not.toContain('$lib');
