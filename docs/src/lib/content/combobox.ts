@@ -105,7 +105,7 @@ export const doc: ComponentDoc = {
 					name: 'items',
 					type: 'T[]',
 					description:
-						'The rows as data, so the name of a chosen value is known before the list opens.'
+						'The rows as data, so the name of a chosen value is known before the list opens. With a snippet that draws one row as `children`, the combobox filters them, with or without `virtualizer`.'
 				},
 				{
 					name: 'trigger',

@@ -80,11 +80,11 @@
 	import X from '@lucide/svelte/icons/x';
 	import type { ComponentProps, Snippet } from 'svelte';
 	import { cn } from '@registry/lib/utils';
+	import ComboboxList from './combobox-list.svelte';
 
 	type Props = Omit<ComponentProps<typeof ComboboxPrimitive.Root>, 'children'> & {
 		/**
-		 * The rows: `Combobox.Item`s, or, with `items` and `virtualizer`, a snippet that draws the
-		 * row of one item.
+		 * The rows: `Combobox.Item`s, or, with `items`, a snippet that draws the row of one item.
 		 */
 		// eslint-disable-next-line @typescript-eslint/no-explicit-any
 		children?: Snippet | Snippet<[any]>;
@@ -120,6 +120,7 @@
 		emptyText,
 		toggleLabel,
 		listLabel,
+		items,
 		virtualizer,
 		class: className,
 		children,
@@ -139,6 +140,7 @@
 	bind:value
 	bind:inputValue
 	bind:open
+	{items}
 	aria-label={ariaLabel}
 	aria-labelledby={labelledBy}
 	class={styles.root({ class: className })}
@@ -160,7 +162,7 @@
 	</ComboboxPrimitive.Trigger>
 	<ComboboxPrimitive.Status />
 	<ComboboxPrimitive.Popover offset={4} class={styles.popover()}>
-		<ComboboxPrimitive.List
+		<ComboboxList
 			aria-label={listLabel}
 			emptyPlaceholder={emptyText ?? labels.noResults}
 			class={styles.list()}
