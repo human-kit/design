@@ -202,7 +202,7 @@ export const doc: ComponentDoc = {
 				{
 					name: 'children',
 					type: 'Snippet',
-					default: "'No results'",
+					default: 'labels.noResults',
 					description: 'What the row says.'
 				}
 			]

@@ -84,7 +84,7 @@ export const doc: ComponentDoc = {
 				{
 					name: 'moreLabel',
 					type: 'string',
-					default: "'more'",
+					default: 'labels.more',
 					description: 'The word read after the count: "3 more".'
 				},
 				{

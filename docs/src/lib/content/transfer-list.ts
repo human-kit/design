@@ -84,13 +84,13 @@ export const doc: ComponentDoc = {
 				{
 					name: 'sourceLabel',
 					type: 'string',
-					default: "'Available'",
+					default: 'labels.available',
 					description: 'The name over the left list.'
 				},
 				{
 					name: 'targetLabel',
 					type: 'string',
-					default: "'Selected'",
+					default: 'labels.selected',
 					description: 'The name over the right list.'
 				},
 				{
@@ -108,13 +108,13 @@ export const doc: ComponentDoc = {
 				{
 					name: 'emptyText',
 					type: 'string',
-					default: "'Nothing here'",
+					default: 'labels.nothingHere',
 					description: 'What an empty list says.'
 				},
 				{
 					name: 'noMatchText',
 					type: 'string',
-					default: "'No matches'",
+					default: 'labels.noMatches',
 					description: 'What a search that finds nothing says.'
 				},
 				{

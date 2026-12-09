@@ -32,7 +32,7 @@ export const doc: ComponentDoc = {
 		'The fold button is the first tab stop. Its name says what it does, "Collapse the sidebar" or "Expand the sidebar", and it carries `aria-expanded` and `aria-controls` for the links.',
 		'Folded, the brand hides, but the links stay in the tab order with their names.',
 		'The width moves with no animation when the user asks the system for reduced motion.',
-		'Change `collapseLabel` and `expandLabel` for the language of the page.'
+		'For the language of the page, set `collapseSidebar` and `expandSidebar` with `provideLabels`, or give `collapseLabel` and `expandLabel`.'
 	],
 	api: [
 		{
@@ -68,13 +68,13 @@ export const doc: ComponentDoc = {
 				{
 					name: 'collapseLabel',
 					type: 'string',
-					default: "'Collapse the sidebar'",
+					default: 'labels.collapseSidebar',
 					description: 'The name of the fold button while open.'
 				},
 				{
 					name: 'expandLabel',
 					type: 'string',
-					default: "'Expand the sidebar'",
+					default: 'labels.expandSidebar',
 					description: 'The name of the fold button while folded.'
 				}
 			]

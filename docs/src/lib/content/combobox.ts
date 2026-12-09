@@ -134,7 +134,7 @@ export const doc: ComponentDoc = {
 				{
 					name: 'emptyText',
 					type: 'string',
-					default: "'No results'",
+					default: 'labels.noResults',
 					description: 'What the list says when the text matches nothing.'
 				},
 				{
@@ -169,7 +169,7 @@ export const doc: ComponentDoc = {
 				{
 					name: 'toggleLabel',
 					type: 'string',
-					default: "'Show options'",
+					default: 'labels.showOptions',
 					description: 'The name of the open button, read aloud.'
 				},
 				{

@@ -26,6 +26,7 @@
 </script>
 
 <script lang="ts">
+	import { useLabels } from '@registry/lib/labels';
 	import PanelLeft from '@lucide/svelte/icons/panel-left';
 	import type { Snippet } from 'svelte';
 	import type { HTMLAttributes } from 'svelte/elements';
@@ -51,13 +52,15 @@
 		collapsed = $bindable(false),
 		brand,
 		footer,
-		collapseLabel = 'Collapse the sidebar',
-		expandLabel = 'Expand the sidebar',
+		collapseLabel,
+		expandLabel,
 		onCollapsedChange,
 		class: className,
 		children,
 		...restProps
 	}: Props = $props();
+
+	const labels = useLabels();
 
 	const styles = sidebarVariants();
 	setSidebarContext({
@@ -80,7 +83,9 @@
 			variant="ghost"
 			size="icon-sm"
 			class="ms-auto shrink-0 group-data-[collapsed=true]/sidebar:mx-auto"
-			aria-label={collapsed ? expandLabel : collapseLabel}
+			aria-label={collapsed
+				? (expandLabel ?? labels.expandSidebar)
+				: (collapseLabel ?? labels.collapseSidebar)}
 			aria-expanded={!collapsed}
 			aria-controls={contentId}
 			onclick={toggle}

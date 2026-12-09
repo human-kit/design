@@ -26,6 +26,7 @@
 </script>
 
 <script lang="ts">
+	import { useLabels } from '@registry/lib/labels';
 	import LoaderCircle from '@lucide/svelte/icons/loader-circle';
 	import type { HTMLAttributes } from 'svelte/elements';
 
@@ -38,13 +39,9 @@
 		srLabel?: string;
 	};
 
-	let {
-		size = 'default',
-		label,
-		srLabel = 'Loading',
-		class: className,
-		...restProps
-	}: Props = $props();
+	let { size = 'default', label, srLabel, class: className, ...restProps }: Props = $props();
+
+	const labels = useLabels();
 
 	const styles = $derived(spinnerVariants({ size }));
 </script>
@@ -55,6 +52,6 @@
 	{#if label}
 		<span class={styles.label()}>{label}</span>
 	{:else}
-		<span class="sr-only">{srLabel}</span>
+		<span class="sr-only">{srLabel ?? labels.loading}</span>
 	{/if}
 </span>

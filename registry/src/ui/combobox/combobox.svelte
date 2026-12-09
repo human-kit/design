@@ -74,6 +74,7 @@
 </script>
 
 <script lang="ts">
+	import { useLabels } from '@registry/lib/labels';
 	import { ComboBox as ComboboxPrimitive } from '@human-kit/ui/combobox';
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 	import X from '@lucide/svelte/icons/x';
@@ -116,14 +117,16 @@
 		'aria-label': ariaLabel,
 		'aria-labelledby': labelledBy,
 		'aria-describedby': describedBy,
-		emptyText = 'No results',
-		toggleLabel = 'Show options',
+		emptyText,
+		toggleLabel,
 		listLabel,
 		virtualizer,
 		class: className,
 		children,
 		...restProps
 	}: Props = $props();
+
+	const labels = useLabels();
 
 	const styles = $derived(comboboxVariants({ variant, size }));
 </script>
@@ -152,14 +155,14 @@
 	<ComboboxPrimitive.Clear class={styles.button({ class: styles.clear() })}>
 		<X aria-hidden="true" />
 	</ComboboxPrimitive.Clear>
-	<ComboboxPrimitive.Trigger aria-label={toggleLabel} class={styles.button()}>
+	<ComboboxPrimitive.Trigger aria-label={toggleLabel ?? labels.showOptions} class={styles.button()}>
 		<ChevronDown aria-hidden="true" class={cn(styles.chevron(), open && 'rotate-180')} />
 	</ComboboxPrimitive.Trigger>
 	<ComboboxPrimitive.Status />
 	<ComboboxPrimitive.Popover offset={4} class={styles.popover()}>
 		<ComboboxPrimitive.List
 			aria-label={listLabel}
-			emptyPlaceholder={emptyText}
+			emptyPlaceholder={emptyText ?? labels.noResults}
 			class={styles.list()}
 			{virtualizer}
 			{children}

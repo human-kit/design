@@ -50,7 +50,7 @@ export const doc: ComponentDoc = {
 				{
 					name: 'externalLabel',
 					type: 'string',
-					default: "'(opens in a new tab)'",
+					default: 'labels.opensInNewTab',
 					description: 'The words a screen reader hears in place of the arrow.'
 				}
 			]

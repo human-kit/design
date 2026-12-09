@@ -26,6 +26,7 @@
 </script>
 
 <script lang="ts">
+	import { useLabels } from '@registry/lib/labels';
 	import type { Snippet } from 'svelte';
 
 	type Props = {
@@ -48,12 +49,14 @@
 		min = 15,
 		max = 85,
 		orientation = 'horizontal',
-		label = 'Resize the panels',
+		label,
 		start,
 		end,
 		onSizeChange,
 		class: className
 	}: Props = $props();
+
+	const labels = useLabels();
 
 	const styles = resizableVariants();
 	let root = $state<HTMLDivElement | null>(null);
@@ -112,7 +115,7 @@
 	<div
 		role="separator"
 		tabindex="0"
-		aria-label={label}
+		aria-label={label ?? labels.resizePanels}
 		aria-orientation={orientation === 'horizontal' ? 'vertical' : 'horizontal'}
 		aria-valuenow={size}
 		aria-valuemin={min}

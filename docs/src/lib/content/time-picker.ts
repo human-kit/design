@@ -151,13 +151,13 @@ export const doc: ComponentDoc = {
 				{
 					name: 'triggerLabel',
 					type: 'string',
-					default: "'Choose a time'",
+					default: 'labels.chooseTime',
 					description: 'The name of the clock button, read aloud.'
 				},
 				{
 					name: 'panelLabel',
 					type: 'string',
-					default: "'Time'",
+					default: 'labels.time',
 					description: 'The name of the panel of wheels, read aloud.'
 				},
 				{

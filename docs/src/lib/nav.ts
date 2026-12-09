@@ -72,7 +72,8 @@ export const nav: NavGroup[] = [
 		label: 'Get started',
 		items: [
 			{ href: '/docs/installation', title: 'Installation', n: 0 },
-			{ href: '/docs/theming', title: 'Theming', n: 0 }
+			{ href: '/docs/theming', title: 'Theming', n: 0 },
+			{ href: '/docs/labels', title: 'Labels', n: 0 }
 		]
 	},
 	...[...sections, ['More', rest] as [string, string[]]]

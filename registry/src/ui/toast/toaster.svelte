@@ -63,6 +63,7 @@
 </script>
 
 <script lang="ts">
+	import { useLabels } from '@registry/lib/labels';
 	import { Toast as ToastPrimitive, type ToastItem } from '@human-kit/ui/toast';
 	import CircleCheck from '@lucide/svelte/icons/circle-check';
 	import CircleAlert from '@lucide/svelte/icons/circle-alert';
@@ -80,7 +81,9 @@
 		closeLabel?: string;
 	};
 
-	let { manager = $bindable(), closeLabel = 'Close', children, ...restProps }: Props = $props();
+	let { manager = $bindable(), closeLabel, children, ...restProps }: Props = $props();
+
+	const labels = useLabels();
 
 	const styles = toastVariants();
 
@@ -119,7 +122,7 @@
 						>
 					{/if}
 				</div>
-				<ToastPrimitive.Close aria-label={closeLabel} class={styles.close()}
+				<ToastPrimitive.Close aria-label={closeLabel ?? labels.close} class={styles.close()}
 					><X /></ToastPrimitive.Close
 				>
 			</ToastPrimitive.Root>

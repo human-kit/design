@@ -19,6 +19,7 @@ human-kit design (also written "humankit design") is a registry of finished comp
 
 - [Installation](${ORIGIN}/docs/installation): Set up human-kit design in a SvelteKit project.
 - [Theming](${ORIGIN}/docs/theming): Change the colors, the radius and the dark theme.
+- [Labels](${ORIGIN}/docs/labels): Set the words the components say on their own, once for the whole app.
 
 ## Components
 

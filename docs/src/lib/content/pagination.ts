@@ -23,7 +23,7 @@ export const doc: ComponentDoc = {
 		'Keep `siblings` at 1. The row then has seven places at most and keeps its width as the page moves, so the arrows stay under the pointer.',
 		'Load the new page in `onPageChange`, or from the bound `page`, and scroll back to the top of the list.',
 		'For a feed read from top to bottom, or a list short enough for one screen, load more on scroll or show it all instead.',
-		'In another language, give `label`, `previousLabel`, `nextLabel` and `pageLabel`: they are the only words it has.'
+		'In another language, set its words once for the app with `provideLabels` (see Labels), or give `label`, `previousLabel`, `nextLabel` and `pageLabel` to one pagination.'
 	],
 	accessibility: [
 		'It renders a `<nav>` named "Pagination", in `label`, with the pages in a list.',
@@ -62,25 +62,25 @@ export const doc: ComponentDoc = {
 				{
 					name: 'label',
 					type: 'string',
-					default: "'Pagination'",
+					default: 'labels.pagination',
 					description: 'The name of the `<nav>`.'
 				},
 				{
 					name: 'previousLabel',
 					type: 'string',
-					default: "'Previous page'",
+					default: 'labels.previousPage',
 					description: 'The name of the left arrow.'
 				},
 				{
 					name: 'nextLabel',
 					type: 'string',
-					default: "'Next page'",
+					default: 'labels.nextPage',
 					description: 'The name of the right arrow.'
 				},
 				{
 					name: 'pageLabel',
 					type: '(page: number) => string',
-					default: '(n) => `Page ${n}`',
+					default: 'labels.page',
 					description: 'The name of each page.'
 				},
 				{

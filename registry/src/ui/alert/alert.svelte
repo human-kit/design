@@ -147,6 +147,7 @@
 </script>
 
 <script lang="ts">
+	import { useLabels } from '@registry/lib/labels';
 	import CircleAlert from '@lucide/svelte/icons/circle-alert';
 	import CircleCheck from '@lucide/svelte/icons/circle-check';
 	import Info from '@lucide/svelte/icons/info';
@@ -186,10 +187,12 @@
 		actions,
 		icon,
 		onDismiss,
-		dismissLabel = 'Dismiss',
+		dismissLabel,
 		class: className,
 		...restProps
 	}: Props = $props();
+
+	const labels = useLabels();
 
 	const resolvedVariant = $derived<AlertVariant>(variant === 'soft' ? 'tint' : variant);
 	const styles = $derived(alertVariants({ variant: resolvedVariant, size, tone }));
@@ -224,7 +227,12 @@
 		{#if actions}<div class={styles.actions()}>{@render actions()}</div>{/if}
 	</div>
 	{#if onDismiss}
-		<button type="button" class={styles.close()} aria-label={dismissLabel} onclick={onDismiss}>
+		<button
+			type="button"
+			class={styles.close()}
+			aria-label={dismissLabel ?? labels.dismiss}
+			onclick={onDismiss}
+		>
 			<X aria-hidden="true" />
 		</button>
 	{/if}

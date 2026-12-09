@@ -97,7 +97,7 @@ export const doc: ComponentDoc = {
 				{
 					name: 'dismissLabel',
 					type: 'string',
-					default: "'Dismiss'",
+					default: 'labels.dismiss',
 					description: 'The name of the close button, read aloud.'
 				}
 			]

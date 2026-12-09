@@ -35,6 +35,7 @@
 </script>
 
 <script lang="ts">
+	import { useLabels } from '@registry/lib/labels';
 	import ChevronLeft from '@lucide/svelte/icons/chevron-left';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import Ellipsis from '@lucide/svelte/icons/ellipsis';
@@ -62,13 +63,15 @@
 		count,
 		siblings = 1,
 		onPageChange,
-		label = 'Pagination',
-		previousLabel = 'Previous page',
-		nextLabel = 'Next page',
-		pageLabel = (n: number) => `Page ${n}`,
+		label,
+		previousLabel,
+		nextLabel,
+		pageLabel,
 		class: className,
 		...restProps
 	}: Props = $props();
+
+	const labels = useLabels();
 
 	const styles = paginationVariants();
 	const places = $derived(paginationRange(page, count, siblings));
@@ -81,14 +84,18 @@
 	}
 </script>
 
-<nav aria-label={label} class={styles.root({ class: className })} {...restProps}>
+<nav
+	aria-label={label ?? labels.pagination}
+	class={styles.root({ class: className })}
+	{...restProps}
+>
 	<!-- At an end the arrow stays, disabled: a row whose buttons come and go moves under the
 		pointer. -->
 	<Button.Root
 		variant="ghost"
 		size="icon"
 		class={styles.step()}
-		aria-label={previousLabel}
+		aria-label={previousLabel ?? labels.previousPage}
 		disabled={page <= 1}
 		onclick={() => go(page - 1)}
 	>
@@ -102,7 +109,7 @@
 						variant="ghost"
 						size="icon"
 						class={styles.page()}
-						aria-label={pageLabel(place)}
+						aria-label={(pageLabel ?? labels.page)(place)}
 						aria-current={place === page ? 'page' : undefined}
 						onclick={() => go(place)}
 					>
@@ -118,7 +125,7 @@
 		variant="ghost"
 		size="icon"
 		class={styles.step()}
-		aria-label={nextLabel}
+		aria-label={nextLabel ?? labels.nextPage}
 		disabled={page >= count}
 		onclick={() => go(page + 1)}
 	>

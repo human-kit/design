@@ -155,19 +155,19 @@ export const doc: ComponentDoc = {
 				{
 					name: 'triggerLabel',
 					type: 'string',
-					default: "'Choose a date'",
+					default: 'labels.chooseDate',
 					description: 'The name of the calendar button, read aloud.'
 				},
 				{
 					name: 'previousLabel',
 					type: 'string',
-					default: "'Previous month'",
+					default: 'labels.previousMonth',
 					description: 'The name of the arrow to the month before.'
 				},
 				{
 					name: 'nextLabel',
 					type: 'string',
-					default: "'Next month'",
+					default: 'labels.nextMonth',
 					description: 'The name of the arrow to the month after.'
 				}
 			]

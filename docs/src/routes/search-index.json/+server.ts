@@ -96,6 +96,29 @@ const GUIDES: SearchRecord[] = [
 		title: 'Reduced motion',
 		href: '/docs/theming#reduced-motion',
 		body: 'prefers-reduced-motion overlays open close animation'
+	},
+	{
+		id: 'guide:labels',
+		kind: 'guide',
+		title: 'Labels',
+		href: '/docs/labels',
+		body: 'Set the words the components say on their own, once for the whole app. provideLabels useLabels i18n translation language Spanish español locale closeLabel emptyText'
+	},
+	{
+		id: 'section:labels:set-them-once',
+		kind: 'section',
+		parent: 'Labels',
+		title: 'Set them once',
+		href: '/docs/labels#set-them-once',
+		body: 'provideLabels root layout context SSR server request'
+	},
+	{
+		id: 'section:labels:every-label',
+		kind: 'section',
+		parent: 'Labels',
+		title: 'Every label',
+		href: '/docs/labels#every-label',
+		body: 'keys defaults English close dismiss noResults loading previousMonth'
 	}
 ];
 

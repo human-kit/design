@@ -73,7 +73,7 @@ export const doc: ComponentDoc = {
 				{
 					name: 'closeLabel',
 					type: 'string',
-					default: "'Close'",
+					default: 'labels.close',
 					description: 'The name of the close button, read aloud.'
 				},
 				{

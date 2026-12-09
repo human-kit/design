@@ -56,6 +56,7 @@
 </script>
 
 <script lang="ts">
+	import { useLabels } from '@registry/lib/labels';
 	import { Calendar as CalendarPrimitive } from '@human-kit/ui/calendar';
 	import ChevronLeft from '@lucide/svelte/icons/chevron-left';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
@@ -76,11 +77,13 @@
 		value = $bindable(),
 		variant = 'outline',
 		weekdayStyle = 'short',
-		previousLabel = 'Previous month',
-		nextLabel = 'Next month',
+		previousLabel,
+		nextLabel,
 		class: className,
 		...restProps
 	}: Props = $props();
+
+	const labels = useLabels();
 
 	const styles = $derived(calendarVariants({ variant }));
 	const navButton = buttonVariants({
@@ -100,10 +103,13 @@
 	<div class={styles.header()}>
 		<CalendarPrimitive.Heading class={styles.heading()} />
 		<div class={styles.nav()}>
-			<CalendarPrimitive.TriggerPrevious aria-label={previousLabel} class={navButton}>
+			<CalendarPrimitive.TriggerPrevious
+				aria-label={previousLabel ?? labels.previousMonth}
+				class={navButton}
+			>
 				<ChevronLeft aria-hidden="true" />
 			</CalendarPrimitive.TriggerPrevious>
-			<CalendarPrimitive.TriggerNext aria-label={nextLabel} class={navButton}>
+			<CalendarPrimitive.TriggerNext aria-label={nextLabel ?? labels.nextMonth} class={navButton}>
 				<ChevronRight aria-hidden="true" />
 			</CalendarPrimitive.TriggerNext>
 		</div>

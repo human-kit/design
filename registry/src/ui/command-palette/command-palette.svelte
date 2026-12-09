@@ -15,6 +15,7 @@
 </script>
 
 <script lang="ts">
+	import { useLabels } from '@registry/lib/labels';
 	import { Autocomplete as AutocompletePrimitive } from '@human-kit/ui/autocomplete';
 	import { Dialog as DialogPrimitive } from '@human-kit/ui/dialog';
 	import { cn } from '@registry/lib/utils';
@@ -47,14 +48,22 @@
 		open = $bindable(false),
 		items,
 		hotkey = true,
-		label = 'Command palette',
-		placeholder = 'Search for a page or an action…',
-		emptyText = 'Nothing matches',
+		label: labelProp,
+		placeholder: placeholderProp,
+		emptyText: emptyTextProp,
 		hints = true,
-		hintLabels = { open: 'Open', move: 'Move', close: 'Close' },
+		hintLabels,
 		virtualized = false,
 		class: className
 	}: Props = $props();
+
+	const labels = useLabels();
+	const label = $derived(labelProp ?? labels.commandPalette);
+	const placeholder = $derived(placeholderProp ?? labels.commandPlaceholder);
+	const emptyText = $derived(emptyTextProp ?? labels.nothingMatches);
+	const hintText = $derived(
+		hintLabels ?? { open: labels.hintOpen, move: labels.hintMove, close: labels.close }
+	);
 
 	// A row is 26px (`h-6.5`) and the list puts 2px between rows: the list measures the gap.
 	const ROW_HEIGHT = 26;
@@ -228,13 +237,10 @@
 						class="border-line bg-surface-muted text-small text-ink-muted flex shrink-0 items-center gap-4 border-t p-2"
 						aria-hidden="true"
 					>
-						<span class="flex items-center gap-1.5"><Kbd.Root keys={['↵']} />{hintLabels.open}</span
-						>
+						<span class="flex items-center gap-1.5"><Kbd.Root keys={['↵']} />{hintText.open}</span>
+						<span class="flex items-center gap-1.5"><Kbd.Root keys={['↑↓']} />{hintText.move}</span>
 						<span class="flex items-center gap-1.5"
-							><Kbd.Root keys={['↑↓']} />{hintLabels.move}</span
-						>
-						<span class="flex items-center gap-1.5"
-							><Kbd.Root keys={['Esc']} />{hintLabels.close}</span
+							><Kbd.Root keys={['Esc']} />{hintText.close}</span
 						>
 					</div>
 				{/if}

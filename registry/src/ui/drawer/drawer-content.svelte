@@ -68,6 +68,7 @@
 </script>
 
 <script lang="ts">
+	import { useLabels } from '@registry/lib/labels';
 	import { Drawer as DrawerPrimitive } from '@human-kit/ui/drawer';
 	import XIcon from '@lucide/svelte/icons/x';
 	import type { ComponentProps } from 'svelte';
@@ -90,9 +91,11 @@
 		size = 'md',
 		children,
 		showCloseButton = true,
-		closeLabel = 'Close',
+		closeLabel,
 		...restProps
 	}: Props = $props();
+
+	const labels = useLabels();
 </script>
 
 <DrawerPrimitive.Portal>
@@ -131,7 +134,7 @@
 				})}
 			>
 				<XIcon aria-hidden="true" />
-				<span class="sr-only">{closeLabel}</span>
+				<span class="sr-only">{closeLabel ?? labels.close}</span>
 			</DrawerPrimitive.Close>
 		{/if}
 	</DrawerPrimitive.Content>

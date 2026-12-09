@@ -29,6 +29,7 @@
 </script>
 
 <script lang="ts" generics="T">
+	import { useLabels } from '@registry/lib/labels';
 	import { OverflowRow as OverflowRowPrimitive } from '@human-kit/ui/overflow-row';
 	import type { OverflowRowProps } from '@human-kit/ui/overflow-row';
 	import More from './overflow-row-more.svelte';
@@ -41,7 +42,10 @@
 		class?: string;
 	};
 
-	let { items, getLabel, moreLabel = 'more', class: className, ...restProps }: Props = $props();
+	let { items, getLabel, moreLabel, class: className, ...restProps }: Props = $props();
+
+	const labels = useLabels();
+	const moreText = $derived(moreLabel ?? labels.more);
 
 	const styles = overflowRowVariants();
 </script>
@@ -57,14 +61,14 @@
 		{#if getLabel && visible < total}
 			<More
 				{count}
-				{moreLabel}
+				moreLabel={moreText}
 				hidden={items.slice(visible).map(getLabel).join(', ')}
 				class={styles.more({ class: styles.moreButton() })}
 			/>
 		{:else}
 			<span class={styles.more()}>
 				<span aria-hidden="true">+{count}</span>
-				<span class="sr-only">{count} {moreLabel}</span>
+				<span class="sr-only">{count} {moreText}</span>
 			</span>
 		{/if}
 	{/snippet}

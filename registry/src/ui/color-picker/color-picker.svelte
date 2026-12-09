@@ -124,6 +124,7 @@
 </script>
 
 <script lang="ts">
+	import { useLabels } from '@registry/lib/labels';
 	import { ColorPicker as ColorPickerPrimitive, parseColor } from '@human-kit/ui/color-picker';
 	import Pipette from '@lucide/svelte/icons/pipette';
 	import type { ComponentProps } from 'svelte';
@@ -158,6 +159,8 @@
 		class: className,
 		...restProps
 	}: Props = $props();
+
+	const labels = useLabels();
 
 	const styles = $derived(colorPickerVariants({ variant, fieldVariant }));
 	const iconButton = buttonVariants({ variant: 'ghost', size: 'icon-sm' });
@@ -196,7 +199,7 @@
 					<ColorPickerPrimitive.Preview class={styles.preview()}>
 						<span class={styles.previewFill()}></span>
 					</ColorPickerPrimitive.Preview>
-					<ColorPickerPrimitive.HexField class={styles.hex()} aria-label="Hex" />
+					<ColorPickerPrimitive.HexField class={styles.hex()} aria-label={labels.hex} />
 					{#if alpha}
 						<span class={styles.percent()} aria-hidden="true">{alphaPercent}%</span>
 					{/if}
@@ -205,14 +208,14 @@
 					<!-- A browser with no eye dropper gets no button: a control that does nothing is noise. -->
 					<ColorPickerPrimitive.EyeDropper
 						class={cn(iconButton, 'data-unsupported:hidden')}
-						aria-label="Pick a colour from the screen"
+						aria-label={labels.pickFromScreen}
 					>
 						<Pipette aria-hidden="true" />
 					</ColorPickerPrimitive.EyeDropper>
 				{/if}
 			</div>
 			{#if swatches?.length}
-				<ColorPickerPrimitive.SwatchList class={styles.swatches()} aria-label="Swatches">
+				<ColorPickerPrimitive.SwatchList class={styles.swatches()} aria-label={labels.swatches}>
 					{#each swatches as color (color)}
 						<ColorPickerPrimitive.Swatch {color} class={styles.swatch()} />
 					{/each}

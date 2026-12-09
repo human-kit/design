@@ -75,7 +75,7 @@ export const doc: ComponentDoc = {
 				{
 					name: 'label',
 					type: 'string',
-					default: "'Resize the panels'",
+					default: 'labels.resizePanels',
 					description: "The line's name, read aloud: what it resizes."
 				},
 				{

@@ -36,6 +36,11 @@
 			"title": "Surface",
 			"description": "The two boxes a part can stand on, outline and filled, beside ghost. Shared by Collapsible, Accordion and Timeline."
 		},
+		"labels": {
+			"type": "registry:lib",
+			"title": "Labels",
+			"description": "The words the parts say on their own, in English, and provideLabels() to set them once for the whole app."
+		},
 		"theme": {
 			"type": "registry:style",
 			"title": "Theme",

@@ -97,6 +97,7 @@
 </script>
 
 <script lang="ts">
+	import { useLabels } from '@registry/lib/labels';
 	import { TimePicker as TimePickerPrimitive } from '@human-kit/ui/timepicker';
 	import ClockIcon from '@lucide/svelte/icons/clock';
 	import type { ComponentProps } from 'svelte';
@@ -127,11 +128,13 @@
 		'aria-describedby': describedBy,
 		id,
 		name,
-		triggerLabel = 'Choose a time',
-		panelLabel = 'Time',
+		triggerLabel,
+		panelLabel,
 		class: className,
 		...restProps
 	}: Props = $props();
+
+	const labels = useLabels();
 
 	const styles = $derived(timePickerVariants({ variant, size }));
 </script>
@@ -159,7 +162,10 @@
 			<TimePickerPrimitive.Segment {segment} class={styles.segment()} />
 		{/snippet}
 	</TimePickerPrimitive.Input>
-	<TimePickerPrimitive.Trigger aria-label={triggerLabel} class={styles.trigger()}>
+	<TimePickerPrimitive.Trigger
+		aria-label={triggerLabel ?? labels.chooseTime}
+		class={styles.trigger()}
+	>
 		<ClockIcon aria-hidden="true" />
 	</TimePickerPrimitive.Trigger>
 	<!-- The panel hangs from the button, which sits 2px inside the box: its end lines up with the
@@ -167,7 +173,7 @@
 	<TimePickerPrimitive.Popover
 		placement="bottom-end"
 		offset={6}
-		aria-label={panelLabel}
+		aria-label={panelLabel ?? labels.time}
 		class={styles.popover()}
 	>
 		<div class={styles.wheels()}>

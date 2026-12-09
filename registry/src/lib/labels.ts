@@ -1,0 +1,155 @@
+/**
+ * The words the parts say on their own: the names of icon buttons, the text of an empty list,
+ * what a screen reader hears beside a mark. English by default.
+ *
+ * An app sets them once, in its root layout, with `provideLabels`. They travel in a Svelte
+ * context, not in a module variable: on the server one module serves every request, and a
+ * language set for one visitor would leak to the next. A prop on a part still wins over both.
+ *
+ * ```svelte
+ * <script lang="ts">
+ *   import { provideLabels } from '@registry/lib/labels';
+ *   provideLabels({ close: 'Cerrar', noResults: 'Sin resultados' });
+ * </script>
+ * ```
+ */
+import { getContext, setContext } from 'svelte';
+
+export type Labels = {
+	/** The close button of a dialog, a drawer, a toast; the Escape hint of the command palette. */
+	close: string;
+	/** The close button of an alert. */
+	dismiss: string;
+	/** Calendar, date picker and date range picker. */
+	previousMonth: string;
+	nextMonth: string;
+	/** The button that opens a date picker. */
+	chooseDate: string;
+	/** The button that opens a date range picker, and the names of its two fields. */
+	chooseDates: string;
+	startDate: string;
+	endDate: string;
+	/** The button that opens a time picker, and the name of its panel. */
+	chooseTime: string;
+	time: string;
+	/** The combobox's button that opens its list, and what an empty list says. */
+	showOptions: string;
+	noResults: string;
+	/** The command palette: its name, its search, its empty list, and the hints at its foot. */
+	commandPalette: string;
+	commandPlaceholder: string;
+	nothingMatches: string;
+	hintOpen: string;
+	hintMove: string;
+	/** The colour picker's hex field, its eyedropper and its swatches. */
+	hex: string;
+	pickFromScreen: string;
+	swatches: string;
+	/** The cross on a file in a drop zone's list. */
+	removeFile: (name: string) => string;
+	/** What a link off to another site says after its text, to a screen reader. */
+	opensInNewTab: string;
+	/** The chip that holds the items an overflow row hides: "3 more". */
+	more: string;
+	/** The landmark of the pagination, its two arrows, and the name of a page. */
+	pagination: string;
+	previousPage: string;
+	nextPage: string;
+	page: (page: number) => string;
+	/** The navigation landmark of a nav list. */
+	mainNavigation: string;
+	/** The handle between two resizable panels. */
+	resizePanels: string;
+	/** The sidebar's toggle. */
+	collapseSidebar: string;
+	expandSidebar: string;
+	/** What a spinner says to a screen reader. */
+	loading: string;
+	/** What a step of a stepper says after its title, to a screen reader. */
+	stepDone: string;
+	stepUpcoming: string;
+	/** A transfer list: the titles of its two lists, its searches and its empty lists. */
+	available: string;
+	selected: string;
+	search: string;
+	searchIn: (list: string) => string;
+	clearSearch: string;
+	nothingHere: string;
+	noMatches: string;
+	/** The button that opens a branch of a tree. */
+	openBranch: (title: string) => string;
+};
+
+export const defaultLabels: Labels = {
+	close: 'Close',
+	dismiss: 'Dismiss',
+	previousMonth: 'Previous month',
+	nextMonth: 'Next month',
+	chooseDate: 'Choose a date',
+	chooseDates: 'Choose dates',
+	startDate: 'Start date',
+	endDate: 'End date',
+	chooseTime: 'Choose a time',
+	time: 'Time',
+	showOptions: 'Show options',
+	noResults: 'No results',
+	commandPalette: 'Command palette',
+	commandPlaceholder: 'Search for a page or an action…',
+	nothingMatches: 'Nothing matches',
+	hintOpen: 'Open',
+	hintMove: 'Move',
+	hex: 'Hex',
+	pickFromScreen: 'Pick a colour from the screen',
+	swatches: 'Swatches',
+	removeFile: (name) => `Remove ${name}`,
+	opensInNewTab: '(opens in a new tab)',
+	more: 'more',
+	pagination: 'Pagination',
+	previousPage: 'Previous page',
+	nextPage: 'Next page',
+	page: (page) => `Page ${page}`,
+	mainNavigation: 'Main',
+	resizePanels: 'Resize the panels',
+	collapseSidebar: 'Collapse the sidebar',
+	expandSidebar: 'Expand the sidebar',
+	loading: 'Loading',
+	stepDone: 'completed',
+	stepUpcoming: 'not started',
+	available: 'Available',
+	selected: 'Selected',
+	search: 'Search',
+	searchIn: (list) => `Search ${list}`,
+	clearSearch: 'Clear search',
+	nothingHere: 'Nothing here',
+	noMatches: 'No matches',
+	openBranch: (title) => `Open ${title}`
+};
+
+const KEY = Symbol('human-kit.labels');
+
+/**
+ * Sets the labels for every part below the calling component. Call it while the component
+ * initialises, as any context. Give only the ones to change: the rest come from the nearest
+ * provider above, or from the English defaults.
+ *
+ * Pass a function to follow a language that changes at run time: it is read each time a label
+ * is, thus a `$state` it reads keeps the parts up to date.
+ */
+export function provideLabels(labels: Partial<Labels> | (() => Partial<Labels>)) {
+	const read = typeof labels === 'function' ? labels : () => labels;
+	const parent = useLabels();
+	const resolved = {} as Labels;
+	for (const key of Object.keys(defaultLabels) as (keyof Labels)[]) {
+		Object.defineProperty(resolved, key, {
+			enumerable: true,
+			get: () => read()[key] ?? parent[key]
+		});
+	}
+	setContext(KEY, resolved);
+	return resolved;
+}
+
+/** The labels in effect here. Read them in the markup or in a `$derived`, not once in the script. */
+export function useLabels(): Labels {
+	return getContext<Labels | undefined>(KEY) ?? defaultLabels;
+}

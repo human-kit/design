@@ -61,6 +61,7 @@
 </script>
 
 <script lang="ts" generics="T extends object">
+	import { useLabels } from '@registry/lib/labels';
 	import { TransferList as TransferListPrimitive } from '@human-kit/ui/transfer-list';
 	import type { TransferListKey } from '@human-kit/ui/transfer-list';
 	import Check from '@lucide/svelte/icons/check';
@@ -108,16 +109,22 @@
 			return named.label ?? named.name ?? String(getKey(item));
 		},
 		row,
-		sourceLabel = 'Available',
-		targetLabel = 'Selected',
-		emptyText = 'Nothing here',
+		sourceLabel: sourceLabelProp,
+		targetLabel: targetLabelProp,
+		emptyText: emptyTextProp,
 		reorder = false,
 		searchable = true,
-		noMatchText = 'No matches',
+		noMatchText: noMatchTextProp,
 		virtualizer,
 		class: className,
 		...restProps
 	}: Props = $props();
+
+	const labels = useLabels();
+	const sourceLabel = $derived(sourceLabelProp ?? labels.available);
+	const targetLabel = $derived(targetLabelProp ?? labels.selected);
+	const emptyText = $derived(emptyTextProp ?? labels.nothingHere);
+	const noMatchText = $derived(noMatchTextProp ?? labels.noMatches);
 
 	const styles = transferListVariants();
 	const moveButton = buttonVariants({ variant: 'outline', size: 'icon' });
@@ -167,8 +174,8 @@
 		<input
 			type="search"
 			class={styles.input()}
-			placeholder="Search"
-			aria-label={`Search ${label}`}
+			placeholder={labels.search}
+			aria-label={labels.searchIn(label)}
 			bind:value={query.get, query.set}
 			onkeydown={(event) => {
 				if (event.key !== 'Escape' || !query.get()) return;
@@ -181,7 +188,7 @@
 			type="button"
 			tabindex={-1}
 			class={[styles.clear(), !query.get() && 'invisible']}
-			aria-label="Clear search"
+			aria-label={labels.clearSearch}
 			onclick={(event) => {
 				query.set('');
 				event.currentTarget.parentElement?.querySelector('input')?.focus();

@@ -28,6 +28,7 @@
 </script>
 
 <script lang="ts">
+	import { useLabels } from '@registry/lib/labels';
 	import { Dialog as DialogPrimitive } from '@human-kit/ui/dialog';
 	import XIcon from '@lucide/svelte/icons/x';
 	import type { ComponentProps } from 'svelte';
@@ -47,9 +48,11 @@
 		size = 'sm',
 		children,
 		showCloseButton = true,
-		closeLabel = 'Close',
+		closeLabel,
 		...restProps
 	}: Props = $props();
+
+	const labels = useLabels();
 </script>
 
 <DialogPrimitive.Portal>
@@ -78,7 +81,7 @@
 				})}
 			>
 				<XIcon aria-hidden="true" />
-				<span class="sr-only">{closeLabel}</span>
+				<span class="sr-only">{closeLabel ?? labels.close}</span>
 			</DialogPrimitive.Close>
 		{/if}
 	</DialogPrimitive.Content>

@@ -40,7 +40,7 @@ export const doc: ComponentDoc = {
 				{
 					name: 'srLabel',
 					type: 'string',
-					default: "'Loading'",
+					default: 'labels.loading',
 					description: 'Read aloud when there is no `label`.'
 				}
 			]

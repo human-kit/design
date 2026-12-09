@@ -131,13 +131,13 @@ export const doc: ComponentDoc = {
 				{
 					name: 'previousLabel',
 					type: 'string',
-					default: "'Previous month'",
+					default: 'labels.previousMonth',
 					description: 'The name of the left arrow, read aloud.'
 				},
 				{
 					name: 'nextLabel',
 					type: 'string',
-					default: "'Next month'",
+					default: 'labels.nextMonth',
 					description: 'The name of the right arrow, read aloud.'
 				},
 				{

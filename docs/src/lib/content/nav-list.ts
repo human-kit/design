@@ -37,7 +37,7 @@ export const doc: ComponentDoc = {
 				{
 					name: 'label',
 					type: 'string',
-					default: "'Main'",
+					default: 'labels.mainNavigation',
 					description: "The landmark's name: a page can have more than one navigation."
 				}
 			]

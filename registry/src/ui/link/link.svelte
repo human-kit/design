@@ -27,6 +27,7 @@
 </script>
 
 <script lang="ts">
+	import { useLabels } from '@registry/lib/labels';
 	import ArrowUpRight from '@lucide/svelte/icons/arrow-up-right';
 	import type { HTMLAnchorAttributes } from 'svelte/elements';
 
@@ -43,11 +44,13 @@
 		href,
 		variant = 'default',
 		external = false,
-		externalLabel = '(opens in a new tab)',
+		externalLabel,
 		class: className,
 		children,
 		...restProps
 	}: Props = $props();
+
+	const labels = useLabels();
 </script>
 
 <a
@@ -57,6 +60,6 @@
 	class={linkVariants({ variant, class: className })}
 	{...restProps}
 	>{@render children?.()}{#if external}<ArrowUpRight aria-hidden="true" /><span class="sr-only"
-			>{externalLabel}</span
+			>{externalLabel ?? labels.opensInNewTab}</span
 		>{/if}</a
 >

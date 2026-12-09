@@ -67,13 +67,13 @@ export const doc: ComponentDoc = {
 				{
 					name: 'doneLabel',
 					type: 'string',
-					default: "'completed'",
+					default: 'labels.stepDone',
 					description: 'Read after the label of a step done.'
 				},
 				{
 					name: 'upcomingLabel',
 					type: 'string',
-					default: "'not started'",
+					default: 'labels.stepUpcoming',
 					description: 'Read after the label of a step ahead.'
 				}
 			]

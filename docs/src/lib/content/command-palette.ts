@@ -64,19 +64,19 @@ export const doc: ComponentDoc = {
 				{
 					name: 'label',
 					type: 'string',
-					default: "'Command palette'",
+					default: 'labels.commandPalette',
 					description: 'The name of the dialog and of the search, read aloud.'
 				},
 				{
 					name: 'placeholder',
 					type: 'string',
-					default: "'Search for a page or an action…'",
+					default: 'labels.commandPlaceholder',
 					description: 'What the empty search shows.'
 				},
 				{
 					name: 'emptyText',
 					type: 'string',
-					default: "'Nothing matches'",
+					default: 'labels.nothingMatches',
 					description: 'What the list says when the search matches nothing.'
 				},
 				{
@@ -89,7 +89,8 @@ export const doc: ComponentDoc = {
 					name: 'hintLabels',
 					type: '{ open: string; move: string; close: string }',
 					default: "{ open: 'Open', move: 'Move', close: 'Close' }",
-					description: 'The words beside the keys, for a page in another language.'
+					description:
+						'The words beside the keys. By default `labels.hintOpen`, `labels.hintMove` and `labels.close`.'
 				}
 			]
 		},

@@ -75,6 +75,7 @@
 </script>
 
 <script lang="ts">
+	import { useLabels } from '@registry/lib/labels';
 	import { DatePicker as DatePickerPrimitive } from '@human-kit/ui/datepicker';
 	import CalendarIcon from '@lucide/svelte/icons/calendar';
 	import ChevronLeft from '@lucide/svelte/icons/chevron-left';
@@ -111,12 +112,14 @@
 		'aria-describedby': describedBy,
 		id,
 		name,
-		triggerLabel = 'Choose a date',
-		previousLabel = 'Previous month',
-		nextLabel = 'Next month',
+		triggerLabel,
+		previousLabel,
+		nextLabel,
 		class: className,
 		...restProps
 	}: Props = $props();
+
+	const labels = useLabels();
 
 	const styles = $derived(datePickerVariants({ variant, size }));
 	const month = calendarVariants({ variant: 'ghost' });
@@ -150,7 +153,10 @@
 			<DatePickerPrimitive.Segment {segment} class={styles.segment()} />
 		{/snippet}
 	</DatePickerPrimitive.Input>
-	<DatePickerPrimitive.Trigger aria-label={triggerLabel} class={styles.trigger()}>
+	<DatePickerPrimitive.Trigger
+		aria-label={triggerLabel ?? labels.chooseDate}
+		class={styles.trigger()}
+	>
 		<CalendarIcon aria-hidden="true" />
 	</DatePickerPrimitive.Trigger>
 	<!-- The panel hangs from the button, which sits 2px inside the box: its end lines up with the
@@ -160,10 +166,16 @@
 			<div class={month.header()}>
 				<DatePickerPrimitive.Heading class={month.heading()} />
 				<div class={month.nav()}>
-					<DatePickerPrimitive.TriggerPrevious aria-label={previousLabel} class={navButton}>
+					<DatePickerPrimitive.TriggerPrevious
+						aria-label={previousLabel ?? labels.previousMonth}
+						class={navButton}
+					>
 						<ChevronLeft aria-hidden="true" />
 					</DatePickerPrimitive.TriggerPrevious>
-					<DatePickerPrimitive.TriggerNext aria-label={nextLabel} class={navButton}>
+					<DatePickerPrimitive.TriggerNext
+						aria-label={nextLabel ?? labels.nextMonth}
+						class={navButton}
+					>
 						<ChevronRight aria-hidden="true" />
 					</DatePickerPrimitive.TriggerNext>
 				</div>

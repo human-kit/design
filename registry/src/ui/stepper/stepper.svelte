@@ -81,6 +81,7 @@
 </script>
 
 <script lang="ts">
+	import { useLabels } from '@registry/lib/labels';
 	import Check from '@lucide/svelte/icons/check';
 	import type { HTMLOlAttributes } from 'svelte/elements';
 
@@ -101,11 +102,13 @@
 		current = 0,
 		variant = 'outline',
 		orientation = 'horizontal',
-		doneLabel = 'completed',
-		upcomingLabel = 'not started',
+		doneLabel,
+		upcomingLabel,
 		class: className,
 		...restProps
 	}: Props = $props();
+
+	const labels = useLabels();
 
 	const styles = $derived(stepperVariants({ variant, orientation }));
 	const statusOf = (index: number): StepperStatus =>
@@ -160,7 +163,11 @@
 					<span class="truncate">
 						{step.label}
 						{#if status !== 'current'}
-							<span class="sr-only">, {status === 'done' ? doneLabel : upcomingLabel}</span>
+							<span class="sr-only"
+								>, {status === 'done'
+									? (doneLabel ?? labels.stepDone)
+									: (upcomingLabel ?? labels.stepUpcoming)}</span
+							>
 						{/if}
 					</span>
 				</span>

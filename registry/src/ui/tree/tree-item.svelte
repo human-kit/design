@@ -30,6 +30,7 @@
 </script>
 
 <script lang="ts">
+	import { useLabels } from '@registry/lib/labels';
 	import { Tree as TreePrimitive, getTreeContext } from '@human-kit/ui/tree';
 	import type { TreeItemProps } from '@human-kit/ui/tree';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
@@ -49,6 +50,8 @@
 
 	let { title, icon, children, class: className, ...restProps }: Props = $props();
 
+	const labels = useLabels();
+
 	const tree = getTreeContext();
 	// Several rows at once get a box each, which also says when only part of a branch is chosen.
 	const withCheckbox = $derived(tree?.selectionMode === 'multiple');
@@ -59,7 +62,7 @@
 
 <TreePrimitive.Item {title} class={styles.row({ class: className })} {...restProps}>
 	{#if children}
-		<TreePrimitive.Trigger class={styles.trigger()} aria-label={`Open ${title}`}>
+		<TreePrimitive.Trigger class={styles.trigger()} aria-label={labels.openBranch(title)}>
 			<ChevronRight class={styles.chevron()} aria-hidden="true" />
 		</TreePrimitive.Trigger>
 	{:else}

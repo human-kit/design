@@ -80,6 +80,7 @@
 </script>
 
 <script lang="ts">
+	import { useLabels } from '@registry/lib/labels';
 	import { DateRangePicker as DateRangePickerPrimitive } from '@human-kit/ui/daterangepicker';
 	import CalendarIcon from '@lucide/svelte/icons/calendar';
 	import ChevronLeft from '@lucide/svelte/icons/chevron-left';
@@ -116,17 +117,19 @@
 		size = 'default',
 		invalid = false,
 		'aria-describedby': describedBy,
-		startLabel = 'Start date',
-		endLabel = 'End date',
+		startLabel,
+		endLabel,
 		startName,
 		endName,
 		visibleMonths = 2,
-		triggerLabel = 'Choose dates',
-		previousLabel = 'Previous month',
-		nextLabel = 'Next month',
+		triggerLabel,
+		previousLabel,
+		nextLabel,
 		class: className,
 		...restProps
 	}: Props = $props();
+
+	const labels = useLabels();
 
 	const styles = $derived(dateRangePickerVariants({ variant, size }));
 	const month = calendarVariants({ variant: 'ghost' });
@@ -147,7 +150,7 @@
 	<DateRangePickerPrimitive.Input
 		part="start"
 		name={startName}
-		aria-label={startLabel}
+		aria-label={startLabel ?? labels.startDate}
 		aria-describedby={describedBy}
 		aria-invalid={invalid || undefined}
 		class={styles.input()}
@@ -160,7 +163,7 @@
 	<DateRangePickerPrimitive.Input
 		part="end"
 		name={endName}
-		aria-label={endLabel}
+		aria-label={endLabel ?? labels.endDate}
 		aria-describedby={describedBy}
 		aria-invalid={invalid || undefined}
 		class={styles.input()}
@@ -169,7 +172,10 @@
 			<DateRangePickerPrimitive.Segment part="end" {segment} class={styles.segment()} />
 		{/snippet}
 	</DateRangePickerPrimitive.Input>
-	<DateRangePickerPrimitive.Trigger aria-label={triggerLabel} class={styles.trigger()}>
+	<DateRangePickerPrimitive.Trigger
+		aria-label={triggerLabel ?? labels.chooseDates}
+		class={styles.trigger()}
+	>
 		<CalendarIcon aria-hidden="true" />
 	</DateRangePickerPrimitive.Trigger>
 	<!-- The panel hangs from the button, which sits 2px inside the box: its end lines up with the
@@ -183,10 +189,16 @@
 			<div class={month.header()}>
 				<DateRangePickerPrimitive.Heading class={month.heading()} />
 				<div class={month.nav()}>
-					<DateRangePickerPrimitive.TriggerPrevious aria-label={previousLabel} class={navButton}>
+					<DateRangePickerPrimitive.TriggerPrevious
+						aria-label={previousLabel ?? labels.previousMonth}
+						class={navButton}
+					>
 						<ChevronLeft aria-hidden="true" />
 					</DateRangePickerPrimitive.TriggerPrevious>
-					<DateRangePickerPrimitive.TriggerNext aria-label={nextLabel} class={navButton}>
+					<DateRangePickerPrimitive.TriggerNext
+						aria-label={nextLabel ?? labels.nextMonth}
+						class={navButton}
+					>
 						<ChevronRight aria-hidden="true" />
 					</DateRangePickerPrimitive.TriggerNext>
 				</div>

@@ -106,6 +106,7 @@
 </script>
 
 <script lang="ts">
+	import { useLabels } from '@registry/lib/labels';
 	import X from '@lucide/svelte/icons/x';
 	import { cn } from '@registry/lib/utils';
 	import * as Button from '@registry/ui/button';
@@ -122,6 +123,8 @@
 	};
 
 	let { files = $bindable(), onRemove, preview = true, class: className }: Props = $props();
+
+	const labels = useLabels();
 
 	const styles = dropzoneFilesVariants();
 
@@ -358,7 +361,7 @@
 			<Button.Root
 				variant="ghost"
 				size="icon-xs"
-				aria-label="Remove {file.name}"
+				aria-label={labels.removeFile(file.name)}
 				onclick={() => remove(index)}
 				onpointerenter={hide}
 				onpointerleave={(event: PointerEvent) => enter(file, event)}
