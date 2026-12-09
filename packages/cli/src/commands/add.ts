@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join, relative } from 'node:path';
-import { aliasToPath } from '../config.ts';
+import { aliasToPath, libAliasWarning } from '../config.ts';
 import { addThemeImport, THEME_FILE } from '../css.ts';
 import { detectPackageManager, install, installCommand, missingDependencies } from '../install.ts';
 import { resolveItems } from '../registry.ts';
@@ -59,6 +59,8 @@ async function importTheme(cwd: string, config: Config, theme: string, logger: L
 
 export async function add(options: AddOptions): Promise<AddResult> {
 	const { cwd, config, logger } = options;
+	const aliasWarning = libAliasWarning(cwd, config);
+	if (aliasWarning) logger.warn(aliasWarning);
 	const items = await resolveItems(config.registry, options.names, cwd);
 	const result: AddResult = { written: [], skipped: [], dependencies: [] };
 	const dependencies: string[] = [];

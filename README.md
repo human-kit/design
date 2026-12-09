@@ -13,7 +13,7 @@ npx @human-kit/design init
 npx @human-kit/design add button dialog select
 ```
 
-`init` writes `human-kit.json`, the `cn()` helper and the theme, in a file of its own that your CSS file imports. `add` copies the components to `src/lib/components/ui`, and installs the packages that they import.
+`init` writes `human-kit.json`, the `cn()` helper and the theme, in a file of its own that your CSS file imports. It finds the CSS file that imports Tailwind (`src/routes/layout.css` from `sv create`, or `src/app.css`), and uses the `#lib` alias when `package.json` maps it, as SvelteKit 3 does. `add` copies the components to `src/lib/components/ui`, and installs the packages that they import.
 
 ## Repository layout
 

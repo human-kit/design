@@ -4,7 +4,7 @@
 	import DocToolbar from '$lib/shell/doc-toolbar.svelte';
 	import CliCommand from '$lib/components/cli-command.svelte';
 	import CodeBlock from '$lib/components/code-block.svelte';
-	import { config, usage } from './snippets';
+	import { config, subpathUsage, usage } from './snippets';
 </script>
 
 <svelte:head>
@@ -28,13 +28,15 @@
 			<li>It writes <code>human-kit.json</code> at the root of the project.</li>
 			<li>It writes the <code>cn()</code> helper to <code>src/lib/utils.ts</code>.</li>
 			<li>
-				It writes the theme to <code>src/human-kit-theme.css</code>, and adds one line to
-				<code>src/app.css</code>, after the import of Tailwind:
-				<code>@import './human-kit-theme.css';</code>. Use <code>--css</code> for a different file; the
-				theme goes beside it.
+				It finds the CSS file that imports Tailwind: <code>src/routes/layout.css</code> in a project
+				from <code>sv create</code>, <code>src/app.css</code> in an older one. It writes the theme
+				beside it, to <code>human-kit-theme.css</code>, and adds one line after the import of
+				Tailwind: <code>@import './human-kit-theme.css';</code>. Use <code>--css</code> for a different
+				file.
 			</li>
 			<li>
-				It installs <code>clsx</code>, <code>tailwind-merge</code> and <code>tw-animate-css</code>.
+				It installs <code>clsx</code>, <code>tailwind-merge</code>, <code>tailwind-variants</code>,
+				<code>tw-animate-css</code> and the Geist fonts.
 			</li>
 		</ul>
 		<p>
@@ -61,9 +63,25 @@
 		<Heading id="configuration" text="Configuration" />
 		<p>
 			<code>human-kit.json</code> tells the CLI where to put the files. The two aliases must start
-			with <code>$lib</code>. The CLI writes the import paths of the copied files with these
-			aliases.
+			with <code>$lib</code>, or both with <code>#lib</code> (below). The CLI writes the import paths
+			of the copied files with these aliases.
 		</p>
 		<CodeBlock code={config} label="human-kit.json" />
+	</section>
+
+	<section>
+		<Heading id="lib-alias" text="SvelteKit 3 and #lib" />
+		<p>
+			SvelteKit 3 imports <code>src/lib</code> as <code>#lib</code>, from the
+			<code>imports</code> of <code>package.json</code>, and no longer knows <code>$lib</code>. When
+			<code>package.json</code> maps <code>#lib/*</code>, <code>init</code> sets both aliases to
+			<code>#lib</code>.
+		</p>
+		<p>
+			A <code>#lib</code> import names the file: TypeScript and Vite add no extension and look up no
+			<code>index</code>. The copied files are written that way, and the examples in these docs,
+			which use <code>$lib</code>, change the same way:
+		</p>
+		<CodeBlock code={subpathUsage} label="Usage with #lib" />
 	</section>
 </article>

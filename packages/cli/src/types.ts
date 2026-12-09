@@ -23,7 +23,7 @@ export type Config = {
 	 * and this file gets one `@import` of it.
 	 */
 	css: string;
-	/** The import paths of the copied files. Both start with `$lib`. */
+	/** The import paths of the copied files. Both start with `$lib`, or both with `#lib`. */
 	aliases: {
 		lib: string;
 		ui: string;

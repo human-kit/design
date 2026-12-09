@@ -13,3 +13,8 @@ export const usage = `<script lang="ts">
 </script>
 
 <Button.Root variant="outline">Save</Button.Root>`;
+
+export const subpathUsage = `<script lang="ts">
+	import * as Button from '#lib/components/ui/button/index.ts';
+	import { provideLabels } from '#lib/labels.ts';
+</script>`;

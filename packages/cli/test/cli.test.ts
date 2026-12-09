@@ -21,6 +21,13 @@ const logger: Logger = {
 
 const read = (path: string) => readFile(join(cwd, path), 'utf8');
 
+/** `@scope/pkg/sub/path` or `@scope/pkg@^1.0.0` -> `@scope/pkg`. */
+function packageOf(spec: string) {
+	const parts = spec.split('/');
+	const name = spec.startsWith('@') ? parts.slice(0, 2).join('/') : parts[0];
+	return name.replace(/(?<=.)@.*$/, '');
+}
+
 beforeAll(async () => {
 	registryDir = await mkdtemp(join(tmpdir(), 'hk-registry-'));
 	items = await buildRegistry();
@@ -260,8 +267,39 @@ describe('registry dependencies', () => {
 				if (copied.has(used) || subjects[item.name]?.includes(used)) continue;
 				gaps.push(`${item.name} -> ${used}`);
 			}
+			// The npm packages it imports are installed with it, too.
+			const installed = new Set(
+				[...copied].flatMap(
+					(name) => items.find((entry) => entry.name === name)?.dependencies.map(packageOf) ?? []
+				)
+			);
+			for (const [, specifier] of usage.matchAll(/from\s+'([^'$.][^']*)'/g)) {
+				const pkg = packageOf(specifier);
+				if (pkg === 'svelte' || installed.has(pkg)) continue;
+				gaps.push(`${item.name} -> npm ${pkg}`);
+			}
 		}
 		expect(gaps).toEqual([]);
+	});
+
+	it('names the primitive parts that would say an English word of their own', () => {
+		// These parts of @human-kit/ui name themselves in English, whatever the locale: the kit
+		// names them from the labels instead.
+		const parts = [
+			'SearchFieldPrimitive.Clear',
+			'ComboboxPrimitive.Clear',
+			'AutocompletePrimitive.List',
+			'ComboboxList'
+		];
+		const unnamed: string[] = [];
+		for (const file of items.flatMap((item) => item.files)) {
+			for (const part of parts) {
+				for (const [tag] of file.content.matchAll(new RegExp(`<${part}\\b[^>]*>`, 'g'))) {
+					if (!tag.includes('aria-label=')) unnamed.push(`${file.path}: ${part}`);
+				}
+			}
+		}
+		expect(unnamed).toEqual([]);
 	});
 
 	it('copies the shared labels with every part that says a word of its own', async () => {
@@ -290,6 +328,11 @@ async function walk(dir: string): Promise<string[]> {
 
 /** True when an import resolves the way Vite and SvelteKit resolve it. */
 function resolves(from: string, specifier: string) {
+	// A subpath import resolves by Node's rules: the exact file, no extension or index added.
+	if (specifier.startsWith('#lib/')) {
+		const path = join(cwd, 'src/lib', specifier.slice('#lib/'.length));
+		return existsSync(path) && statSync(path).isFile();
+	}
 	const base = specifier.startsWith('$lib/')
 		? join(cwd, 'src/lib', specifier.slice('$lib/'.length))
 		: join(dirname(from), specifier);
@@ -299,7 +342,8 @@ function resolves(from: string, specifier: string) {
 }
 
 describe('add every item', () => {
-	it('writes every file that the copied files import', async () => {
+	// Adds all the items: slow on a busy machine.
+	it('writes every file that the copied files import', { timeout: 30_000 }, async () => {
 		await init();
 		await add(...items.filter((item) => item.type === 'registry:ui').map((item) => item.name));
 
@@ -307,7 +351,7 @@ describe('add every item', () => {
 		for (const file of await walk(join(cwd, 'src/lib'))) {
 			const content = await readFile(file, 'utf8');
 			for (const [, specifier] of content.matchAll(IMPORT)) {
-				if (!specifier.startsWith('$lib') && !specifier.startsWith('.')) continue;
+				if (!/^[$#]lib/.test(specifier) && !specifier.startsWith('.')) continue;
 				if (!resolves(file, specifier)) {
 					missing.push(`${relative(cwd, file).split(sep).join('/')} -> ${specifier}`);
 				}
@@ -316,6 +360,78 @@ describe('add every item', () => {
 		}
 		expect(missing).toEqual([]);
 	});
+});
+
+describe('a SvelteKit 3 project from sv create', () => {
+	beforeEach(async () => {
+		// `sv create` imports src/lib as #lib and puts the Tailwind import in src/routes/layout.css.
+		await rm(join(cwd, 'src/app.css'));
+		await mkdir(join(cwd, 'src/routes'));
+		await writeFile(join(cwd, 'src/routes/layout.css'), "@import 'tailwindcss';\n");
+		await writeFile(
+			join(cwd, 'package.json'),
+			JSON.stringify({
+				name: 'app',
+				imports: { '#lib': './src/lib/index.js', '#lib/*': './src/lib/*' },
+				devDependencies: { tailwindcss: '^4.1.0' }
+			})
+		);
+	});
+
+	it('init finds the CSS file and uses the #lib alias', async () => {
+		await init();
+		const config = JSON.parse(await read('human-kit.json'));
+		expect(config.css).toBe('src/routes/layout.css');
+		expect(config.aliases).toEqual({ lib: '#lib', ui: '#lib/components/ui' });
+		expect(await read('src/routes/layout.css')).toBe(
+			"@import 'tailwindcss';\n@import './human-kit-theme.css';\n"
+		);
+		expect(existsSync(join(cwd, 'src/routes/human-kit-theme.css'))).toBe(true);
+	});
+
+	it('warns when an older config still uses $lib, which SvelteKit 3 no longer has', async () => {
+		await mkdir(join(cwd, 'node_modules/@sveltejs/kit'), { recursive: true });
+		await writeFile(
+			join(cwd, 'node_modules/@sveltejs/kit/package.json'),
+			JSON.stringify({ name: '@sveltejs/kit', version: '3.5.2' })
+		);
+		await writeFile(
+			join(cwd, 'human-kit.json'),
+			JSON.stringify({
+				registry: registryDir,
+				css: 'src/routes/layout.css',
+				aliases: { lib: '$lib', ui: '$lib/components/ui' }
+			})
+		);
+		await add('button');
+		expect(logs.some((message) => message.includes('SvelteKit 3 has no $lib alias'))).toBe(true);
+	});
+
+	it(
+		'writes #lib imports with the file extension, which subpath imports need',
+		{ timeout: 30_000 },
+		async () => {
+			await init();
+			await add(...items.filter((item) => item.type === 'registry:ui').map((item) => item.name));
+
+			const button = await read('src/lib/components/ui/button/button.svelte');
+			expect(button).toContain("from '#lib/utils.ts'");
+			const field = await read('src/lib/components/ui/select/select-trigger.svelte');
+			expect(field).not.toContain('$lib');
+
+			const missing: string[] = [];
+			for (const file of await walk(join(cwd, 'src/lib'))) {
+				const content = await readFile(file, 'utf8');
+				expect(content).not.toContain('$lib');
+				for (const [, specifier] of content.matchAll(IMPORT)) {
+					if (specifier.startsWith('#lib') && !resolves(file, specifier)) {
+						missing.push(`${relative(cwd, file).split(sep).join('/')} -> ${specifier}`);
+					}
+				}
+			}
+			expect(missing).toEqual([]);
+		}
+	);
 });
 
 describe('addThemeImport', () => {

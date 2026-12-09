@@ -1,5 +1,5 @@
 import { block, cliBlocks, highlightBlocks } from '$lib/server/highlight';
-import { config, usage } from './snippets';
+import { config, subpathUsage, usage } from './snippets';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = () => ({
@@ -7,6 +7,7 @@ export const load: PageServerLoad = () => ({
 		...cliBlocks('init'),
 		...cliBlocks('add button dialog select'),
 		block(usage),
-		block(config)
+		block(config),
+		block(subpathUsage)
 	])
 });

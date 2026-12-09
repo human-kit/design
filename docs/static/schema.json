@@ -16,7 +16,7 @@
 		},
 		"css": {
 			"type": "string",
-			"description": "The CSS file that imports Tailwind. The theme goes into it.",
+			"description": "The CSS file that imports Tailwind. The theme is written beside it, to human-kit-theme.css, and this file imports it.",
 			"default": "src/app.css"
 		},
 		"aliases": {
@@ -26,14 +26,14 @@
 			"properties": {
 				"lib": {
 					"type": "string",
-					"description": "The import path of the helpers. It must start with $lib.",
-					"pattern": "^\\$lib(/.*)?$",
+					"description": "The import path of the helpers. It must start with $lib, or with #lib in a project that maps #lib/* in the imports of package.json.",
+					"pattern": "^[$#]lib(/.*)?$",
 					"default": "$lib"
 				},
 				"ui": {
 					"type": "string",
-					"description": "The import path of the components. It must start with $lib.",
-					"pattern": "^\\$lib(/.*)?$",
+					"description": "The import path of the components. It must start with $lib, or with #lib in a project that maps #lib/* in the imports of package.json.",
+					"pattern": "^[$#]lib(/.*)?$",
 					"default": "$lib/components/ui"
 				}
 			}
