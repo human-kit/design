@@ -2,6 +2,7 @@ import { existsSync, statSync } from 'node:fs';
 import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { buildRegistry, type RegistryItem } from '../../../registry/scripts/build.ts';
 import { injectTheme } from '../src/css.ts';
@@ -164,6 +165,54 @@ describe('registry', () => {
 			];
 			for (const file of item.files) expect(file.path.startsWith(prefix)).toBe(true);
 		}
+	});
+});
+
+describe('registry dependencies', () => {
+	// The docs' content of each component: its `usage` is the smallest code that uses it.
+	const contentDir = fileURLToPath(new URL('../../../docs/src/lib/content/', import.meta.url));
+
+	/** Every item that `add <name>` copies. */
+	function closure(name: string, seen = new Set<string>()) {
+		if (seen.has(name)) return seen;
+		seen.add(name);
+		const item = items.find((entry) => entry.name === name);
+		for (const dependency of item?.registryDependencies ?? []) closure(dependency, seen);
+		return seen;
+	}
+
+	it('copies the checkbox with the checkbox group', async () => {
+		await init();
+		await add('checkbox-group');
+		expect(existsSync(join(cwd, 'src/lib/components/ui/checkbox/index.ts'))).toBe(true);
+		expect(existsSync(join(cwd, 'src/lib/components/ui/field/index.ts'))).toBe(true);
+	});
+
+	it('copies every part that the documented usage of an item imports', async () => {
+		// Morph wraps any part; its usage shows it around an alert, which it does not need.
+		const subjects: Record<string, string[]> = { morph: ['alert'] };
+		const gaps: string[] = [];
+		for (const item of items.filter((entry) => entry.type === 'registry:ui')) {
+			const path = join(contentDir, `${item.name}.ts`);
+			if (!existsSync(path)) continue;
+			const usage = (await readFile(path, 'utf8')).match(/const usage = `([\s\S]*?)`;/)?.[1];
+			if (!usage) continue;
+			const copied = closure(item.name);
+			for (const [, used] of usage.matchAll(/\$lib\/components\/ui\/([a-z0-9-]+)/g)) {
+				if (copied.has(used) || subjects[item.name]?.includes(used)) continue;
+				gaps.push(`${item.name} -> ${used}`);
+			}
+		}
+		expect(gaps).toEqual([]);
+	});
+
+	it('copies the shared labels with every part that says a word of its own', async () => {
+		await init();
+		await add('dialog');
+		expect(await read('src/lib/labels.ts')).toContain('export function provideLabels(');
+		expect(await read('src/lib/components/ui/dialog/dialog-content.svelte')).toContain(
+			"from '$lib/labels'"
+		);
 	});
 });
 

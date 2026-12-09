@@ -39,6 +39,7 @@ pnpm run lint       # prettier and eslint
 ### Rules for a registry file
 
 - Import a helper with `@registry/lib/utils`, and another component with `@registry/ui/<name>`. The CLI changes these paths to the aliases of the project.
+- A part that is used with another part it does not import (a checkbox group holds checkboxes) lists it in `registryDependencies` in `registry/registry.json`, so `add` copies both. The tests check that `add` copies every part the documented usage of an item imports.
 - Import a third-party package only if it is in `registry/package.json`. The build reads the version range from that file.
 - Use only the semantic tokens of the theme, never a palette shade or a `dark:` class.
 - Show the focus ring on `data-focus-visible`, not on `:focus-visible`. The primitives set it from the input modality, also when the focus comes back from an overlay.

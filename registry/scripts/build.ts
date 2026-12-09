@@ -6,6 +6,8 @@
  *   - `registry:lib` items are the files in `src/lib`: the item `<name>` is `lib/<name>.ts`.
  *   - lib and ui items share one namespace, because the CLI fetches `<name>.json` for both.
  *   - an import of `@registry/lib/<name>` or `@registry/ui/<name>` is a registry dependency.
+ *   - `registryDependencies` in `registry.json` adds the items that the part does not import but
+ *     is used with, as its documented usage shows: a checkbox group holds checkboxes.
  *   - any other bare import (except `svelte`) is an npm dependency. Its version range comes
  *     from `registry/package.json`, thus the CLI installs the version the docs are built with.
  */
@@ -16,7 +18,10 @@ import { fileURLToPath } from 'node:url';
 type ItemType = 'registry:lib' | 'registry:style' | 'registry:ui';
 
 type Manifest = {
-	items: Record<string, { type: ItemType; title: string; description: string }>;
+	items: Record<
+		string,
+		{ type: ItemType; title: string; description: string; registryDependencies?: string[] }
+	>;
 };
 
 export type RegistryFile = { path: string; type: ItemType; content: string };
@@ -105,6 +110,12 @@ async function buildItem(
 		}
 	}
 
+	for (const dependency of meta.registryDependencies ?? []) {
+		const isKnown = Object.values(known).some((names) => names.has(dependency));
+		if (!isKnown)
+			throw new Error(`registry.json: "${name}" needs the unknown item "${dependency}".`);
+		registryDependencies.add(dependency);
+	}
 	registryDependencies.delete(name);
 
 	return {

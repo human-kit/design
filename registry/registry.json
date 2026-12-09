@@ -11,11 +11,6 @@
 			"title": "Segment",
 			"description": "The segmented look: a sunken rail with the picked option on a chip. Shared by Tabs and Toggle Group."
 		},
-		"field": {
-			"type": "registry:lib",
-			"title": "Field",
-			"description": "The field family's box, its four looks and its three sizes. Shared by every part built on a text box."
-		},
 		"field-recipe": {
 			"type": "registry:lib",
 			"title": "Field Recipe",
@@ -59,7 +54,8 @@
 		"alert": {
 			"type": "registry:ui",
 			"title": "Alert",
-			"description": "A message that stays in the page, with a mark for its kind and, if it needs them, an action and a close."
+			"description": "A message that stays in the page, with a mark for its kind and, if it needs them, an action and a close.",
+			"registryDependencies": ["button"]
 		},
 		"autocomplete": {
 			"type": "registry:ui",
@@ -99,7 +95,8 @@
 		"checkbox-group": {
 			"type": "registry:ui",
 			"title": "Checkbox Group",
-			"description": "Several checkboxes answering one question, with its label, its hint and its error."
+			"description": "Several checkboxes answering one question, with its label, its hint and its error.",
+			"registryDependencies": ["checkbox", "field"]
 		},
 		"clock": {
 			"type": "registry:ui",
@@ -119,7 +116,8 @@
 		"combobox": {
 			"type": "registry:ui",
 			"title": "Combobox",
-			"description": "A field that filters a list as you type, and takes one of its rows."
+			"description": "A field that filters a list as you type, and takes one of its rows.",
+			"registryDependencies": ["field"]
 		},
 		"command-palette": {
 			"type": "registry:ui",
@@ -129,7 +127,8 @@
 		"date-picker": {
 			"type": "registry:ui",
 			"title": "Date Picker",
-			"description": "A date typed part by part, or picked from a month that opens under it."
+			"description": "A date typed part by part, or picked from a month that opens under it.",
+			"registryDependencies": ["field"]
 		},
 		"date-range-picker": {
 			"type": "registry:ui",
@@ -159,12 +158,14 @@
 		"empty-state": {
 			"type": "registry:ui",
 			"title": "Empty State",
-			"description": "What a list, a table or a page says while it has nothing to show, and the action that fills it."
+			"description": "What a list, a table or a page says while it has nothing to show, and the action that fills it.",
+			"registryDependencies": ["button"]
 		},
 		"field": {
 			"type": "registry:ui",
 			"title": "Field",
-			"description": "A control with its label, a hint and its error, wired for assistive technology."
+			"description": "A control with its label, a hint and its error, wired for assistive technology.",
+			"registryDependencies": ["input"]
 		},
 		"input": {
 			"type": "registry:ui",
@@ -204,7 +205,8 @@
 		"number-field": {
 			"type": "registry:ui",
 			"title": "Number Field",
-			"description": "A number typed in a box, or stepped with a minus, a plus and the arrow keys."
+			"description": "A number typed in a box, or stepped with a minus, a plus and the arrow keys.",
+			"registryDependencies": ["field"]
 		},
 		"overflow-row": {
 			"type": "registry:ui",
@@ -219,7 +221,8 @@
 		"pin-input": {
 			"type": "registry:ui",
 			"title": "Pin Input",
-			"description": "One box per character, for a PIN or the code a message brings."
+			"description": "One box per character, for a PIN or the code a message brings.",
+			"registryDependencies": ["field"]
 		},
 		"popover": {
 			"type": "registry:ui",
@@ -269,7 +272,8 @@
 		"sidebar": {
 			"type": "registry:ui",
 			"title": "Sidebar",
-			"description": "The app's column of navigation, with a head, the links and a foot, folding to a rail of icons."
+			"description": "The app's column of navigation, with a head, the links and a foot, folding to a rail of icons.",
+			"registryDependencies": ["nav-list"]
 		},
 		"slider": {
 			"type": "registry:ui",
@@ -304,12 +308,14 @@
 		"textarea": {
 			"type": "registry:ui",
 			"title": "Textarea",
-			"description": "A field for a few lines of text, growing with what is typed."
+			"description": "A field for a few lines of text, growing with what is typed.",
+			"registryDependencies": ["field"]
 		},
 		"time-picker": {
 			"type": "registry:ui",
 			"title": "Time Picker",
-			"description": "A time typed part by part, or picked from wheels that open under it."
+			"description": "A time typed part by part, or picked from wheels that open under it.",
+			"registryDependencies": ["field"]
 		},
 		"timeline": {
 			"type": "registry:ui",
@@ -334,7 +340,8 @@
 		"tooltip": {
 			"type": "registry:ui",
 			"title": "Tooltip",
-			"description": "A short line that describes a control, under the pointer or the keyboard focus."
+			"description": "A short line that describes a control, under the pointer or the keyboard focus.",
+			"registryDependencies": ["button"]
 		},
 		"transfer-list": {
 			"type": "registry:ui",
