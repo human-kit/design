@@ -4,6 +4,8 @@ import { buttonVariantType, controlSizeType } from '$lib/field-docs';
 // A closing script tag in this string would end the page's script block, thus it is split.
 const usage = `<script lang="ts">
 	import * as Button from '$lib/components/ui/button';
+
+	function save() {}
 </${'script'}>
 
 <Button.Root onclick={save}>Save changes</Button.Root>`;

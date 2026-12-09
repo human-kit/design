@@ -3,6 +3,11 @@ import type { ComponentDoc } from './types';
 // A closing script tag in this string would end the page's script block, thus it is split.
 const usage = `<script lang="ts">
 	import * as Table from '$lib/components/ui/table';
+
+	const patients = [
+		{ id: 1, name: 'Ana Ramírez', doctor: 'Dr. Ortega' },
+		{ id: 2, name: 'Luis Gómez', doctor: 'Dr. Ramírez' }
+	];
 </${'script'}>
 
 <Table.Root aria-label="Patients">

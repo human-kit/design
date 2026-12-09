@@ -8,8 +8,8 @@ const usage = `<script lang="ts">
 </${'script'}>
 
 <Resizable.Root bind:size label="Resize the patient list" class="h-96">
-	{#snippet start()}<PatientList />{/snippet}
-	{#snippet end()}<PatientDetail />{/snippet}
+	{#snippet start()}<p class="p-4">Patients</p>{/snippet}
+	{#snippet end()}<p class="p-4">Ana Ramírez</p>{/snippet}
 </Resizable.Root>`;
 
 export const doc: ComponentDoc = {

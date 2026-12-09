@@ -14,6 +14,7 @@ const usage = `<!-- src/routes/+layout.svelte -->
 
 <!-- Any page under it -->
 <script lang="ts">
+	import * as Button from '$lib/components/ui/button';
 	import { useToastManager } from '$lib/components/ui/toast';
 
 	const toasts = useToastManager();

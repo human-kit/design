@@ -6,7 +6,9 @@ const usage = `<script lang="ts">
 </${'script'}>
 
 <ScrollArea.Root label="Visit notes" class="h-48">
-	<VisitNotes />
+	{#each { length: 20 }, i}
+		<p>Note {i + 1}</p>
+	{/each}
 </ScrollArea.Root>`;
 
 export const doc: ComponentDoc = {

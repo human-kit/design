@@ -3,6 +3,8 @@ import type { ComponentDoc } from './types';
 // A closing script tag in this string would end the page's script block, thus it is split.
 const usage = `<script lang="ts">
 	import * as Dropzone from '$lib/components/ui/dropzone';
+
+	function upload(files: File[]) {}
 </${'script'}>
 
 <Dropzone.Root aria-label="Lab results" accept=".pdf,image/*" multiple onFilesPicked={upload} />`;

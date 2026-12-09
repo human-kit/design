@@ -4,6 +4,8 @@ import type { ComponentDoc } from './types';
 const usage = `<script lang="ts">
 	import * as Badge from '$lib/components/ui/badge';
 	import * as OverflowRow from '$lib/components/ui/overflow-row';
+
+	const tags = ['Allergy', 'Diabetes', 'Hypertension', 'Asthma', 'Pregnant'];
 </${'script'}>
 
 <OverflowRow.Root items={tags} getKey={(tag) => tag} getLabel={(tag) => tag}>

@@ -4,6 +4,9 @@ import { buttonVariantType } from '$lib/field-docs';
 // A closing script tag in this string would end the page's script block, thus it is split.
 const usage = `<script lang="ts">
 	import * as Menu from '$lib/components/ui/menu';
+
+	function edit() {}
+	function duplicate() {}
 </${'script'}>
 
 <Menu.Root>
