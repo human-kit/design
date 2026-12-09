@@ -24,7 +24,10 @@ npx @human-kit/design init
 
 - It writes `human-kit.json`, the configuration of the kit.
 - It copies the `cn()` helper to `src/lib/utils.ts`.
-- It adds the theme to `src/app.css`. Use `--css <path>` for a different file.
+- It writes the theme to `src/human-kit-theme.css`, and adds one line to `src/app.css`, after the import of Tailwind: `@import './human-kit-theme.css';`. Use `--css <path>` for a different file; the theme goes beside it.
+
+No other line of your CSS file moves, and a second run changes nothing. A theme block that an older version pasted into the file is taken out, and the command prints each change it makes.
+
 - It installs the packages that the helper and the theme import.
 
 ## Add components
@@ -67,7 +70,7 @@ With pnpm, yarn or bun, use `pnpm dlx`, `yarn dlx` or `bunx` in place of `npx`.
 ```
 
 - `registry`: the URL, or a folder on the disk, that holds one `<name>.json` file for each item.
-- `css`: the CSS file that gets the theme.
+- `css`: the CSS file that imports Tailwind. It gets the `@import` of `human-kit-theme.css`, which is written beside it.
 - `aliases`: the import paths of the copied files. Both must start with `$lib`.
 
 ## License

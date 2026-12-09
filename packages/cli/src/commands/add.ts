@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join, relative } from 'node:path';
 import { aliasToPath } from '../config.ts';
-import { injectTheme } from '../css.ts';
+import { addThemeImport, THEME_FILE } from '../css.ts';
 import { detectPackageManager, install, installCommand, missingDependencies } from '../install.ts';
 import { resolveItems } from '../registry.ts';
 import { transformImports } from '../transform.ts';
@@ -33,21 +33,28 @@ function targetOf(cwd: string, config: Config, file: RegistryFile) {
 	if (file.type === 'registry:ui') {
 		return join(aliasToPath(cwd, config.aliases.ui), file.path.replace(/^ui\//, ''));
 	}
-	return join(cwd, config.css);
+	// The theme goes into a file of its own, next to the CSS file of the app.
+	return join(dirname(join(cwd, config.css)), THEME_FILE);
 }
 
-async function writeStyle(target: string, shown: string, theme: string, logger: Logger) {
+/**
+ * Adds the import of the theme file to the CSS file of the app, and lists what changed in it: the
+ * user's own lines are never moved without a word.
+ */
+async function importTheme(cwd: string, config: Config, theme: string, logger: Logger) {
+	const target = join(cwd, config.css);
 	if (!existsSync(target)) {
-		throw new Error(`${shown} does not exist. Set "css" in human-kit.json to your CSS file.`);
+		throw new Error(`${config.css} does not exist. Set "css" in human-kit.json to your CSS file.`);
 	}
 	const current = await readFile(target, 'utf8');
-	const { css, hasTailwind } = injectTheme(current, theme);
+	const themeImports = theme.match(/^@import\s+[^;]+;/gm) ?? [];
+	const { css, hasTailwind, changes } = addThemeImport(current, THEME_FILE, themeImports);
 	if (!hasTailwind) {
-		logger.warn(`${shown} has no @import 'tailwindcss'. The theme needs Tailwind CSS v4.`);
+		logger.warn(`${config.css} has no @import 'tailwindcss'. The theme needs Tailwind CSS v4.`);
 	}
-	if (css === current) return false;
+	if (css === current) return;
 	await writeFile(target, css);
-	return true;
+	for (const change of changes) logger.info(`edited   ${config.css}: ${change}`);
 }
 
 export async function add(options: AddOptions): Promise<AddResult> {
@@ -56,17 +63,18 @@ export async function add(options: AddOptions): Promise<AddResult> {
 	const result: AddResult = { written: [], skipped: [], dependencies: [] };
 	const dependencies: string[] = [];
 
+	// The theme is useless without the import in the app's CSS: stop before writing anything.
+	const hasStyle = items.some((item) => item.type === 'registry:style');
+	if (hasStyle && !existsSync(join(cwd, config.css))) {
+		throw new Error(`${config.css} does not exist. Set "css" in human-kit.json to your CSS file.`);
+	}
+
 	for (const item of items) {
 		dependencies.push(...item.dependencies);
 
 		for (const file of item.files) {
 			const target = targetOf(cwd, config, file);
 			const shown = relative(cwd, target).replaceAll('\\', '/');
-
-			if (file.type === 'registry:style') {
-				if (await writeStyle(target, shown, file.content, logger)) result.written.push(shown);
-				continue;
-			}
 
 			const content = transformImports(file.content, config);
 			if (existsSync(target)) {
@@ -84,6 +92,10 @@ export async function add(options: AddOptions): Promise<AddResult> {
 	}
 
 	for (const path of result.written) logger.info(`wrote    ${path}`);
+	for (const item of items) {
+		const theme = item.files.find((file) => file.type === 'registry:style');
+		if (theme) await importTheme(cwd, config, theme.content, logger);
+	}
 	for (const path of result.skipped) {
 		logger.warn(`skipped  ${path} (it has changes; use --overwrite to replace it)`);
 	}

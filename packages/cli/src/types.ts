@@ -18,7 +18,10 @@ export type Config = {
 	$schema?: string;
 	/** A URL, or a folder on the disk, that holds `<name>.json` for each item. */
 	registry: string;
-	/** The CSS file that imports Tailwind. The theme goes into it. */
+	/**
+	 * The CSS file that imports Tailwind. The theme is written to `human-kit-theme.css` beside it,
+	 * and this file gets one `@import` of it.
+	 */
 	css: string;
 	/** The import paths of the copied files. Both start with `$lib`. */
 	aliases: {

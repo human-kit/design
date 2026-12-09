@@ -28,12 +28,19 @@
 			<li>It writes <code>human-kit.json</code> at the root of the project.</li>
 			<li>It writes the <code>cn()</code> helper to <code>src/lib/utils.ts</code>.</li>
 			<li>
-				It adds the theme to <code>src/app.css</code>. Use <code>--css</code> for a different file.
+				It writes the theme to <code>src/human-kit-theme.css</code>, and adds one line to
+				<code>src/app.css</code>, after the import of Tailwind:
+				<code>@import './human-kit-theme.css';</code>. Use <code>--css</code> for a different file; the
+				theme goes beside it.
 			</li>
 			<li>
 				It installs <code>clsx</code>, <code>tailwind-merge</code> and <code>tw-animate-css</code>.
 			</li>
 		</ul>
+		<p>
+			No other line of your CSS file moves, and a second run changes nothing. A theme block that an
+			older version pasted into the file is taken out, and the command prints each change it makes.
+		</p>
 	</section>
 
 	<section>

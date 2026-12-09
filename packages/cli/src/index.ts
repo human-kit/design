@@ -14,7 +14,8 @@ Commands:
   add <name...>      Copy the components into your project.
 
 Options:
-  --css <path>       The CSS file that imports Tailwind (init). Default: src/app.css.
+  --css <path>       The CSS file that imports Tailwind (init). It gets one @import of the
+                     theme, written beside it. Default: src/app.css.
   --registry <src>   A registry URL or folder. It replaces the one in ${CONFIG_FILE}.
   --overwrite        Replace the files that have changes (add).
   --no-install       Show the missing packages, but do not install them.

@@ -24,7 +24,7 @@ const GUIDES: SearchRecord[] = [
 		parent: 'Installation',
 		title: 'Run init',
 		href: '/docs/installation#run-init',
-		body: 'init human-kit.json cn() src/lib/utils.ts src/app.css --css theme clsx tailwind-merge tw-animate-css'
+		body: 'init human-kit.json cn() src/lib/utils.ts src/app.css src/human-kit-theme.css @import --css theme clsx tailwind-merge tw-animate-css'
 	},
 	{
 		id: 'section:installation:add-components',

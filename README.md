@@ -13,7 +13,7 @@ npx @human-kit/design init
 npx @human-kit/design add button dialog select
 ```
 
-`init` writes `human-kit.json`, the `cn()` helper and the theme. `add` copies the components to `src/lib/components/ui`, and installs the packages that they import.
+`init` writes `human-kit.json`, the `cn()` helper and the theme, in a file of its own that your CSS file imports. `add` copies the components to `src/lib/components/ui`, and installs the packages that they import.
 
 ## Repository layout
 

@@ -5,7 +5,7 @@ import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { buildRegistry, type RegistryItem } from '../../../registry/scripts/build.ts';
-import { injectTheme } from '../src/css.ts';
+import { addThemeImport } from '../src/css.ts';
 import { run } from '../src/index.ts';
 import type { Logger } from '../src/types.ts';
 
@@ -55,17 +55,75 @@ describe('init', () => {
 		expect(config.aliases).toEqual({ lib: '$lib', ui: '$lib/components/ui' });
 		expect(await read('src/lib/utils.ts')).toContain('export function cn(');
 
-		const css = await read('src/app.css');
-		expect(css.startsWith("@import 'tailwindcss';\n@import 'tw-animate-css';")).toBe(true);
-		expect(css).toContain('--primary:');
-		expect(css).toContain('@custom-variant dark');
+		// The theme has a file of its own; the app's CSS gets one line.
+		const theme = await read('src/human-kit-theme.css');
+		expect(theme).toContain('--primary:');
+		expect(theme).toContain('@custom-variant dark');
+		expect(await read('src/app.css')).toBe(
+			"@import 'tailwindcss';\n@import './human-kit-theme.css';\n"
+		);
+		expect(logs).toContain(
+			"edited   src/app.css: added @import './human-kit-theme.css'; after @import 'tailwindcss'"
+		);
 	});
 
-	it('does not add a second copy of the theme', async () => {
+	it('changes nothing when it runs a second time', async () => {
 		await init();
-		const first = await read('src/app.css');
+		const css = await read('src/app.css');
+		const theme = await read('src/human-kit-theme.css');
+		logs = [];
 		await init();
-		expect(await read('src/app.css')).toBe(first);
+		expect(await read('src/app.css')).toBe(css);
+		expect(await read('src/human-kit-theme.css')).toBe(theme);
+		expect(logs.some((line) => line.startsWith('edited') || line.startsWith('wrote  '))).toBe(
+			false
+		);
+	});
+
+	it("keeps the user's own lines in their order", async () => {
+		const own = [
+			"@import 'tailwindcss';",
+			"@import '@fontsource/inter';",
+			"@plugin '@tailwindcss/typography';",
+			'',
+			'body { color: red; }',
+			''
+		].join('\n');
+		await writeFile(join(cwd, 'src/app.css'), own);
+		await init();
+		expect(await read('src/app.css')).toBe(
+			[
+				"@import 'tailwindcss';",
+				"@import './human-kit-theme.css';",
+				"@import '@fontsource/inter';",
+				"@plugin '@tailwindcss/typography';",
+				'',
+				'body { color: red; }',
+				''
+			].join('\n')
+		);
+	});
+
+	it('replaces the theme block of an older version, and says so', async () => {
+		const legacy = [
+			"@import 'tailwindcss';",
+			"@import 'tw-animate-css';",
+			'',
+			'body { margin: 0; }',
+			'',
+			'/* human-kit:theme:start */',
+			':root { --primary: red; }',
+			'/* human-kit:theme:end */',
+			''
+		].join('\n');
+		await writeFile(join(cwd, 'src/app.css'), legacy);
+		await init();
+		const css = await read('src/app.css');
+		expect(css).not.toContain('human-kit:theme');
+		expect(css).toContain('body { margin: 0; }');
+		expect(css.startsWith("@import 'tailwindcss';\n@import './human-kit-theme.css';\n")).toBe(true);
+		expect(logs.some((line) => line.includes('removed the theme block'))).toBe(true);
+		expect(logs.some((line) => line.includes("left @import 'tw-animate-css';"))).toBe(true);
 	});
 
 	it('stops when the CSS file does not exist', async () => {
@@ -260,23 +318,27 @@ describe('add every item', () => {
 	});
 });
 
-describe('injectTheme', () => {
-	it('puts the theme imports after the Tailwind import', () => {
-		const { css } = injectTheme(
-			"@import 'tailwindcss';\n@plugin 'x';\n",
-			"@import 'tw-animate-css';\n:root { --a: 1; }"
-		);
-		expect(css.split('\n').slice(0, 3)).toEqual([
-			"@import 'tailwindcss';",
-			"@import 'tw-animate-css';",
-			"@plugin 'x';"
-		]);
+describe('addThemeImport', () => {
+	it('puts the import after the Tailwind import and moves nothing else', () => {
+		const { css, changes } = addThemeImport("@import 'tailwindcss';\n@plugin 'x';\n");
+		expect(css).toBe("@import 'tailwindcss';\n@import './human-kit-theme.css';\n@plugin 'x';\n");
+		expect(changes).toHaveLength(1);
 	});
 
-	it('replaces the block between the markers', () => {
-		const first = injectTheme("@import 'tailwindcss';\n", ':root { --a: 1; }').css;
-		const second = injectTheme(first, ':root { --a: 2; }').css;
-		expect(second).toContain('--a: 2;');
-		expect(second).not.toContain('--a: 1;');
+	it('leaves a file that imports the theme already as it is', () => {
+		const file = "@import 'tailwindcss';\n@plugin 'x';\n@import \"./human-kit-theme.css\";\n";
+		expect(addThemeImport(file)).toMatchObject({ css: file, changes: [] });
+	});
+
+	it('without Tailwind, puts it after the imports at the top, where CSS still reads it', () => {
+		const { css, hasTailwind } = addThemeImport("@charset 'utf-8';\n@import 'a.css';\nbody {}\n");
+		expect(hasTailwind).toBe(false);
+		expect(css).toBe(
+			"@charset 'utf-8';\n@import 'a.css';\n@import './human-kit-theme.css';\nbody {}\n"
+		);
+	});
+
+	it('without any import, puts it first', () => {
+		expect(addThemeImport('body {}\n').css).toBe("@import './human-kit-theme.css';\nbody {}\n");
 	});
 });

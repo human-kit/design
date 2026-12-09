@@ -77,8 +77,9 @@
 	<section>
 		<Heading id="change-a-token" text="Change a token" />
 		<p>
-			Write the new value in your CSS file, after the theme block. Give a value for the light theme
-			and for the dark theme.
+			Write the new value in your CSS file, after the import of <code>human-kit-theme.css</code>.
+			Give a value for the light theme and for the dark theme. Leave the theme file as it is, so
+			<code>add theme --overwrite</code> can bring it up to date.
 		</p>
 		<CodeBlock code={override} label="Token override" />
 	</section>
