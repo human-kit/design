@@ -1,4 +1,5 @@
 <script lang="ts">
+	import * as Button from '@registry/ui/button';
 	import { buttonVariants } from '@registry/ui/button';
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 	import ChevronUp from '@lucide/svelte/icons/chevron-up';
@@ -24,14 +25,16 @@
 >
 	{#each [{ item: previous, label: 'Previous', Icon: ChevronUp }, { item: next, label: 'Next', Icon: ChevronDown }] as { item, label, Icon } (label)}
 		{#if item}
-			<a
+			<Button.Root
 				href={resolve(item.href as '/docs/installation')}
-				class={button}
+				variant="outline"
+				size="icon-sm"
+				class="doc-plain"
 				aria-label="{label}: {item.title}"
 				title="{label}: {item.title}"
 			>
 				<Icon />
-			</a>
+			</Button.Root>
 		{:else}
 			<span class="{button} pointer-events-none opacity-40" aria-hidden="true"><Icon /></span>
 		{/if}

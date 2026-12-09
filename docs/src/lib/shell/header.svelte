@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { buttonVariants } from '@registry/ui/button';
+	import * as Button from '@registry/ui/button';
 	import { resolve } from '$app/paths';
 	import Logo from '$lib/components/logo.svelte';
 	import ThemeToggle from '$lib/components/theme-toggle.svelte';
@@ -42,18 +42,19 @@
 		{#if docs}<MobileToc />{/if}
 		<!-- Below `md` the docs header has room for the logo and the icon buttons only. -->
 		<div class="items-center gap-1 {docs ? 'hidden md:flex' : 'flex'}">
-			<a href="https://ui.human-kit.com" class={buttonVariants({ variant: 'ghost', size: 'sm' })}>
+			<Button.Root href="https://ui.human-kit.com" variant="ghost" size="sm">
 				@human-kit/ui
-			</a>
-			<a
+			</Button.Root>
+			<Button.Root
 				href={repository}
 				target="_blank"
 				rel="noreferrer"
 				aria-label="The repository on GitHub"
-				class={buttonVariants({ variant: 'ghost', size: 'icon' })}
+				variant="ghost"
+				size="icon"
 			>
 				<Github />
-			</a>
+			</Button.Root>
 			<ThemeToggle />
 		</div>
 	</div>

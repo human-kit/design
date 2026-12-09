@@ -1,6 +1,5 @@
 <script lang="ts">
 	import * as Button from '@registry/ui/button';
-	import { buttonVariants } from '@registry/ui/button';
 	import * as Checkbox from '@registry/ui/checkbox';
 	import * as Progress from '@registry/ui/progress';
 	import * as Switch from '@registry/ui/switch';
@@ -78,9 +77,7 @@
 				yours.
 			</p>
 			<div class="mt-8 flex flex-wrap items-center gap-2">
-				<a href={resolve('/docs/installation')} class={buttonVariants({ size: 'lg' })}
-					>Get started</a
-				>
+				<Button.Root href={resolve('/docs/installation')} size="lg">Get started</Button.Root>
 				<CommandLine args="init" />
 			</div>
 		</section>

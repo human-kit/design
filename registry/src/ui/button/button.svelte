@@ -142,8 +142,10 @@
 	import { Button as ButtonPrimitive } from '@human-kit/ui/button';
 	import LoaderCircle from '@lucide/svelte/icons/loader-circle';
 	import type { Component, ComponentProps, Snippet } from 'svelte';
+	import type { HTMLAnchorAttributes } from 'svelte/elements';
+	import ButtonAnchor from './button-anchor.svelte';
 
-	type Props = Omit<ComponentProps<typeof ButtonPrimitive.Root>, 'children'> & {
+	type OwnProps = {
 		children?: Snippet;
 		variant?: ButtonVariant;
 		/** `danger` for an action that destroys or cannot be undone. */
@@ -159,6 +161,25 @@
 		count?: number;
 	};
 
+	type ButtonProps = Omit<ComponentProps<typeof ButtonPrimitive.Root>, 'children'> &
+		OwnProps & { href?: undefined };
+
+	/**
+	 * With `href` the button is an `<a>`: it goes somewhere instead of doing something. It keeps
+	 * every look and state of the button. `disabled` takes its address away; `pending` is for an
+	 * action that runs, thus a link has none.
+	 */
+	type AnchorProps = Omit<HTMLAnchorAttributes, 'children' | 'class'> &
+		OwnProps & {
+			href: string;
+			class?: string;
+			disabled?: boolean | null;
+			pending?: never;
+			element?: HTMLAnchorElement | null;
+		};
+
+	type Props = ButtonProps | AnchorProps;
+
 	let {
 		variant = 'default',
 		intent = 'neutral',
@@ -168,24 +189,24 @@
 		icon: Icon,
 		count,
 		children,
+		href,
 		element = $bindable(null),
 		...restProps
 	}: Props = $props();
+
+	const classes = $derived(
+		buttonVariants({
+			variant,
+			intent,
+			size,
+			iconed: Icon !== undefined,
+			counted: count !== undefined,
+			class: className
+		})
+	);
 </script>
 
-<ButtonPrimitive.Root
-	class={buttonVariants({
-		variant,
-		intent,
-		size,
-		iconed: Icon !== undefined,
-		counted: count !== undefined,
-		class: className
-	})}
-	{pending}
-	bind:element
-	{...restProps}
->
+{#snippet content()}
 	{#if children || Icon}
 		<!-- While pending, the label stays in the layout and in the accessible name. Only its
 		     paint goes away. -->
@@ -207,4 +228,24 @@
 			<LoaderCircle class="animate-spin motion-reduce:animate-none" />
 		</span>
 	{/if}
-</ButtonPrimitive.Root>
+{/snippet}
+
+{#if href !== undefined}
+	<ButtonAnchor
+		class={classes}
+		{href}
+		bind:element={() => element as HTMLAnchorElement | null, (next) => (element = next)}
+		{...restProps as Omit<AnchorProps, keyof OwnProps | 'href' | 'class' | 'element' | 'pending'>}
+	>
+		{@render content()}
+	</ButtonAnchor>
+{:else}
+	<ButtonPrimitive.Root
+		class={classes}
+		{pending}
+		bind:element={() => element as HTMLButtonElement | null, (next) => (element = next)}
+		{...restProps as Omit<ButtonProps, keyof OwnProps | 'href' | 'class' | 'element' | 'pending'>}
+	>
+		{@render content()}
+	</ButtonPrimitive.Root>
+{/if}

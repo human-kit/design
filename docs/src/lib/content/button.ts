@@ -21,6 +21,11 @@ export const doc: ComponentDoc = {
 			description:
 				'`intent="danger"` marks an action that deletes or cannot be undone. It works with every variant: the filled one turns red, the others only their text.'
 		},
+		link: {
+			title: 'As a link',
+			description:
+				'Give it `href` and the button renders an `<a>` with the same look and the same hover, press and focus states. A disabled one loses its address, so it does not navigate, and says so with `aria-disabled`.'
+		},
 		pending: {
 			title: 'Pending',
 			description:
@@ -33,10 +38,11 @@ export const doc: ComponentDoc = {
 		'Use `filled` for a secondary action that should read lighter than an outlined box: a soft grey, no edge.',
 		'Use `ghost` for icons and for actions that repeat down a list, where a box on each row would be noise.',
 		'Use `link` for an action that reads as part of a sentence.',
+		'Give `href` when the button goes to another page instead of doing something: it renders a real link, which opens in a new tab and shows its address. Do not wrap a button in an `<a>`.',
 		'Start the label with a verb and say what happens: "Save changes", not "OK".'
 	],
 	accessibility: [
-		'It renders a native `<button>`, of `type="button"` unless you give another type.',
+		'It renders a native `<button>`, of `type="button"` unless you give another type. With `href` it renders an `<a>`.',
 		'The focus ring shows for the keyboard only, not after a click.',
 		'A button with an icon and no text needs an `aria-label`.',
 		'While pending it stays in the tab order and announces "pending" to a screen reader; a submit button does not submit its form again.',
@@ -45,7 +51,7 @@ export const doc: ComponentDoc = {
 	api: [
 		{
 			part: 'Button.Root',
-			note: 'Plus every attribute of a native `<button>`.',
+			note: 'Plus every attribute of a native `<button>`, or of an `<a>` when `href` is given.',
 			props: [
 				{
 					name: 'variant',
@@ -76,6 +82,12 @@ export const doc: ComponentDoc = {
 					description: 'How many records the action touches, at the end of the label.'
 				},
 				{
+					name: 'href',
+					type: 'string',
+					description:
+						'Renders an `<a>` to this address, with the same look and states. A link has no `pending`.'
+				},
+				{
 					name: 'pending',
 					type: 'boolean',
 					default: 'false',
@@ -85,11 +97,12 @@ export const doc: ComponentDoc = {
 					name: 'disabled',
 					type: 'boolean',
 					default: 'false',
-					description: 'Turns the button off and takes it out of the tab order.'
+					description:
+						'Turns the button off and takes it out of the tab order. A link loses its `href` and gets `aria-disabled`.'
 				},
 				{
 					name: 'element',
-					type: 'HTMLButtonElement | null',
+					type: 'HTMLButtonElement | HTMLAnchorElement | null',
 					description: 'The rendered element. Bindable.'
 				}
 			]
