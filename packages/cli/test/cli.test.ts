@@ -177,6 +177,35 @@ describe('add', () => {
 		expect(line).not.toMatch(/tailwindcss@/);
 	});
 
+	it('warns when an installed package is older than the registry asks for', async () => {
+		await init();
+		const ui = join(cwd, 'node_modules/@human-kit/ui');
+		await mkdir(ui, { recursive: true });
+		await writeFile(
+			join(ui, 'package.json'),
+			JSON.stringify({ name: '@human-kit/ui', version: '1.0.0' })
+		);
+		logs = [];
+		await add('select');
+		const range = items
+			.find((item) => item.name === 'select')
+			?.dependencies.find((spec) => spec.startsWith('@human-kit/ui@'))
+			?.slice('@human-kit/ui@'.length);
+		const warning = logs.find((line) => line.includes('is older than')) ?? '';
+		expect(warning).toContain(
+			`warning: @human-kit/ui 1.0.0 is older than the ${range} the components are built for.`
+		);
+		expect(warning.endsWith(` @human-kit/ui@${range}`)).toBe(true);
+
+		await writeFile(
+			join(ui, 'package.json'),
+			JSON.stringify({ name: '@human-kit/ui', version: '99.0.0' })
+		);
+		logs = [];
+		await add('select');
+		expect(logs.some((line) => line.includes('is older than'))).toBe(false);
+	});
+
 	it('keeps a file with local changes unless --overwrite is given', async () => {
 		await init();
 		await add('button');

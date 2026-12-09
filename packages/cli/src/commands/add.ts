@@ -3,7 +3,13 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join, relative } from 'node:path';
 import { aliasToPath, libAliasWarning } from '../config.ts';
 import { addThemeImport, THEME_FILE } from '../css.ts';
-import { detectPackageManager, install, installCommand, missingDependencies } from '../install.ts';
+import {
+	detectPackageManager,
+	install,
+	installCommand,
+	missingDependencies,
+	outdatedDependencies
+} from '../install.ts';
 import { resolveItems } from '../registry.ts';
 import { transformImports } from '../transform.ts';
 import type { Config, Logger, RegistryFile } from '../types.ts';
@@ -110,6 +116,13 @@ export async function add(options: AddOptions): Promise<AddResult> {
 		} else {
 			install(cwd, result.dependencies);
 		}
+	}
+
+	for (const { name, installed, range } of await outdatedDependencies(cwd, dependencies)) {
+		const command = installCommand(detectPackageManager(cwd), [`${name}@${range}`]);
+		logger.warn(
+			`${name} ${installed} is older than the ${range} the components are built for. Update it: ${command.join(' ')}`
+		);
 	}
 
 	return result;

@@ -43,6 +43,33 @@ export async function missingDependencies(cwd: string, specs: string[]) {
 	return unique.filter((spec) => !present.has(nameOf(spec)));
 }
 
+function parseVersion(text: string) {
+	const match = /(\d+)\.(\d+)\.(\d+)/.exec(text);
+	return match ? match.slice(1, 4).map(Number) : null;
+}
+
+/**
+ * The dependencies the project has, but in a version older than the lowest one the registry asks
+ * for: `add` installs only the missing ones, thus an old lock keeps an old version. A part built
+ * against a fix (`@human-kit/ui@^1.11.3`) then runs without it. Each is `name installed range`.
+ */
+export async function outdatedDependencies(cwd: string, specs: string[]) {
+	const outdated: { name: string; installed: string; range: string }[] = [];
+	for (const spec of new Set(specs)) {
+		const name = nameOf(spec);
+		const range = spec.slice(name.length + 1);
+		const wanted = parseVersion(range);
+		const path = join(cwd, 'node_modules', ...name.split('/'), 'package.json');
+		if (!wanted || !existsSync(path)) continue;
+		const installed: string = JSON.parse(await readFile(path, 'utf8')).version ?? '';
+		const have = parseVersion(installed);
+		if (!have) continue;
+		const older = have.findIndex((part, index) => part !== wanted[index]);
+		if (older !== -1 && have[older] < wanted[older]) outdated.push({ name, installed, range });
+	}
+	return outdated;
+}
+
 export function installCommand(manager: PackageManager, specs: string[]) {
 	const verb = manager === 'npm' ? 'install' : 'add';
 	return [manager, verb, ...specs];
