@@ -1,17 +1,22 @@
 <script lang="ts">
 	import type { HTMLAttributes } from 'svelte/elements';
-	import { cn } from '@registry/lib/utils';
+	import {
+		overlayFooterVariants,
+		type OverlayFooterOrientation
+	} from '@registry/lib/overlay-footer';
 
-	let { class: className, children, ...restProps }: HTMLAttributes<HTMLDivElement> = $props();
+	type Props = HTMLAttributes<HTMLDivElement> & {
+		/** `horizontal`: in a row from `sm` up. `vertical`: stacked at every width. */
+		orientation?: OverlayFooterOrientation;
+	};
+
+	let { class: className, orientation = 'horizontal', children, ...restProps }: Props = $props();
 </script>
 
-<!-- The dialog's ledge, at the foot of the panel: 4px from the edge, so a button's corner and the
-     panel's curve as one. An empty footer is not drawn. -->
+<!-- The dialog's ledge, pushed to the foot of the panel. -->
 <div
-	class={cn(
-		'border-line bg-surface-muted mt-auto flex shrink-0 flex-col-reverse gap-2 border-t p-1 empty:hidden sm:flex-row sm:justify-end',
-		className
-	)}
+	class={overlayFooterVariants({ orientation, class: ['mt-auto', className] })}
+	data-orientation={orientation}
 	{...restProps}
 >
 	{@render children?.()}

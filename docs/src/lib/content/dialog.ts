@@ -28,6 +28,11 @@ export const doc: ComponentDoc = {
 			description:
 				"A title that asks, a line that says what is lost, and two buttons. The one that destroys says what it destroys and takes `intent: 'danger'`."
 		},
+		stacked: {
+			title: 'Stacked buttons',
+			description:
+				'`orientation="vertical"` on the footer stacks its buttons at every width, each as wide as the dialog: for three choices, or labels too long for a row. Write them in the same order as in a row; the main one ends up on top.'
+		},
 		form: {
 			title: 'A form',
 			description:
@@ -151,7 +156,16 @@ export const doc: ComponentDoc = {
 		{
 			part: 'Dialog.Footer',
 			note: 'Plus every attribute of a `<div>`. An empty footer is not drawn.',
-			props: [{ name: 'class', type: 'string', description: 'Classes merged onto the footer.' }]
+			props: [
+				{
+					name: 'orientation',
+					type: "'horizontal' | 'vertical'",
+					default: "'horizontal'",
+					description:
+						'`horizontal` lines the buttons up at the end from `sm` up and stacks them below it. `vertical` stacks them at every width.'
+				},
+				{ name: 'class', type: 'string', description: 'Classes merged onto the footer.' }
+			]
 		},
 		{
 			part: 'Dialog.Title',

@@ -36,6 +36,11 @@
 			"title": "Surface",
 			"description": "The two boxes a part can stand on, outline and filled, beside ghost. Shared by Collapsible, Accordion and Timeline."
 		},
+		"overlay-footer": {
+			"type": "registry:lib",
+			"title": "Overlay Footer",
+			"description": "The ledge under an overlay where its buttons live, in a row or stacked. Shared by the dialog's and the drawer's footer."
+		},
 		"labels": {
 			"type": "registry:lib",
 			"title": "Labels",

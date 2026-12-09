@@ -22,6 +22,11 @@ const usage = `<script lang="ts">
 export const doc: ComponentDoc = {
 	usage,
 	examples: {
+		stacked: {
+			title: 'Stacked buttons',
+			description:
+				'`orientation="vertical"` on the footer stacks its buttons at every width, each as wide as the panel: a narrow drawer has no room for a row. The main action, written last, ends up on top.'
+		},
 		'snap-points': {
 			title: 'Snap points',
 			description:
@@ -220,7 +225,16 @@ export const doc: ComponentDoc = {
 		{
 			part: 'Drawer.Footer',
 			note: 'Plus every attribute of a `<div>`. It sits at the foot of the panel; an empty footer is not drawn.',
-			props: [{ name: 'class', type: 'string', description: 'Classes merged onto the footer.' }]
+			props: [
+				{
+					name: 'orientation',
+					type: "'horizontal' | 'vertical'",
+					default: "'horizontal'",
+					description:
+						'`horizontal` lines the buttons up at the end from `sm` up and stacks them below it. `vertical` stacks them at every width.'
+				},
+				{ name: 'class', type: 'string', description: 'Classes merged onto the footer.' }
+			]
 		},
 		{
 			part: 'Drawer.Title',
