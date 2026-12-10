@@ -1,14 +1,12 @@
 import { tv } from '@registry/lib/utils';
 import { density } from '@registry/lib/density';
+import { optionCheck } from '@registry/lib/option-check';
 
 /**
- * In a panel that holds a checkable row, the text of every other row (and of the group labels)
- * starts where the checkable rows' text does: past their indicator column. The panel is the
- * closest `role="menu"`; a submenu is portalled, thus each panel decides on its own rows.
- * The row's side room + the indicator's icon + the gap: 6 + 14 + 8 under a mouse.
+ * @deprecated The check of a checkable row sits at its far end now and pushes no text, so no row
+ * needs an inset. Kept, empty, so an import of it still builds.
  */
-export const menuInset =
-	'[[role=menu]:has([data-menu-indicator])_&]:pl-[calc(var(--row-px,0.375rem)+var(--icon-size-sm,0.875rem)+var(--row-gap,0.5rem))]';
+export const menuInset = '';
 
 /**
  * A row of a menu. It answers the pointer and the keyboard through `data-highlighted`, the
@@ -30,10 +28,10 @@ export const menuItemVariants = tv({
 			density.icons.sm,
 			'[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:text-ink-subtle data-highlighted:[&_svg]:text-ink-muted'
 		],
-		// The column of the check: always there, empty when the row is off, so the text of the
-		// rows starts at the same place whether one, all or none is on. Like a select's option, the
-		// on row is neutral: full ink and a check, no brand colour.
-		indicator: ['flex shrink-0 items-center justify-center', density.icon.sm],
+		// The slot of the check, at the far end: always there on a checkable row, empty when the
+		// row is off, so the shortcuts before it line up. Like a select's option, the on row is
+		// neutral: full ink and a check, no brand colour.
+		indicator: optionCheck.slot,
 		label: 'min-w-0 flex-1 truncate',
 		// The keys that do the same, at the far end, quieter than the row.
 		shortcut: ['ml-4 shrink-0 text-ink-subtle tabular-nums', density.text.caption]
@@ -47,10 +45,8 @@ export const menuItemVariants = tv({
 			}
 		},
 		checkable: {
-			false: { row: menuInset },
-			true: {
-				row: 'data-checked:text-ink [&_[data-menu-indicator]_svg]:text-ink-muted data-highlighted:[&_[data-menu-indicator]_svg]:text-ink'
-			}
+			false: {},
+			true: { row: 'data-checked:text-ink' }
 		}
 	},
 	defaultVariants: { intent: 'neutral', checkable: false }

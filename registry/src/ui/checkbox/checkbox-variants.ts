@@ -5,7 +5,7 @@ export const checkboxVariants = tv({
 		root: [
 			'group/checkbox relative inline-flex size-[calc(1rem*var(--choice-scale,1))] shrink-0 cursor-pointer items-center justify-center rounded-[calc(0.25rem*var(--choice-scale,1))] outline-hidden select-none',
 			// The box is 16px, the target 24px: the band around it presses it too (WCAG 2.5.8),
-			// and 44px on a touch device.
+			// and 44px on a touch device, where it is 17px.
 			'hit-area [--hit-area-inset:-0.25rem]',
 			// The ring eases under the pointer; the fill does not. The ring of a ticked box cannot be
 			// eased into from an empty one's, so it swaps at once, and a fill that eased behind it

@@ -10,9 +10,9 @@
  * written out whole: Tailwind finds a class only as it reads in the source.
  */
 export const density = {
-	/** A row of a list: a menu, a select, a listbox, a combobox, a tree, a wheel. 24, touch 44. */
+	/** A row of a list: a menu, a select, a listbox, a combobox, a tree, a wheel. 24, touch 36. */
 	row: 'h-[var(--row-height,1.5rem)]',
-	/** A box of the control scale: a button, a toggle, a field. 24, 26 and 30; touch 36, 40, 44. */
+	/** A box of the control scale: a button, a toggle, a field. 24, 26 and 30; touch 28, 32, 36. */
 	control: {
 		sm: 'h-[var(--control-height-sm,1.5rem)]',
 		default: 'h-[var(--control-height,1.625rem)]',
@@ -45,19 +45,19 @@ export const density = {
 	 * device, whose rows are taller.
 	 */
 	wheel: 'h-[calc(var(--row-height,1.5rem)*7)] touch:h-[calc(var(--row-height,1.5rem)*5)]',
-	/** A row that opens on what it holds: the accordion's. 32, touch 48. */
+	/** A row that opens on what it holds: the accordion's. 32, touch 40. */
 	section: 'h-[var(--section-height,2rem)]',
 	/** The same row set 2px inside its slot, as the ghost accordion's. */
 	sectionInset: 'h-[calc(var(--section-height,2rem)-4px)]',
-	/** An item of a nav list or a sidebar. 26, touch 44. */
+	/** An item of a nav list or a sidebar. 26, touch 36. */
 	nav: 'h-[var(--nav-height,1.625rem)]',
-	/** A day of a calendar, square. 28, touch 40. */
+	/** A day of a calendar, square. 28, touch 32. */
 	day: 'size-[var(--day-size,1.75rem)]',
 	/** The column of a calendar's weekday names: as wide as a day. */
 	dayWidth: 'w-[var(--day-size,1.75rem)]',
 	/**
 	 * A checkbox, a radio or a switch with its label. On a touch device the row is 44px tall (12.5px
-	 * over and under its first line) and the label's box is stretched over all of it, so a tap
+	 * over and under its first line), a finger's target and the label's box is stretched over all of it, so a tap
 	 * anywhere on the row, the gap and the description included, toggles it. Under a pointer it is
 	 * the row it was: the box answers its own hover.
 	 */
@@ -70,25 +70,25 @@ export const density = {
 
 	/**
 	 * The type of each role, a size and a line height that switch together. A role, not a step of
-	 * the type scale: a button's label and a row's text are 12 and 13 under a mouse, 15 and 16 for a
+	 * the type scale: a button's label and a row's text are 12 and 13 under a mouse, 13 and 14 for a
 	 * finger, as a phone's own controls are.
 	 */
 	text: {
 		controlSm: 'text-[length:var(--control-text-sm,0.75rem)]/[var(--control-leading-sm,1.125rem)]',
 		control: 'text-[length:var(--control-text,0.75rem)]/[var(--control-leading,1.125rem)]',
 		controlLg: 'text-[length:var(--control-text-lg,0.8125rem)]/[var(--control-leading-lg,1.25rem)]',
-		/** A tab, a page, a day, the label of a field or a choice. 13, touch 15. */
+		/** A tab, a page, a day, the label of a field or a choice. 13, touch 13. */
 		label: 'text-[length:var(--label-text,0.8125rem)]/[var(--label-leading,1.25rem)]',
-		/** A row of a list, a nav item, an accordion's title. 13, touch 16. */
+		/** A row of a list, a nav item, an accordion's title. 13, touch 14. */
 		row: 'text-[length:var(--row-text,0.8125rem)]/[var(--row-leading,1.25rem)]',
-		/** The quiet words beside a row: a group's heading, a count. 12, touch 14. */
+		/** The quiet words beside a row: a group's heading, a count. 12, touch 12. */
 		meta: 'text-[length:var(--meta-text,0.75rem)]/[var(--meta-leading,1.125rem)]',
-		/** The quietest: a shortcut, a weekday, a hint. 11, touch 13. */
+		/** The quietest: a shortcut, a weekday, a hint. 11, touch 11. */
 		caption: 'text-[length:var(--caption-text,0.6875rem)]/[var(--caption-leading,1rem)]',
-		/** The title of an overlay. 14, touch 17. */
+		/** The title of an overlay. 14, touch 15. */
 		title: 'text-[length:var(--title-text,0.875rem)]/[var(--title-leading,1.375rem)]'
 	},
-	/** An icon's square, set on the icon itself. 14 and 16, touch 18 and 20. */
+	/** An icon's square, set on the icon itself. 14 and 16, touch 15 and 16. */
 	icon: {
 		sm: 'size-[var(--icon-size-sm,0.875rem)]',
 		default: 'size-[var(--icon-size,1rem)]'
@@ -98,15 +98,27 @@ export const density = {
 		sm: '[&_svg]:size-[var(--icon-size-sm,0.875rem)]',
 		default: '[&_svg]:size-[var(--icon-size,1rem)]'
 	},
-	/** A control's side room, by step. 6, 8 and 12; touch 12, 14 and 18. */
+	/** A control's side room, by step. 6, 8 and 12; touch 9, 11 and 14. */
 	px: {
 		sm: 'px-[var(--control-px-sm,0.375rem)]',
 		default: 'px-[var(--control-px,0.5rem)]',
 		lg: 'px-[var(--control-px-lg,0.75rem)]'
 	},
-	/** Between a control's icon and its label. 6, touch 8. */
+	/**
+	 * The side room of a control that holds an icon beside its label, on a touch device: 2px less a
+	 * side. An icon is drawn 1.5px inside its square, so at the same room its edge reads looser than
+	 * a word's; and a toolbar of a few such buttons, a filter, a count and a sort, keeps to one line
+	 * of a phone. Under a mouse the room is the control's own.
+	 */
+	iconPx: {
+		sm: 'touch:has-[>svg,>span:not([aria-hidden])>svg]:px-[calc(var(--control-px-sm,0.375rem)-2px)]',
+		default:
+			'touch:has-[>svg,>span:not([aria-hidden])>svg]:px-[calc(var(--control-px,0.5rem)-2px)]',
+		lg: 'touch:has-[>svg,>span:not([aria-hidden])>svg]:px-[calc(var(--control-px-lg,0.75rem)-2px)]'
+	},
+	/** Between a control's icon and its label. 6 on both. */
 	gap: 'gap-[var(--control-gap,0.375rem)]',
-	/** A control's corner. 8, touch 12. */
+	/** A control's corner. 8, touch 9. */
 	radius: 'rounded-[var(--control-radius,0.5rem)]',
 	/** A chip set 2px inside a control (a segment's): the control's corner less those 2px. */
 	chipRadius: 'rounded-[calc(var(--control-radius,0.5rem)-2px)]',
@@ -117,7 +129,7 @@ export const density = {
 	/** A floating panel or a card that holds rows: its corner and the room around its rows. */
 	panelRadius: 'rounded-[var(--panel-radius,0.75rem)]',
 	panelPad: 'p-[var(--panel-pad,0.25rem)]',
-	/** The side room of a dialog's or a drawer's text. 12, touch 16. */
+	/** The side room of a dialog's or a drawer's text. 12, touch 13. */
 	overlayPx: 'px-[var(--overlay-px,0.75rem)]'
 } as const;
 

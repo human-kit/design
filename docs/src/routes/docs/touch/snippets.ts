@@ -7,22 +7,22 @@ export const force = `<!-- src/app.html: the whole app, compact even on a tablet
 
 export const viewport = `<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />`;
 
-export const step = `/* After the import of human-kit-theme.css: every list row 48px on touch. */
+export const step = `/* After the import of human-kit-theme.css: every list row 44px on touch. */
 @media (pointer: coarse) {
 	:root:not([data-density='compact']) {
-		--row-height: 3rem;
+		--row-height: 2.75rem;
 	}
 }
 
 [data-density='touch'] {
-	--row-height: 3rem;
+	--row-height: 2.75rem;
 }`;
 
 export const own = `<script lang="ts">
 	import { density } from '$lib/density';
 </script>
 
-<!-- A row of the kit's list scale: 24px, 13px text, 14px icons; 44, 16 and 18 on touch -->
+<!-- A row of the kit's list scale: 24px, 13px text, 14px icons; 36, 14 and 15 on touch -->
 <div class="flex items-center {density.row} {density.text.row} {density.icons.sm} {density.rowPx} {density.rowGap}">…</div>
 
 <!-- Anything that is not a height, on touch only -->
@@ -38,7 +38,7 @@ export const virtual = `<script lang="ts">
 	import { onMount } from 'svelte';
 	import { densityHeight } from '$lib/density';
 
-	// 24 on the server and under a mouse, 44 on a touch device.
+	// 24 on the server and under a mouse, 36 on a touch device.
 	let rowHeight = $state(24);
 	onMount(() => (rowHeight = densityHeight('--row-height', 24)));
 </script>

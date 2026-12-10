@@ -24,13 +24,14 @@ const focusRing = [
  * fill is a variable, so a pinned cell can lay it over its own opaque surface.
  */
 /**
- * On a touch device a row that a press chooses or opens is 44px tall, a finger's target; a row
- * that only shows its data keeps its 32px.
+ * On a touch device a row that a press chooses or opens takes the height of a row of a list, 36px:
+ * the row itself is the target, as in a list, its neighbours no closer than a list's. A row that
+ * only shows its data keeps its 32px.
  */
 const touchRows = [
-	'touch:[&_tbody_tr[data-actionable]>*]:h-(--tap-target)',
-	'touch:[&[data-selection-mode=single]_tbody_tr>*]:h-(--tap-target)',
-	'touch:[&[data-selection-mode=multiple]_tbody_tr>*]:h-(--tap-target)'
+	'touch:[&_tbody_tr[data-actionable]>*]:h-(--row-height)',
+	'touch:[&[data-selection-mode=single]_tbody_tr>*]:h-(--row-height)',
+	'touch:[&[data-selection-mode=multiple]_tbody_tr>*]:h-(--row-height)'
 ];
 
 const rowFill = [

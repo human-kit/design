@@ -52,10 +52,10 @@ export const timePickerVariants = tv({
 			'relative flex items-center mask-[linear-gradient(to_bottom,transparent,black_30%,black_70%,transparent)]',
 		separator: 'text-ink-subtle',
 		// Seven rows of the kit's 24px, the chosen one in the middle and three on each side; five of
-		// its 44px on a touch device.
+		// its 36px on a touch device.
 		column: [
 			density.wheel,
-			'w-10 overflow-y-auto rounded-lg outline-hidden touch:w-12',
+			'w-10 overflow-y-auto rounded-lg outline-hidden',
 			'[scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
 		],
 		// No fill on the chosen row: the band already marks it. Ink and weight lift it.

@@ -10,15 +10,18 @@ import { density } from '@registry/lib/density';
  */
 export const calendarVariants = tv({
 	slots: {
-		root: 'w-fit text-body text-ink',
+		// On a phone the heading of two stacked months is wider than a month: it truncates rather
+		// than push the calendar out of its column.
+		root: 'w-fit text-body text-ink touch:max-sm:max-w-full',
 		header:
 			'flex h-[max(2rem,calc(var(--control-height,1.625rem)+4px))] items-center justify-between gap-2 ps-2 pe-0.5',
 		heading: ['min-w-0 truncate font-medium first-letter:uppercase', density.text.row],
 		nav: 'flex items-center gap-0.5',
 		// The months side by side; the gaps between the rows of a month are 2px, and the days of a
-		// row touch, so a stretch is one band.
+		// row touch, so a stretch is one band. Two months do not fit a phone side by side: there
+		// they stack, as the lists of a transfer list do.
 		grid: [
-			'flex gap-4 select-none',
+			'flex gap-4 select-none touch:max-sm:flex-col',
 			'[&_table]:border-separate [&_table]:border-spacing-x-0 [&_table]:border-spacing-y-0.5'
 		],
 		headerCell: [
@@ -33,7 +36,8 @@ export const calendarVariants = tv({
 			'hovered:bg-hover data-pressed:bg-hover data-focus-visible:shadow-focus',
 			// Today: a dot under the number.
 			"data-today:after:pointer-events-none data-today:after:absolute data-today:after:bottom-0.5 data-today:after:size-1 data-today:after:rounded-full data-today:after:bg-primary data-today:after:content-['']",
-			'data-selected:bg-primary data-selected:text-on-primary data-selected:shadow-primary-pressed data-selected:hovered:bg-primary-hover',
+			// The hover deepens the fill through the variable, so the edge, drawn in the fill, deepens with it.
+			'data-selected:bg-primary data-selected:text-on-primary data-selected:shadow-primary-pressed data-selected:hovered:[--primary:var(--primary-hover)]',
 			'data-today:data-selected:after:bg-on-primary',
 			// Between the two ends: the band, square where it meets its neighbours.
 			'data-in-range:not-data-range-start:not-data-range-end:rounded-none data-in-range:not-data-range-start:not-data-range-end:bg-hover',

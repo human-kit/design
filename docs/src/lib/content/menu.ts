@@ -38,7 +38,12 @@ export const doc: ComponentDoc = {
 		'view-options': {
 			title: 'Turn things on and off',
 			description:
-				'A `Menu.CheckboxItem` turns one thing on or off. Bind its `checked`. The menu stays open on a toggle, so several can be set in one go. The check sits in a column of its own on the left, kept on every row: the texts line up whichever rows are on, and a plain `Menu.Item` or `Menu.GroupLabel` in the same panel starts its text there too, on its own.'
+				'A `Menu.CheckboxItem` turns one thing on or off. Bind its `checked`. The menu stays open on a toggle, so several can be set in one go. The check sits at the far end of the row, after any shortcut, so it never pushes the text: checked, unchecked and plain rows all start their text at the same edge. Its slot is kept on every checkable row, thus the shortcuts before it line up.'
+		},
+		switcher: {
+			title: 'A choice among actions',
+			description:
+				'A switcher mixes one choice, the current workspace, with plain actions. As the check sits at the far end, the chosen row and the actions under it start their icons and text at the same edge, inside the group or out of it.'
 		},
 		context: {
 			title: 'Context menu',
@@ -258,7 +263,7 @@ export const doc: ComponentDoc = {
 		},
 		{
 			part: 'Menu.CheckboxItem',
-			note: 'A row that turns one thing on or off: `role="menuitemcheckbox"` with `aria-checked`. Plus every attribute of a `<div>`, but `role`.',
+			note: 'A row that turns one thing on or off: `role="menuitemcheckbox"` with `aria-checked`. The check sits at the far end, after the shortcut. Plus every attribute of a `<div>`, but `role`.',
 			props: [
 				{
 					name: 'checked',
@@ -346,7 +351,7 @@ export const doc: ComponentDoc = {
 		},
 		{
 			part: 'Menu.RadioItem',
-			note: 'One row of a `Menu.RadioGroup`: `role="menuitemradio"` with `aria-checked`. Plus every attribute of a `<div>`, but `role`.',
+			note: 'One row of a `Menu.RadioGroup`: `role="menuitemradio"` with `aria-checked`. The check sits at the far end, after the shortcut. Plus every attribute of a `<div>`, but `role`.',
 			props: [
 				{
 					name: 'value',
@@ -398,7 +403,7 @@ export const doc: ComponentDoc = {
 		},
 		{
 			part: 'Menu.GroupLabel',
-			note: 'The name of the rows under it. It takes the attributes of a `<div>`.',
+			note: 'The name of the rows under it, starting where their text does. It takes the attributes of a `<div>`.',
 			props: [{ name: 'children', type: 'Snippet', description: 'The name.' }]
 		},
 		{

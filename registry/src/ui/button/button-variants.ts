@@ -33,7 +33,7 @@ export const buttonVariants = tv({
 			// The one action the screen is for. Its fill holds: the pointer brings the light along
 			// its top, and a press takes the light and the fall away.
 			default:
-				'bg-primary text-on-primary shadow-primary-rest hovered:not-data-pressed:shadow-primary data-pressed:shadow-primary-pressed',
+				'bg-primary text-on-primary shadow-primary-rest hovered:not-data-pressed:shadow-primary data-pressed:shadow-primary-pressed data-focus-visible:shadow-primary-focus',
 			// Every other action of a toolbar or a form.
 			outline: `text-ink-muted hovered:text-ink ${lifted}`,
 			// A soft grey with no edge, a shade deeper under the pointer and deeper still while
@@ -56,7 +56,7 @@ export const buttonVariants = tv({
 		intent: {
 			neutral: '',
 			danger:
-				'[--on-primary:var(--on-danger)] [--primary-edge:var(--danger-edge)] [--primary-hover:var(--danger-hover)] [--primary:var(--danger)] [--ring:var(--danger-ink)]'
+				'[--on-primary:var(--on-danger)] [--primary-hover:var(--danger-hover)] [--primary:var(--danger)] [--ring:var(--danger-ink)]'
 		},
 		size: {
 			...controlSize,

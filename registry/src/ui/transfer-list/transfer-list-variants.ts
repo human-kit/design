@@ -1,6 +1,7 @@
 import { field, fieldSize } from '@registry/lib/field-recipe';
 import { tv } from '@registry/lib/utils';
 import { density } from '@registry/lib/density';
+import { optionCheck } from '@registry/lib/option-check';
 
 /**
  * Two cards of rows with the move buttons between them. Each card is a list of its own: one
@@ -47,19 +48,22 @@ export const transferListVariants = tv({
 			fieldSize.addon.default
 		],
 		list: 'flex h-60 flex-col gap-0.5 overflow-y-auto rounded-b-[var(--panel-radius,0.75rem)] p-[var(--panel-pad,0.25rem)] outline-hidden',
-		// The listbox's row: the check in a column of its own, grey under the pointer and on the
-		// focused row while the list holds the focus.
+		// The listbox's row: the check at its far end, grey under the pointer and on the focused
+		// row while the list holds the focus.
 		item: [
 			density.row,
 			density.text.row,
-			'group/item relative grid shrink-0 cursor-default grid-cols-[var(--icon-size-sm,0.875rem)_minmax(0,1fr)] items-center gap-[calc(var(--row-gap,0.5rem)-2px)] rounded-[var(--row-radius,0.5rem)] ps-[calc(var(--row-px,0.375rem)-2px)] pe-[var(--row-px,0.375rem)]',
+			optionCheck.row,
+			'group/item relative shrink-0 cursor-default rounded-[var(--row-radius,0.5rem)]',
 			'text-ink-muted transition-ink outline-hidden select-none',
 			'hovered:bg-hover hovered:text-ink in-focus-within:data-focused:bg-hover in-focus-within:data-focused:text-ink',
 			'data-selected:text-ink',
 			'data-disabled:pointer-events-none data-disabled:opacity-45',
 			'[&_svg]:pointer-events-none [&_svg]:size-[var(--icon-size-sm,0.875rem)] [&_svg]:shrink-0'
 		],
-		check: 'invisible text-ink-muted group-data-selected/item:visible',
+		check: 'invisible group-data-selected/item:visible',
+		checkSlot: optionCheck.slot,
+		label: optionCheck.label,
 		empty: [
 			'grid flex-1 place-items-center px-3 text-center text-ink-subtle',
 			density.text.caption

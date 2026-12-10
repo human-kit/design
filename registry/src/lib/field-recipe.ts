@@ -125,11 +125,12 @@ const looks = {
 /**
  * The search at the head of a list that is always in sight (the autocomplete, the transfer list):
  * the filled look, so it reads as a field and not as one more row. It sits 4px in, as the rows do,
- * so its halo fits; its magnifier and text stand over the rows' check and text.
+ * so its halo fits; its magnifier starts where the rows' text does, as their check sits at the
+ * far end.
  */
 const listSearch = lines(
 	'mx-[var(--panel-pad,0.25rem)] mt-[var(--panel-pad,0.25rem)] flex shrink-0 items-center gap-[calc(var(--row-gap,0.5rem)-2px)] touch:text-heading',
-	'rounded-[var(--row-radius,0.5rem)] ps-[calc(var(--row-px,0.375rem)-2px)] pe-[var(--row-px,0.375rem)]',
+	'rounded-[var(--row-radius,0.5rem)] px-[var(--row-px,0.375rem)]',
 	density.control.default,
 	'transition-[box-shadow,background-color] duration-150 ease-out',
 	looks.within.filled,
@@ -166,21 +167,21 @@ export const fieldSize = {
 	face,
 	/** The lines of a box that holds several: their height and the room above and below them. */
 	block: {
-		sm: 'py-1 leading-4 touch:py-1.5 touch:leading-6',
-		default: 'py-1.5 leading-5 touch:py-2 touch:leading-6',
-		lg: 'py-1.5 leading-6 touch:py-2.5'
+		sm: 'py-1 leading-4 touch:leading-5',
+		default: 'py-1.5 leading-5',
+		lg: 'py-1.5 leading-6'
 	},
 	/** Where the text starts and ends inside the box, on both sides. */
-	inline: { sm: 'px-1.5 touch:px-2.5', default: 'px-2 touch:px-3', lg: 'px-2.5 touch:px-3.5' },
+	inline: { sm: 'px-1.5 touch:px-2', default: 'px-2 touch:px-2.5', lg: 'px-2.5 touch:px-3' },
 	/** Where the text starts, for a box whose end holds a button. */
-	start: { sm: 'ps-1.5 touch:ps-2.5', default: 'ps-2 touch:ps-3', lg: 'ps-2.5 touch:ps-3.5' },
+	start: { sm: 'ps-1.5 touch:ps-2', default: 'ps-2 touch:ps-2.5', lg: 'ps-2.5 touch:ps-3' },
 	/** Where the text ends, for a box whose start holds a button. */
-	end: { sm: 'pe-1.5 touch:pe-2.5', default: 'pe-2 touch:pe-3', lg: 'pe-2.5 touch:pe-3.5' },
+	end: { sm: 'pe-1.5 touch:pe-2', default: 'pe-2 touch:pe-2.5', lg: 'pe-2.5 touch:pe-3' },
 	/** Where a date starts: its segments carry 2px of their own. */
 	segmentStart: {
-		sm: 'ps-1 touch:ps-2',
-		default: 'ps-1.5 touch:ps-2.5',
-		lg: 'ps-2 touch:ps-3'
+		sm: 'ps-1 touch:ps-1.5',
+		default: 'ps-1.5 touch:ps-2',
+		lg: 'ps-2 touch:ps-2.5'
 	},
 	/**
 	 * A square button inside the box (a clear, a chevron, a stepper, a calendar): 2px in from the
@@ -189,7 +190,7 @@ export const fieldSize = {
 	addon: {
 		sm: lines(
 			density.insetSquare.sm,
-			'rounded-[calc(var(--control-radius-sm,0.375rem)-2px)] [&_svg]:size-3 touch:[&_svg]:size-4'
+			'rounded-[calc(var(--control-radius-sm,0.375rem)-2px)] [&_svg]:size-3 touch:[&_svg]:size-3.5'
 		),
 		default: lines(
 			density.insetSquare.default,
@@ -197,11 +198,11 @@ export const fieldSize = {
 		),
 		lg: lines(
 			density.insetSquare.lg,
-			'rounded-[calc(var(--control-radius,0.5rem)-2px)] [&_svg]:size-4 touch:[&_svg]:size-4.5'
+			'rounded-[calc(var(--control-radius,0.5rem)-2px)] [&_svg]:size-4'
 		)
 	},
 	/** An icon that leads the text, as the search's glass. */
-	icon: { sm: 'size-3 touch:size-4', default: 'size-3.5 touch:size-4', lg: 'size-4 touch:size-4.5' }
+	icon: { sm: 'size-3 touch:size-3.5', default: 'size-3.5 touch:size-4', lg: 'size-4' }
 } as const;
 
 export type FieldSize = keyof typeof fieldSize.box;

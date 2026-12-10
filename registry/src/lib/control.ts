@@ -2,7 +2,7 @@ import { density } from '@registry/lib/density';
 
 /**
  * The sizes of a control with a box: the button, the toggle and the toggles of a group. Their
- * heights are the fields' (24, 26, 30; 36, 40, 44 on a touch device), read from the theme's
+ * heights are the fields' (24, 26, 30; 28, 32, 36 on a touch device), read from the theme's
  * density, so a control and the field beside it line up. A change here reaches every one of them.
  *
  * On a touch device the whole control grows in proportion, not only its height: its label, its
@@ -14,10 +14,10 @@ import { density } from '@registry/lib/density';
  * its width is no longer the label's.
  */
 export const controlSize = {
-	sm: `${density.control.sm} ${density.px.sm} ${density.text.controlSm} ${density.icons.sm}`,
-	default: `${density.control.default} ${density.px.default} ${density.text.control}`,
+	sm: `${density.control.sm} ${density.px.sm} ${density.text.controlSm} ${density.icons.sm} ${density.iconPx.sm}`,
+	default: `${density.control.default} ${density.px.default} ${density.text.control} ${density.iconPx.default}`,
 	// As tall as a large field, for the one action of a form or a page that stands alone.
-	lg: `${density.control.lg} ${density.px.lg} ${density.text.controlLg}`,
+	lg: `${density.control.lg} ${density.px.lg} ${density.text.controlLg} ${density.iconPx.lg}`,
 	'icon-sm': `${density.square.sm} ${density.icons.sm}`,
 	icon: density.square.default,
 	'icon-lg': density.square.lg
