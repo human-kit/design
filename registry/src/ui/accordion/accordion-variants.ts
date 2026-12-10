@@ -1,6 +1,7 @@
 import { getContext, setContext } from 'svelte';
 import { disclosure } from '@registry/lib/disclosure';
 import { tv, type VariantProps } from '@registry/lib/utils';
+import { density } from '@registry/lib/density';
 
 /**
  * A stack of rows that each open on what they hold, ruled off from one another.
@@ -16,7 +17,7 @@ export const accordionVariants = tv({
 		trigger: ['group/accordion-trigger', disclosure.trigger],
 		chevron: [
 			disclosure.chevron,
-			'group-data-hovered/accordion-trigger:text-ink-muted group-data-open/accordion-trigger:rotate-180'
+			'[@media(hover:hover)]:group-data-hovered/accordion-trigger:text-ink-muted group-data-open/accordion-trigger:rotate-180'
 		],
 		// The primitive measures the content into `--accordion-panel-height` and marks the start
 		// and the end of the motion, so a real height is animated.
@@ -43,7 +44,7 @@ export const accordionVariants = tv({
 			// rules on every side, its text 8px into it: 10px from the rule's end. The panel's text
 			// keeps those 10px at its sides and at its foot.
 			ghost: {
-				trigger: 'm-0.5 h-7 rounded-lg px-2 data-hovered:bg-hover',
+				trigger: [density.sectionInset, 'm-0.5 rounded-lg px-2 hovered:bg-hover'],
 				content: 'px-2.5 pb-2.5'
 			}
 		}

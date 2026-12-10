@@ -7,7 +7,7 @@ import { controlSize } from '@registry/lib/control';
  */
 const lifted = [
 	'bg-surface shadow-control',
-	'data-hovered:not-data-pressed:bg-surface-hover data-hovered:not-data-pressed:shadow-control-hover',
+	'hovered:not-data-pressed:bg-surface-hover hovered:not-data-pressed:shadow-control-hover',
 	'data-pressed:bg-surface-pressed data-pressed:shadow-control-pressed'
 ].join(' ');
 
@@ -29,17 +29,17 @@ export const buttonVariants = tv({
 			// The one action the screen is for. Its fill holds: the pointer brings the light along
 			// its top, and a press takes the light and the fall away.
 			default:
-				'bg-primary text-on-primary shadow-primary-rest data-hovered:not-data-pressed:shadow-primary data-pressed:shadow-primary-pressed',
+				'bg-primary text-on-primary shadow-primary-rest hovered:not-data-pressed:shadow-primary data-pressed:shadow-primary-pressed',
 			// Every other action of a toolbar or a form.
-			outline: `text-ink-muted data-hovered:text-ink ${lifted}`,
+			outline: `text-ink-muted hovered:text-ink ${lifted}`,
 			// A soft grey with no edge, a shade deeper under the pointer and deeper still while
 			// pressed: an action that stays visible without the weight of a box, as a filled field.
-			filled: 'bg-ink/4 text-ink data-hovered:not-data-pressed:bg-ink/7 data-pressed:bg-ink/9',
+			filled: 'bg-ink/4 text-ink hovered:not-data-pressed:bg-ink/7 data-pressed:bg-ink/9',
 			// Icons and actions that repeat down a list: no box until the pointer is on it.
 			// Its fill under the pointer is there at once, as a menu item's: only the ink eases.
 			ghost:
-				'transition-[opacity,box-shadow,color] text-ink-muted data-hovered:bg-hover data-hovered:text-ink data-pressed:bg-hover',
-			link: 'text-ink underline-offset-4 data-hovered:underline data-focus-visible:underline'
+				'transition-[opacity,box-shadow,color] text-ink-muted hovered:bg-hover hovered:text-ink data-pressed:bg-hover',
+			link: 'text-ink underline-offset-4 hovered:underline data-focus-visible:underline'
 		},
 		/**
 		 * The colour: what the action means. Any shape takes any intent.
@@ -57,9 +57,9 @@ export const buttonVariants = tv({
 		size: {
 			...controlSize,
 			// Below the scale, for a button inside another part: a clear in a chip, a step in a list.
-			'icon-xs': 'size-5.5 [&_svg]:size-3.5',
+			'icon-xs': 'hit-area size-5.5 [&_svg]:size-3.5',
 			// Its corner follows its size: the 8px corner on an 18px box makes a circle.
-			'icon-2xs': 'size-4.5 rounded-md [&_svg]:size-3'
+			'icon-2xs': 'hit-area size-4.5 rounded-md [&_svg]:size-3'
 		},
 		/** Set by the component when `icon` leads the label. */
 		iconed: { true: '', false: '' },
@@ -84,20 +84,20 @@ export const buttonVariants = tv({
 		{
 			variant: ['outline', 'filled', 'ghost', 'link'],
 			intent: 'danger',
-			class: 'text-danger-ink data-hovered:text-danger-ink'
+			class: 'text-danger-ink hovered:text-danger-ink'
 		},
 		// The icon's box carries a margin around its glyph. With the same padding on both sides,
 		// a label led by an icon stands further from its left edge than from its right one.
-		{ iconed: true, size: 'sm', class: 'pl-1' },
-		{ iconed: true, size: 'default', class: 'pl-1.5' },
+		{ iconed: true, size: 'sm', class: 'pl-1 touch:pl-2' },
+		{ iconed: true, size: 'default', class: 'pl-1.5 touch:pl-2.5' },
 		{ iconed: true, size: 'lg', class: 'pl-2' },
 		// The count ends the button as far from its edge as the icon's ink starts it.
-		{ counted: true, size: 'sm', class: 'pr-1.25' },
+		{ counted: true, size: 'sm', class: 'pr-1.25 touch:pr-2' },
 		// On an 18px box the lift of the hover reads as the border swelling. It keeps its rest.
 		{
 			variant: 'outline',
 			size: ['icon-xs', 'icon-2xs'],
-			class: 'data-hovered:not-data-pressed:shadow-control'
+			class: 'hovered:not-data-pressed:shadow-control'
 		}
 	],
 	defaultVariants: {

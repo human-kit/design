@@ -9,7 +9,7 @@ import { tv, type VariantProps } from '@registry/lib/utils';
 export const switchVariants = tv({
 	slots: {
 		root: [
-			'relative inline-flex shrink-0 cursor-pointer items-center rounded-full pl-0.5 outline-hidden select-none',
+			'hit-area relative inline-flex shrink-0 cursor-pointer items-center rounded-full pl-0.5 outline-hidden select-none',
 			'bg-track-strong inset-shadow-2xs transition-[background-color,box-shadow,opacity] duration-200 ease-out',
 			'data-checked:bg-primary data-checked:shadow-primary-inset',
 			// The colour says the state, the halo says the focus.

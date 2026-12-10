@@ -8,8 +8,11 @@ import { tv, type VariantProps } from '@registry/lib/utils';
 export const drawerContentVariants = tv({
 	base: [
 		// The primitive pins the panel to its edge; the margin lifts it off the three edges it
-		// touches. The bleed the primitive paints past the edge is clipped by the corners.
-		'm-3 flex flex-col overflow-hidden rounded-xl bg-overlay text-body text-ink shadow-xl outline-hidden',
+		// touches. The bleed the primitive paints past the edge is clipped by the corners. On a
+		// phone the margin is at least the safe area: the panel clears the rounded corners, the
+		// notch and the home bar.
+		'mt-[max(0.75rem,env(safe-area-inset-top))] mr-[max(0.75rem,env(safe-area-inset-right))] mb-[max(0.75rem,env(safe-area-inset-bottom))] ml-[max(0.75rem,env(safe-area-inset-left))]',
+		'flex flex-col overflow-hidden rounded-xl bg-overlay text-body text-ink shadow-xl outline-hidden',
 		// Its place: the snap point, the drag and, while it comes and goes, 28px outward.
 		'[translate:calc(var(--drawer-swipe-movement-x)+var(--snap-x,0px)+var(--away-x,0px))_calc(var(--drawer-swipe-movement-y)+var(--snap-y,0px)+var(--away-y,0px))]',
 		'data-starting-style:[--away-x:var(--from-x,0px)] data-starting-style:[--away-y:var(--from-y,0px)] data-starting-style:opacity-0',
@@ -25,18 +28,18 @@ export const drawerContentVariants = tv({
 	variants: {
 		side: {
 			right:
-				'max-h-[calc(100dvh-1.5rem)] [--from-x:28px] [--snap-x:var(--drawer-snap-point-offset)]',
-			left: 'max-h-[calc(100dvh-1.5rem)] [--from-x:-28px] [--snap-x:var(--drawer-snap-point-offset)]',
+				'max-h-[calc(100dvh-max(0.75rem,env(safe-area-inset-top))-max(0.75rem,env(safe-area-inset-bottom)))] [--from-x:28px] [--snap-x:var(--drawer-snap-point-offset)]',
+			left: 'max-h-[calc(100dvh-max(0.75rem,env(safe-area-inset-top))-max(0.75rem,env(safe-area-inset-bottom)))] [--from-x:-28px] [--snap-x:var(--drawer-snap-point-offset)]',
 			// A sheet at the top or the bottom is wide and short: 28px and a fade would read as a
 			// blink. It travels the whole way from its edge instead, solid, on the drawer's curve,
 			// as a sheet that is pulled and let go. Reduced motion keeps only the fade.
 			bottom: [
-				'max-h-[calc(100dvh-1.5rem)] sm:mx-auto sm:w-[calc(100%-1.5rem)] [--from-y:calc(100%+0.75rem)] [--snap-y:var(--drawer-snap-point-offset)]',
+				'max-h-[calc(100dvh-max(0.75rem,env(safe-area-inset-top))-max(0.75rem,env(safe-area-inset-bottom)))] sm:mx-auto sm:w-[calc(100%-1.5rem)] [--from-y:calc(100%+0.75rem)] [--snap-y:var(--drawer-snap-point-offset)]',
 				'data-starting-style:opacity-100 data-exiting:opacity-100 motion-reduce:data-starting-style:opacity-0 motion-reduce:data-exiting:opacity-0',
 				'ease-(--ease-drawer) [transition-duration:max(220ms,calc(360ms*var(--drawer-swipe-strength,1)))] data-exiting:ease-(--ease-drawer) data-exiting:[transition-duration:max(200ms,calc(260ms*var(--drawer-swipe-strength,1)))]'
 			],
 			top: [
-				'max-h-[calc(100dvh-1.5rem)] sm:mx-auto sm:w-[calc(100%-1.5rem)] [--from-y:calc(-100%-0.75rem)] [--snap-y:var(--drawer-snap-point-offset)]',
+				'max-h-[calc(100dvh-max(0.75rem,env(safe-area-inset-top))-max(0.75rem,env(safe-area-inset-bottom)))] sm:mx-auto sm:w-[calc(100%-1.5rem)] [--from-y:calc(-100%-0.75rem)] [--snap-y:var(--drawer-snap-point-offset)]',
 				'data-starting-style:opacity-100 data-exiting:opacity-100 motion-reduce:data-starting-style:opacity-0 motion-reduce:data-exiting:opacity-0',
 				'ease-(--ease-drawer) [transition-duration:max(220ms,calc(360ms*var(--drawer-swipe-strength,1)))] data-exiting:ease-(--ease-drawer) data-exiting:[transition-duration:max(200ms,calc(260ms*var(--drawer-swipe-strength,1)))]'
 			]

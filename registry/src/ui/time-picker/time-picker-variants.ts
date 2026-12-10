@@ -1,5 +1,6 @@
 import { tv, type VariantProps } from '@registry/lib/utils';
 import { field, fieldSize } from '@registry/lib/field-recipe';
+import { density } from '@registry/lib/density';
 
 /*
  * The root of the time picker sets no state of its own: the parts group, its direct child,
@@ -27,7 +28,7 @@ export const timePickerVariants = tv({
 		],
 		trigger: [
 			'grid shrink-0 cursor-pointer place-items-center text-ink-subtle outline-hidden',
-			'transition-ink data-hovered:bg-hover data-hovered:text-ink data-pressed:text-ink',
+			'transition-ink hovered:bg-hover hovered:text-ink data-pressed:text-ink',
 			'data-focus-visible:shadow-focus disabled:cursor-not-allowed',
 			'[&_svg]:pointer-events-none'
 		],
@@ -43,18 +44,24 @@ export const timePickerVariants = tv({
 		wheels: 'relative',
 		// Behind the wheels and not inside them: the columns scroll, and a marker inside one
 		// would go away with the scroll.
-		band: 'pointer-events-none absolute inset-x-0 top-1/2 h-6 -translate-y-1/2 rounded-lg bg-hover',
+		band: [
+			density.row,
+			'pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 rounded-lg bg-hover'
+		],
 		clock:
 			'relative flex items-center mask-[linear-gradient(to_bottom,transparent,black_30%,black_70%,transparent)]',
 		separator: 'text-ink-subtle',
-		// Seven rows of the kit's 24px: the chosen one in the middle, three on each side.
+		// Seven rows of the kit's 24px, the chosen one in the middle and three on each side; five of
+		// its 44px on a touch device.
 		column: [
-			'h-42 w-10 overflow-y-auto rounded-lg outline-hidden',
+			density.wheel,
+			'w-10 overflow-y-auto rounded-lg outline-hidden touch:w-12',
 			'[scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
 		],
 		// No fill on the chosen row: the band already marks it. Ink and weight lift it.
 		item: [
-			'flex h-6 cursor-default items-center justify-center text-ink-subtle tabular-nums transition-ink',
+			density.row,
+			'flex cursor-default items-center justify-center text-ink-subtle tabular-nums transition-ink',
 			'hover:text-ink data-selected:font-medium data-selected:text-ink',
 			// The keyboard focus of a column: the kit's focus drawn inward on the chosen row, as one
 			// outside it would be cut by the scroll.

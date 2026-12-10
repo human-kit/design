@@ -22,7 +22,9 @@ export const ratingVariants = tv({
 			'in-[[role=slider][data-focus-visible]]:shadow-focus'
 		],
 		item: [
-			'relative grid shrink-0 cursor-pointer place-items-center rounded-lg p-0.5 outline-hidden',
+			// A star is its own 44px target on a touch device: a hit area grown past it would
+			// overlap the next star's and give the tap to the wrong one.
+			'relative grid shrink-0 cursor-pointer place-items-center rounded-lg p-0.5 outline-hidden touch:size-(--tap-target)',
 			'transition-[scale,box-shadow] duration-150 ease-out motion-reduce:transition-none',
 			'active:scale-90 data-focus-visible:shadow-focus',
 			'data-disabled:cursor-not-allowed data-readonly:cursor-default data-readonly:active:scale-100'

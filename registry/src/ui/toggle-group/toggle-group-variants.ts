@@ -3,6 +3,7 @@ import { segment } from '@registry/lib/segment';
 import { controlSize, type ControlSize } from '@registry/lib/control';
 import { tv } from '@registry/lib/utils';
 import type { ToggleSize, ToggleVariant } from '@registry/ui/toggle';
+import { density } from '@registry/lib/density';
 
 type Orientation = 'horizontal' | 'vertical';
 /** A toggle's own looks, and `segment`, which only a group has. */
@@ -53,7 +54,7 @@ export const toggleGroupVariants = tv({
 					segment.chip,
 					segment.picked,
 					// On the rail the hover grey would not show: the label's ink is the hover.
-					'data-hovered:not-data-pressed:not-data-selected:bg-transparent data-pressed:bg-transparent'
+					'hovered:not-data-pressed:not-data-selected:bg-transparent data-pressed:bg-transparent'
 				],
 				indicator: [
 					'pointer-events-none absolute z-0 block data-hidden:opacity-0',
@@ -87,12 +88,12 @@ export const toggleGroupVariants = tv({
 			class: { item: 'first:rounded-t-lg last:rounded-b-lg' }
 		},
 		// A chip is 4px shorter than its toggle, for the rail around it.
-		{ variant: 'segment', size: 'sm', class: { item: 'h-5' } },
-		{ variant: 'segment', size: 'default', class: { item: 'h-5.5' } },
-		{ variant: 'segment', size: 'lg', class: { item: 'h-6.5' } },
-		{ variant: 'segment', size: 'icon-sm', class: { item: 'size-5' } },
-		{ variant: 'segment', size: 'icon', class: { item: 'size-5.5' } },
-		{ variant: 'segment', size: 'icon-lg', class: { item: 'size-6.5' } }
+		{ variant: 'segment', size: 'sm', class: { item: density.inset.sm } },
+		{ variant: 'segment', size: 'default', class: { item: density.inset.default } },
+		{ variant: 'segment', size: 'lg', class: { item: density.inset.lg } },
+		{ variant: 'segment', size: 'icon-sm', class: { item: density.insetSquare.sm } },
+		{ variant: 'segment', size: 'icon', class: { item: density.insetSquare.default } },
+		{ variant: 'segment', size: 'icon-lg', class: { item: density.insetSquare.lg } }
 	],
 	defaultVariants: { variant: 'ghost', orientation: 'horizontal' }
 });

@@ -71,7 +71,7 @@
 	const rowClass = cn(
 		'flex h-6.5 shrink-0 cursor-default items-center gap-2 rounded-lg ps-1.5 pe-1',
 		'text-body text-ink-muted transition-ink outline-hidden select-none',
-		'data-hovered:bg-hover data-hovered:text-ink data-focused:bg-hover data-focused:text-ink',
+		'hovered:bg-hover hovered:text-ink data-focused:bg-hover data-focused:text-ink',
 		'data-disabled:pointer-events-none data-disabled:opacity-45',
 		'[&>svg]:text-ink-subtle [&>svg]:size-4 [&>svg]:shrink-0'
 	);
@@ -174,7 +174,7 @@
 		     row stays where the eye found it. -->
 		<DialogPrimitive.Content
 			class={cn(
-				'mt-[12vh] flex max-h-[min(28rem,70vh)] w-[calc(100vw-2rem)] max-w-136 flex-col self-start overflow-hidden',
+				'mt-[12dvh] flex max-h-[min(28rem,70dvh)] w-[calc(100vw-2rem)] max-w-136 flex-col self-start overflow-hidden',
 				'bg-overlay text-body text-ink rounded-xl shadow-xl outline-hidden',
 				'data-entering:animate-in data-entering:fade-in-0 data-entering:zoom-in-95 data-entering:animation-duration-[100ms]',
 				'data-exiting:animate-out data-exiting:fade-out-0 data-exiting:zoom-out-95 data-exiting:animation-duration-[100ms]',

@@ -3,6 +3,7 @@
 	import { Switch as SwitchPrimitive } from '@human-kit/ui/switch';
 	import type { ComponentProps } from 'svelte';
 	import { cn } from '@registry/lib/utils';
+	import { density } from '@registry/lib/density';
 	import { fieldLabelVariants, fieldMessageVariants } from '@registry/ui/field/recipes';
 
 	type Props = Omit<ComponentProps<typeof SwitchPrimitive.Root>, 'children'> & {
@@ -58,7 +59,7 @@
 
 {#if label}
 	<!-- The switch sits on the first line of the label, so a label that wraps keeps it at the top. -->
-	<div class={cn('flex w-fit gap-2', className)}>
+	<div class={cn('flex w-fit gap-2', density.choice.row, className)}>
 		<span class="flex h-4.75 items-center">{@render control()}</span>
 		<div class="flex min-w-0 flex-col gap-0.5">
 			<label
@@ -67,7 +68,7 @@
 				class={fieldLabelVariants({
 					invalid,
 					disabled,
-					class: disabled ? 'cursor-not-allowed' : 'cursor-pointer'
+					class: cn(density.choice.label, disabled ? 'cursor-not-allowed' : 'cursor-pointer')
 				})}>{label}</label
 			>
 			{#if description}

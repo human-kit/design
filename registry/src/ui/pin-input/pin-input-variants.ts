@@ -11,7 +11,9 @@ export const pinInputVariants = tv({
 		cell: [
 			'rounded-lg text-center text-ink tabular-nums caret-transparent outline-hidden placeholder:text-ink-subtle',
 			field.box.within,
-			'data-invalid:shadow-invalid data-invalid:focus-within:shadow-invalid-focus data-readonly:cursor-default'
+			'data-invalid:shadow-invalid data-invalid:focus-within:shadow-invalid-focus data-readonly:cursor-default',
+			// One size for a finger, whatever the size: a 44px cell and 20px digits.
+			'touch:h-(--tap-target) touch:w-10 touch:text-title'
 		],
 		// A short dash between two runs of cells, as a code is read aloud: "482 – 913".
 		separator: 'h-px w-2 shrink-0 bg-ink-subtle'

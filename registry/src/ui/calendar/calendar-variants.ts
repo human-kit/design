@@ -1,4 +1,5 @@
 import { tv, type VariantProps } from '@registry/lib/utils';
+import { density } from '@registry/lib/density';
 
 /**
  * A month to pick a day or a stretch of days from. The month heads it and the two arrows sit
@@ -10,7 +11,7 @@ import { tv, type VariantProps } from '@registry/lib/utils';
 export const calendarVariants = tv({
 	slots: {
 		root: 'w-fit text-body text-ink',
-		header: 'flex h-8 items-center justify-between gap-2 ps-2 pe-0.5',
+		header: 'flex h-8 items-center justify-between gap-2 ps-2 pe-0.5 touch:h-11',
 		heading: 'min-w-0 truncate font-medium first-letter:uppercase',
 		nav: 'flex items-center gap-0.5',
 		// The months side by side; the gaps between the rows of a month are 2px, and the days of a
@@ -19,13 +20,14 @@ export const calendarVariants = tv({
 			'flex gap-4 select-none',
 			'[&_table]:border-separate [&_table]:border-spacing-x-0 [&_table]:border-spacing-y-0.5'
 		],
-		headerCell: 'h-6 w-7 text-center text-caption font-normal text-ink-subtle',
+		headerCell: [density.dayWidth, 'h-6 text-center text-caption font-normal text-ink-subtle'],
 		cell: [
-			'relative grid size-7 cursor-default place-items-center rounded-lg tabular-nums outline-hidden transition-ink',
-			'data-hovered:bg-hover data-pressed:bg-hover data-focus-visible:shadow-focus',
+			density.day,
+			'relative grid cursor-default place-items-center rounded-lg tabular-nums outline-hidden transition-ink',
+			'hovered:bg-hover data-pressed:bg-hover data-focus-visible:shadow-focus',
 			// Today: a dot under the number.
 			"data-today:after:pointer-events-none data-today:after:absolute data-today:after:bottom-0.5 data-today:after:size-1 data-today:after:rounded-full data-today:after:bg-primary data-today:after:content-['']",
-			'data-selected:bg-primary data-selected:text-on-primary data-selected:shadow-primary-pressed data-selected:data-hovered:bg-primary-hover',
+			'data-selected:bg-primary data-selected:text-on-primary data-selected:shadow-primary-pressed data-selected:hovered:bg-primary-hover',
 			'data-today:data-selected:after:bg-on-primary',
 			// Between the two ends: the band, square where it meets its neighbours.
 			'data-in-range:not-data-range-start:not-data-range-end:rounded-none data-in-range:not-data-range-start:not-data-range-end:bg-hover',
@@ -34,7 +36,7 @@ export const calendarVariants = tv({
 			// A day of the month around it, and a day that cannot be taken: quiet, no strike
 			// through, as a month that is mostly taken reads as an error with one.
 			'data-outside-month:text-ink-subtle',
-			'data-disabled:cursor-not-allowed data-disabled:text-ink-subtle data-disabled:opacity-45 data-disabled:data-hovered:bg-transparent'
+			'data-disabled:cursor-not-allowed data-disabled:text-ink-subtle data-disabled:opacity-45 data-disabled:hovered:bg-transparent'
 		]
 	},
 	variants: {

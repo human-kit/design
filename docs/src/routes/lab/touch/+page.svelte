@@ -1,0 +1,158 @@
+<!--
+	A fixture for the end-to-end tests and the screenshots of the touch density, not a page of the
+	docs: one demo of each family that grows for a finger, each in a section the tests find by name.
+-->
+<script lang="ts">
+	import { onMount } from 'svelte';
+	import AccordionBasic from '$lib/demos/accordion/basic.svelte';
+	import ButtonSizes from '$lib/demos/button/sizes.svelte';
+	import CalendarBasic from '$lib/demos/calendar/basic.svelte';
+	import CheckboxBasic from '$lib/demos/checkbox/basic.svelte';
+	import ClockBasic from '$lib/demos/clock/basic.svelte';
+	import ComboboxBasic from '$lib/demos/combobox/basic.svelte';
+	import DatePickerBasic from '$lib/demos/date-picker/basic.svelte';
+	import DialogBasic from '$lib/demos/dialog/basic.svelte';
+	import DrawerBottom from '$lib/demos/drawer/bottom.svelte';
+	import ListboxBasic from '$lib/demos/listbox/basic.svelte';
+	import MenuBasic from '$lib/demos/menu/basic.svelte';
+	import NumberFieldBasic from '$lib/demos/number-field/basic.svelte';
+	import PaginationBasic from '$lib/demos/pagination/basic.svelte';
+	import PinInputBasic from '$lib/demos/pin-input/basic.svelte';
+	import RadioGroupBasic from '$lib/demos/radio-group/basic.svelte';
+	import RatingBasic from '$lib/demos/rating/basic.svelte';
+	import SearchFieldBasic from '$lib/demos/search-field/basic.svelte';
+	import SelectBasic from '$lib/demos/select/basic.svelte';
+	import SidebarBasic from '$lib/demos/sidebar/basic.svelte';
+	import SliderBasic from '$lib/demos/slider/basic.svelte';
+	import SwitchBasic from '$lib/demos/switch/basic.svelte';
+	import TableSelection from '$lib/demos/table/selection.svelte';
+	import TableResizing from '$lib/demos/table/resizing.svelte';
+	import TabsBasic from '$lib/demos/tabs/basic.svelte';
+	import TabsVariants from '$lib/demos/tabs/variants.svelte';
+	import TextareaBasic from '$lib/demos/textarea/basic.svelte';
+	import TimePickerBasic from '$lib/demos/time-picker/basic.svelte';
+	import ToastBasic from '$lib/demos/toast/basic.svelte';
+	import ToggleBasic from '$lib/demos/toggle/basic.svelte';
+	import ToggleGroupBasic from '$lib/demos/toggle-group/basic.svelte';
+	import TransferListBasic from '$lib/demos/transfer-list/basic.svelte';
+	import TreeBasic from '$lib/demos/tree/basic.svelte';
+	import * as Input from '@registry/ui/input';
+	import ResizableBasic from '$lib/demos/resizable/basic.svelte';
+
+	// The tests wait for it: a tap before hydration opens nothing.
+	let hydrated = $state(false);
+	onMount(() => {
+		hydrated = true;
+	});
+</script>
+
+<svelte:head>
+	<meta name="robots" content="noindex" />
+</svelte:head>
+
+{#snippet section(name: string, body: import('svelte').Snippet)}
+	<section data-family={name} class="flex flex-col gap-3 py-4">
+		<h2 class="text-small text-ink-subtle font-mono tracking-wide uppercase">{name}</h2>
+		<div class="flex flex-wrap items-start gap-4">{@render body()}</div>
+	</section>
+{/snippet}
+
+<main
+	id="main"
+	class="divide-line mx-auto flex max-w-3xl flex-col divide-y overflow-x-clip px-4 py-6"
+	data-hydrated={hydrated || undefined}
+>
+	{#snippet fields()}
+		<div class="flex w-full flex-col gap-3 [&_textarea]:w-full!">
+			<Input.Root aria-label="Name" placeholder="Name" class="w-full" size="sm" />
+			<Input.Root aria-label="Email" placeholder="name@example.com" class="w-full" />
+			<Input.Root aria-label="Phone" placeholder="Phone" class="w-full" size="lg" />
+			<TextareaBasic />
+			<NumberFieldBasic />
+			<SearchFieldBasic />
+			<ComboboxBasic />
+			<DatePickerBasic />
+			<TimePickerBasic />
+			<PinInputBasic />
+		</div>
+	{/snippet}
+	{@render section('fields', fields)}
+
+	{#snippet buttons()}
+		<ButtonSizes />
+		<ToggleBasic />
+		<ToggleGroupBasic />
+	{/snippet}
+	{@render section('buttons', buttons)}
+
+	{#snippet tabs()}
+		<TabsBasic />
+		<TabsVariants />
+	{/snippet}
+	{@render section('tabs', tabs)}
+
+	{#snippet lists()}
+		<MenuBasic />
+		<SelectBasic />
+		<ListboxBasic />
+		<TreeBasic />
+	{/snippet}
+	{@render section('lists', lists)}
+
+	{#snippet transfer()}
+		<TransferListBasic />
+	{/snippet}
+	{@render section('transfer-list', transfer)}
+
+	{#snippet choices()}
+		<CheckboxBasic />
+		<RadioGroupBasic />
+		<SwitchBasic />
+	{/snippet}
+	{@render section('choices', choices)}
+
+	{#snippet ranges()}
+		<SliderBasic />
+		<RatingBasic />
+	{/snippet}
+	{@render section('ranges', ranges)}
+
+	{#snippet calendar()}
+		<CalendarBasic />
+	{/snippet}
+	{@render section('calendar', calendar)}
+
+	{#snippet clock()}
+		<ClockBasic />
+	{/snippet}
+	{@render section('clock', clock)}
+
+	{#snippet accordion()}
+		<AccordionBasic />
+	{/snippet}
+	{@render section('accordion', accordion)}
+
+	{#snippet navigation()}
+		<SidebarBasic />
+		<PaginationBasic />
+	{/snippet}
+	{@render section('navigation', navigation)}
+
+	{#snippet overlays()}
+		<DialogBasic />
+		<DrawerBottom />
+		<ToastBasic />
+	{/snippet}
+	{@render section('overlays', overlays)}
+
+	{#snippet table()}
+		<div class="w-full overflow-hidden"><TableSelection /></div>
+		<div class="w-full overflow-hidden"><TableResizing /></div>
+	{/snippet}
+	{@render section('table', table)}
+
+	{#snippet resizable()}
+		<div class="w-full"><ResizableBasic /></div>
+	{/snippet}
+	{@render section('resizable', resizable)}
+</main>

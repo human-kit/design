@@ -7,6 +7,7 @@
  */
 
 import { surface } from '@registry/lib/surface';
+import { density } from '@registry/lib/density';
 
 /** Joins the lines of one value: kept apart in the source only to be read. */
 const lines = (...classes: string[]) => classes.join(' ');
@@ -43,12 +44,12 @@ const content = 'text-body text-ink-muted';
 const boxed = {
 	outline: {
 		box: surface.outline,
-		trigger: 'm-1 h-8 rounded-lg px-2 data-hovered:bg-hover',
+		trigger: `${density.section} m-1 rounded-lg px-2 hovered:bg-hover`,
 		content: 'px-3 pb-3'
 	},
 	filled: {
 		box: surface.filled,
-		trigger: 'm-1 h-8 rounded-lg px-2 data-hovered:bg-ink/3',
+		trigger: `${density.section} m-1 rounded-lg px-2 hovered:bg-ink/3`,
 		content: 'px-3 pb-3'
 	}
 } as const;

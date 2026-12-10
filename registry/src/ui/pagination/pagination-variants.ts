@@ -1,4 +1,5 @@
 import { tv } from '@registry/lib/utils';
+import { density } from '@registry/lib/density';
 
 /**
  * The pages of a long list, under it: the first and the last always, the current one with a
@@ -7,12 +8,14 @@ import { tv } from '@registry/lib/utils';
  */
 export const paginationVariants = tv({
 	slots: {
-		root: 'flex w-fit items-center gap-0.5',
-		list: 'flex items-center gap-0.5',
+		// On a touch device the places are 40px tall but 36 wide and touch each other: nine of
+		// them, the arrows included, still fit the 358px of a phone's column.
+		root: 'flex w-fit items-center gap-0.5 touch:gap-0',
+		list: 'flex items-center gap-0.5 touch:gap-0',
 		// As wide as a square button, and wider for a number of three digits.
-		page: 'w-auto min-w-6.5 px-1 tabular-nums aria-[current=page]:bg-hover aria-[current=page]:font-medium aria-[current=page]:text-ink',
-		ellipsis: 'grid size-6.5 place-items-center text-ink-subtle [&_svg]:size-3.5',
-		step: 'rtl:[&_svg]:-scale-x-100'
+		page: `${density.minWidth} w-auto px-1 tabular-nums aria-[current=page]:bg-hover aria-[current=page]:font-medium aria-[current=page]:text-ink touch:min-w-9`,
+		ellipsis: `${density.square.default} grid place-items-center text-ink-subtle [&_svg]:size-3.5 touch:w-9`,
+		step: 'rtl:[&_svg]:-scale-x-100 touch:w-9'
 	}
 });
 

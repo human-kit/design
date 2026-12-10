@@ -3,6 +3,7 @@
 	import Check from '@lucide/svelte/icons/check';
 	import type { ComponentProps } from 'svelte';
 	import { cn } from '@registry/lib/utils';
+	import { density } from '@registry/lib/density';
 
 	let {
 		class: className,
@@ -18,9 +19,10 @@
 -->
 <ListboxPrimitive.Item
 	class={cn(
-		'group/item relative grid h-6 shrink-0 cursor-default grid-cols-[0.875rem_minmax(0,1fr)] items-center gap-1.5 rounded-lg pr-1.5 pl-1',
+		density.row,
+		'group/item relative grid shrink-0 cursor-default grid-cols-[0.875rem_minmax(0,1fr)] items-center gap-1.5 rounded-lg pr-1.5 pl-1',
 		'text-body text-ink-muted transition-ink outline-hidden select-none',
-		'data-hovered:bg-hover data-hovered:text-ink in-data-focus-within:data-focused:bg-hover in-data-focus-within:data-focused:text-ink',
+		'hovered:bg-hover hovered:text-ink in-data-focus-within:data-focused:bg-hover in-data-focus-within:data-focused:text-ink',
 		'data-selected:text-ink data-focus-visible:shadow-focus',
 		'data-disabled:pointer-events-none data-disabled:opacity-45',
 		'[&_svg]:pointer-events-none [&_svg]:size-3.5 [&_svg]:shrink-0',

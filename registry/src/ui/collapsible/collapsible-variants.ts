@@ -1,6 +1,7 @@
 import { getContext, setContext } from 'svelte';
 import { disclosure } from '@registry/lib/disclosure';
 import { tv, type VariantProps } from '@registry/lib/utils';
+import { density } from '@registry/lib/density';
 
 /**
  * A button that shows and hides what follows it, its chevron at the end, and the panel opening
@@ -15,7 +16,7 @@ export const collapsibleVariants = tv({
 		trigger: ['group/collapsible-trigger', disclosure.trigger],
 		chevron: [
 			disclosure.chevron,
-			'group-data-hovered/collapsible-trigger:text-ink-muted group-data-open/collapsible-trigger:rotate-180'
+			'[@media(hover:hover)]:group-data-hovered/collapsible-trigger:text-ink-muted group-data-open/collapsible-trigger:rotate-180'
 		],
 		// The primitive measures the content into `--collapsible-panel-height` and marks the start
 		// and the end of the motion, so a real height is animated. The box grows with it: its fill
@@ -32,7 +33,7 @@ export const collapsibleVariants = tv({
 			// A ghost button's row across the width, its text where the text around it starts: the
 			// fill under the pointer reaches 8px past it on each side. The panel's text starts there too.
 			ghost: {
-				trigger: '-mx-2 h-6.5 rounded-lg px-2 data-hovered:bg-hover',
+				trigger: [density.control.default, '-mx-2 rounded-lg px-2 hovered:bg-hover'],
 				content: 'pt-1'
 			},
 			outline: {

@@ -21,6 +21,16 @@ const focusRing = [
  * A row that a press chooses or opens greys under the pointer, and a chosen one stays grey. The
  * fill is a variable, so a pinned cell can lay it over its own opaque surface.
  */
+/**
+ * On a touch device a row that a press chooses or opens is 44px tall, a finger's target; a row
+ * that only shows its data keeps its 32px.
+ */
+const touchRows = [
+	'touch:[&_tbody_tr[data-actionable]>*]:h-(--tap-target)',
+	'touch:[&[data-selection-mode=single]_tbody_tr>*]:h-(--tap-target)',
+	'touch:[&[data-selection-mode=multiple]_tbody_tr>*]:h-(--tap-target)'
+];
+
 const rowFill = [
 	'[--row-fill:transparent]',
 	'[&_tbody_tr[data-selected]]:[--row-fill:var(--color-hover)]',
@@ -68,6 +78,7 @@ export const tableVariants = tv({
 		table: [
 			'w-full border-separate border-spacing-0 text-body text-ink',
 			rowFill,
+			touchRows,
 			pinned,
 			cells,
 			focusRing
@@ -87,7 +98,7 @@ export const tableVariants = tv({
 		// pair shows under the pointer only. In a column aligned to the end the arrow leads, so
 		// the name ends where the numbers under it end.
 		sort: [
-			'group/sort -mx-1 inline-flex h-6 cursor-pointer items-center gap-1 rounded-md px-1 outline-hidden',
+			'group/sort hit-area relative -mx-1 inline-flex h-6 cursor-pointer items-center gap-1 rounded-md px-1 outline-hidden',
 			'transition-ink hover:bg-hover hover:text-ink data-sorted:text-ink in-[.text-end]:flex-row-reverse',
 			'data-focus-visible:shadow-focus focus-visible:shadow-focus',
 			'[&_svg]:size-3.5 [&_svg]:shrink-0'
@@ -96,7 +107,7 @@ export const tableVariants = tv({
 			'text-ink-subtle opacity-0 transition-opacity duration-150 group-hover/sort:opacity-100 group-data-focus-visible/sort:opacity-100',
 		// A grip at the column's end, 8px wide, the rule drawn by the primitive in its middle.
 		resizer: [
-			'absolute inset-y-1.5 -end-1 z-1 flex w-2 cursor-col-resize justify-center text-line outline-hidden',
+			'hit-area absolute inset-y-1.5 -end-1 z-1 flex w-2 cursor-col-resize justify-center text-line outline-hidden',
 			'hover:text-ink-subtle data-resizing:text-ink data-focus-visible:text-ink',
 			// The primitive's `touch-action: none` keeps a finger's drag from panning the page. With
 			// no touch input it does nothing, and it still cost: drawn inside a scrolling box, it made

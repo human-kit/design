@@ -6,6 +6,7 @@
 	} from '@human-kit/ui/radio-group';
 	import type { ComponentProps } from 'svelte';
 	import { cn } from '@registry/lib/utils';
+	import { density } from '@registry/lib/density';
 	import { fieldLabelVariants, fieldMessageVariants } from '@registry/ui/field/recipes';
 
 	type Props = Omit<ComponentProps<typeof RadioGroupPrimitive.Item>, 'children'> & {
@@ -56,7 +57,7 @@
 
 {#if label}
 	<!-- The circle sits on the first line of the label, so a label that wraps keeps it at the top. -->
-	<div class={cn('flex w-fit gap-2', className)}>
+	<div class={cn('flex w-fit gap-2', density.choice.row, className)}>
 		<span class="flex h-4.75 items-center">{@render radio()}</span>
 		<div class="flex min-w-0 flex-col gap-0.5">
 			<label
@@ -64,7 +65,7 @@
 				for={controlId}
 				class={fieldLabelVariants({
 					disabled: isDisabled,
-					class: isDisabled ? 'cursor-not-allowed' : 'cursor-pointer'
+					class: cn(density.choice.label, isDisabled ? 'cursor-not-allowed' : 'cursor-pointer')
 				})}>{label}</label
 			>
 			{#if description}

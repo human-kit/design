@@ -1,4 +1,5 @@
 import { tv } from '@registry/lib/utils';
+import { density } from '@registry/lib/density';
 
 /**
  * The links of a sidebar: rows as tall as a button, an icon, the name and maybe a count; the
@@ -12,7 +13,8 @@ export const navListVariants = tv({
 		heading:
 			'flex h-6.5 items-center px-2 text-small font-medium text-ink-subtle group-data-[collapsed=true]/sidebar:sr-only',
 		item: [
-			'flex h-6.5 w-full min-w-0 cursor-pointer items-center gap-2 rounded-lg px-2 text-start text-ink-muted outline-hidden',
+			density.nav,
+			'flex w-full min-w-0 cursor-pointer items-center gap-2 rounded-lg px-2 text-start text-ink-muted outline-hidden',
 			'transition-ink hover:bg-hover hover:text-ink focus-visible:shadow-focus',
 			'aria-[current=page]:bg-hover aria-[current=page]:font-medium aria-[current=page]:text-ink',
 			'[&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-ink-subtle aria-[current=page]:[&_svg]:text-ink'

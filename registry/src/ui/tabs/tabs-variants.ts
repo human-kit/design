@@ -1,6 +1,7 @@
 import { getContext, setContext } from 'svelte';
 import { segment } from '@registry/lib/segment';
 import { tv, type VariantProps } from '@registry/lib/utils';
+import { density } from '@registry/lib/density';
 
 /**
  * Two ways to draw a set of tabs:
@@ -23,7 +24,7 @@ export const tabsVariants = tv({
 			'relative z-10 inline-flex shrink-0 cursor-default items-center justify-center gap-1.5 whitespace-nowrap',
 			'text-body font-medium text-ink-muted outline-hidden select-none',
 			'transition-[color,box-shadow] duration-150',
-			'data-hovered:text-ink data-selected:text-ink',
+			'hovered:text-ink data-selected:text-ink',
 			'data-focus-visible:shadow-focus',
 			'data-disabled:pointer-events-none data-disabled:cursor-not-allowed data-disabled:opacity-45',
 			"[&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 [&_svg:not([class*='text-'])]:text-ink-subtle",
@@ -44,7 +45,7 @@ export const tabsVariants = tv({
 				// the focus halo, and the line steps in by it. 16px between two words, padding included.
 				list: 'w-full gap-2 border-b border-line data-indicator-ready:*:after:hidden',
 				tab: [
-					'h-9 rounded-lg px-1',
+					'h-9 rounded-lg px-1 touch:h-11',
 					'after:absolute after:inset-x-1 after:bottom-0 after:h-0.5 after:rounded-full after:bg-primary',
 					'after:opacity-0 data-selected:after:opacity-100'
 				],
@@ -62,7 +63,12 @@ export const tabsVariants = tv({
 				list: ['w-fit', segment.rail, segment.handedOver],
 				// Before the indicator, the picked tab is the chip, lift and all, as the indicator will
 				// draw it: the server's paint does not change once the indicator takes over.
-				tab: ['h-5.5 px-2 text-small [&_svg]:size-3.5', segment.chip, segment.picked],
+				tab: [
+					density.inset.default,
+					'px-2 text-small [&_svg]:size-3.5 touch:px-3',
+					segment.chip,
+					segment.picked
+				],
 				indicator: ['top-(--active-tab-top) h-(--active-tab-height)', segment.chip, segment.lifted],
 				panel: 'rounded-lg pt-3'
 			}
