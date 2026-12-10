@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
+	import { densityHeight } from '@registry/lib/density';
 	import * as Tree from '@registry/ui/tree';
 	import FlaskConical from '@lucide/svelte/icons/flask-conical';
 	import Circle from '@lucide/svelte/icons/circle';
@@ -22,18 +24,23 @@
 			})
 		};
 	});
+
+	// The rows grow on a touch device: the virtualizer is told the height the page draws.
+	let rowHeight = $state(24);
+	onMount(() => (rowHeight = densityHeight('--row-height', 24)));
 </script>
 
 {#snippet cycleIcon()}<FlaskConical />{/snippet}
 {#snippet embryoIcon()}<Circle />{/snippet}
 
-<!-- The tree is the element that scrolls: it needs a height. Rows are 24px, the `rowHeight`. -->
+<!-- The tree is the element that scrolls: it needs a height. Every row is `rowHeight` tall: 24px,
+     44 on a touch device. -->
 <Tree.Root
 	aria-label="Cycles"
 	class="h-72 w-80"
 	items={cycles}
 	defaultExpandedKeys={['cycle-001']}
-	virtualizer={{ rowHeight: 24 }}
+	virtualizer={{ rowHeight }}
 >
 	{#snippet children(cycle: Node)}
 		<Tree.Item id={cycle.id} title={cycle.title} icon={cycleIcon}>

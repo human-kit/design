@@ -18,7 +18,8 @@ const focusRing = [
 ];
 
 /**
- * A row that a press chooses or opens greys under the pointer, and a chosen one stays grey. The
+ * A row that a press chooses or opens greys under the pointer, where a pointer can hover: a tap
+ * on a phone leaves no grey behind. A chosen one stays grey. The
  * fill is a variable, so a pinned cell can lay it over its own opaque surface.
  */
 /**
@@ -34,9 +35,9 @@ const touchRows = [
 const rowFill = [
 	'[--row-fill:transparent]',
 	'[&_tbody_tr[data-selected]]:[--row-fill:var(--color-hover)]',
-	'[&_tbody_tr[data-actionable]:not([data-disabled]):hover]:[--row-fill:var(--color-hover)]',
-	'[&[data-selection-mode=single]_tbody_tr:not([data-disabled]):hover]:[--row-fill:var(--color-hover)]',
-	'[&[data-selection-mode=multiple]_tbody_tr:not([data-disabled]):hover]:[--row-fill:var(--color-hover)]'
+	'[@media(hover:hover)]:[&_tbody_tr[data-actionable]:not([data-disabled]):hover]:[--row-fill:var(--color-hover)]',
+	'[@media(hover:hover)]:[&[data-selection-mode=single]_tbody_tr:not([data-disabled]):hover]:[--row-fill:var(--color-hover)]',
+	'[@media(hover:hover)]:[&[data-selection-mode=multiple]_tbody_tr:not([data-disabled]):hover]:[--row-fill:var(--color-hover)]'
 ];
 
 /**

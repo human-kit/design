@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
+	import { densityHeight } from '@registry/lib/density';
 	import * as Table from '@registry/ui/table';
 	import { tableStyles } from '@registry/ui/table';
 
@@ -15,12 +17,17 @@
 		cycle: ((index * 11) % 28) + 1,
 		stage: stages[(index * 7) % stages.length]
 	}));
+
+	// The rows grow on a touch device: the virtualizer is told the height the page draws.
+	let rowHeight = $state(32);
+	onMount(() => (rowHeight = Math.max(32, densityHeight('--tap-target', 0))));
 </script>
 
 <!--
-	The frame is the scroller: it needs a height. Every row is 32px, the height the virtualizer is
-	told. The columns get widths, since the rows drawn change as it scrolls and must not move them,
-	and the table a least width, so on a phone it scrolls sideways instead of crushing a column.
+	The frame is the scroller: it needs a height. Every row is 32px, 44 on a touch device where a
+	row can be chosen: the height the virtualizer is told. The columns get widths, since the rows
+	drawn change as it scrolls and must not move them, and the table a least width, so on a phone it
+	scrolls sideways instead of crushing a column.
 -->
 <Table.Root
 	aria-label="Patients"
@@ -38,7 +45,7 @@
 			<Table.Head id="stage" minWidth={112}>Stage</Table.Head>
 		</Table.Row>
 	</Table.Header>
-	<Table.Body items={patients} virtualizer={{ rowHeight: 32 }}>
+	<Table.Body items={patients} virtualizer={{ rowHeight }}>
 		{#snippet children(patient)}
 			<Table.Row id={patient.id}>
 				<Table.Cell class={tableStyles.check()}><Table.Checkbox /></Table.Cell>

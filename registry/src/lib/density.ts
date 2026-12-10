@@ -69,15 +69,23 @@ export const density = {
 } as const;
 
 /**
- * The height of a list row in pixels, as the page draws it now: for a virtualized list, which is
- * told one row height. On the server, and where the theme has no variable, the compact 24.
+ * A density variable in pixels, as the page draws it now: for a virtualized list or table, which is
+ * told one row height. On the server, and where the theme has no such variable, the fallback.
+ * Read it once the page has mounted, as the server cannot know the device:
+ *
+ * ```ts
+ * let height = $state(24);
+ * onMount(() => (height = densityHeight('--row-height', 24)));
+ * ```
  */
-export function rowHeight(element?: Element | null): number {
-	if (typeof window === 'undefined') return 24;
-	const style = getComputedStyle(element ?? document.documentElement);
-	const value = style.getPropertyValue('--row-height').trim();
-	if (!value) return 24;
-	const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-	if (value.endsWith('rem')) return parseFloat(value) * rem;
-	return parseFloat(value) || 24;
+export function densityHeight(variable: string, fallback: number, element?: Element | null) {
+	if (typeof window === 'undefined') return fallback;
+	const root = document.documentElement;
+	const value = getComputedStyle(element ?? root)
+		.getPropertyValue(variable)
+		.trim();
+	const number = parseFloat(value);
+	if (Number.isNaN(number)) return fallback;
+	if (value.endsWith('rem')) return number * (parseFloat(getComputedStyle(root).fontSize) || 16);
+	return number;
 }
