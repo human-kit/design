@@ -25,6 +25,7 @@ npx @human-kit/design init
 - It writes `human-kit.json`, the configuration of the kit.
 - It copies the `cn()` helper to `src/lib/utils.ts`.
 - It writes the theme to `src/human-kit-theme.css`, and adds one line to `src/app.css`, after the import of Tailwind: `@import './human-kit-theme.css';`. Use `--css <path>` for a different file; the theme goes beside it.
+- It writes the Geist faces to `src/human-kit-font.css` and imports it on the next line. `init --no-font` leaves them out (about 150 KB of fonts), for a site with a typeface of its own: the theme then falls back to the system's faces until you set `--font-sans`. It writes `"font": false` to `human-kit.json`, and on a project that has the font it removes the import and the file. `init --font` puts it back.
 
 No other line of your CSS file moves, and a second run changes nothing. A theme block that an older version pasted into the file is taken out, and the command prints each change it makes.
 
@@ -62,6 +63,7 @@ With pnpm, yarn or bun, use `pnpm dlx`, `yarn dlx` or `bunx` in place of `npx`.
 	"$schema": "https://design.human-kit.com/schema.json",
 	"registry": "https://design.human-kit.com/r",
 	"css": "src/app.css",
+	"font": true,
 	"aliases": {
 		"lib": "$lib",
 		"ui": "$lib/components/ui"
@@ -71,6 +73,7 @@ With pnpm, yarn or bun, use `pnpm dlx`, `yarn dlx` or `bunx` in place of `npx`.
 
 - `registry`: the URL, or a folder on the disk, that holds one `<name>.json` file for each item.
 - `css`: the CSS file that imports Tailwind. It gets the `@import` of `human-kit-theme.css`, which is written beside it.
+- `font`: whether `init` adds the Geist faces (`human-kit-font.css`). `false` leaves them out.
 - `aliases`: the import paths of the copied files. Both must start with `$lib`.
 
 ## License

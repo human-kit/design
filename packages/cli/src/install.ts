@@ -24,6 +24,25 @@ export function detectPackageManager(cwd: string): PackageManager {
 	return 'npm';
 }
 
+/**
+ * How the user runs this CLI, to print a command they can paste: the runner that started it
+ * (`npm_config_user_agent`, set by npx, pnpm dlx, yarn dlx and bunx), else the project's package
+ * manager. Yarn 1 has no `dlx`: it gets npx.
+ */
+export function runnerOf(cwd: string, agent = process.env.npm_config_user_agent ?? '') {
+	const match = /^(pnpm|yarn|bun|npm)\/(\d+)/.exec(agent);
+	const manager = match ? (match[1] as PackageManager) : detectPackageManager(cwd);
+	if (manager === 'pnpm') return 'pnpm dlx';
+	if (manager === 'bun') return 'bunx';
+	if (manager === 'yarn' && (!match || Number(match[2]) >= 2)) return 'yarn dlx';
+	return 'npx';
+}
+
+/** A command of this CLI as the user runs it: `pnpm dlx @human-kit/design add button`. */
+export function cliCommand(cwd: string, args: string) {
+	return `${runnerOf(cwd)} @human-kit/design ${args}`;
+}
+
 function nameOf(spec: string) {
 	const at = spec.lastIndexOf('@');
 	return at > 0 ? spec.slice(0, at) : spec;
@@ -41,6 +60,33 @@ export async function missingDependencies(cwd: string, specs: string[]) {
 		...Object.keys(pkg.peerDependencies ?? {})
 	]);
 	return unique.filter((spec) => !present.has(nameOf(spec)));
+}
+
+function parseVersion(text: string) {
+	const match = /(\d+)\.(\d+)\.(\d+)/.exec(text);
+	return match ? match.slice(1, 4).map(Number) : null;
+}
+
+/**
+ * The dependencies the project has, but in a version older than the lowest one the registry asks
+ * for: `add` installs only the missing ones, thus an old lock keeps an old version. A part built
+ * against a fix (`@human-kit/ui@^1.11.3`) then runs without it. Each is `name installed range`.
+ */
+export async function outdatedDependencies(cwd: string, specs: string[]) {
+	const outdated: { name: string; installed: string; range: string }[] = [];
+	for (const spec of new Set(specs)) {
+		const name = nameOf(spec);
+		const range = spec.slice(name.length + 1);
+		const wanted = parseVersion(range);
+		const path = join(cwd, 'node_modules', ...name.split('/'), 'package.json');
+		if (!wanted || !existsSync(path)) continue;
+		const installed: string = JSON.parse(await readFile(path, 'utf8')).version ?? '';
+		const have = parseVersion(installed);
+		if (!have) continue;
+		const older = have.findIndex((part, index) => part !== wanted[index]);
+		if (older !== -1 && have[older] < wanted[older]) outdated.push({ name, installed, range });
+	}
+	return outdated;
 }
 
 export function installCommand(manager: PackageManager, specs: string[]) {

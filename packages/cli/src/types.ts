@@ -23,6 +23,11 @@ export type Config = {
 	 * and this file gets one `@import` of it.
 	 */
 	css: string;
+	/**
+	 * Whether init adds the Geist faces, in `human-kit-font.css` beside the theme. False leaves them
+	 * out: the theme falls back to the system's faces. Missing means true.
+	 */
+	font?: boolean;
 	/** The import paths of the copied files. Both start with `$lib`, or both with `#lib`. */
 	aliases: {
 		lib: string;

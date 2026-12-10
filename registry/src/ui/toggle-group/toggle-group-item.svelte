@@ -3,7 +3,7 @@
 	import type { ComponentProps } from 'svelte';
 	import { cn } from '@registry/lib/utils';
 	import { toggleVariants } from '@registry/ui/toggle';
-	import { getToggleGroupLook, toggleGroupVariants } from './toggle-group.svelte';
+	import { getToggleGroupLook, toggleGroupVariants } from './toggle-group-variants';
 
 	type Props = ComponentProps<typeof ToggleGroupPrimitive.Item>;
 

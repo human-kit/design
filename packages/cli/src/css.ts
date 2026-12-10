@@ -1,5 +1,17 @@
+/** The file a style item is written to, next to the CSS file of the app. */
+export function styleFile(name: string) {
+	return `human-kit-${name}.css`;
+}
+
 /** The file the theme is written to, next to the CSS file of the app. */
-export const THEME_FILE = 'human-kit-theme.css';
+export const THEME_FILE = styleFile('theme');
+/** The file of the Geist faces, which the app can leave out. */
+export const FONT_FILE = styleFile('font');
+/** The imports of the font that the theme file held up to 0.2.x. */
+export const FONT_IMPORTS = [
+	"@import '@fontsource-variable/geist';",
+	"@import '@fontsource-variable/geist-mono';"
+];
 
 // The markers of the block that older versions pasted into the CSS file of the app.
 const LEGACY_START = '/* human-kit:theme:start */';
@@ -9,9 +21,60 @@ const TAILWIND_IMPORT = /^@import\s+['"]tailwindcss['"][^;]*;[ \t]*$/m;
 // The statements CSS allows before an `@import`: the charset, other imports, layer orders.
 const LEADING_STATEMENT = /^\s*(@charset\s[^;]*;|@import\s[^;]*;|@layer\s[^{;]*;)[ \t]*\r?\n?/;
 
-function importsTheme(css: string, file: string) {
+/** The whole line that imports `file`, with its line break. */
+function importLine(file: string) {
 	const escaped = file.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-	return new RegExp(`^@import\\s+(url\\()?['"](\\./)?${escaped}['"]`, 'm').test(css);
+	return new RegExp(`^@import\\s+(url\\()?['"](\\./)?${escaped}['"][^;]*;[ \\t]*\\r?\\n?`, 'm');
+}
+
+function importsTheme(css: string, file: string) {
+	return importLine(file).test(css);
+}
+
+/**
+ * Adds the `@import` of a style file other than the theme (the font): on the line after the
+ * import of the theme, else where the theme's would go. A file that imports it is left as it is.
+ */
+export function addStyleImport(css: string, file: string): ThemeImportResult {
+	if (importsTheme(css, file)) {
+		return { css, hasTailwind: TAILWIND_IMPORT.test(css), changes: [] };
+	}
+	const theme = importLine(THEME_FILE).exec(css);
+	if (!theme) return addThemeImport(css, file);
+	const line = `@import './${file}';`;
+	let at = theme.index + theme[0].length;
+	let insert = `${line}\n`;
+	// The theme's line is the last of the file, without a line break.
+	if (!theme[0].endsWith('\n')) insert = `\n${line}`;
+	if (at > css.length) at = css.length;
+	return {
+		css: css.slice(0, at) + insert + css.slice(at),
+		hasTailwind: TAILWIND_IMPORT.test(css),
+		changes: [`added ${line} after the import of ${THEME_FILE}`]
+	};
+}
+
+/** Takes out the line that imports `file`, if there is one. */
+export function removeStyleImport(css: string, file: string) {
+	const match = importLine(file).exec(css);
+	if (!match) return { css, removed: false };
+	return {
+		css: css.slice(0, match.index) + css.slice(match.index + match[0].length),
+		removed: true
+	};
+}
+
+/**
+ * Takes the imports of the Geist faces out of a theme file written by 0.2.x, which held them:
+ * they now live in their own file. Only those lines change.
+ */
+export function stripFontImports(theme: string) {
+	let result = theme;
+	for (const statement of FONT_IMPORTS) {
+		const escaped = statement.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/'/g, `['"]`);
+		result = result.replace(new RegExp(`^${escaped}[ \\t]*\\r?\\n?`, 'm'), '');
+	}
+	return result;
 }
 
 export type ThemeImportResult = {

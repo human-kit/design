@@ -1,0 +1,24 @@
+import { tv } from '@registry/lib/utils';
+
+/**
+ * Two panels side by side, or one over the other, and a line between them that is dragged
+ * to share the space: a list and its detail. The line is a separator the keyboard moves too:
+ * the arrows by 2%, Shift and an arrow by 10%, Home and End to the limits.
+ */
+export const resizableVariants = tv({
+	slots: {
+		root: 'flex min-h-0 min-w-0 data-[orientation=vertical]:flex-col',
+		panel: 'min-h-0 min-w-0 overflow-hidden',
+		// A 1px line with a wider strip round it to catch the pointer. It darkens under the
+		// pointer and while dragged, and takes the ring's colour on focus.
+		handle: [
+			'relative z-10 shrink-0 bg-line outline-hidden transition-colors duration-150',
+			'hover:bg-ink/25 focus-visible:bg-ring data-dragging:bg-ink/35',
+			'after:absolute after:content-[""]',
+			'data-[orientation=horizontal]:w-px data-[orientation=horizontal]:cursor-col-resize',
+			'data-[orientation=horizontal]:after:inset-y-0 data-[orientation=horizontal]:after:-inset-x-1.5',
+			'data-[orientation=vertical]:h-px data-[orientation=vertical]:cursor-row-resize',
+			'data-[orientation=vertical]:after:inset-x-0 data-[orientation=vertical]:after:-inset-y-1.5'
+		]
+	}
+});

@@ -2,7 +2,7 @@
 	import { Tooltip as TooltipPrimitive, TooltipProvider } from '@human-kit/ui/tooltip';
 	import { flushSync, onDestroy, untrack, type Snippet } from 'svelte';
 	import { setTooltipGroupContext, type TooltipGroupItem } from './context';
-	import { tooltipVariants } from './tooltip.svelte';
+	import { tooltipVariants } from './tooltip-variants';
 
 	/**
 	 * A row of controls that share one tooltip: a toolbar, a strip of icon buttons. The first one

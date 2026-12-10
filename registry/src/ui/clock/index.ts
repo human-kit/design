@@ -1,3 +1,4 @@
-import Root, { clockVariants, type ClockVariant } from './clock.svelte';
+import Root from './clock.svelte';
+import { clockVariants, type ClockVariant } from './clock-variants';
 
 export { Root, clockVariants, type ClockVariant };

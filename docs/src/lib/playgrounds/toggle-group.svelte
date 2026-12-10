@@ -27,7 +27,7 @@
 
 <script lang="ts">
 	import * as ToggleGroup from '@registry/ui/toggle-group';
-	import type { ToggleGroupVariant } from '@registry/ui/toggle-group/toggle-group.svelte';
+	import type { ToggleGroupVariant } from '@registry/ui/toggle-group';
 	import type { ToggleSize } from '@registry/ui/toggle';
 	import Playground from '$lib/playground/playground.svelte';
 	import { props, type Values } from '$lib/playground/types';

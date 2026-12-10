@@ -5,8 +5,9 @@ import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { buildRegistry, type RegistryItem } from '../../../registry/scripts/build.ts';
-import { addThemeImport } from '../src/css.ts';
+import { addStyleImport, addThemeImport, removeStyleImport } from '../src/css.ts';
 import { run } from '../src/index.ts';
+import { runnerOf } from '../src/install.ts';
 import type { Logger } from '../src/types.ts';
 
 let registryDir: string;
@@ -52,6 +53,12 @@ afterEach(async () => {
 });
 
 const init = () => run(['init', '--registry', registryDir, '--no-install'], cwd, logger);
+const initWith = (...flags: string[]) =>
+	run(['init', '--registry', registryDir, '--no-install', ...flags], cwd, logger);
+
+/** The app's CSS after init, with and without the font. */
+const THEME_ONLY = "@import 'tailwindcss';\n@import './human-kit-theme.css';\n";
+const WITH_FONT = `${THEME_ONLY}@import './human-kit-font.css';\n`;
 const add = (...args: string[]) => run(['add', ...args, '--no-install'], cwd, logger);
 
 describe('init', () => {
@@ -66,13 +73,83 @@ describe('init', () => {
 		const theme = await read('src/human-kit-theme.css');
 		expect(theme).toContain('--primary:');
 		expect(theme).toContain('@custom-variant dark');
-		expect(await read('src/app.css')).toBe(
-			"@import 'tailwindcss';\n@import './human-kit-theme.css';\n"
-		);
+		expect(await read('src/app.css')).toBe(WITH_FONT);
 		expect(logs).toContain(
 			"edited   src/app.css: added @import './human-kit-theme.css'; after @import 'tailwindcss'"
 		);
+
+		// The faces have a file of their own too, thus a site can leave them out.
+		expect(theme).not.toContain('@fontsource-variable');
+		expect(await read('src/human-kit-font.css')).toContain("@import '@fontsource-variable/geist';");
+		expect(config.font).toBe(true);
 	});
+
+	it('leaves the font out with --no-font, and keeps it out on the next run', async () => {
+		await initWith('--no-font');
+		expect(JSON.parse(await read('human-kit.json')).font).toBe(false);
+		expect(await read('src/app.css')).toBe(THEME_ONLY);
+		expect(existsSync(join(cwd, 'src/human-kit-font.css'))).toBe(false);
+		const line = logs.find((message) => message.startsWith('Install the dependencies:')) ?? '';
+		expect(line).toContain('tw-animate-css');
+		expect(line).not.toContain('@fontsource-variable');
+
+		logs = [];
+		await init();
+		expect(existsSync(join(cwd, 'src/human-kit-font.css'))).toBe(false);
+		expect(logs.some((message) => /^(edited|wrote|removed) /.test(message))).toBe(false);
+	});
+
+	it('takes the font out of a project that has it, and puts it back with --font', async () => {
+		await init();
+		const pkg = JSON.parse(await read('package.json'));
+		pkg.dependencies = { '@fontsource-variable/geist': '^5.3.0' };
+		await writeFile(join(cwd, 'package.json'), JSON.stringify(pkg));
+
+		logs = [];
+		await initWith('--no-font');
+		expect(JSON.parse(await read('human-kit.json')).font).toBe(false);
+		expect(await read('src/app.css')).toBe(THEME_ONLY);
+		expect(existsSync(join(cwd, 'src/human-kit-font.css'))).toBe(false);
+		expect(logs).toContain("edited   src/app.css: removed @import './human-kit-font.css';");
+		expect(logs).toContain('removed  src/human-kit-font.css');
+		expect(logs.some((message) => message.endsWith(' @fontsource-variable/geist'))).toBe(true);
+
+		await initWith('--font');
+		expect(JSON.parse(await read('human-kit.json')).font).toBe(true);
+		expect(await read('src/app.css')).toBe(WITH_FONT);
+	});
+
+	for (const flag of [[], ['--no-font']]) {
+		it(`moves the font out of a theme written by 0.2.0 ${flag.join(' ')}`.trim(), async () => {
+			// The layout 0.2.0 left: the theme imported the faces, and the app's CSS the theme.
+			const theme = items.find((item) => item.name === 'theme')!.files[0].content;
+			const legacy = theme.replace(
+				"@import 'tw-animate-css';\n",
+				"@import 'tw-animate-css';\n@import '@fontsource-variable/geist';\n@import '@fontsource-variable/geist-mono';\n"
+			);
+			expect(legacy).not.toBe(theme);
+			await writeFile(join(cwd, 'src/human-kit-theme.css'), legacy);
+			await writeFile(join(cwd, 'src/app.css'), THEME_ONLY);
+			await writeFile(
+				join(cwd, 'human-kit.json'),
+				JSON.stringify({
+					registry: registryDir,
+					css: 'src/app.css',
+					aliases: { lib: '$lib', ui: '$lib/components/ui' }
+				})
+			);
+
+			await initWith(...flag);
+			expect(await read('src/human-kit-theme.css')).toBe(theme);
+			expect(await read('src/app.css')).toBe(flag.length ? THEME_ONLY : WITH_FONT);
+			expect(existsSync(join(cwd, 'src/human-kit-font.css'))).toBe(!flag.length);
+			expect(logs.some((message) => message.startsWith('warning: skipped'))).toBe(false);
+
+			logs = [];
+			await init();
+			expect(logs.some((message) => /^(edited|wrote|removed) /.test(message))).toBe(false);
+		});
+	}
 
 	it('changes nothing when it runs a second time', async () => {
 		await init();
@@ -102,6 +179,7 @@ describe('init', () => {
 			[
 				"@import 'tailwindcss';",
 				"@import './human-kit-theme.css';",
+				"@import './human-kit-font.css';",
 				"@import '@fontsource/inter';",
 				"@plugin '@tailwindcss/typography';",
 				'',
@@ -177,6 +255,35 @@ describe('add', () => {
 		expect(line).not.toMatch(/tailwindcss@/);
 	});
 
+	it('warns when an installed package is older than the registry asks for', async () => {
+		await init();
+		const ui = join(cwd, 'node_modules/@human-kit/ui');
+		await mkdir(ui, { recursive: true });
+		await writeFile(
+			join(ui, 'package.json'),
+			JSON.stringify({ name: '@human-kit/ui', version: '1.0.0' })
+		);
+		logs = [];
+		await add('select');
+		const range = items
+			.find((item) => item.name === 'select')
+			?.dependencies.find((spec) => spec.startsWith('@human-kit/ui@'))
+			?.slice('@human-kit/ui@'.length);
+		const warning = logs.find((line) => line.includes('is older than')) ?? '';
+		expect(warning).toContain(
+			`warning: @human-kit/ui 1.0.0 is older than the ${range} the components are built for.`
+		);
+		expect(warning.endsWith(` @human-kit/ui@${range}`)).toBe(true);
+
+		await writeFile(
+			join(ui, 'package.json'),
+			JSON.stringify({ name: '@human-kit/ui', version: '99.0.0' })
+		);
+		logs = [];
+		await add('select');
+		expect(logs.some((line) => line.includes('is older than'))).toBe(false);
+	});
+
 	it('keeps a file with local changes unless --overwrite is given', async () => {
 		await init();
 		await add('button');
@@ -230,6 +337,26 @@ describe('registry', () => {
 			];
 			for (const file of item.files) expect(file.path.startsWith(prefix)).toBe(true);
 		}
+	});
+});
+
+describe('recipes', () => {
+	// A recipe in a component's `<script module>` loads the component with it: importing
+	// `searchFieldVariants` alone pulled the whole SearchField. Recipes live in plain modules.
+	it('keeps every recipe and helper out of the .svelte files', () => {
+		const offenders = items.flatMap((item) =>
+			item.files
+				.filter((file) => file.path.endsWith('.svelte'))
+				.filter((file) => {
+					const module = /<script[^>]*\bmodule\b[^>]*>([\s\S]*?)<\/script>/.exec(file.content);
+					return (
+						/\btv\(/.test(file.content) ||
+						/^\s*export\s+(const|let|function)\b/m.test(module?.[1] ?? '')
+					);
+				})
+				.map((file) => file.path)
+		);
+		expect(offenders).toEqual([]);
 	});
 });
 
@@ -383,9 +510,8 @@ describe('a SvelteKit 3 project from sv create', () => {
 		const config = JSON.parse(await read('human-kit.json'));
 		expect(config.css).toBe('src/routes/layout.css');
 		expect(config.aliases).toEqual({ lib: '#lib', ui: '#lib/components/ui' });
-		expect(await read('src/routes/layout.css')).toBe(
-			"@import 'tailwindcss';\n@import './human-kit-theme.css';\n"
-		);
+		expect(await read('src/routes/layout.css')).toBe(WITH_FONT);
+		expect(existsSync(join(cwd, 'src/routes/human-kit-font.css'))).toBe(true);
 		expect(existsSync(join(cwd, 'src/routes/human-kit-theme.css'))).toBe(true);
 	});
 
@@ -414,7 +540,7 @@ describe('a SvelteKit 3 project from sv create', () => {
 			await init();
 			await add(...items.filter((item) => item.type === 'registry:ui').map((item) => item.name));
 
-			const button = await read('src/lib/components/ui/button/button.svelte');
+			const button = await read('src/lib/components/ui/button/button-variants.ts');
 			expect(button).toContain("from '#lib/utils.ts'");
 			const field = await read('src/lib/components/ui/select/select-trigger.svelte');
 			expect(field).not.toContain('$lib');
@@ -456,5 +582,59 @@ describe('addThemeImport', () => {
 
 	it('without any import, puts it first', () => {
 		expect(addThemeImport('body {}\n').css).toBe("@import './human-kit-theme.css';\nbody {}\n");
+	});
+});
+
+describe('addStyleImport and removeStyleImport', () => {
+	it('puts the font on the line after the theme, also at the end of a file', () => {
+		const file = "@import 'tailwindcss';\n@import './human-kit-theme.css';";
+		const { css } = addStyleImport(file, 'human-kit-font.css');
+		expect(css).toBe(`${file}\n@import './human-kit-font.css';`);
+		expect(addStyleImport(css, 'human-kit-font.css').changes).toEqual([]);
+	});
+
+	it('takes out only the line of the file', () => {
+		const file = '@import \'tailwindcss\';\n@import "./human-kit-font.css";\nbody {}\n';
+		expect(removeStyleImport(file, 'human-kit-font.css')).toEqual({
+			css: "@import 'tailwindcss';\nbody {}\n",
+			removed: true
+		});
+	});
+});
+
+describe('printed commands', () => {
+	it('names the runner that started the CLI', () => {
+		const agents: [string, string][] = [
+			['pnpm/11.5.2 npm/? node/v22.18.0 win32 x64', 'pnpm dlx'],
+			['npm/10.9.2 node/v22.18.0 linux x64 workspaces/false', 'npx'],
+			['yarn/4.9.1 npm/? node/v22.18.0 darwin arm64', 'yarn dlx'],
+			['yarn/1.22.22 npm/? node/v22.18.0 darwin arm64', 'npx'],
+			['bun/1.2.19 npm/? node/v24.3.0 linux x64', 'bunx']
+		];
+		for (const [agent, runner] of agents) expect(runnerOf(cwd, agent)).toBe(runner);
+	});
+
+	it("falls back to the project's package manager", async () => {
+		await writeFile(join(cwd, 'pnpm-lock.yaml'), '');
+		expect(runnerOf(cwd, '')).toBe('pnpm dlx');
+	});
+
+	it('prints the hints with the runner in use', async () => {
+		const saved = process.env.npm_config_user_agent;
+		process.env.npm_config_user_agent = 'pnpm/11.5.2 npm/? node/v22.18.0 win32 x64';
+		try {
+			await init();
+			expect(logs).toContain('Done. Add a component: pnpm dlx @human-kit/design add button');
+			await add('button');
+			await writeFile(join(cwd, 'src/lib/components/ui/button/button.svelte'), '<!-- mine -->');
+			logs = [];
+			await add('button');
+			expect(logs).toContain('To replace them: pnpm dlx @human-kit/design add button --overwrite');
+			await rm(join(cwd, 'human-kit.json'));
+			await expect(add('button')).rejects.toThrow('Run pnpm dlx @human-kit/design init first.');
+		} finally {
+			if (saved === undefined) delete process.env.npm_config_user_agent;
+			else process.env.npm_config_user_agent = saved;
+		}
 	});
 });

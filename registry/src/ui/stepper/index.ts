@@ -1,10 +1,11 @@
-import Root, {
+import Root from './stepper.svelte';
+import {
 	stepperVariants,
 	type StepperOrientation,
 	type StepperStatus,
 	type StepperStep,
 	type StepperVariant
-} from './stepper.svelte';
+} from './stepper-variants';
 
 export {
 	Root,

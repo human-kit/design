@@ -1,10 +1,12 @@
-import Root, {
+import Root from './progress.svelte';
+import {
 	progressTones,
 	progressVariants,
 	type ProgressSize,
 	type ProgressTone
-} from './progress.svelte';
-import Circle, { progressCircleVariants, type ProgressCircleSize } from './progress-circle.svelte';
+} from './progress-variants';
+import Circle from './progress-circle.svelte';
+import { progressCircleVariants, type ProgressCircleSize } from './progress-circle-variants';
 
 export {
 	Root,

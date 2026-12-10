@@ -1,3 +1,4 @@
-import Root, { sliderVariants } from './slider.svelte';
+import Root from './slider.svelte';
+import { sliderVariants } from './slider-variants';
 
 export { Root, sliderVariants };

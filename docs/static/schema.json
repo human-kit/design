@@ -19,6 +19,11 @@
 			"description": "The CSS file that imports Tailwind. The theme is written beside it, to human-kit-theme.css, and this file imports it.",
 			"default": "src/app.css"
 		},
+		"font": {
+			"type": "boolean",
+			"description": "Whether init adds the Geist faces, in human-kit-font.css beside the theme. false leaves them out: the theme falls back to the system's faces.",
+			"default": true
+		},
 		"aliases": {
 			"type": "object",
 			"description": "The import paths of the copied files.",

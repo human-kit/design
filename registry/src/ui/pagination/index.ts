@@ -1,3 +1,4 @@
-import Root, { paginationRange, paginationVariants } from './pagination.svelte';
+import Root from './pagination.svelte';
+import { paginationRange, paginationVariants } from './pagination-variants';
 
 export { Root, paginationRange, paginationVariants };

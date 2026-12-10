@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { cliCommand } from './install.ts';
 import type { Config } from './types.ts';
 
 export const CONFIG_FILE = 'human-kit.json';
@@ -44,6 +45,9 @@ function validateConfig(config: Config) {
 		throw new Error(`${CONFIG_FILE}: "aliases.lib" and "aliases.ui" must both use $lib or #lib.`);
 	}
 	if (typeof config.css !== 'string') throw new Error(`${CONFIG_FILE}: "css" is missing.`);
+	if (config.font !== undefined && typeof config.font !== 'boolean') {
+		throw new Error(`${CONFIG_FILE}: "font" must be true or false.`);
+	}
 	if (typeof config.registry !== 'string') {
 		throw new Error(`${CONFIG_FILE}: "registry" is missing.`);
 	}
@@ -80,7 +84,7 @@ export function libAliasWarning(cwd: string, config: Config): string | null {
 	const fix = subpathLibDir(cwd)
 		? `set "aliases" in ${CONFIG_FILE} to { "lib": "#lib", "ui": "#lib/components/ui" }`
 		: `map "#lib/*" to "./src/lib/*" in the "imports" of package.json, then use "#lib" in ${CONFIG_FILE}`;
-	return `SvelteKit ${major} has no $lib alias, so the copied files will not resolve: ${fix}. Run add with --overwrite after, to rewrite the files you have.`;
+	return `SvelteKit ${major} has no $lib alias, so the copied files will not resolve: ${fix}. Then rewrite the files you have: ${cliCommand(cwd, 'add <name...> --overwrite')}.`;
 }
 
 /** `$lib/components/ui` ->`<cwd>/src/lib/components/ui`. `#lib` follows package.json. */

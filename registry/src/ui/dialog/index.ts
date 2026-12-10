@@ -1,6 +1,7 @@
 import { Dialog as DialogPrimitive } from '@human-kit/ui/dialog';
 import Body from './dialog-body.svelte';
-import Content, { dialogContentVariants, type DialogSize } from './dialog-content.svelte';
+import Content from './dialog-content.svelte';
+import { dialogContentVariants, type DialogSize } from './dialog-content-variants';
 import Description from './dialog-description.svelte';
 import Footer from './dialog-footer.svelte';
 import Header from './dialog-header.svelte';

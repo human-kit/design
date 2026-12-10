@@ -7,17 +7,19 @@
 		"build": "vite build",
 		"preview": "vite preview",
 		"prepare": "svelte-kit sync || echo ''",
-		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json"
+		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+		"test:e2e": "playwright test"
 	},
 	"dependencies": {
 		"@fontsource-variable/roboto-serif": "^5.3.0",
 		"@fontsource/dm-serif-display": "^5.3.0",
 		"@human-kit/design-registry": "workspace:*",
-		"@human-kit/ui": "^1.9.5",
+		"@human-kit/ui": "^1.11.3",
 		"@lucide/svelte": "^0.574.0",
 		"shiki": "4.3.1"
 	},
 	"devDependencies": {
+		"@playwright/test": "1.60.0",
 		"@sveltejs/adapter-vercel": "^6.3.1",
 		"@sveltejs/kit": "^2.49.1",
 		"@sveltejs/vite-plugin-svelte": "^6.2.1",
