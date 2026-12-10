@@ -75,8 +75,37 @@
 		<Heading id="add-components" text="Add components" />
 		<CliCommand args="add button dialog select" />
 		<p>
-			The command copies the files of each component and of the components that it needs. It does
-			not replace a file that you changed. Use <code>--overwrite</code> to replace it.
+			The command copies the files of each component and of the components that it needs. It records
+			a hash of each file in <code>human-kit-lock.json</code>: commit it with
+			<code>human-kit.json</code>.
+		</p>
+	</section>
+
+	<section>
+		<Heading id="updates-and-local-edits" text="Updates and local edits" />
+		<p>
+			Run <code>add</code> again to bring a component up to date. A file still as the CLI wrote it takes
+			the new version. A file you changed is kept, with a warning and the command that replaces it.
+		</p>
+		<ul>
+			<li>
+				<code>--overwrite</code> replaces the files of the components you name, even with your
+				edits. The shared files they pull in, such as <code>lib/control.ts</code>,
+				<code>lib/floating.ts</code> or the theme, are still kept when you changed them.
+			</li>
+			<li>
+				<code>--force</code> replaces every file that differs from the registry, your edits too.
+			</li>
+		</ul>
+		<CliCommand args="add menu --overwrite" />
+		<p>
+			A project set up with 0.3.0 or older has no hashes yet: a file that differs from the registry
+			is kept there too, until you check it and run <code>--force</code>.
+		</p>
+		<p>
+			Commit before <code>--force</code>, then read <code>git diff</code> and put back what you need.
+			Better, keep app-specific changes out of the kit's files: pass a class to the component, or wrap
+			it in a component of your own. Then an update never has to choose between your change and the registry's.
 		</p>
 	</section>
 

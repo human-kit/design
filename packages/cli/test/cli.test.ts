@@ -320,6 +320,141 @@ describe('add', () => {
 	});
 });
 
+describe('local edits', () => {
+	const FLOATING = 'src/lib/floating.ts';
+	const MENU = 'src/lib/components/ui/menu/menu-content.svelte';
+	let upstreamDirs: string[] = [];
+
+	/** A copy of the registry where the first file of each named item has a line appended. */
+	async function upstream(...names: string[]) {
+		const dir = await mkdtemp(join(tmpdir(), 'hk-upstream-'));
+		upstreamDirs.push(dir);
+		for (const item of items) {
+			const copy = structuredClone(item);
+			if (names.includes(item.name)) copy.files[0].content += '\n// upstream change\n';
+			await writeFile(join(dir, `${item.name}.json`), JSON.stringify(copy));
+		}
+		return dir;
+	}
+	const lockOf = async () => JSON.parse(await read('human-kit-lock.json')).files;
+
+	beforeEach(async () => {
+		await init();
+		await add('menu');
+		logs = [];
+	});
+	afterEach(async () => {
+		for (const dir of upstreamDirs) await rm(dir, { recursive: true, force: true });
+		upstreamDirs = [];
+	});
+
+	it('records a hash of every file it writes', async () => {
+		const lock = await lockOf();
+		expect(lock[FLOATING]).toMatch(/^sha256-/);
+		expect(lock['src/lib/utils.ts']).toMatch(/^sha256-/);
+		expect(lock['src/human-kit-theme.css']).toMatch(/^sha256-/);
+		expect(Object.keys(lock).some((path) => path.startsWith('src/lib/components/ui/menu/'))).toBe(
+			true
+		);
+	});
+
+	it('updates an unmodified shared file, with or without --overwrite', async () => {
+		const registry = await upstream('floating');
+		await add('menu', '--registry', registry);
+		expect(await read(FLOATING)).toContain('// upstream change');
+		expect(logs).toContain(`wrote    ${FLOATING}`);
+		expect(logs.some((line) => line.startsWith('warning: skipped'))).toBe(false);
+	});
+
+	it('keeps an edited shared file on --overwrite, and says how to replace it', async () => {
+		const edited = (await read(FLOATING)) + '\n// max-sm: patch\n';
+		await writeFile(join(cwd, FLOATING), edited);
+		await writeFile(join(cwd, MENU), '<!-- mine -->');
+		const registry = await upstream('floating');
+
+		await add('menu', '--overwrite', '--registry', registry);
+		expect(await read(FLOATING)).toBe(edited);
+		// The named component's own file is replaced: that is what --overwrite asks for.
+		expect(await read(MENU)).not.toBe('<!-- mine -->');
+		expect(logs).toContain(
+			`warning: skipped  ${FLOATING} (it has local edits; a shared file, which --overwrite keeps)`
+		);
+		expect(logs.find((line) => line.startsWith('To replace them:'))).toMatch(
+			/ @human-kit\/design add menu --force$/
+		);
+		expect(logs.some((line) => line.includes('git diff'))).toBe(true);
+	});
+
+	it('keeps an edited shared file even when it has no upstream change', async () => {
+		const edited = (await read(FLOATING)) + '\n// mine\n';
+		await writeFile(join(cwd, FLOATING), edited);
+		await add('menu', '--overwrite');
+		expect(await read(FLOATING)).toBe(edited);
+	});
+
+	it('replaces an edited shared file with --force', async () => {
+		await writeFile(join(cwd, FLOATING), '// mine\n');
+		const registry = await upstream('floating');
+		await add('menu', '--force', '--registry', registry);
+		expect(await read(FLOATING)).toContain('// upstream change');
+		expect(logs.some((line) => line.startsWith('warning: skipped'))).toBe(false);
+
+		// The new hash is recorded: the next update goes through without --force.
+		logs = [];
+		const next = await upstream('floating', 'menu');
+		await add('menu', '--registry', next);
+		expect(logs.some((line) => line.startsWith('warning: skipped'))).toBe(false);
+	});
+
+	it('keeps an edited file of a named component unless --overwrite is given', async () => {
+		await writeFile(join(cwd, MENU), '<!-- mine -->');
+		await add('menu');
+		expect(await read(MENU)).toBe('<!-- mine -->');
+		expect(logs).toContain(`warning: skipped  ${MENU} (it has local edits)`);
+		expect(logs.find((line) => line.startsWith('To replace them:'))).toMatch(
+			/add menu --overwrite$/
+		);
+	});
+
+	it('treats a differing file of an install without hashes as edited, then adopts it', async () => {
+		// 0.3.0 and older wrote no lock.
+		await rm(join(cwd, 'human-kit-lock.json'));
+		const registry = await upstream('floating');
+
+		await add('menu', '--overwrite', '--registry', registry);
+		expect(await read(FLOATING)).not.toContain('// upstream change');
+		expect(logs).toContain(
+			`warning: skipped  ${FLOATING} (it differs from the registry and may have local edits: human-kit-lock.json has no record of it; a shared file, which --overwrite keeps)`
+		);
+		// The files that match the registry are recorded, thus they update cleanly from now on.
+		const lock = await lockOf();
+		expect(lock['src/lib/utils.ts']).toMatch(/^sha256-/);
+		expect(lock[FLOATING]).toBeUndefined();
+		expect(logs).toContain('wrote    human-kit-lock.json');
+
+		logs = [];
+		await add('menu', '--force', '--registry', registry);
+		expect(await read(FLOATING)).toContain('// upstream change');
+		expect((await lockOf())[FLOATING]).toMatch(/^sha256-/);
+	});
+
+	it('does not read a change of line endings as an edit', async () => {
+		const crlf = (await read(FLOATING)).replace(/\n/g, '\r\n');
+		await writeFile(join(cwd, FLOATING), crlf);
+		await add('menu', '--overwrite');
+		expect(logs.some((line) => line.startsWith('warning: skipped'))).toBe(false);
+		expect(await read(FLOATING)).toBe(crlf);
+	});
+
+	it('leaves init idempotent: a second run writes nothing, the lock included', async () => {
+		const lock = await read('human-kit-lock.json');
+		await init();
+		expect(logs.some((line) => /^(edited|wrote|removed) /.test(line))).toBe(false);
+		expect(logs.some((line) => line.startsWith('warning: skipped'))).toBe(false);
+		expect(await read('human-kit-lock.json')).toBe(lock);
+	});
+});
+
 describe('registry', () => {
 	it('has one item per name, and each file has the type of its item', () => {
 		const names = items.map((item) => item.name);

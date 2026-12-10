@@ -20,7 +20,10 @@ Options:
   --no-font          Leave out the Geist faces (init): the theme falls back to the system's
                      faces. On a project that has them, it removes them. --font adds them back.
   --registry <src>   A registry URL or folder. It replaces the one in ${CONFIG_FILE}.
-  --overwrite        Replace the files that have changes (add).
+  --overwrite        Replace the files of the named components even if they have local
+                     edits (add). Shared files they pull in (lib/control.ts...) are kept
+                     when edited; a file still as the CLI wrote it is always updated.
+  --force            Replace every file that differs from the registry, local edits or not.
   --no-install       Show the missing packages, but do not install them.
   -h, --help         Show this help.
   -v, --version      Show the version.`;
@@ -39,6 +42,7 @@ export async function run(argv: string[], cwd = process.cwd(), logger = consoleL
 			css: { type: 'string' },
 			registry: { type: 'string' },
 			overwrite: { type: 'boolean' },
+			force: { type: 'boolean' },
 			font: { type: 'boolean' },
 			install: { type: 'boolean', default: true },
 			help: { type: 'boolean', short: 'h' },
@@ -82,6 +86,7 @@ export async function run(argv: string[], cwd = process.cwd(), logger = consoleL
 			config,
 			names,
 			overwrite: values.overwrite,
+			force: values.force,
 			install: values.install,
 			logger
 		});
