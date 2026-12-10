@@ -203,6 +203,8 @@ for (const path of ['/lab/menu', '/docs/components/menu']) {
 		request,
 		browser
 	}) => {
+		// The docs page is the heaviest the dev server compiles: a cold start can take a while.
+		test.setTimeout(90_000);
 		const html = await (await request.get(path)).text();
 		expect(html).toContain('Sort');
 		expect(html).toContain('View');
@@ -226,6 +228,7 @@ for (const path of ['/lab/menu', '/docs/components/menu']) {
 }
 
 test('the docs page lists the checkable parts and their demos work', async ({ page }) => {
+	test.setTimeout(90_000);
 	await page.goto('/docs/components/menu');
 	await page.waitForLoadState('networkidle');
 	for (const part of ['Menu.CheckboxItem', 'Menu.RadioGroup', 'Menu.RadioItem']) {
@@ -236,4 +239,22 @@ test('the docs page lists the checkable parts and their demos work', async ({ pa
 	await expect(notes).toHaveAttribute('aria-checked', 'false');
 	await notes.click();
 	await expect(notes).toHaveAttribute('aria-checked', 'true');
+});
+
+// The positioning writes the room to the viewport's edge as an inline max-width, which used to
+// lift the panels' own caps: a long tooltip spread across the page.
+test('a floating panel keeps its own cap against the inline size of the positioning', async ({
+	page
+}) => {
+	await load(page);
+	await page.getByRole('button', { name: 'Long tip' }).hover();
+	const tip = page.getByRole('tooltip');
+	await expect(tip).toBeVisible();
+	const style = await tip.evaluate((node) => ({
+		inline: (node as HTMLElement).style.maxWidth,
+		width: node.getBoundingClientRect().width
+	}));
+	// The positioning still writes its inline size; the cap wins over it.
+	expect(style.inline).not.toBe('');
+	expect(style.width).toBeLessThanOrEqual(256);
 });

@@ -1,3 +1,4 @@
+import { floatingPanel } from '@registry/lib/floating';
 import { tv } from '@registry/lib/utils';
 
 // The pieces of the dark label, shared by the tooltip alone and by the one a group moves.
@@ -16,12 +17,12 @@ const fade = [
 export const tooltipVariants = tv({
 	slots: {
 		// As wide as its words up to 256px, then it wraps: not squeezed by the edge it floats near.
-		content: ['z-50 w-max max-w-64', layout, type, paint, fade],
+		content: ['z-50 w-max [--panel-max-width:16rem]', floatingPanel, layout, type, paint, fade],
 		// The keys that do the same, quieter than the text.
 		shortcut: 'shrink-0 font-normal text-canvas/65 tabular-nums',
 		// The label of a group: the box sits where the label lands, and the paint and the words
 		// inside it travel from the last control to this one.
-		glide: ['z-50 flex w-max max-w-64', type, fade],
+		glide: ['z-50 flex w-max [--panel-max-width:16rem]', floatingPanel, type, fade],
 		shell: 'relative isolate flex',
 		surface: ['pointer-events-none absolute inset-0 -z-10', paint],
 		words: layout

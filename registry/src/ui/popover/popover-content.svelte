@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { Popover as PopoverPrimitive } from '@human-kit/ui/popover';
 	import type { ComponentProps } from 'svelte';
+	import { floatingPanel } from '@registry/lib/floating';
 	import { cn } from '@registry/lib/utils';
 	import { setPopoverLabels } from './context';
 
@@ -46,10 +47,11 @@
 	aria-labelledby={labelledby}
 	aria-describedby={describedby}
 	class={cn(
-		'bg-overlay text-body text-ink z-50 flex w-72 max-w-[calc(100vw-1rem)] flex-col gap-3 rounded-xl p-3 shadow-lg outline-hidden',
+		'bg-overlay text-body text-ink z-50 flex w-72 flex-col gap-3 rounded-xl p-3 shadow-lg outline-hidden [--panel-max-width:calc(100vw-1rem)]',
 		'data-entering:animate-in data-entering:fade-in-0 data-entering:zoom-in-98 data-entering:animation-duration-[100ms]',
 		'data-exiting:animate-out data-exiting:fade-out-0 data-exiting:zoom-out-98 data-exiting:animation-duration-[100ms]',
 		'data-[placement=bottom]:origin-top data-[placement=left]:origin-right data-[placement=right]:origin-left data-[placement=top]:origin-bottom',
+		floatingPanel,
 		className
 	)}
 	{...restProps}

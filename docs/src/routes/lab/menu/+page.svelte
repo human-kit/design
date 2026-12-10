@@ -1,16 +1,20 @@
 <!--
 	A fixture for the end-to-end tests, not a page of the docs: the checkable rows of a menu, with
-	their state printed beside the trigger so a test can read it.
+	their state printed beside the trigger so a test can read it, and a long tooltip for the cap
+	of a floating panel.
 -->
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import * as Button from '@registry/ui/button';
 	import * as Menu from '@registry/ui/menu';
+	import * as Tooltip from '@registry/ui/tooltip';
 
 	let sort = $state('available');
 	let photos = $state(true);
 	let notes = $state(false);
 	let reset = $state(0);
 	let language = $state('es');
+	let tipAnchor = $state<HTMLButtonElement | null>(null);
 	// The tests wait for it: a click before hydration opens nothing.
 	let hydrated = $state(false);
 	onMount(() => {
@@ -65,6 +69,12 @@
 			<Menu.Item>Duplicate</Menu.Item>
 		</Menu.Content>
 	</Menu.Root>
+
+	<Button.Root variant="outline" bind:element={tipAnchor}>Long tip</Button.Root>
+	<Tooltip.Root
+		anchor={tipAnchor}
+		text="A tooltip whose text is far longer than its cap of 256px, so it has to wrap onto more lines"
+	/>
 
 	<output data-testid="state">
 		sort={sort} photos={photos} notes={notes} reset={reset} language={language}
