@@ -31,9 +31,9 @@ export const emptyStateVariants = tv({
 			// Bare, for the body of a table, a panel or a page that is already a surface.
 			ghost: {},
 			// A card of its own, for a page section that would otherwise be blank.
-			outline: { root: 'rounded-xl bg-surface shadow-sm' },
+			outline: { root: 'rounded-[var(--panel-radius,0.75rem)] bg-surface shadow-sm' },
 			// On a soft grey with no edge, as a filled field: lighter than a card.
-			filled: { root: 'rounded-xl bg-ink/4' }
+			filled: { root: 'rounded-[var(--panel-radius,0.75rem)] bg-ink/4' }
 		},
 		size: {
 			// The body of a table, a list or a popover: a smaller mark, the row's type.

@@ -1,4 +1,5 @@
 import { tv } from '@registry/lib/utils';
+import { density } from '@registry/lib/density';
 
 /*
  * The states and edges of the cells are written once, on the table, as rules over its
@@ -77,7 +78,8 @@ export const tableVariants = tv({
 		// A container, so the empty row can be as wide as the frame rather than the table.
 		frame: '@container/table relative w-full overflow-auto',
 		table: [
-			'w-full border-separate border-spacing-0 text-body text-ink',
+			'w-full border-separate border-spacing-0 text-ink',
+			density.text.label,
 			rowFill,
 			touchRows,
 			pinned,
@@ -93,7 +95,8 @@ export const tableVariants = tv({
 		// Sticky over the rows, on the frame's surface. The primitive sets `position: relative`
 		// on the head for its grip, thus `sticky!`; a pinned head stays sticky on both axes.
 		head: [
-			'sticky! top-0 z-2 h-8 border-b border-line bg-(--table-surface) px-3 text-start align-middle text-small font-normal whitespace-nowrap text-ink-muted outline-hidden'
+			'sticky! top-0 z-2 h-8 border-b border-line bg-(--table-surface) px-3 text-start align-middle font-normal whitespace-nowrap text-ink-muted outline-hidden',
+			density.text.meta
 		],
 		// The column's name is the button. The arrow says which way once it sorts; before, a faint
 		// pair shows under the pointer only. In a column aligned to the end the arrow leads, so
@@ -127,18 +130,21 @@ export const tableVariants = tv({
 		emptyContent: 'sticky start-0 flex w-[100cqw] items-center justify-center px-3 text-center',
 		section: [
 			'relative outline-hidden [&>td]:h-8 [&>td]:border-b [&>td]:border-line [&>td]:bg-ink/2 [&>td]:px-3',
-			'[&>td]:text-caption [&>td]:font-medium [&>td]:text-ink-muted'
+			'[&>td]:text-[length:var(--caption-text,0.6875rem)]/[var(--caption-leading,1rem)] [&>td]:font-medium [&>td]:text-ink-muted'
 		]
 	},
 	variants: {
 		variant: {
 			// A card of its own around the rows.
-			outline: { frame: 'rounded-xl bg-surface shadow-sm [--table-surface:var(--color-surface)]' },
+			outline: {
+				frame:
+					'rounded-[var(--panel-radius,0.75rem)] bg-surface shadow-sm [--table-surface:var(--color-surface)]'
+			},
 			// On a soft grey with no edge, as a filled field: lighter than a card. The sticky header
 			// and the pinned columns paint the same grey, made opaque over the surface.
 			filled: {
 				frame:
-					'rounded-xl bg-(--table-surface) [--table-surface:color-mix(in_oklch,var(--color-ink)_4%,var(--color-surface))]'
+					'rounded-[var(--panel-radius,0.75rem)] bg-(--table-surface) [--table-surface:color-mix(in_oklch,var(--color-ink)_4%,var(--color-surface))]'
 			},
 			// Rows straight on the surface it sits on, for a table inside a card or a panel. Set
 			// `--table-surface` to that surface when it is not the kit's.

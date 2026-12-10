@@ -9,8 +9,8 @@
  * Each value is written out whole: Tailwind finds a class only as it reads in the source.
  */
 export const surface = {
-	outline: 'rounded-xl bg-surface shadow-sm',
-	filled: 'rounded-xl bg-ink/4'
+	outline: 'rounded-[var(--panel-radius,0.75rem)] bg-surface shadow-sm',
+	filled: 'rounded-[var(--panel-radius,0.75rem)] bg-ink/4'
 } as const;
 
 export type SurfaceVariant = 'ghost' | keyof typeof surface;

@@ -6,6 +6,12 @@
 </script>
 
 <!-- The title and what it says, as on the dialog. The right keeps the room of the close button. -->
-<div class={cn('flex shrink-0 flex-col gap-0.5 py-2.5 pr-10 pl-3', className)} {...restProps}>
+<div
+	class={cn(
+		'flex shrink-0 flex-col gap-0.5 py-2.5 pr-10 pl-[var(--overlay-px,0.75rem)]',
+		className
+	)}
+	{...restProps}
+>
 	{@render children?.()}
 </div>

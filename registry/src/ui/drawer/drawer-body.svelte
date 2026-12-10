@@ -13,7 +13,10 @@
 <!-- What the panel holds. It alone scrolls, and a scroll that reaches its end stops there instead
      of moving the page behind. -->
 <DrawerPrimitive.Body
-	class={cn('flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-3 pt-1 pb-4', className)}
+	class={cn(
+		'flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-[var(--overlay-px,0.75rem)] pt-1 pb-4',
+		className
+	)}
 	{...restProps}
 >
 	{@render children?.()}
