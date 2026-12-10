@@ -30,6 +30,16 @@ export const doc: ComponentDoc = {
 			description:
 				'A `Menu.SubmenuRoot` holds a `Menu.SubmenuTrigger` and its own `Menu.Content`, which opens to the side on hover, on a press, or with the right arrow, and closes with the left one. Keep it to one level: a list inside a list inside a list is lost to the pointer.'
 		},
+		sort: {
+			title: 'Pick one',
+			description:
+				'A `Menu.RadioGroup` holds `Menu.RadioItem` rows of one choice, such as the order of a list. Bind its `value`. Choosing a row checks it and closes the menu, as any row does.'
+		},
+		'view-options': {
+			title: 'Turn things on and off',
+			description:
+				'A `Menu.CheckboxItem` turns one thing on or off. Bind its `checked`. The menu stays open on a toggle, so several can be set in one go. The check sits in a column of its own on the left, kept on every row: the texts line up whichever rows are on, and a plain `Menu.Item` or `Menu.GroupLabel` in the same panel starts its text there too, on its own.'
+		},
 		context: {
 			title: 'Context menu',
 			description:
@@ -42,12 +52,14 @@ export const doc: ComponentDoc = {
 		'Use a `ghost` icon trigger at the end of a row, with an `aria-label` that says whose actions they are: "Appointment actions".',
 		'Put the destructive row last, after a `Menu.Separator`, with `intent="danger"`. Leaving, such as signing out, is not danger.',
 		'Group rows by what they do, and name a group only when the rows alone do not say it. Keep submenus to one level.',
-		'Show a `shortcut` only when the shortcut really works on the page.'
+		'Show a `shortcut` only when the shortcut really works on the page.',
+		'Use checkable rows for a setting of the view (the order of a list, the columns shown, the language) that the menu shows back. A value a form submits belongs in a `Select.Root` or a `Checkbox.Root`.'
 	],
 	accessibility: [
 		'The trigger is a `<button>` with `aria-haspopup` and `aria-expanded`. Enter, Space or Down opens the menu on its first row, Up on its last.',
 		'The panel is `role="menu"` with `role="menuitem"` rows. The arrows move between rows and wrap around, and a typed letter jumps to a row.',
 		'Escape closes the menu and puts the focus back on the trigger. Tab or a click outside closes the whole chain. In a submenu, Left closes that level only.',
+		'A `Menu.CheckboxItem` is `role="menuitemcheckbox"` and a `Menu.RadioItem` is `role="menuitemradio"`, both with `aria-checked`. Enter or Space toggles the row like a click. The check is drawn for the eye only; the state is read from `aria-checked`.',
 		'A disabled row stays in view and is skipped. Prefer it to hiding the row, so the menu does not change shape.',
 		'A context trigger is a tab stop with `aria-keyshortcuts="Shift+F10"`. It cannot claim `aria-haspopup`, so it must never be the only way to an action.'
 	],
@@ -236,6 +248,126 @@ export const doc: ComponentDoc = {
 					name: 'value',
 					type: 'string | number',
 					description: 'A stable id for the row. One is made up when none is given.'
+				},
+				{
+					name: 'element',
+					type: 'HTMLElement | null',
+					description: 'The rendered element. Bindable.'
+				}
+			]
+		},
+		{
+			part: 'Menu.CheckboxItem',
+			note: 'A row that turns one thing on or off: `role="menuitemcheckbox"` with `aria-checked`. Plus every attribute of a `<div>`, but `role`.',
+			props: [
+				{
+					name: 'checked',
+					type: 'boolean',
+					default: 'false',
+					description: 'Whether the row is on. Bindable.'
+				},
+				{
+					name: 'onCheckedChange',
+					type: '(checked: boolean) => void',
+					description: 'Called when the row is turned on or off, with its new state.'
+				},
+				{
+					name: 'closeOnSelect',
+					type: 'boolean',
+					default: 'false',
+					description:
+						'Closes the menu on a toggle. It stays open by default, so several rows can be set.'
+				},
+				{
+					name: 'icon',
+					type: 'Component',
+					description: 'The icon before the label, after the check.'
+				},
+				{
+					name: 'shortcut',
+					type: 'string',
+					description: 'The keys that do the same, at the far end.'
+				},
+				{
+					name: 'disabled',
+					type: 'boolean',
+					default: 'false',
+					description: 'The row stays in view and cannot be toggled.'
+				},
+				{
+					name: 'textValue',
+					type: 'string',
+					description: 'The text the typeahead matches, when the content is not plain text.'
+				},
+				{
+					name: 'element',
+					type: 'HTMLElement | null',
+					description: 'The rendered element. Bindable.'
+				}
+			]
+		},
+		{
+			part: 'Menu.RadioGroup',
+			note: 'The rows of one choice: `role="group"`, named by a `Menu.GroupLabel` inside it. Plus every attribute of a `<div>`.',
+			props: [
+				{
+					name: 'value',
+					type: 'string',
+					description: 'The value of the row that is on. Bindable.'
+				},
+				{
+					name: 'onValueChange',
+					type: '(value: string) => void',
+					description: 'Called when another row is chosen, with its value.'
+				},
+				{
+					name: 'closeOnSelect',
+					type: 'boolean',
+					description:
+						'Whether choosing a row closes the menu. Taken from `Menu.Root` by default, which closes it.'
+				},
+				{
+					name: 'disabled',
+					type: 'boolean',
+					default: 'false',
+					description: 'Turns every row of the group off.'
+				}
+			]
+		},
+		{
+			part: 'Menu.RadioItem',
+			note: 'One row of a `Menu.RadioGroup`: `role="menuitemradio"` with `aria-checked`. Plus every attribute of a `<div>`, but `role`.',
+			props: [
+				{
+					name: 'value',
+					type: 'string',
+					description: 'The value the group takes when this row is chosen. Required.'
+				},
+				{
+					name: 'closeOnSelect',
+					type: 'boolean',
+					description: "Replaces the group's `closeOnSelect` for this row."
+				},
+				{
+					name: 'icon',
+					type: 'Component',
+					description: 'The icon before the label, after the check.'
+				},
+				{
+					name: 'shortcut',
+					type: 'string',
+					description: 'The keys that do the same, at the far end.'
+				},
+				{
+					name: 'disabled',
+					type: 'boolean',
+					default: 'false',
+					description: 'The row stays in view and cannot be chosen.'
+				},
+				{
+					name: 'textValue',
+					type: 'string',
+					description: 'The text the typeahead matches, when the content is not plain text.'
 				},
 				{
 					name: 'element',
