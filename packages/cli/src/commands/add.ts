@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join, relative } from 'node:path';
 import { aliasToPath, libAliasWarning } from '../config.ts';
-import { addThemeImport, THEME_FILE } from '../css.ts';
+import { addStyleImport, addThemeImport, styleFile, THEME_FILE } from '../css.ts';
 import {
 	detectPackageManager,
 	install,
@@ -12,7 +12,7 @@ import {
 } from '../install.ts';
 import { resolveItems } from '../registry.ts';
 import { transformImports } from '../transform.ts';
-import type { Config, Logger, RegistryFile } from '../types.ts';
+import type { Config, Logger, RegistryFile, RegistryItem } from '../types.ts';
 
 export type AddOptions = {
 	cwd: string;
@@ -32,30 +32,40 @@ export type AddResult = {
 	dependencies: string[];
 };
 
-function targetOf(cwd: string, config: Config, file: RegistryFile) {
+function targetOf(cwd: string, config: Config, item: RegistryItem, file: RegistryFile) {
 	if (file.type === 'registry:lib') {
 		return join(aliasToPath(cwd, config.aliases.lib), file.path.replace(/^lib\//, ''));
 	}
 	if (file.type === 'registry:ui') {
 		return join(aliasToPath(cwd, config.aliases.ui), file.path.replace(/^ui\//, ''));
 	}
-	// The theme goes into a file of its own, next to the CSS file of the app.
-	return join(dirname(join(cwd, config.css)), THEME_FILE);
+	// A style (the theme, the font) goes into a file of its own, next to the CSS file of the app.
+	return join(dirname(join(cwd, config.css)), styleFile(item.name));
 }
 
 /**
- * Adds the import of the theme file to the CSS file of the app, and lists what changed in it: the
- * user's own lines are never moved without a word.
+ * Adds the import of a style file (the theme, the font) to the CSS file of the app, and lists what
+ * changed in it: the user's own lines are never moved without a word.
  */
-async function importTheme(cwd: string, config: Config, theme: string, logger: Logger) {
+async function importStyle(
+	cwd: string,
+	config: Config,
+	name: string,
+	content: string,
+	logger: Logger
+) {
 	const target = join(cwd, config.css);
 	if (!existsSync(target)) {
 		throw new Error(`${config.css} does not exist. Set "css" in human-kit.json to your CSS file.`);
 	}
 	const current = await readFile(target, 'utf8');
-	const themeImports = theme.match(/^@import\s+[^;]+;/gm) ?? [];
-	const { css, hasTailwind, changes } = addThemeImport(current, THEME_FILE, themeImports);
-	if (!hasTailwind) {
+	const file = styleFile(name);
+	const themeImports = content.match(/^@import\s+[^;]+;/gm) ?? [];
+	const { css, hasTailwind, changes } =
+		file === THEME_FILE
+			? addThemeImport(current, THEME_FILE, themeImports)
+			: addStyleImport(current, file);
+	if (!hasTailwind && file === THEME_FILE) {
 		logger.warn(`${config.css} has no @import 'tailwindcss'. The theme needs Tailwind CSS v4.`);
 	}
 	if (css === current) return;
@@ -81,7 +91,7 @@ export async function add(options: AddOptions): Promise<AddResult> {
 		dependencies.push(...item.dependencies);
 
 		for (const file of item.files) {
-			const target = targetOf(cwd, config, file);
+			const target = targetOf(cwd, config, item, file);
 			const shown = relative(cwd, target).replaceAll('\\', '/');
 
 			const content = transformImports(file.content, config);
@@ -101,8 +111,8 @@ export async function add(options: AddOptions): Promise<AddResult> {
 
 	for (const path of result.written) logger.info(`wrote    ${path}`);
 	for (const item of items) {
-		const theme = item.files.find((file) => file.type === 'registry:style');
-		if (theme) await importTheme(cwd, config, theme.content, logger);
+		const style = item.files.find((file) => file.type === 'registry:style');
+		if (style) await importStyle(cwd, config, item.name, style.content, logger);
 	}
 	for (const path of result.skipped) {
 		logger.warn(`skipped  ${path} (it has changes; use --overwrite to replace it)`);

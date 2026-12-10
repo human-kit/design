@@ -5,7 +5,7 @@ import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { buildRegistry, type RegistryItem } from '../../../registry/scripts/build.ts';
-import { addThemeImport } from '../src/css.ts';
+import { addStyleImport, addThemeImport, removeStyleImport } from '../src/css.ts';
 import { run } from '../src/index.ts';
 import type { Logger } from '../src/types.ts';
 
@@ -52,6 +52,12 @@ afterEach(async () => {
 });
 
 const init = () => run(['init', '--registry', registryDir, '--no-install'], cwd, logger);
+const initWith = (...flags: string[]) =>
+	run(['init', '--registry', registryDir, '--no-install', ...flags], cwd, logger);
+
+/** The app's CSS after init, with and without the font. */
+const THEME_ONLY = "@import 'tailwindcss';\n@import './human-kit-theme.css';\n";
+const WITH_FONT = `${THEME_ONLY}@import './human-kit-font.css';\n`;
 const add = (...args: string[]) => run(['add', ...args, '--no-install'], cwd, logger);
 
 describe('init', () => {
@@ -66,13 +72,83 @@ describe('init', () => {
 		const theme = await read('src/human-kit-theme.css');
 		expect(theme).toContain('--primary:');
 		expect(theme).toContain('@custom-variant dark');
-		expect(await read('src/app.css')).toBe(
-			"@import 'tailwindcss';\n@import './human-kit-theme.css';\n"
-		);
+		expect(await read('src/app.css')).toBe(WITH_FONT);
 		expect(logs).toContain(
 			"edited   src/app.css: added @import './human-kit-theme.css'; after @import 'tailwindcss'"
 		);
+
+		// The faces have a file of their own too, thus a site can leave them out.
+		expect(theme).not.toContain('@fontsource-variable');
+		expect(await read('src/human-kit-font.css')).toContain("@import '@fontsource-variable/geist';");
+		expect(config.font).toBe(true);
 	});
+
+	it('leaves the font out with --no-font, and keeps it out on the next run', async () => {
+		await initWith('--no-font');
+		expect(JSON.parse(await read('human-kit.json')).font).toBe(false);
+		expect(await read('src/app.css')).toBe(THEME_ONLY);
+		expect(existsSync(join(cwd, 'src/human-kit-font.css'))).toBe(false);
+		const line = logs.find((message) => message.startsWith('Install the dependencies:')) ?? '';
+		expect(line).toContain('tw-animate-css');
+		expect(line).not.toContain('@fontsource-variable');
+
+		logs = [];
+		await init();
+		expect(existsSync(join(cwd, 'src/human-kit-font.css'))).toBe(false);
+		expect(logs.some((message) => /^(edited|wrote|removed) /.test(message))).toBe(false);
+	});
+
+	it('takes the font out of a project that has it, and puts it back with --font', async () => {
+		await init();
+		const pkg = JSON.parse(await read('package.json'));
+		pkg.dependencies = { '@fontsource-variable/geist': '^5.3.0' };
+		await writeFile(join(cwd, 'package.json'), JSON.stringify(pkg));
+
+		logs = [];
+		await initWith('--no-font');
+		expect(JSON.parse(await read('human-kit.json')).font).toBe(false);
+		expect(await read('src/app.css')).toBe(THEME_ONLY);
+		expect(existsSync(join(cwd, 'src/human-kit-font.css'))).toBe(false);
+		expect(logs).toContain("edited   src/app.css: removed @import './human-kit-font.css';");
+		expect(logs).toContain('removed  src/human-kit-font.css');
+		expect(logs.some((message) => message.endsWith(' @fontsource-variable/geist'))).toBe(true);
+
+		await initWith('--font');
+		expect(JSON.parse(await read('human-kit.json')).font).toBe(true);
+		expect(await read('src/app.css')).toBe(WITH_FONT);
+	});
+
+	for (const flag of [[], ['--no-font']]) {
+		it(`moves the font out of a theme written by 0.2.0 ${flag.join(' ')}`.trim(), async () => {
+			// The layout 0.2.0 left: the theme imported the faces, and the app's CSS the theme.
+			const theme = items.find((item) => item.name === 'theme')!.files[0].content;
+			const legacy = theme.replace(
+				"@import 'tw-animate-css';\n",
+				"@import 'tw-animate-css';\n@import '@fontsource-variable/geist';\n@import '@fontsource-variable/geist-mono';\n"
+			);
+			expect(legacy).not.toBe(theme);
+			await writeFile(join(cwd, 'src/human-kit-theme.css'), legacy);
+			await writeFile(join(cwd, 'src/app.css'), THEME_ONLY);
+			await writeFile(
+				join(cwd, 'human-kit.json'),
+				JSON.stringify({
+					registry: registryDir,
+					css: 'src/app.css',
+					aliases: { lib: '$lib', ui: '$lib/components/ui' }
+				})
+			);
+
+			await initWith(...flag);
+			expect(await read('src/human-kit-theme.css')).toBe(theme);
+			expect(await read('src/app.css')).toBe(flag.length ? THEME_ONLY : WITH_FONT);
+			expect(existsSync(join(cwd, 'src/human-kit-font.css'))).toBe(!flag.length);
+			expect(logs.some((message) => message.startsWith('warning: skipped'))).toBe(false);
+
+			logs = [];
+			await init();
+			expect(logs.some((message) => /^(edited|wrote|removed) /.test(message))).toBe(false);
+		});
+	}
 
 	it('changes nothing when it runs a second time', async () => {
 		await init();
@@ -102,6 +178,7 @@ describe('init', () => {
 			[
 				"@import 'tailwindcss';",
 				"@import './human-kit-theme.css';",
+				"@import './human-kit-font.css';",
 				"@import '@fontsource/inter';",
 				"@plugin '@tailwindcss/typography';",
 				'',
@@ -432,9 +509,8 @@ describe('a SvelteKit 3 project from sv create', () => {
 		const config = JSON.parse(await read('human-kit.json'));
 		expect(config.css).toBe('src/routes/layout.css');
 		expect(config.aliases).toEqual({ lib: '#lib', ui: '#lib/components/ui' });
-		expect(await read('src/routes/layout.css')).toBe(
-			"@import 'tailwindcss';\n@import './human-kit-theme.css';\n"
-		);
+		expect(await read('src/routes/layout.css')).toBe(WITH_FONT);
+		expect(existsSync(join(cwd, 'src/routes/human-kit-font.css'))).toBe(true);
 		expect(existsSync(join(cwd, 'src/routes/human-kit-theme.css'))).toBe(true);
 	});
 
@@ -505,5 +581,22 @@ describe('addThemeImport', () => {
 
 	it('without any import, puts it first', () => {
 		expect(addThemeImport('body {}\n').css).toBe("@import './human-kit-theme.css';\nbody {}\n");
+	});
+});
+
+describe('addStyleImport and removeStyleImport', () => {
+	it('puts the font on the line after the theme, also at the end of a file', () => {
+		const file = "@import 'tailwindcss';\n@import './human-kit-theme.css';";
+		const { css } = addStyleImport(file, 'human-kit-font.css');
+		expect(css).toBe(`${file}\n@import './human-kit-font.css';`);
+		expect(addStyleImport(css, 'human-kit-font.css').changes).toEqual([]);
+	});
+
+	it('takes out only the line of the file', () => {
+		const file = '@import \'tailwindcss\';\n@import "./human-kit-font.css";\nbody {}\n';
+		expect(removeStyleImport(file, 'human-kit-font.css')).toEqual({
+			css: "@import 'tailwindcss';\nbody {}\n",
+			removed: true
+		});
 	});
 });

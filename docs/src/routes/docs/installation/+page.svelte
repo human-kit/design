@@ -4,7 +4,7 @@
 	import DocToolbar from '$lib/shell/doc-toolbar.svelte';
 	import CliCommand from '$lib/components/cli-command.svelte';
 	import CodeBlock from '$lib/components/code-block.svelte';
-	import { config, subpathUsage, usage } from './snippets';
+	import { config, ownFont, subpathUsage, usage } from './snippets';
 </script>
 
 <svelte:head>
@@ -35,6 +35,10 @@
 				file.
 			</li>
 			<li>
+				It writes the Geist faces to <code>human-kit-font.css</code>, beside the theme, and imports
+				it on the next line: <code>@import './human-kit-font.css';</code>.
+			</li>
+			<li>
 				It installs <code>clsx</code>, <code>tailwind-merge</code>, <code>tailwind-variants</code>,
 				<code>tw-animate-css</code> and the Geist fonts.
 			</li>
@@ -42,6 +46,28 @@
 		<p>
 			No other line of your CSS file moves, and a second run changes nothing. A theme block that an
 			older version pasted into the file is taken out, and the command prints each change it makes.
+		</p>
+	</section>
+
+	<section>
+		<Heading id="font" text="Another typeface" />
+		<p>
+			The theme names Geist first in <code>--font-sans</code> and <code>--font-mono</code>, and
+			<code>human-kit-font.css</code> loads it: about 150 KB of fonts. A site with a typeface of its own
+			leaves it out:
+		</p>
+		<CliCommand args="init --no-font" />
+		<p>
+			The command writes <code>"font": false</code> to <code>human-kit.json</code>, so the next run
+			keeps it out, and installs no font package. On a project that has the font, it removes the
+			import and the file, and prints the command that uninstalls the packages. Then set your face
+			after the import of the theme:
+		</p>
+		<CodeBlock code={ownFont} label="src/app.css" lang="css" />
+		<p>
+			<code>init --font</code> puts Geist back. A project from 0.2.0 had the faces inside
+			<code>human-kit-theme.css</code>: <code>init</code> moves them to their own file, with or
+			without <code>--no-font</code>.
 		</p>
 	</section>
 

@@ -10,12 +10,14 @@ export type { Config, RegistryItem } from './types.ts';
 const HELP = `Usage: human-kit-design <command> [options]
 
 Commands:
-  init               Write ${CONFIG_FILE}, then add the utils and the theme.
+  init               Write ${CONFIG_FILE}, then add the utils, the theme and the font.
   add <name...>      Copy the components into your project.
 
 Options:
   --css <path>       The CSS file that imports Tailwind (init). It gets one @import of the
                      theme, written beside it. Default: src/app.css.
+  --no-font          Leave out the Geist faces (init): the theme falls back to the system's
+                     faces. On a project that has them, it removes them. --font adds them back.
   --registry <src>   A registry URL or folder. It replaces the one in ${CONFIG_FILE}.
   --overwrite        Replace the files that have changes (add).
   --no-install       Show the missing packages, but do not install them.
@@ -36,6 +38,7 @@ export async function run(argv: string[], cwd = process.cwd(), logger = consoleL
 			css: { type: 'string' },
 			registry: { type: 'string' },
 			overwrite: { type: 'boolean' },
+			font: { type: 'boolean' },
 			install: { type: 'boolean', default: true },
 			help: { type: 'boolean', short: 'h' },
 			version: { type: 'boolean', short: 'v' }
@@ -58,6 +61,7 @@ export async function run(argv: string[], cwd = process.cwd(), logger = consoleL
 			cwd,
 			css: values.css,
 			registry: values.registry,
+			font: values.font,
 			install: values.install,
 			logger
 		});

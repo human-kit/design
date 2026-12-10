@@ -27,6 +27,14 @@ const GUIDES: SearchRecord[] = [
 		body: 'init human-kit.json cn() src/lib/utils.ts src/app.css src/human-kit-theme.css @import --css theme clsx tailwind-merge tw-animate-css'
 	},
 	{
+		id: 'section:installation:font',
+		kind: 'section',
+		parent: 'Installation',
+		title: 'Another typeface',
+		href: '/docs/installation#font',
+		body: 'font typeface Geist --no-font --font human-kit-font.css --font-sans @fontsource'
+	},
+	{
 		id: 'section:installation:add-components',
 		kind: 'section',
 		parent: 'Installation',

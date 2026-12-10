@@ -44,6 +44,9 @@ function validateConfig(config: Config) {
 		throw new Error(`${CONFIG_FILE}: "aliases.lib" and "aliases.ui" must both use $lib or #lib.`);
 	}
 	if (typeof config.css !== 'string') throw new Error(`${CONFIG_FILE}: "css" is missing.`);
+	if (config.font !== undefined && typeof config.font !== 'boolean') {
+		throw new Error(`${CONFIG_FILE}: "font" must be true or false.`);
+	}
 	if (typeof config.registry !== 'string') {
 		throw new Error(`${CONFIG_FILE}: "registry" is missing.`);
 	}

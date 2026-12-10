@@ -46,6 +46,11 @@
 			"title": "Theme",
 			"description": "The design tokens, the light and dark themes, and the base styles."
 		},
+		"font": {
+			"type": "registry:style",
+			"title": "Font",
+			"description": "The Geist and Geist Mono faces that the theme names. Optional: without it, the system's faces stand in."
+		},
 		"accordion": {
 			"type": "registry:ui",
 			"title": "Accordion",

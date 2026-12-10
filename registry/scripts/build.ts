@@ -50,7 +50,8 @@ const srcDir = join(registryDir, 'src');
 const outDir = join(registryDir, '..', 'docs', 'static', 'r');
 
 const STYLE_FILES: Record<string, string[]> = {
-	theme: ['styles/theme.css']
+	theme: ['styles/theme.css'],
+	font: ['styles/font.css']
 };
 
 const IMPORT_PATTERN = /(?:from\s+|import\s+|@import\s+)['"]([^'"]+)['"]/g;
