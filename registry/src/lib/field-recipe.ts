@@ -128,7 +128,8 @@ const looks = {
  * so its halo fits; its magnifier and text stand over the rows' check and text.
  */
 const listSearch = lines(
-	'mx-1 mt-1 flex shrink-0 items-center gap-1.5 rounded-lg ps-1 pe-1.5 touch:text-heading touch:ps-2 touch:pe-2.5',
+	'mx-[var(--panel-pad,0.25rem)] mt-[var(--panel-pad,0.25rem)] flex shrink-0 items-center gap-[calc(var(--row-gap,0.5rem)-2px)] touch:text-heading',
+	'rounded-[var(--row-radius,0.5rem)] ps-[calc(var(--row-px,0.375rem)-2px)] pe-[var(--row-px,0.375rem)]',
 	density.control.default,
 	'transition-[box-shadow,background-color] duration-150 ease-out',
 	looks.within.filled,
@@ -149,9 +150,9 @@ export type FieldVariant = keyof typeof looks.self;
  * when it takes the focus. The inset and the parts inside grow with the box.
  */
 const face = {
-	sm: 'rounded-md text-small touch:rounded-lg touch:text-heading',
-	default: 'rounded-lg text-body touch:text-heading',
-	lg: 'rounded-lg text-heading'
+	sm: 'rounded-[var(--control-radius-sm,0.375rem)] text-small touch:text-heading',
+	default: 'rounded-[var(--control-radius,0.5rem)] text-body touch:text-heading',
+	lg: 'rounded-[var(--control-radius,0.5rem)] text-heading'
 } as const;
 
 export const fieldSize = {
@@ -188,15 +189,15 @@ export const fieldSize = {
 	addon: {
 		sm: lines(
 			density.insetSquare.sm,
-			'rounded-[calc(var(--radius-md)-2px)] [&_svg]:size-3 touch:rounded-[calc(var(--radius-lg)-2px)] touch:[&_svg]:size-4'
+			'rounded-[calc(var(--control-radius-sm,0.375rem)-2px)] [&_svg]:size-3 touch:[&_svg]:size-4'
 		),
 		default: lines(
 			density.insetSquare.default,
-			'rounded-[calc(var(--radius-lg)-2px)] [&_svg]:size-3.5 touch:[&_svg]:size-4'
+			'rounded-[calc(var(--control-radius,0.5rem)-2px)] [&_svg]:size-3.5 touch:[&_svg]:size-4'
 		),
 		lg: lines(
 			density.insetSquare.lg,
-			'rounded-[calc(var(--radius-lg)-2px)] [&_svg]:size-4 touch:[&_svg]:size-4.5'
+			'rounded-[calc(var(--control-radius,0.5rem)-2px)] [&_svg]:size-4 touch:[&_svg]:size-4.5'
 		)
 	},
 	/** An icon that leads the text, as the search's glass. */

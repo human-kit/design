@@ -14,20 +14,24 @@ import { density } from '@registry/lib/density';
  * Until the page hydrates it has no size, so the picked tab draws its own; the list says when the
  * indicator takes over (`data-indicator-ready`).
  *
- * The list does not scroll: a scrolling box clips what is drawn outside it, and the focus halo is.
- * A strip too long for its place is better split, or put in a scrolling box with room around it.
+ * Under a pointer the list does not scroll: a scrolling box clips what is drawn outside it, and the
+ * focus halo is. A strip too long for its place is better split, or put in a scrolling box with
+ * room around it. On a touch device the line strip scrolls sideways (see below).
  */
 export const tabsVariants = tv({
 	slots: {
 		list: 'relative flex max-w-full items-center',
 		tab: [
-			'relative z-10 inline-flex shrink-0 cursor-default items-center justify-center gap-1.5 whitespace-nowrap',
-			'text-body font-medium text-ink-muted outline-hidden select-none',
+			'relative z-10 inline-flex shrink-0 cursor-default items-center justify-center whitespace-nowrap',
+			density.gap,
+			density.text.label,
+			'font-medium text-ink-muted outline-hidden select-none',
 			'transition-[color,box-shadow] duration-150',
 			'hovered:text-ink data-selected:text-ink',
 			'data-focus-visible:shadow-focus',
 			'data-disabled:pointer-events-none data-disabled:cursor-not-allowed data-disabled:opacity-45',
-			"[&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 [&_svg:not([class*='text-'])]:text-ink-subtle",
+			"[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='text-'])]:text-ink-subtle",
+			density.icons.default,
 			'data-selected:[&_svg]:text-ink-muted'
 		],
 		count: 'font-normal text-ink-subtle tabular-nums',
@@ -43,7 +47,13 @@ export const tabsVariants = tv({
 			line: {
 				// The line runs along the rule, as wide as the word: the tab's side padding is room for
 				// the focus halo, and the line steps in by it. 16px between two words, padding included.
-				list: 'w-full gap-2 border-b border-line data-indicator-ready:*:after:hidden',
+				// On a touch device the strip scrolls sideways, as a phone's own tab bars do: at a
+				// finger's type a strip that fits a desk runs past a phone's width. A keyboard's halo is
+				// rare there, so the clip it gets is the lesser loss.
+				list: [
+					'w-full gap-2 border-b border-line data-indicator-ready:*:after:hidden',
+					'touch:overflow-x-auto touch:overscroll-x-contain touch:[scrollbar-width:none] touch:[&::-webkit-scrollbar]:hidden'
+				],
 				tab: [
 					'h-9 rounded-lg px-1 touch:h-11',
 					'after:absolute after:inset-x-1 after:bottom-0 after:h-0.5 after:rounded-full after:bg-primary',
@@ -65,7 +75,9 @@ export const tabsVariants = tv({
 				// draw it: the server's paint does not change once the indicator takes over.
 				tab: [
 					density.inset.default,
-					'px-2 text-small [&_svg]:size-3.5 touch:px-3',
+					density.px.default,
+					density.text.control,
+					density.icons.sm,
 					segment.chip,
 					segment.picked
 				],

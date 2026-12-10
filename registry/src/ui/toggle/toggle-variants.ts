@@ -1,5 +1,6 @@
 import { tv, type VariantProps } from '@registry/lib/utils';
 import { controlSize } from '@registry/lib/control';
+import { density } from '@registry/lib/density';
 
 /**
  * A button that stays in when pressed: bold in an editor, a filter left on. In, it keeps its
@@ -8,14 +9,17 @@ import { controlSize } from '@registry/lib/control';
  */
 export const toggleVariants = tv({
 	base: [
-		'relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg font-medium whitespace-nowrap select-none',
+		'relative inline-flex shrink-0 cursor-pointer items-center justify-center font-medium whitespace-nowrap select-none',
+		density.gap,
+		density.radius,
 		'text-ink-muted outline-hidden',
 		'transition-[box-shadow,color] duration-150 ease-out',
 		'hovered:text-ink',
 		'data-pressed:bg-hover data-selected:bg-hover data-selected:text-ink',
 		'data-focus-visible:shadow-focus',
 		'data-disabled:pointer-events-none data-disabled:cursor-not-allowed data-disabled:opacity-45',
-		'[&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0'
+		'[&_svg]:pointer-events-none [&_svg]:shrink-0',
+		density.icons.default
 	],
 	variants: {
 		variant: {
