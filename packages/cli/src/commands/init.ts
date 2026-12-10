@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs';
 import { readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, relative } from 'node:path';
 import {
+	addLibFallbacks,
 	CONFIG_FILE,
 	DEFAULT_CONFIG,
 	findCssFile,
@@ -124,6 +125,12 @@ export async function init(options: InitOptions) {
 		const font = config.font ? '' : ', font: off';
 		logger.info(
 			`wrote    ${CONFIG_FILE} (css: ${config.css}, aliases: ${config.aliases.lib}${font})`
+		);
+	}
+
+	if (config.aliases.lib.startsWith('#') && addLibFallbacks(cwd)) {
+		logger.info(
+			'edited   package.json: "#lib/*" also finds a folder\'s index and a file without extension, for TypeScript'
 		);
 	}
 

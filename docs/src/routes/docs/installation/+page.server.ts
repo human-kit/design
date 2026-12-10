@@ -1,5 +1,5 @@
 import { block, cliBlocks, highlightBlocks } from '$lib/server/highlight';
-import { config, ownFont, recipeUsage, subpathUsage, usage } from './snippets';
+import { config, ownFont, recipeUsage, subpathImports, subpathUsage, usage } from './snippets';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = () => ({
@@ -11,6 +11,7 @@ export const load: PageServerLoad = () => ({
 		block(recipeUsage),
 		block(config),
 		block(ownFont, 'css'),
+		block(subpathImports),
 		block(subpathUsage)
 	])
 });
