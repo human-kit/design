@@ -23,6 +23,7 @@ npx @human-kit/design init
 `init` does these steps:
 
 - It writes `human-kit.json`, the configuration of the kit.
+- In a SvelteKit 3 project, which imports `src/lib` as `#lib`, it adds two fallbacks to `"#lib/*"` in the `imports` of `package.json`: `["./src/lib/*", "./src/lib/*.js", "./src/lib/*/index.js"]`. TypeScript adds no extension or `index` to a subpath import on its own, so without them `import * as Menu from '#lib/components/ui/menu'` has no types. An array you wrote yourself is left as it is.
 - It copies the `cn()` helper to `src/lib/utils.ts`.
 - It writes the theme to `src/human-kit-theme.css`, and adds one line to `src/app.css`, after the import of Tailwind: `@import './human-kit-theme.css';`. Use `--css <path>` for a different file; the theme goes beside it.
 - It writes the Geist faces to `src/human-kit-font.css` and imports it on the next line. `init --no-font` leaves them out (about 150 KB of fonts), for a site with a typeface of its own: the theme then falls back to the system's faces until you set `--font-sans`. It writes `"font": false` to `human-kit.json`, and on a project that has the font it removes the import and the file. `init --font` puts it back.

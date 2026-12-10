@@ -4,7 +4,7 @@
 	import DocToolbar from '$lib/shell/doc-toolbar.svelte';
 	import CliCommand from '$lib/components/cli-command.svelte';
 	import CodeBlock from '$lib/components/code-block.svelte';
-	import { config, ownFont, recipeUsage, subpathUsage, usage } from './snippets';
+	import { config, ownFont, recipeUsage, subpathImports, subpathUsage, usage } from './snippets';
 </script>
 
 <svelte:head>
@@ -111,10 +111,13 @@
 			<code>#lib</code>.
 		</p>
 		<p>
-			A <code>#lib</code> import names the file: TypeScript and Vite add no extension and look up no
-			<code>index</code>. The copied files are written that way, and the examples in these docs,
-			which use <code>$lib</code>, change the same way:
+			A <code>#lib</code> import resolves by Node's rules: no extension and no <code>index</code>
+			added. Vite finds a folder anyway, TypeScript does not, so <code>init</code> also gives
+			<code>#lib/*</code> two fallbacks in <code>package.json</code>, the file's <code>.js</code>
+			and the folder's <code>index.js</code>, each read as its <code>.ts</code>. The examples in
+			these docs, which use <code>$lib</code>, then need only <code>#lib</code> in its place:
 		</p>
+		<CodeBlock code={subpathImports} label="package.json" />
 		<CodeBlock code={subpathUsage} label="Usage with #lib" />
 	</section>
 </article>

@@ -15,9 +15,14 @@ export const usage = `<script lang="ts">
 
 <Button.Root variant="outline">Save</Button.Root>`;
 
+export const subpathImports = `"imports": {
+	"#lib": "./src/lib/index.js",
+	"#lib/*": ["./src/lib/*", "./src/lib/*.js", "./src/lib/*/index.js"]
+}`;
+
 export const subpathUsage = `<script lang="ts">
-	import * as Button from '#lib/components/ui/button/index.ts';
-	import { provideLabels } from '#lib/labels.ts';
+	import * as Button from '#lib/components/ui/button';
+	import { provideLabels } from '#lib/labels';
 </script>`;
 
 export const ownFont = `@import 'tailwindcss';

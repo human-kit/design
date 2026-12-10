@@ -515,6 +515,37 @@ describe('a SvelteKit 3 project from sv create', () => {
 		expect(existsSync(join(cwd, 'src/routes/human-kit-theme.css'))).toBe(true);
 	});
 
+	it('init lets #lib/* find a folder index and a file without extension, once', async () => {
+		await init();
+		const pkg = JSON.parse(await read('package.json'));
+		expect(pkg.imports).toEqual({
+			'#lib': './src/lib/index.js',
+			'#lib/*': ['./src/lib/*', './src/lib/*.js', './src/lib/*/index.js']
+		});
+		expect(logs.some((message) => message.startsWith('edited   package.json'))).toBe(true);
+
+		// The second run finds the array and changes nothing; add still finds the folder.
+		logs = [];
+		const before = await read('package.json');
+		await init();
+		expect(await read('package.json')).toBe(before);
+		expect(logs.some((message) => message.startsWith('edited   package.json'))).toBe(false);
+		await add('menu');
+		expect(existsSync(join(cwd, 'src/lib/components/ui/menu/index.ts'))).toBe(true);
+	});
+
+	it('leaves an array the user wrote for #lib/* as it is', async () => {
+		const pkg = {
+			name: 'app',
+			imports: { '#lib/*': ['./src/lib/*', './src/lib/*.ts'] },
+			devDependencies: { tailwindcss: '^4.1.0' }
+		};
+		await writeFile(join(cwd, 'package.json'), JSON.stringify(pkg));
+		await init();
+		expect(JSON.parse(await read('package.json')).imports).toEqual(pkg.imports);
+		expect(JSON.parse(await read('human-kit.json')).aliases.lib).toBe('#lib');
+	});
+
 	it('warns when an older config still uses $lib, which SvelteKit 3 no longer has', async () => {
 		await mkdir(join(cwd, 'node_modules/@sveltejs/kit'), { recursive: true });
 		await writeFile(

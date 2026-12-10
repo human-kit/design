@@ -26,6 +26,11 @@
 			"title": "Disclosure",
 			"description": "The row that opens on what it holds, its chevron at the end, and its boxed looks. Shared by Collapsible and Accordion."
 		},
+		"floating": {
+			"type": "registry:lib",
+			"title": "Floating",
+			"description": "The size caps of a floating panel, kept against the room the positioning leaves. Shared by Menu, Popover and Tooltip."
+		},
 		"surface": {
 			"type": "registry:lib",
 			"title": "Surface",

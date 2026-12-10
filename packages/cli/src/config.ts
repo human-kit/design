@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { cliCommand } from './install.ts';
@@ -53,16 +53,55 @@ function validateConfig(config: Config) {
 	}
 }
 
+/** The targets of `#lib/*` in the `imports` of a package.json: one string, or an array of them. */
+function libTargets(pkg: { imports?: Record<string, unknown> }): string[] {
+	const target = pkg.imports?.['#lib/*'];
+	if (typeof target === 'string') return [target];
+	if (Array.isArray(target)) return target.filter((entry) => typeof entry === 'string');
+	return [];
+}
+
 /**
  * The folder that `#lib/*` points to in the `imports` of package.json, or null without one.
- * `sv create` writes `"#lib/*": "./src/lib/*"`.
+ * `sv create` writes `"#lib/*": "./src/lib/*"`; after `init` it is an array, the folder first.
  */
 export function subpathLibDir(cwd: string): string | null {
 	const path = join(cwd, 'package.json');
 	if (!existsSync(path)) return null;
-	const target = JSON.parse(readFileSync(path, 'utf8')).imports?.['#lib/*'];
-	if (typeof target !== 'string' || !target.endsWith('/*')) return null;
+	const [target] = libTargets(JSON.parse(readFileSync(path, 'utf8')));
+	if (!target?.endsWith('/*')) return null;
 	return target.slice(0, -2).replace(/^\.\//, '');
+}
+
+/**
+ * The targets `init` gives `#lib/*`. A subpath import resolves by Node's rules, with no extension
+ * and no `index` added: Vite finds `#lib/components/ui/menu` (a folder) anyway, but TypeScript
+ * does not, and an import copied from the docs lost its types. TypeScript tries the targets of an
+ * array in order, thus the folder's `index.js` and the file's `.js` (each read as its `.ts`) come
+ * after the plain path, which Vite takes and which stays first.
+ */
+export function libTargetsWithFallbacks(dir: string): string[] {
+	return [`./${dir}/*`, `./${dir}/*.js`, `./${dir}/*/index.js`];
+}
+
+/**
+ * Turns the `"#lib/*": "./src/lib/*"` that `sv create` writes into the array above, so a short
+ * import such as `#lib/components/ui/menu` type-checks. An array the user wrote is left alone.
+ * Returns whether the file changed.
+ */
+export function addLibFallbacks(cwd: string): boolean {
+	const path = join(cwd, 'package.json');
+	if (!existsSync(path)) return false;
+	const text = readFileSync(path, 'utf8');
+	const pkg = JSON.parse(text);
+	if (typeof pkg.imports?.['#lib/*'] !== 'string') return false;
+	const dir = subpathLibDir(cwd);
+	if (!dir) return false;
+	pkg.imports['#lib/*'] = libTargetsWithFallbacks(dir);
+	// Keep the file's own indent: a tab from `sv create`, else the first indent it has.
+	const indent = /^([ \t]+)"/m.exec(text)?.[1] ?? '\t';
+	writeFileSync(path, `${JSON.stringify(pkg, null, indent)}${text.endsWith('\n') ? '\n' : ''}`);
+	return true;
 }
 
 /** The major version of SvelteKit that the project has installed, or null. */
