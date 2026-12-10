@@ -59,8 +59,8 @@
 
 {#if label}
 	<!-- The switch sits on the first line of the label, so a label that wraps keeps it at the top. -->
-	<div data-choice-row class={cn('flex w-fit gap-2', density.choice.row, className)}>
-		<span class="flex h-4.75 items-center">{@render control()}</span>
+	<div data-choice-row class={cn('flex w-fit', density.choice.row, className)}>
+		<span class={density.choice.slot}>{@render control()}</span>
 		<div class="flex min-w-0 flex-col gap-0.5">
 			<label
 				id={labelId}

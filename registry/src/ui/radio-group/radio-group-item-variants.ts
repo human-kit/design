@@ -3,7 +3,7 @@ import { tv } from '@registry/lib/utils';
 export const radioVariants = tv({
 	slots: {
 		radio: [
-			'relative inline-flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-full outline-hidden select-none',
+			'relative inline-flex size-[calc(1rem*var(--choice-scale,1))] shrink-0 cursor-pointer items-center justify-center rounded-full outline-hidden select-none',
 			// The circle is 16px, the target 24px: the band around it presses it too (WCAG 2.5.8),
 			// and 44px on a touch device.
 			'hit-area [--hit-area-inset:-0.25rem]',
@@ -25,6 +25,6 @@ export const radioVariants = tv({
 			'group-data-readonly/radio-group:cursor-default group-data-readonly/radio-group:hover:shadow-field',
 			'group-data-readonly/radio-group:data-checked:hover:shadow-primary-rest'
 		],
-		dot: 'pointer-events-none size-1.5 rounded-full bg-on-primary'
+		dot: 'pointer-events-none size-[round(calc(0.375rem*var(--choice-scale,1)),1px)] rounded-full bg-on-primary'
 	}
 });

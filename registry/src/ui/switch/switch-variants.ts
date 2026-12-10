@@ -9,7 +9,7 @@ import { tv, type VariantProps } from '@registry/lib/utils';
 export const switchVariants = tv({
 	slots: {
 		root: [
-			'hit-area relative inline-flex shrink-0 cursor-pointer items-center rounded-full pl-0.5 outline-hidden select-none',
+			'hit-area relative inline-flex shrink-0 cursor-pointer items-center rounded-full pl-[calc(0.125rem*var(--choice-scale,1))] outline-hidden select-none',
 			'bg-track-strong inset-shadow-2xs transition-[background-color,box-shadow,opacity] duration-200 ease-out',
 			'data-checked:bg-primary data-checked:shadow-primary-inset',
 			// The colour says the state, the halo says the focus.
@@ -28,26 +28,26 @@ export const switchVariants = tv({
 		size: {
 			// 16px, for a dense panel of settings where each row is a line of small text.
 			sm: {
-				root: 'h-4 w-7',
+				root: 'h-[calc(1rem*var(--choice-scale,1))] w-[calc(1.75rem*var(--choice-scale,1))]',
 				thumb: [
-					'size-3 data-checked:translate-x-3',
-					'data-pressed:not-data-readonly:w-4 data-checked:data-pressed:not-data-readonly:translate-x-2'
+					'size-[calc(0.75rem*var(--choice-scale,1))] data-checked:translate-x-[calc(0.75rem*var(--choice-scale,1))]',
+					'data-pressed:not-data-readonly:w-[calc(1rem*var(--choice-scale,1))] data-checked:data-pressed:not-data-readonly:translate-x-[calc(0.5rem*var(--choice-scale,1))]'
 				]
 			},
 			// Its rail stands 20px: on the line of a label, it is no taller than the text.
 			default: {
-				root: 'h-5 w-9',
+				root: 'h-[calc(1.25rem*var(--choice-scale,1))] w-[calc(2.25rem*var(--choice-scale,1))]',
 				thumb: [
-					'size-4 data-checked:translate-x-4',
-					'data-pressed:not-data-readonly:w-5 data-checked:data-pressed:not-data-readonly:translate-x-3'
+					'size-[calc(1rem*var(--choice-scale,1))] data-checked:translate-x-[calc(1rem*var(--choice-scale,1))]',
+					'data-pressed:not-data-readonly:w-[calc(1.25rem*var(--choice-scale,1))] data-checked:data-pressed:not-data-readonly:translate-x-[calc(0.75rem*var(--choice-scale,1))]'
 				]
 			},
 			// The height of the default button, for a setting in a toolbar.
 			lg: {
-				root: 'h-6 w-10',
+				root: 'h-[calc(1.5rem*var(--choice-scale,1))] w-[calc(2.5rem*var(--choice-scale,1))]',
 				thumb: [
-					'size-5 data-checked:translate-x-4',
-					'data-pressed:not-data-readonly:w-6 data-checked:data-pressed:not-data-readonly:translate-x-3'
+					'size-[calc(1.25rem*var(--choice-scale,1))] data-checked:translate-x-[calc(1rem*var(--choice-scale,1))]',
+					'data-pressed:not-data-readonly:w-[calc(1.5rem*var(--choice-scale,1))] data-checked:data-pressed:not-data-readonly:translate-x-[calc(0.75rem*var(--choice-scale,1))]'
 				]
 			}
 		}
