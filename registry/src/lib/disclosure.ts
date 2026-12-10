@@ -20,14 +20,17 @@ const lines = (...classes: string[]) => classes.join(' ');
  */
 const trigger = lines(
 	'flex cursor-pointer items-center justify-between gap-3 text-start',
-	'text-body font-medium text-ink outline-hidden transition-[box-shadow] duration-150',
+	'font-medium text-ink outline-hidden transition-[box-shadow] duration-150',
+	density.text.row,
 	'data-focus-visible:shadow-focus data-disabled:cursor-not-allowed data-disabled:opacity-45'
 );
 
-const chevron =
-	'size-4 shrink-0 text-ink-subtle transition-transform duration-150 ease-out motion-reduce:transition-none';
+const chevron = lines(
+	density.icon.default,
+	'shrink-0 text-ink-subtle transition-transform duration-150 ease-out motion-reduce:transition-none'
+);
 
-const content = 'text-body text-ink-muted';
+const content = lines(density.text.label, 'text-ink-muted');
 
 /**
  * The two boxed looks, as a part's `variant` values.
@@ -41,16 +44,26 @@ const content = 'text-body text-ink-muted';
  * - `filled`: one soft grey panel with no edge, the row and its text on the same fill, as a filled
  *   field's; under the pointer the row goes a shade deeper, ink at 4% then 7%, as that field does.
  */
+/**
+ * A boxed trigger sits the panel's room inside its card, its corner the card's less that room,
+ * and its text a control's side room in. The content starts where the trigger's text does.
+ */
+const inset = lines(
+	'm-[var(--panel-pad,0.25rem)] rounded-[var(--row-radius,0.5rem)]',
+	density.px.default
+);
+const contentInset = 'px-[calc(var(--control-px,0.5rem)+var(--panel-pad,0.25rem))]';
+
 const boxed = {
 	outline: {
 		box: surface.outline,
-		trigger: `${density.section} m-1 rounded-lg px-2 hovered:bg-hover`,
-		content: 'px-3 pb-3'
+		trigger: `${density.section} ${inset} hovered:bg-hover`,
+		content: `${contentInset} pb-3`
 	},
 	filled: {
 		box: surface.filled,
-		trigger: `${density.section} m-1 rounded-lg px-2 hovered:bg-ink/3`,
-		content: 'px-3 pb-3'
+		trigger: `${density.section} ${inset} hovered:bg-ink/3`,
+		content: `${contentInset} pb-3`
 	}
 } as const;
 

@@ -1,4 +1,5 @@
 import { tv } from '@registry/lib/utils';
+import { density } from '@registry/lib/density';
 
 /**
  * The trail of pages above the current one, in the body's size: the pages before it quiet, the
@@ -7,7 +8,7 @@ import { tv } from '@registry/lib/utils';
  */
 export const breadcrumbsVariants = tv({
 	slots: {
-		list: 'flex flex-wrap items-center gap-2 text-body text-ink-muted',
+		list: ['flex flex-wrap items-center gap-2 text-ink-muted', density.text.label],
 		item: 'inline-flex items-center gap-2',
 		link: [
 			'relative outline-hidden transition-colors duration-150',
@@ -17,7 +18,7 @@ export const breadcrumbsVariants = tv({
 			'data-current:font-medium data-current:text-ink',
 			'data-disabled:text-ink-subtle'
 		],
-		separator: 'inline-flex shrink-0 text-ink-subtle [&_svg]:size-3.5',
+		separator: ['inline-flex shrink-0 text-ink-subtle', density.icons.sm],
 		ellipsis: [
 			'grid size-5 cursor-pointer place-items-center rounded-md text-ink-muted outline-hidden',
 			'transition-ink hovered:bg-hover hovered:text-ink',
