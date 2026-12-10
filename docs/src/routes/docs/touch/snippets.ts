@@ -22,8 +22,8 @@ export const own = `<script lang="ts">
 	import { density } from '$lib/density';
 </script>
 
-<!-- A row of the kit's list scale, 24px or 44 on touch -->
-<div class={density.row}>…</div>
+<!-- A row of the kit's list scale: 24px, 13px text, 14px icons; 44, 16 and 18 on touch -->
+<div class="flex items-center {density.row} {density.text.row} {density.icons.sm} {density.rowPx} {density.rowGap}">…</div>
 
 <!-- Anything that is not a height, on touch only -->
 <p class="text-small touch:text-body">…</p>
