@@ -4,7 +4,7 @@
 	import DocToolbar from '$lib/shell/doc-toolbar.svelte';
 	import CliCommand from '$lib/components/cli-command.svelte';
 	import CodeBlock from '$lib/components/code-block.svelte';
-	import { config, ownFont, subpathUsage, usage } from './snippets';
+	import { config, ownFont, recipeUsage, subpathUsage, usage } from './snippets';
 </script>
 
 <svelte:head>
@@ -83,6 +83,13 @@
 	<section>
 		<Heading id="use-them" text="Use them" />
 		<CodeBlock code={usage} label="Usage" />
+		<p>
+			The classes of a part come from its recipe, in a file of its own beside it:
+			<code>search-field/search-field-variants.ts</code> holds <code>searchFieldVariants</code>. The
+			folder's index exports it too, but in development that loads the component with it. When you
+			need only the classes, import the recipe's file:
+		</p>
+		<CodeBlock code={recipeUsage} label="A recipe alone" />
 	</section>
 
 	<section>

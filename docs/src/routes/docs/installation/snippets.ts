@@ -27,3 +27,11 @@ export const ownFont = `@import 'tailwindcss';
 @theme inline {
 	--font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
 }`;
+
+export const recipeUsage = `<script lang="ts">
+	import { searchFieldVariants } from '$lib/components/ui/search-field/search-field-variants';
+
+	const styles = searchFieldVariants({ size: 'sm' });
+</script>
+
+<div class={styles.root()}>…</div>`;
