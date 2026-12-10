@@ -8,6 +8,7 @@ export const PAGES = [
 	'/',
 	'/docs/installation',
 	'/docs/theming',
+	'/docs/touch',
 	'/docs/labels',
 	...components.map(({ name }) => `/docs/components/${name}`)
 ];

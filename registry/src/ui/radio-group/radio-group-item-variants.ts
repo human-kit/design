@@ -4,8 +4,9 @@ export const radioVariants = tv({
 	slots: {
 		radio: [
 			'relative inline-flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-full outline-hidden select-none',
-			// The circle is 16px, the target 24px: the band around it presses it too (WCAG 2.5.8).
-			"before:absolute before:-inset-1 before:content-['']",
+			// The circle is 16px, the target 24px: the band around it presses it too (WCAG 2.5.8),
+			// and 44px on a touch device.
+			'hit-area [--hit-area-inset:-0.25rem]',
 			// The ring eases under the pointer; the fill does not. The ring of a ticked box cannot be
 			// eased into from an empty one's, so it swaps at once, and a fill that eased behind it
 			// showed a white box in a coloured ring for a few frames.

@@ -20,7 +20,7 @@ export const comboboxVariants = tv({
 		],
 		button: [
 			'grid shrink-0 cursor-pointer place-items-center text-ink-subtle outline-hidden',
-			'transition-ink data-hovered:bg-hover data-hovered:text-ink data-pressed:text-ink',
+			'transition-ink hovered:bg-hover hovered:text-ink data-pressed:text-ink',
 			'[&_svg]:pointer-events-none'
 		],
 		// Gone while there is nothing to clear; its room stays, so the text does not move.

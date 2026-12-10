@@ -24,7 +24,7 @@ export const doc: ComponentDoc = {
 		virtualized: {
 			title: 'A long list',
 			description:
-				'For thousands of rows, give the array as `items` on the root, a snippet that draws one row, and `virtualizer`: the combobox filters the array itself and the list draws only the rows near its viewport. Rows are one height, 24px, the `rowHeight` it is told. The arrows, Page Up, Page Down, Home and End walk the whole filtered list, and the list says its full count to a screen reader.'
+				"For thousands of rows, give the array as `items` on the root, a snippet that draws one row, and `virtualizer`: the combobox filters the array itself and the list draws only the rows near its viewport. Rows are one height, the `rowHeight` it is told: 24px, 44 on a touch device, thus read it once the page mounts with `densityHeight('--row-height', 24)` from the density lib. The arrows, Page Up, Page Down, Home and End walk the whole filtered list, and the list says its full count to a screen reader."
 		}
 	},
 	guidelines: [
@@ -188,7 +188,7 @@ export const doc: ComponentDoc = {
 					name: 'virtualizer',
 					type: '{ rowHeight?: number; overscan?: number }',
 					description:
-						'Draws only the rows near the viewport. Needs `items` and a row snippet as `children`. `rowHeight` is 24; without it the first row is measured.'
+						'Draws only the rows near the viewport. Needs `items` and a row snippet as `children`. `rowHeight` is the height of a row, 24 or 44 on a touch device; without it the first row is measured.'
 				}
 			]
 		},

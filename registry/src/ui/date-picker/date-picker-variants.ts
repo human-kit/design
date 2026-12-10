@@ -25,7 +25,7 @@ export const datePickerVariants = tv({
 		],
 		trigger: [
 			'grid shrink-0 cursor-pointer place-items-center text-ink-subtle outline-hidden',
-			'transition-ink data-hovered:bg-hover data-hovered:text-ink data-pressed:text-ink',
+			'transition-ink hovered:bg-hover hovered:text-ink data-pressed:text-ink',
 			'data-focus-visible:shadow-focus disabled:cursor-not-allowed',
 			'[&_svg]:pointer-events-none'
 		],

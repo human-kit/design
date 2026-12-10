@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
+	import { densityHeight } from '@registry/lib/density';
 	import * as TransferList from '@registry/ui/transfer-list';
 
 	type Sample = { id: string; label: string };
@@ -12,6 +14,10 @@
 	});
 
 	let batch = $state(['LS-00004', 'LS-00009', 'LS-02500']);
+
+	// The rows grow on a touch device: the virtualizer is told the height the page draws.
+	let rowHeight = $state(24);
+	onMount(() => (rowHeight = densityHeight('--row-height', 24)));
 </script>
 
 <TransferList.Root
@@ -21,5 +27,5 @@
 	bind:value={batch}
 	sourceLabel="Samples"
 	targetLabel="In batch"
-	virtualizer={{ rowHeight: 24 }}
+	virtualizer={{ rowHeight }}
 />

@@ -1,4 +1,5 @@
 import { tv } from '@registry/lib/utils';
+import { density } from '@registry/lib/density';
 
 /**
  * In a panel that holds a checkable row, the text of every other row (and of the group labels)
@@ -17,7 +18,8 @@ export const menuInset = '[[role=menu]:has([data-menu-indicator])_&]:pl-7';
 export const menuItemVariants = tv({
 	slots: {
 		row: [
-			'relative flex h-6 shrink-0 cursor-default items-center gap-2 rounded-lg px-1.5 text-body text-ink-muted outline-hidden transition-ink select-none',
+			density.row,
+			'relative flex shrink-0 cursor-default items-center gap-2 rounded-lg px-1.5 text-body text-ink-muted outline-hidden transition-ink select-none',
 			'data-highlighted:bg-hover data-highlighted:text-ink',
 			'data-disabled:pointer-events-none data-disabled:opacity-45',
 			'[&_svg]:pointer-events-none [&_svg]:size-3.5 [&_svg]:shrink-0 [&_svg]:text-ink-subtle data-highlighted:[&_svg]:text-ink-muted'

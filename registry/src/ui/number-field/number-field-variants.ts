@@ -10,7 +10,7 @@ import { field, fieldSize } from '@registry/lib/field-recipe';
 export const numberFieldVariants = tv({
 	slots: {
 		group: [
-			'flex w-full min-w-0 items-center gap-px ps-0.5',
+			'flex w-full min-w-0 items-center gap-px ps-0.5 touch:gap-1',
 			field.box.within,
 			'data-invalid:shadow-invalid data-invalid:focus-within:shadow-invalid-focus'
 		],
@@ -20,7 +20,7 @@ export const numberFieldVariants = tv({
 		],
 		stepper: [
 			'grid shrink-0 cursor-pointer place-items-center text-ink-muted outline-hidden',
-			'transition-ink data-hovered:bg-hover data-hovered:text-ink data-pressed:bg-ink/8',
+			'transition-ink hovered:bg-hover hovered:text-ink data-pressed:bg-ink/8',
 			'data-disabled:cursor-not-allowed data-disabled:text-ink-subtle data-disabled:bg-transparent',
 			'data-readonly:hidden [&_svg]:pointer-events-none'
 		]

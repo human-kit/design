@@ -16,10 +16,11 @@ export const sliderVariants = tv({
 			'before:absolute before:rounded-full before:bg-track',
 			// The thumbs travel 8px short of each end and the rail runs on to it, so a thumb at either
 			// end stays inside the field, flush with its label.
-			'data-[orientation=horizontal]:mx-2 data-[orientation=horizontal]:h-4',
-			'data-[orientation=horizontal]:before:-inset-x-2 data-[orientation=horizontal]:before:top-1/2 data-[orientation=horizontal]:before:h-1.5 data-[orientation=horizontal]:before:-translate-y-1/2',
-			'data-[orientation=vertical]:my-2 data-[orientation=vertical]:min-h-24 data-[orientation=vertical]:w-4 data-[orientation=vertical]:flex-1',
-			'data-[orientation=vertical]:before:-inset-y-2 data-[orientation=vertical]:before:left-1/2 data-[orientation=vertical]:before:w-1.5 data-[orientation=vertical]:before:-translate-x-1/2'
+			// On a touch device the track is 44px across, all of it a target, for a 24px thumb.
+			'data-[orientation=horizontal]:mx-2 data-[orientation=horizontal]:h-4 touch:data-[orientation=horizontal]:mx-3 touch:data-[orientation=horizontal]:h-11',
+			'touch:data-[orientation=horizontal]:before:-inset-x-3 data-[orientation=horizontal]:before:-inset-x-2 data-[orientation=horizontal]:before:top-1/2 data-[orientation=horizontal]:before:h-1.5 data-[orientation=horizontal]:before:-translate-y-1/2',
+			'data-[orientation=vertical]:my-2 data-[orientation=vertical]:min-h-24 data-[orientation=vertical]:w-4 data-[orientation=vertical]:flex-1 touch:data-[orientation=vertical]:my-3 touch:data-[orientation=vertical]:w-11',
+			'touch:data-[orientation=vertical]:before:-inset-y-3 data-[orientation=vertical]:before:-inset-y-2 data-[orientation=vertical]:before:left-1/2 data-[orientation=vertical]:before:w-1.5 data-[orientation=vertical]:before:-translate-x-1/2'
 		],
 		fill: [
 			// A copy of itself 8px back covers the rail the thumb travel stops short of; at a range's
@@ -31,7 +32,7 @@ export const sliderVariants = tv({
 			'data-[orientation=vertical]:left-1/2 data-[orientation=vertical]:w-1.5 data-[orientation=vertical]:-translate-x-1/2'
 		],
 		thumb: [
-			'block size-4 rounded-full bg-white shadow-knob outline-hidden',
+			'hit-area block size-4 rounded-full bg-white shadow-knob outline-hidden touch:size-6',
 			'transition-[scale,box-shadow] duration-150 ease-out motion-reduce:transition-none',
 			'data-dragging:scale-110',
 			'data-focus-visible:shadow-[var(--shadow-knob),var(--shadow-focus)]',

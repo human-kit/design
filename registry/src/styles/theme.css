@@ -20,6 +20,45 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/*
+ * Touch: the kit is compact under a mouse and grows for a finger. A device whose primary pointer
+ * is coarse (a phone, a tablet) gets the touch sizes; a laptop with a touch screen and a mouse
+ * keeps the compact ones, as its primary pointer is fine. `data-density="compact"` or
+ * `data-density="touch"` on <html>, or on any element, forces one for what it holds.
+ *
+ * The heights live in the variables below, which switch with it. `touch:` is for what is not a
+ * height (a field's type, a thumb's size): the same rule as a variant. The second branch steps
+ * back where a compact element sits inside a touch one, so the nearest one wins.
+ */
+@custom-variant touch {
+	@media (pointer: coarse) {
+		&:where(:not([data-density='compact'], [data-density='compact'] *)) {
+			@slot;
+		}
+	}
+	&:where([data-density='touch'], [data-density='touch'] *):not(
+			:where(
+				[data-density='touch'] [data-density='compact'],
+				[data-density='touch'] [data-density='compact'] *
+			)
+		) {
+		@slot;
+	}
+}
+
+/*
+ * A row under the pointer, said by the primitive in `data-hovered`. Only where a pointer can
+ * hover: on a phone the attribute comes with a tap and could stay after it, as a grey that
+ * nothing explains. Tailwind's own `hover:` already waits for `(hover: hover)`.
+ */
+@custom-variant hovered {
+	@media (hover: hover) {
+		&[data-hovered] {
+			@slot;
+		}
+	}
+}
+
 :root {
 	color-scheme: light;
 
@@ -404,6 +443,60 @@
 	--info-line: var(--tone-blue-line);
 	--info-ink: var(--tone-blue-ink);
 	--info-solid: var(--tone-blue-solid);
+}
+
+/*
+ * The heights of the kit, compact and touch. Each part reads its height here, so a row, a control
+ * and a field change together, and a project can move one step for every part at once. The touch
+ * steps follow the 44px a finger needs (Apple's HIG, WCAG 2.5.5): a row of a list is 44, a
+ * control or a field 40, with its small and large steps 36 and 44 around it.
+ *
+ *   variable              compact   touch   what reads it
+ *   --row-height          24        44      a row of a menu, a select, a listbox, a tree, a wheel
+ *   --control-height-sm   24        36      a small button, toggle or field
+ *   --control-height      26        40      a button, a toggle, a tab, a field
+ *   --control-height-lg   30        44      a large button, toggle or field
+ *   --section-height      32        48      a row that opens: the accordion's
+ *   --nav-height          26        44      an item of a nav list or a sidebar
+ *   --day-size            28        40      a day of a calendar
+ *   --tap-target          0         44      the least a hit area grows to (`hit-area`)
+ *
+ * A pointer keeps a part's own hit area, thus `--tap-target` is 0 in compact.
+ */
+:root,
+[data-density='compact'] {
+	--row-height: 1.5rem;
+	--control-height-sm: 1.5rem;
+	--control-height: 1.625rem;
+	--control-height-lg: 1.875rem;
+	--section-height: 2rem;
+	--nav-height: 1.625rem;
+	--day-size: 1.75rem;
+	--tap-target: 0px;
+}
+
+@media (pointer: coarse) {
+	:root:not([data-density='compact']) {
+		--row-height: 2.75rem;
+		--control-height-sm: 2.25rem;
+		--control-height: 2.5rem;
+		--control-height-lg: 2.75rem;
+		--section-height: 3rem;
+		--nav-height: 2.75rem;
+		--day-size: 2.5rem;
+		--tap-target: 2.75rem;
+	}
+}
+
+[data-density='touch'] {
+	--row-height: 2.75rem;
+	--control-height-sm: 2.25rem;
+	--control-height: 2.5rem;
+	--control-height-lg: 2.75rem;
+	--section-height: 3rem;
+	--nav-height: 2.75rem;
+	--day-size: 2.5rem;
+	--tap-target: 2.75rem;
 }
 
 /* Exposes each token as a Tailwind utility: --color-ink -> text-ink, bg-ink, border-ink, ... */
@@ -891,6 +984,43 @@
 	}
 }
 
+/*
+ * The hit area of a small control: an invisible box around it, at least `--tap-target` on each
+ * side and centred on it, so a finger finds a 16px checkbox. In compact the target is 0 and the
+ * box is the control's own. `--hit-area-inset` grows it under a pointer too (a checkbox's -4px).
+ * The control has to be positioned (`relative` or `absolute`): the box is its `::before`.
+ */
+@utility hit-area {
+	&::before {
+		content: '';
+		position: absolute;
+		inset: min(var(--hit-area-inset, 0px), 50% - var(--tap-target, 0px) / 2);
+	}
+}
+
+/*
+ * A labelled Checkbox, Radio or Switch is a 44px row on touch (`data-choice-row`): its own room
+ * spaces it. A stack of such rows drops its row gap there, whoever set it, a group of the kit or
+ * an app's `gap-3`, so every stack keeps one rhythm. Under a mouse the gap stays.
+ */
+@layer utilities {
+	@media (pointer: coarse) {
+		:where(:not([data-density='compact'], [data-density='compact'] *)):has(
+			> [data-choice-row] + [data-choice-row]
+		) {
+			row-gap: 0;
+		}
+	}
+	:where([data-density='touch'], [data-density='touch'] *):not(
+			:where(
+				[data-density='touch'] [data-density='compact'],
+				[data-density='touch'] [data-density='compact'] *
+			)
+		):has(> [data-choice-row] + [data-choice-row]) {
+		row-gap: 0;
+	}
+}
+
 @layer base {
 	/* Tailwind v4 draws a bare `border` in currentColor. Here it uses the line token. */
 	*,
@@ -899,6 +1029,36 @@
 	::backdrop,
 	::file-selector-button {
 		border-color: var(--color-line);
+	}
+
+	/* A tap flashes no grey box of the browser's: the parts draw their own press. */
+	html {
+		-webkit-tap-highlight-color: transparent;
+	}
+
+	/* A tap on a control acts at once: no wait for a double tap that would zoom. */
+	:where(
+		a,
+		button,
+		input,
+		select,
+		textarea,
+		label,
+		summary,
+		[role='button'],
+		[role='tab'],
+		[role='option'],
+		[role='menuitem'],
+		[role='menuitemcheckbox'],
+		[role='menuitemradio'],
+		[role='checkbox'],
+		[role='radio'],
+		[role='switch'],
+		[role='slider'],
+		[role='gridcell'],
+		[role='treeitem']
+	) {
+		touch-action: manipulation;
 	}
 
 	body {

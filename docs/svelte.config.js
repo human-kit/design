@@ -15,9 +15,11 @@ const config = {
 		},
 		prerender: {
 			// A component's demos link to places that are not there, `#inbox` in a sidebar: they show
-			// a link, they do not lead anywhere. Anywhere else a missing anchor is a broken link.
+			// a link, they do not lead anywhere. The lab fixtures reuse the demos. Anywhere else a
+			// missing anchor is a broken link.
 			handleMissingId: ({ path, message }) => {
-				if (!path.startsWith('/docs/components/')) throw new Error(message);
+				if (!path.startsWith('/docs/components/') && !path.startsWith('/lab/'))
+					throw new Error(message);
 			},
 			entries: [
 				'*',

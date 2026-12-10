@@ -1,5 +1,6 @@
 import { field, fieldSize } from '@registry/lib/field-recipe';
 import { tv } from '@registry/lib/utils';
+import { density } from '@registry/lib/density';
 
 /**
  * Two cards of rows with the move buttons between them. Each card is a list of its own: one
@@ -44,9 +45,10 @@ export const transferListVariants = tv({
 		// The listbox's row: the check in a column of its own, grey under the pointer and on the
 		// focused row while the list holds the focus.
 		item: [
-			'group/item relative grid h-6 shrink-0 cursor-default grid-cols-[0.875rem_minmax(0,1fr)] items-center gap-1.5 rounded-lg ps-1 pe-1.5',
+			density.row,
+			'group/item relative grid shrink-0 cursor-default grid-cols-[0.875rem_minmax(0,1fr)] items-center gap-1.5 rounded-lg ps-1 pe-1.5',
 			'text-ink-muted transition-ink outline-hidden select-none',
-			'data-hovered:bg-hover data-hovered:text-ink in-focus-within:data-focused:bg-hover in-focus-within:data-focused:text-ink',
+			'hovered:bg-hover hovered:text-ink in-focus-within:data-focused:bg-hover in-focus-within:data-focused:text-ink',
 			'data-selected:text-ink',
 			'data-disabled:pointer-events-none data-disabled:opacity-45',
 			'[&_svg]:pointer-events-none [&_svg]:size-3.5 [&_svg]:shrink-0'

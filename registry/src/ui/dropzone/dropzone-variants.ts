@@ -27,17 +27,17 @@ export const dropzoneVariants = tv({
 		variant: {
 			// A dashed edge on whatever it sits on, and a faint grey under the pointer.
 			outline: {
-				root: 'flex-col items-center gap-2 border-dashed border-ink/20 px-4 py-5 text-center data-hovered:bg-ink/2'
+				root: 'flex-col items-center gap-2 border-dashed border-ink/20 px-4 py-5 text-center hovered:bg-ink/2'
 			},
 			// A sunken grey panel with no edge of its own; one shade deeper under the pointer.
 			ghost: {
-				root: 'flex-col items-center gap-2 border-transparent bg-ink/3 px-4 py-5 text-center data-hovered:bg-ink/4',
+				root: 'flex-col items-center gap-2 border-transparent bg-ink/3 px-4 py-5 text-center hovered:bg-ink/4',
 				// On the grey panel the tile goes the other way, to the surface, or it would vanish.
 				tile: 'bg-surface'
 			},
 			// The same, on one line and left-aligned: for the foot of a card or a list of files.
 			inline: {
-				root: 'items-center gap-2.5 border-dashed border-ink/15 px-3 py-2.5 text-start data-hovered:bg-ink/2',
+				root: 'items-center gap-2.5 border-dashed border-ink/15 px-3 py-2.5 text-start hovered:bg-ink/2',
 				title: 'truncate',
 				hint: 'truncate'
 			}

@@ -1,5 +1,6 @@
 import { field } from '@registry/lib/field-recipe';
 import { tv } from '@registry/lib/utils';
+import { density } from '@registry/lib/density';
 
 /**
  * A list that is always in sight, with a search field at its head that filters it as one types.
@@ -22,7 +23,8 @@ export const autocompleteVariants = tv({
 		// The primitive counts the rows once they mount, so the server takes the list for empty: the
 		// row hides itself while the list holds a row, and the first paint has no "No results".
 		empty: [
-			'flex h-6 items-center ps-6 pe-1.5 text-ink-subtle select-none',
+			density.row,
+			'flex items-center ps-6 pe-1.5 text-ink-subtle select-none',
 			'[[role=listbox]:has([data-item-id])_&]:hidden'
 		]
 	}

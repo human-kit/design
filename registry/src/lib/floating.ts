@@ -11,4 +11,4 @@
  * `class="[--panel-max-width:24rem]"`.
  */
 export const floatingPanel =
-	'max-w-[min(var(--panel-max-width,100vw),var(--available-width,100vw))]! max-h-[min(var(--panel-max-height,100vh),var(--available-height,100vh))]!';
+	'max-w-[min(var(--panel-max-width,100vw),var(--available-width,100vw))]! max-h-[min(var(--panel-max-height,100dvh),var(--available-height,100dvh))]!';

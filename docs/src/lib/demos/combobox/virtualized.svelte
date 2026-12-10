@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
+	import { densityHeight } from '@registry/lib/density';
 	import * as Combobox from '@registry/ui/combobox';
 
 	type Patient = { id: string; name: string };
@@ -18,6 +20,10 @@
 
 	// A patient far down the list: reopened, the list scrolls back to her.
 	let value = $state<string | number | null | (string | number)[]>('HC-07342');
+
+	// The rows grow on a touch device: the virtualizer is told the height the page draws.
+	let rowHeight = $state(24);
+	onMount(() => (rowHeight = densityHeight('--row-height', 24)));
 </script>
 
 <!-- The root filters `items` itself; the list draws only the rows near its viewport. -->
@@ -26,7 +32,7 @@
 	aria-label="Patient"
 	placeholder="Search a patient"
 	items={patients}
-	virtualizer={{ rowHeight: 24 }}
+	virtualizer={{ rowHeight }}
 	bind:value
 >
 	{#snippet children(patient: Patient)}

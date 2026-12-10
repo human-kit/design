@@ -18,6 +18,8 @@
  * it here, since every part of that kind says it in `data-invalid` on the box.
  */
 
+import { density } from '@registry/lib/density';
+
 /** Joins the lines of one value: kept apart in the source only to be read. */
 const lines = (...classes: string[]) => classes.join(' ');
 
@@ -68,14 +70,14 @@ const box = {
 const looks = {
 	self: {
 		default:
-			'bg-surface data-hovered:not-data-focused:not-data-invalid:not-data-readonly:shadow-field-hover',
+			'bg-surface hovered:not-data-focused:not-data-invalid:not-data-readonly:shadow-field-hover',
 		filled:
-			'bg-ink/4 shadow-none data-readonly:bg-ink/4 data-hovered:not-data-focused:not-data-readonly:bg-ink/7',
+			'bg-ink/4 shadow-none data-readonly:bg-ink/4 hovered:not-data-focused:not-data-readonly:bg-ink/7',
 		ghost:
-			'bg-transparent shadow-none data-readonly:bg-transparent data-hovered:not-data-readonly:bg-hover',
+			'bg-transparent shadow-none data-readonly:bg-transparent hovered:not-data-readonly:bg-hover',
 		underline: lines(
 			'rounded-none! border-b border-line bg-transparent shadow-none data-readonly:bg-transparent',
-			'data-hovered:not-data-focused:not-data-readonly:border-ink/40',
+			'hovered:not-data-focused:not-data-readonly:border-ink/40',
 			'data-focused:border-primary data-focused:shadow-focus-line',
 			'data-invalid:border-danger-solid data-invalid:shadow-none data-invalid:data-focused:shadow-invalid-focus-line'
 		)
@@ -126,7 +128,8 @@ const looks = {
  * so its halo fits; its magnifier and text stand over the rows' check and text.
  */
 const listSearch = lines(
-	'mx-1 mt-1 flex h-6.5 shrink-0 items-center gap-1.5 rounded-lg ps-1 pe-1.5',
+	'mx-1 mt-1 flex shrink-0 items-center gap-1.5 rounded-lg ps-1 pe-1.5 touch:text-heading touch:ps-2 touch:pe-2.5',
+	density.control.default,
 	'transition-[box-shadow,background-color] duration-150 ease-out',
 	looks.within.filled,
 	'focus-within:shadow-focus'
@@ -137,46 +140,67 @@ export const field = { box, looks, listSearch } as const;
 export type FieldVariant = keyof typeof looks.self;
 
 /**
- * The three sizes. The heights are the buttons': a field and the buttons beside it line up. Each
- * step down takes the type, the corner, the inset and the parts inside the box down with it, so
- * `sm` reads smaller and not only shorter.
+ * The three sizes. The heights are the buttons', read from the theme's density: a field and the
+ * buttons beside it line up, and both grow on a touch device. Each step down takes the type, the
+ * corner, the inset and the parts inside the box down with it, so `sm` reads smaller and not only
+ * shorter.
+ *
+ * On a touch device the type of every size is 16px: under that, iOS zooms the page into the field
+ * when it takes the focus. The inset and the parts inside grow with the box.
  */
 const face = {
-	sm: 'rounded-md text-small',
-	default: 'rounded-lg text-body',
+	sm: 'rounded-md text-small touch:rounded-lg touch:text-heading',
+	default: 'rounded-lg text-body touch:text-heading',
 	lg: 'rounded-lg text-heading'
 } as const;
 
 export const fieldSize = {
 	/** The box: its height, its corner and its type. */
 	box: {
-		sm: lines('h-6', face.sm),
-		default: lines('h-6.5', face.default),
-		lg: lines('h-7.5', face.lg)
+		sm: lines(density.control.sm, face.sm),
+		default: lines(density.control.default, face.default),
+		lg: lines(density.control.lg, face.lg)
 	},
 	/** The corner and the type alone, for a box that grows with its content, as the textarea. */
 	face,
 	/** The lines of a box that holds several: their height and the room above and below them. */
-	block: { sm: 'py-1 leading-4', default: 'py-1.5 leading-5', lg: 'py-1.5 leading-6' },
+	block: {
+		sm: 'py-1 leading-4 touch:py-1.5 touch:leading-6',
+		default: 'py-1.5 leading-5 touch:py-2 touch:leading-6',
+		lg: 'py-1.5 leading-6 touch:py-2.5'
+	},
 	/** Where the text starts and ends inside the box, on both sides. */
-	inline: { sm: 'px-1.5', default: 'px-2', lg: 'px-2.5' },
+	inline: { sm: 'px-1.5 touch:px-2.5', default: 'px-2 touch:px-3', lg: 'px-2.5 touch:px-3.5' },
 	/** Where the text starts, for a box whose end holds a button. */
-	start: { sm: 'ps-1.5', default: 'ps-2', lg: 'ps-2.5' },
+	start: { sm: 'ps-1.5 touch:ps-2.5', default: 'ps-2 touch:ps-3', lg: 'ps-2.5 touch:ps-3.5' },
 	/** Where the text ends, for a box whose start holds a button. */
-	end: { sm: 'pe-1.5', default: 'pe-2', lg: 'pe-2.5' },
+	end: { sm: 'pe-1.5 touch:pe-2.5', default: 'pe-2 touch:pe-3', lg: 'pe-2.5 touch:pe-3.5' },
 	/** Where a date starts: its segments carry 2px of their own. */
-	segmentStart: { sm: 'ps-1', default: 'ps-1.5', lg: 'ps-2' },
+	segmentStart: {
+		sm: 'ps-1 touch:ps-2',
+		default: 'ps-1.5 touch:ps-2.5',
+		lg: 'ps-2 touch:ps-3'
+	},
 	/**
 	 * A square button inside the box (a clear, a chevron, a stepper, a calendar): 2px in from the
 	 * edge, its corner the box's less those 2px, its icon a step with the type.
 	 */
 	addon: {
-		sm: 'size-5 rounded-[calc(var(--radius-md)-2px)] [&_svg]:size-3',
-		default: 'size-5.5 rounded-[calc(var(--radius-lg)-2px)] [&_svg]:size-3.5',
-		lg: 'size-6.5 rounded-[calc(var(--radius-lg)-2px)] [&_svg]:size-4'
+		sm: lines(
+			density.insetSquare.sm,
+			'rounded-[calc(var(--radius-md)-2px)] [&_svg]:size-3 touch:rounded-[calc(var(--radius-lg)-2px)] touch:[&_svg]:size-4'
+		),
+		default: lines(
+			density.insetSquare.default,
+			'rounded-[calc(var(--radius-lg)-2px)] [&_svg]:size-3.5 touch:[&_svg]:size-4'
+		),
+		lg: lines(
+			density.insetSquare.lg,
+			'rounded-[calc(var(--radius-lg)-2px)] [&_svg]:size-4 touch:[&_svg]:size-4.5'
+		)
 	},
 	/** An icon that leads the text, as the search's glass. */
-	icon: { sm: 'size-3', default: 'size-3.5', lg: 'size-4' }
+	icon: { sm: 'size-3 touch:size-4', default: 'size-3.5 touch:size-4', lg: 'size-4 touch:size-4.5' }
 } as const;
 
 export type FieldSize = keyof typeof fieldSize.box;

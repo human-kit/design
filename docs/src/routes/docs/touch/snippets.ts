@@ -1,0 +1,46 @@
+// The code the page shows, also read by its server load, which colours it.
+export const force = `<!-- src/app.html: the whole app, compact even on a tablet -->
+<html lang="en" data-density="compact">
+
+<!-- or one part of a page: a kiosk panel, touch even under a mouse -->
+<section data-density="touch">…</section>`;
+
+export const viewport = `<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />`;
+
+export const step = `/* After the import of human-kit-theme.css: every list row 48px on touch. */
+@media (pointer: coarse) {
+	:root:not([data-density='compact']) {
+		--row-height: 3rem;
+	}
+}
+
+[data-density='touch'] {
+	--row-height: 3rem;
+}`;
+
+export const own = `<script lang="ts">
+	import { density } from '$lib/density';
+</script>
+
+<!-- A row of the kit's list scale, 24px or 44 on touch -->
+<div class={density.row}>…</div>
+
+<!-- Anything that is not a height, on touch only -->
+<p class="text-small touch:text-body">…</p>
+
+<!-- A 16px control with a 44px target on touch; it has to be positioned -->
+<button class="hit-area relative size-4">…</button>
+
+<!-- A fill under the pointer, never stuck after a tap -->
+<div class="hovered:bg-hover">…</div>`;
+
+export const virtual = `<script lang="ts">
+	import { onMount } from 'svelte';
+	import { densityHeight } from '$lib/density';
+
+	// 24 on the server and under a mouse, 44 on a touch device.
+	let rowHeight = $state(24);
+	onMount(() => (rowHeight = densityHeight('--row-height', 24)));
+</script>
+
+<Select.Content items={donors} virtualizer={{ rowHeight }}>…</Select.Content>`;

@@ -22,7 +22,7 @@ export const searchFieldVariants = tv({
 		],
 		clear: [
 			'grid shrink-0 cursor-pointer place-items-center text-ink-muted outline-hidden',
-			'transition-ink data-hovered:bg-hover data-hovered:text-ink data-pressed:bg-ink/8',
+			'transition-ink hovered:bg-hover hovered:text-ink data-pressed:bg-ink/8',
 			// Gone while there is nothing to clear; its room stays, so the text does not move.
 			'data-empty:invisible data-readonly:invisible',
 			'[&_svg]:pointer-events-none'

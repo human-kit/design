@@ -10,7 +10,9 @@ export type ToastData = { action?: { label: string; onClick: () => void } };
  */
 export const toastVariants = tv({
 	slots: {
-		viewport: 'fixed end-4 bottom-4 z-50 w-90 max-w-[calc(100vw-2rem)] outline-hidden',
+		// 16px off the corner, or off the screen's rounded edge and home bar where it has them.
+		viewport:
+			'fixed end-[max(1rem,env(safe-area-inset-right))] bottom-[max(1rem,env(safe-area-inset-bottom))] z-50 w-90 max-w-[calc(100vw-2rem)] outline-hidden rtl:end-[max(1rem,env(safe-area-inset-left))]',
 		root: [
 			'absolute inset-x-0 bottom-0 flex items-start gap-2.5 rounded-xl bg-surface p-3 shadow-lg outline-hidden select-none',
 			'focus-visible:shadow-[var(--shadow-lg),var(--shadow-focus)]',
@@ -54,7 +56,7 @@ export const toastVariants = tv({
 			'focus-visible:shadow-focus'
 		],
 		close: [
-			'-my-0.5 -me-0.5 grid size-6 shrink-0 cursor-pointer place-items-center rounded-lg text-ink-subtle outline-hidden',
+			'hit-area relative -my-0.5 -me-0.5 grid size-6 shrink-0 cursor-pointer place-items-center rounded-lg text-ink-subtle outline-hidden',
 			'transition-ink hover:bg-hover hover:text-ink focus-visible:shadow-focus [&_svg]:size-3.5'
 		]
 	}

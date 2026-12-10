@@ -1,4 +1,5 @@
 import { tv } from '@registry/lib/utils';
+import { density } from '@registry/lib/density';
 
 export const treeItemVariants = tv({
 	slots: {
@@ -6,16 +7,17 @@ export const treeItemVariants = tv({
 		// while the tree holds the focus, and on the chosen one. The primitive sets the start
 		// padding for the level, so the first part carries the row's own 4px.
 		row: [
-			'group/item relative flex h-6 shrink-0 cursor-default items-center gap-1 rounded-lg pe-1.5',
+			density.row,
+			'group/item relative flex shrink-0 cursor-default items-center gap-1 rounded-lg pe-1.5',
 			'text-body text-ink-muted transition-ink outline-hidden select-none',
-			'data-hovered:bg-hover data-hovered:text-ink in-data-focus-within:data-focused:bg-hover in-data-focus-within:data-focused:text-ink',
+			'hovered:bg-hover hovered:text-ink in-data-focus-within:data-focused:bg-hover in-data-focus-within:data-focused:text-ink',
 			// With several, the box says which are chosen; the grey would only repeat it.
 			'data-selected:text-ink data-[selection-mode=single]:data-selected:bg-hover data-focus-visible:shadow-focus',
 			'data-disabled:pointer-events-none data-disabled:opacity-45'
 		],
 		// The chevron, and on a row with nothing under it an empty slot as wide, so labels line up.
 		trigger: [
-			'ms-1 grid size-4 shrink-0 cursor-pointer place-items-center rounded-sm text-ink-subtle outline-hidden',
+			'hit-area relative ms-1 grid size-4 shrink-0 cursor-pointer place-items-center rounded-sm text-ink-subtle outline-hidden',
 			'hover:text-ink'
 		],
 		chevron:

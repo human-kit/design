@@ -6,6 +6,7 @@
 	import Minus from '@lucide/svelte/icons/minus';
 	import type { ComponentProps } from 'svelte';
 	import { cn } from '@registry/lib/utils';
+	import { density } from '@registry/lib/density';
 	import { fieldLabelVariants, fieldMessageVariants } from '@registry/ui/field/recipes';
 
 	type Props = Omit<ComponentProps<typeof CheckboxPrimitive.Root>, 'children'> & {
@@ -72,7 +73,7 @@
 
 {#if label}
 	<!-- The box sits on the first line of the label, so a label that wraps keeps it at the top. -->
-	<div class={cn('flex w-fit gap-2', className)}>
+	<div data-choice-row class={cn('flex w-fit gap-2', density.choice.row, className)}>
 		<span class="flex h-4.75 items-center">{@render box()}</span>
 		<div class="flex min-w-0 flex-col gap-0.5">
 			<label
@@ -81,7 +82,7 @@
 				class={fieldLabelVariants({
 					invalid,
 					disabled: isDisabled,
-					class: isDisabled ? 'cursor-not-allowed' : 'cursor-pointer'
+					class: cn(density.choice.label, isDisabled ? 'cursor-not-allowed' : 'cursor-pointer')
 				})}>{label}</label
 			>
 			{#if description}

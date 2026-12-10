@@ -12,7 +12,7 @@ export const resizableVariants = tv({
 		// A 1px line with a wider strip round it to catch the pointer. It darkens under the
 		// pointer and while dragged, and takes the ring's colour on focus.
 		handle: [
-			'relative z-10 shrink-0 bg-line outline-hidden transition-colors duration-150',
+			'hit-area relative z-10 shrink-0 bg-line outline-hidden transition-colors duration-150',
 			'hover:bg-ink/25 focus-visible:bg-ring data-dragging:bg-ink/35',
 			'after:absolute after:content-[""]',
 			'data-[orientation=horizontal]:w-px data-[orientation=horizontal]:cursor-col-resize',

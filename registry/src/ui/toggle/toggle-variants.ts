@@ -11,7 +11,7 @@ export const toggleVariants = tv({
 		'relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg font-medium whitespace-nowrap select-none',
 		'text-ink-muted outline-hidden',
 		'transition-[box-shadow,color] duration-150 ease-out',
-		'data-hovered:text-ink',
+		'hovered:text-ink',
 		'data-pressed:bg-hover data-selected:bg-hover data-selected:text-ink',
 		'data-focus-visible:shadow-focus',
 		'data-disabled:pointer-events-none data-disabled:cursor-not-allowed data-disabled:opacity-45',
@@ -20,13 +20,13 @@ export const toggleVariants = tv({
 	variants: {
 		variant: {
 			// No box until the pointer is on it: for a toolbar of icons.
-			ghost: 'data-hovered:not-data-pressed:not-data-selected:bg-hover',
+			ghost: 'hovered:not-data-pressed:not-data-selected:bg-hover',
 			// A box with an edge, as a button has: beside the buttons of a form. In, it sinks: it
 			// keeps its edge but loses its lift, as a key held down. Its grey is laid over the white
 			// box, not in its place, so a neighbour's edge never shows through it in a group.
 			outline: [
 				'bg-surface not-data-focus-visible:shadow-control',
-				'data-hovered:not-data-pressed:not-data-selected:bg-surface-hover',
+				'hovered:not-data-pressed:not-data-selected:bg-surface-hover',
 				'data-pressed:bg-surface data-selected:bg-surface',
 				'data-pressed:bg-linear-to-b data-pressed:from-hover data-pressed:to-hover',
 				'data-selected:bg-linear-to-b data-selected:from-hover data-selected:to-hover',
