@@ -4,6 +4,7 @@
 	import type { ComponentProps } from 'svelte';
 	import { cn } from '@registry/lib/utils';
 	import { density } from '@registry/lib/density';
+	import { optionCheck } from '@registry/lib/option-check';
 
 	let {
 		class: className,
@@ -14,12 +15,13 @@
 
 <!--
 	The select's row: quiet at rest, up to ink under the pointer or the keyboard and while it is
-	chosen, the check in a column of its own so the text starts at one place.
+	chosen, the check at its far end so the text starts at the row's edge.
 -->
 <ComboboxPrimitive.Item
 	class={cn(
 		density.row,
-		'relative grid shrink-0 cursor-default grid-cols-[var(--icon-size-sm,0.875rem)_minmax(0,1fr)] items-center gap-[calc(var(--row-gap,0.5rem)-2px)] rounded-[var(--row-radius,0.5rem)] pr-[var(--row-px,0.375rem)] pl-[calc(var(--row-px,0.375rem)-2px)]',
+		optionCheck.row,
+		'relative shrink-0 cursor-default rounded-[var(--row-radius,0.5rem)]',
 		density.text.row,
 		'text-ink-muted transition-ink outline-hidden select-none',
 		'data-focused:bg-hover data-focused:text-ink data-selected:text-ink',
@@ -30,10 +32,10 @@
 	)}
 	{...restProps}
 >
-	<span class="text-ink-muted col-start-1 flex items-center">
+	<span class={optionCheck.label}>{@render children?.()}</span>
+	<span class={optionCheck.slot}>
 		<ComboboxPrimitive.ItemIndicator class="flex data-[state=unchecked]:hidden">
 			<Check />
 		</ComboboxPrimitive.ItemIndicator>
 	</span>
-	<span class="col-start-2 truncate">{@render children?.()}</span>
 </ComboboxPrimitive.Item>

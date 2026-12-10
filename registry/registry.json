@@ -46,6 +46,11 @@
 			"title": "Overlay Footer",
 			"description": "The ledge under an overlay where its buttons live, in a row or stacked. Shared by the dialog's and the drawer's footer."
 		},
+		"option-check": {
+			"type": "registry:lib",
+			"title": "Option Check",
+			"description": "The check of a chosen row, at its far end so it never pushes the text. Shared by the menu's checkable rows, Select, Combobox, Listbox, Autocomplete and Transfer List."
+		},
 		"labels": {
 			"type": "registry:lib",
 			"title": "Labels",

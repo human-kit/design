@@ -51,11 +51,11 @@
 		<Menu.Content aria-label="View">
 			<Menu.Group>
 				<Menu.GroupLabel>Show</Menu.GroupLabel>
-				<Menu.CheckboxItem bind:checked={photos}>Photos</Menu.CheckboxItem>
-				<Menu.CheckboxItem bind:checked={notes}>Notes</Menu.CheckboxItem>
+				<Menu.CheckboxItem bind:checked={photos} shortcut="Ctrl 1">Photos</Menu.CheckboxItem>
+				<Menu.CheckboxItem bind:checked={notes} shortcut="Ctrl 2">Notes</Menu.CheckboxItem>
 			</Menu.Group>
 			<Menu.Separator />
-			<Menu.Item onAction={() => reset++}>Reset the view</Menu.Item>
+			<Menu.Item onAction={() => reset++} shortcut="Ctrl 0">Reset the view</Menu.Item>
 		</Menu.Content>
 	</Menu.Root>
 

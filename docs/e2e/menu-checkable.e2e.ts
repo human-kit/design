@@ -141,14 +141,14 @@ test('a checkbox row toggles with Space and Enter and keeps the menu open', asyn
 	await expect(state(page)).toContainText('photos=true notes=false reset=1');
 });
 
-test('the texts of a checkable group share one left edge, and rows outside it keep theirs', async ({
+test('checked, unchecked and plain rows start their text at one edge, the check at the far end', async ({
 	page
 }) => {
 	await load(page);
-	const inset = async (menu: Locator, row: Locator) =>
-		(await textLeft(row)) - ((await menu.boundingBox())?.x ?? 0);
+	const right = (locator: Locator) =>
+		locator.evaluate((node) => Math.round(node.getBoundingClientRect().right));
 
-	// Only one row of three is on: the others keep the check's column, as does the group's label.
+	// One row of three is on: every text, the group label's too, starts at the same edge.
 	const sort = await open(page, 'Sort');
 	const sortEdges = await Promise.all([
 		textLeft(sort.getByText('Sort by')),
@@ -157,22 +157,39 @@ test('the texts of a checkable group share one left edge, and rows outside it ke
 	expect(new Set(sortEdges.map(Math.round)).size).toBe(1);
 	await page.keyboard.press('Escape');
 
-	// Checkbox rows and their group label line up; the plain row past the separator, outside the
-	// group, keeps its own start.
+	// A checked row, an unchecked one, their label and a plain row past the separator: one edge,
+	// the same as a menu of plain rows only.
 	const view = await open(page, 'View');
-	const viewEdges = await Promise.all([
-		textLeft(view.getByText('Show')),
-		...(await view.getByRole('menuitemcheckbox').all()).map(textLeft)
-	]);
-	expect(new Set(viewEdges.map(Math.round)).size).toBe(1);
-	const checkInset = await inset(view, view.getByText('Show'));
-	const resetInset = await inset(view, view.getByRole('menuitem', { name: 'Reset the view' }));
-	expect(resetInset).toBeLessThan(checkInset);
+	const photos = view.getByRole('menuitemcheckbox', { name: 'Photos' });
+	const notes = view.getByRole('menuitemcheckbox', { name: 'Notes' });
+	const reset = view.getByRole('menuitem', { name: 'Reset the view' });
+	await expect(photos).toHaveAttribute('aria-checked', 'true');
+	await expect(notes).toHaveAttribute('aria-checked', 'false');
+	const viewX = (await view.boundingBox())?.x ?? 0;
+	const viewEdges = await Promise.all([view.getByText('Show'), photos, notes, reset].map(textLeft));
+	expect(new Set(viewEdges.map((edge) => Math.round(edge - viewX))).size).toBe(1);
+
+	// The check ends the row, at the row's own room, where a plain row's shortcut ends. Its slot
+	// is kept while the row is off, so the shortcuts of the checkable rows line up.
+	const check = photos.locator('[data-menu-indicator]');
+	const shortcut = (row: Locator) => row.locator(':scope > span').nth(1);
+	expect(await right(check)).toBe((await right(photos)) - 6);
+	expect(await right(check)).toBe(await right(notes.locator('[data-menu-indicator]')));
+	expect(await right(check)).toBe(await right(shortcut(reset)));
+	expect(await right(shortcut(photos))).toBe(await right(shortcut(notes)));
+	expect(await right(shortcut(photos))).toBeLessThan(await right(shortcut(reset)));
+	const centre = async (locator: Locator) => {
+		const box = await locator.boundingBox();
+		return Math.round((box?.y ?? 0) + (box?.height ?? 0) / 2);
+	};
+	expect(await centre(check)).toBe(await centre(photos));
 	await page.keyboard.press('Escape');
 
-	// A menu with plain rows only keeps its text at the row's own padding: no empty column.
 	const actions = await open(page, 'Actions');
-	expect(await inset(actions, actions.getByRole('menuitem', { name: 'Edit' }))).toBe(resetInset);
+	const actionsX = (await actions.boundingBox())?.x ?? 0;
+	expect(
+		Math.round((await textLeft(actions.getByRole('menuitem', { name: 'Edit' }))) - actionsX)
+	).toBe(Math.round(viewEdges[0] - viewX));
 });
 
 test("one checked row does not push the panel's other rows inwards", async ({ page }) => {
@@ -185,14 +202,9 @@ test("one checked row does not push the panel's other rows inwards", async ({ pa
 		Math.round((await locator.evaluate((node) => node.getBoundingClientRect().left)) - x);
 	const iconLeft = (row: Locator) => left(row.locator(':scope > svg').first());
 
-	// Inside the choice, the label starts past the check, as the chosen row's icon does.
+	// The chosen row's icon, every other row's icon and both labels start at one edge.
 	const chosen = menu.getByRole('menuitemradio', { name: 'Acme' });
-	const check = await left(chosen.locator('[data-menu-indicator]'));
-	expect(Math.round((await textLeft(menu.getByText('Workspaces'))) - x)).toBe(
-		await iconLeft(chosen)
-	);
-
-	// Outside it, every row and label starts at the row's own room: where the check does.
+	const edge = await iconLeft(chosen);
 	for (const name of [
 		'Create workspace',
 		'Invite people to Acme',
@@ -200,9 +212,16 @@ test("one checked row does not push the panel's other rows inwards", async ({ pa
 		'Browse channels',
 		'Administration'
 	]) {
-		expect(await iconLeft(menu.getByRole('menuitem', { name })), name).toBe(check);
+		expect(await iconLeft(menu.getByRole('menuitem', { name })), name).toBe(edge);
 	}
-	expect(Math.round((await textLeft(menu.getByText('Channels', { exact: true }))) - x)).toBe(check);
+	for (const label of ['Workspaces', 'Channels']) {
+		expect(Math.round((await textLeft(menu.getByText(label, { exact: true }))) - x), label).toBe(
+			edge
+		);
+	}
+	// Its check comes last, after the shortcut.
+	const check = await left(chosen.locator('[data-menu-indicator]'));
+	expect(check).toBeGreaterThan(await left(chosen.getByText('Ctrl 1')));
 });
 
 test('a long label truncates beside the check', async ({ page }) => {

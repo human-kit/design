@@ -5,7 +5,7 @@
 	import { menuItemVariants } from './menu-item-variants';
 
 	type Props = ComponentProps<typeof MenuPrimitive.CheckboxItem> & {
-		/** The icon before the label, after the check. */
+		/** The icon before the label. */
 		icon?: Component<Record<string, unknown>>;
 		/** The keys that do the same: "Ctrl B". */
 		shortcut?: string;
@@ -25,8 +25,9 @@
 </script>
 
 <!--
-	A row that turns a thing on or off, and stays open so several can be set in a row. The check's
-	column is always there, empty while the row is off, so the texts of the rows line up.
+	A row that turns a thing on or off, and stays open so several can be set in a row. The check
+	sits at the far end, after the shortcut, its slot kept while the row is off, so the text starts
+	at the row's edge and the shortcuts line up.
 -->
 <MenuPrimitive.CheckboxItem
 	bind:checked
@@ -34,12 +35,12 @@
 	class={styles.row({ class: className })}
 	{...restProps}
 >
-	<span class={styles.indicator()} data-menu-indicator>
-		<MenuPrimitive.ItemIndicator class="flex"><Check /></MenuPrimitive.ItemIndicator>
-	</span>
 	{#if Icon}<Icon />{/if}
 	<span class={styles.label()}>{@render children?.()}</span>
 	{#if shortcut}
 		<span class={styles.shortcut()}>{shortcut}</span>
 	{/if}
+	<span class={styles.indicator()} data-menu-indicator>
+		<MenuPrimitive.ItemIndicator class="flex"><Check /></MenuPrimitive.ItemIndicator>
+	</span>
 </MenuPrimitive.CheckboxItem>

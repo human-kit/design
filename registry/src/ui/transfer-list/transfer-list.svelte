@@ -89,11 +89,11 @@
 
 {#snippet rowContent(item: T)}
 	<TransferListPrimitive.Item {item} class={styles.item()}>
-		<span class="col-start-1 flex items-center" aria-hidden="true">
-			<Check class={styles.check()} />
-		</span>
-		<span class="col-start-2 truncate">
+		<span class={styles.label()}>
 			{#if row}{@render row(item)}{:else}{getLabel(item)}{/if}
+		</span>
+		<span class={styles.checkSlot()} aria-hidden="true">
+			<Check class={styles.check()} />
 		</span>
 	</TransferListPrimitive.Item>
 {/snippet}
