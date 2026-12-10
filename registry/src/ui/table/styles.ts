@@ -24,7 +24,7 @@ const focusRing = [
  * fill is a variable, so a pinned cell can lay it over its own opaque surface.
  */
 /**
- * On a touch device a row that a press chooses or opens takes the height of a row of a list, 40px:
+ * On a touch device a row that a press chooses or opens takes the height of a row of a list, 36px:
  * the row itself is the target, as in a list, its neighbours no closer than a list's. A row that
  * only shows its data keeps its 32px.
  */

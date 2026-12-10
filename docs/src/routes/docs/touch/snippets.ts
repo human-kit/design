@@ -22,7 +22,7 @@ export const own = `<script lang="ts">
 	import { density } from '$lib/density';
 </script>
 
-<!-- A row of the kit's list scale: 24px, 13px text, 14px icons; 40, 15 and 16 on touch -->
+<!-- A row of the kit's list scale: 24px, 13px text, 14px icons; 36, 14 and 15 on touch -->
 <div class="flex items-center {density.row} {density.text.row} {density.icons.sm} {density.rowPx} {density.rowGap}">…</div>
 
 <!-- Anything that is not a height, on touch only -->
@@ -38,7 +38,7 @@ export const virtual = `<script lang="ts">
 	import { onMount } from 'svelte';
 	import { densityHeight } from '$lib/density';
 
-	// 24 on the server and under a mouse, 40 on a touch device.
+	// 24 on the server and under a mouse, 36 on a touch device.
 	let rowHeight = $state(24);
 	onMount(() => (rowHeight = densityHeight('--row-height', 24)));
 </script>

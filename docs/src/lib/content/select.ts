@@ -39,7 +39,7 @@ export const doc: ComponentDoc = {
 		virtualized: {
 			title: 'A long list',
 			description:
-				"For thousands of options, give the array as `items` to the root and to `Select.Content`, a snippet that draws one option, and `virtualizer`: the list draws only the rows near its viewport. Rows are one height, the `rowHeight` it is told: 24px, 40 on a touch device, thus read it once the page mounts with `densityHeight('--row-height', 24)` from the density lib. It opens centred on the chosen option, and Home, End, Page Up, Page Down and typing a code reach every option."
+				"For thousands of options, give the array as `items` to the root and to `Select.Content`, a snippet that draws one option, and `virtualizer`: the list draws only the rows near its viewport. Rows are one height, the `rowHeight` it is told: 24px, 36 on a touch device, thus read it once the page mounts with `densityHeight('--row-height', 24)` from the density lib. It opens centred on the chosen option, and Home, End, Page Up, Page Down and typing a code reach every option."
 		}
 	},
 	guidelines: [

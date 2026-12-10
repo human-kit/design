@@ -8,8 +8,8 @@ import { density } from '@registry/lib/density';
  */
 export const paginationVariants = tv({
 	slots: {
-		// On a touch device the places are 36px squares: nine of them, the arrows and their gaps
-		// included, take 340px of the 358 of a phone's column.
+		// On a touch device the places are 32px squares: nine of them, the arrows and their gaps
+		// included, take 304px of the 358 of a phone's column.
 		root: 'flex w-fit items-center gap-0.5',
 		list: 'flex items-center gap-0.5',
 		// As wide as a square button, and wider for a number of three digits.

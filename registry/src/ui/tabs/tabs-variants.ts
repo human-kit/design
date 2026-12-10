@@ -55,7 +55,7 @@ export const tabsVariants = tv({
 					'touch:overflow-x-auto touch:overscroll-x-contain touch:[scrollbar-width:none] touch:[&::-webkit-scrollbar]:hidden'
 				],
 				tab: [
-					'h-9 rounded-lg px-1 touch:h-10',
+					'h-9 rounded-lg px-1',
 					'after:absolute after:inset-x-1 after:bottom-0 after:h-0.5 after:rounded-full after:bg-primary',
 					'after:opacity-0 data-selected:after:opacity-100'
 				],

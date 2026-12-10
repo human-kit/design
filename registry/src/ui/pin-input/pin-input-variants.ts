@@ -12,9 +12,9 @@ export const pinInputVariants = tv({
 			'rounded-[var(--control-radius,0.5rem)] text-center text-ink tabular-nums caret-transparent outline-hidden placeholder:text-ink-subtle',
 			field.box.within,
 			'data-invalid:shadow-invalid data-invalid:focus-within:shadow-invalid-focus data-readonly:cursor-default',
-			// One size for a finger, whatever the size: a 40px cell, as tall as a row of a list, and
-			// 18px digits.
-			'touch:h-10 touch:w-9 touch:text-[1.125rem]'
+			// One size for a finger, whatever the size: a 36px cell, as tall as a row of a list, and
+			// 16px digits, under which iOS zooms the page into the cell.
+			'touch:h-9 touch:w-8 touch:text-heading'
 		],
 		// A short dash between two runs of cells, as a code is read aloud: "482 – 913".
 		separator: 'h-px w-2 shrink-0 bg-ink-subtle'

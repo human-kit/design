@@ -34,7 +34,7 @@
 {#snippet embryoIcon()}<Circle />{/snippet}
 
 <!-- The tree is the element that scrolls: it needs a height. Every row is `rowHeight` tall: 24px,
-     40 on a touch device. -->
+     36 on a touch device. -->
 <Tree.Root
 	aria-label="Cycles"
 	class="h-72 w-80"

@@ -79,23 +79,23 @@ const compact = {
 };
 
 const touch = {
-	inputSm: 32,
-	input: 36,
-	inputLg: 40,
-	numberField: 36,
-	search: 36,
-	buttonSm: 32,
-	button: 36,
-	buttonLg: 40,
-	tab: 40,
-	segment: 32,
-	option: 40,
-	treeItem: 40,
-	day: 36,
-	accordion: 44,
-	navItem: 40,
-	page: 36,
-	selectableRow: 40,
+	inputSm: 28,
+	input: 32,
+	inputLg: 36,
+	numberField: 32,
+	search: 32,
+	buttonSm: 28,
+	button: 32,
+	buttonLg: 36,
+	tab: 36,
+	segment: 28,
+	option: 36,
+	treeItem: 36,
+	day: 32,
+	accordion: 40,
+	navItem: 36,
+	page: 32,
+	selectableRow: 36,
 	plainRow: 32
 };
 
@@ -171,24 +171,24 @@ const compactProportions = {
 };
 
 const touchProportions = {
-	button: '14px 12px 10px',
-	buttonSm: '13px 10px',
-	buttonIcon: '18px',
-	iconButton: '18px',
-	tab: '14px',
-	segment: '14px',
-	option: '15px 10px 9px',
-	check: '16px',
-	tree: '15px',
-	treeIcon: '16px',
-	nav: '15px 12px',
-	navIcon: '18px',
-	accordion: '15px',
-	day: '14px',
-	label: '14px',
-	checkbox: '18px',
-	radio: '18px',
-	switch: '40.5px 22.5px'
+	button: '13px 11px 9px',
+	buttonSm: '12px 9px',
+	buttonIcon: '16px',
+	iconButton: '16px',
+	tab: '13px',
+	segment: '13px',
+	option: '14px 9px 9px',
+	check: '15px',
+	tree: '14px',
+	treeIcon: '15px',
+	nav: '14px 11px',
+	navIcon: '16px',
+	accordion: '14px',
+	day: '13px',
+	label: '13px',
+	checkbox: '17px',
+	radio: '17px',
+	switch: '38.25px 21.25px'
 };
 
 /** The element a tap at a point lands on, as `elementFromPoint` finds it. */
@@ -304,13 +304,13 @@ test.describe('on a touch device', () => {
 	}) => {
 		await load(page);
 		// The trigger stands in a form beside the fields, thus their 16px; the options are rows of
-		// a list, 15px as every other.
+		// a list, 14px as every other.
 		const trigger = family(page, 'lists').getByRole('combobox', { name: 'Currency' }).first();
 		await trigger.tap();
 		const option = page.getByRole('option', { name: 'Euro' });
 		await expect(option).toBeVisible();
 		expect(await fontSize(trigger)).toBe('16px');
-		expect(await fontSize(option)).toBe('15px');
+		expect(await fontSize(option)).toBe('14px');
 	});
 
 	test('nothing on the page runs past the width of the phone', async ({ page }) => {
@@ -369,11 +369,11 @@ test.describe('on a touch device', () => {
 		}
 	});
 
-	test('a pin cell is 40px with 18px digits', async ({ page }) => {
+	test('a pin cell is 36px with 16px digits', async ({ page }) => {
 		await load(page);
 		const cell = family(page, 'fields').getByRole('textbox', { name: /character 1|digit 1|1 of/i });
-		await expect.poll(() => height(cell.first())).toBe(40);
-		await expect.poll(() => fontSize(cell.first())).toBe('18px');
+		await expect.poll(() => height(cell.first())).toBe(36);
+		await expect.poll(() => fontSize(cell.first())).toBe('16px');
 	});
 
 	test('the steppers of a number field sit 2px inside it, apart from each other', async ({
@@ -382,7 +382,7 @@ test.describe('on a touch device', () => {
 		await load(page);
 		const group = family(page, 'fields').getByRole('group').first();
 		const [minus, plus] = [group.getByRole('button').first(), group.getByRole('button').last()];
-		expect(await box(minus)).toEqual({ width: 32, height: 32 });
+		expect(await box(minus)).toEqual({ width: 28, height: 28 });
 		const gap = await group.evaluate((node) => {
 			const [a, b] = node.querySelectorAll('button');
 			return b.getBoundingClientRect().left - a.getBoundingClientRect().right;
@@ -393,15 +393,15 @@ test.describe('on a touch device', () => {
 
 	test('a switch, a slider thumb and a table checkbox take a 44px hit area', async ({ page }) => {
 		await load(page);
-		// A switch is 40.5 x 22.5: its target reaches 10.75px over and under it and 1.75px past its
+		// A switch is 38.25 x 21.25: its target reaches 11.375px over and under it and 2.875px past its
 		// sides.
 		const toggle = family(page, 'choices').getByRole('switch').first();
-		expect(await box(toggle)).toEqual({ width: 40.5, height: 22.5 });
+		expect(await box(toggle)).toEqual({ width: 38.3, height: 21.3 });
 		const target = await toggle.evaluate((node) => {
 			const { top, left } = getComputedStyle(node, '::before');
 			return { top, left };
 		});
-		expect(target).toEqual({ top: '-10.75px', left: '-1.75px' });
+		expect(target).toEqual({ top: '-11.375px', left: '-2.875px' });
 
 		// The thumb is 24px and its target 44: 21px off its centre still lands on it.
 		const thumb = family(page, 'ranges').getByRole('slider').first().locator('..');
@@ -409,9 +409,9 @@ test.describe('on a touch device', () => {
 		expect(await hits(thumb, 21, 0)).toBe(true);
 		expect(await hits(thumb, 23, 0)).toBe(false);
 
-		// The box of a row is 18px; the row is 40, a row of a list, and the target fills it.
+		// The box of a row is 17px; the row is 36, a row of a list, and the target fills it.
 		const check = family(page, 'table').getByRole('checkbox').nth(1);
-		expect(await hits(check, 0, 19)).toBe(true);
+		expect(await hits(check, 0, 17)).toBe(true);
 	});
 
 	test('each star of a rating is a 44px target of its own', async ({ page }) => {
@@ -429,7 +429,7 @@ test.describe('on a touch device', () => {
 		await load(page);
 		// From the text of one row to the label of the next, in the demos' `gap-3` stacks and in a
 		// radio group, a description or none.
-		expect(await choiceRhythm(page)).toEqual([[24], [24, 24], [24]]);
+		expect(await choiceRhythm(page)).toEqual([[25], [25, 25], [25]]);
 	});
 
 	test('a tap anywhere on a labelled row toggles it', async ({ page }) => {
@@ -447,16 +447,16 @@ test.describe('on a touch device', () => {
 		expect(await height(label.locator('xpath=ancestor::div[@data-choice-row][1]'))).toBe(44);
 	});
 
-	test('the open lists and wheels have 40px rows', async ({ page }) => {
+	test('the open lists and wheels have 36px rows', async ({ page }) => {
 		await load(page);
 		await page.getByRole('button', { name: 'Appointment actions' }).tap();
 		const menu = page.getByRole('menu');
 		await expect(menu).toBeVisible();
-		await expect.poll(() => height(menu.getByRole('menuitem').first())).toBe(40);
+		await expect.poll(() => height(menu.getByRole('menuitem').first())).toBe(36);
 		await page.keyboard.press('Escape');
 
 		const wheel = family(page, 'clock').locator('[data-wheel-item][data-selected]').first();
-		await expect.poll(() => height(wheel)).toBe(40);
+		await expect.poll(() => height(wheel)).toBe(36);
 	});
 
 	test('a row does not grey on a tap', async ({ page }) => {
@@ -478,7 +478,7 @@ test.describe('on a touch device', () => {
 		await expect.poll(() => height(page.getByRole('textbox', { name: 'Email' }))).toBe(26);
 		await expect.poll(() => fontSize(page.getByRole('textbox', { name: 'Email' }))).toBe('13px');
 		// Outside the compact part, the touch sizes stay.
-		expect(await height(family(page, 'lists').getByRole('option', { name: 'Cali' }))).toBe(40);
+		expect(await height(family(page, 'lists').getByRole('option', { name: 'Cali' }))).toBe(36);
 
 		await page.evaluate(() => (document.documentElement.dataset.density = 'compact'));
 		expect(await heights(page)).toEqual(compact);

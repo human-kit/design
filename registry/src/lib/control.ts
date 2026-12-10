@@ -2,7 +2,7 @@ import { density } from '@registry/lib/density';
 
 /**
  * The sizes of a control with a box: the button, the toggle and the toggles of a group. Their
- * heights are the fields' (24, 26, 30; 32, 36, 40 on a touch device), read from the theme's
+ * heights are the fields' (24, 26, 30; 28, 32, 36 on a touch device), read from the theme's
  * density, so a control and the field beside it line up. A change here reaches every one of them.
  *
  * On a touch device the whole control grows in proportion, not only its height: its label, its

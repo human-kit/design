@@ -36,7 +36,8 @@ export const calendarVariants = tv({
 			'hovered:bg-hover data-pressed:bg-hover data-focus-visible:shadow-focus',
 			// Today: a dot under the number.
 			"data-today:after:pointer-events-none data-today:after:absolute data-today:after:bottom-0.5 data-today:after:size-1 data-today:after:rounded-full data-today:after:bg-primary data-today:after:content-['']",
-			'data-selected:bg-primary data-selected:text-on-primary data-selected:shadow-primary-pressed data-selected:hovered:bg-primary-hover',
+			// The hover deepens the fill through the variable, so the edge, drawn in the fill, deepens with it.
+			'data-selected:bg-primary data-selected:text-on-primary data-selected:shadow-primary-pressed data-selected:hovered:[--primary:var(--primary-hover)]',
 			'data-today:data-selected:after:bg-on-primary',
 			// Between the two ends: the band, square where it meets its neighbours.
 			'data-in-range:not-data-range-start:not-data-range-end:rounded-none data-in-range:not-data-range-start:not-data-range-end:bg-hover',

@@ -24,7 +24,7 @@
 </script>
 
 <!--
-	The frame is the scroller: it needs a height. Every row is 32px, 40 on a touch device where a
+	The frame is the scroller: it needs a height. Every row is 32px, 36 on a touch device where a
 	row can be chosen: the height the virtualizer is told. The columns get widths, since the rows
 	drawn change as it scrolls and must not move them, and the table a least width, so on a phone it
 	scrolls sideways instead of crushing a column.
