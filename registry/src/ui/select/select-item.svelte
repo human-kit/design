@@ -21,14 +21,15 @@
 <SelectPrimitive.Item
 	class={cn(
 		density.row,
-		'relative grid shrink-0 cursor-default grid-cols-[0.875rem_minmax(0,1fr)] items-center gap-1.5 rounded-lg pr-1.5 pl-1',
-		'text-body text-ink-muted transition-ink outline-hidden select-none',
+		'relative grid shrink-0 cursor-default grid-cols-[var(--icon-size-sm,0.875rem)_minmax(0,1fr)] items-center gap-[calc(var(--row-gap,0.5rem)-2px)] rounded-[var(--row-radius,0.5rem)] pr-[var(--row-px,0.375rem)] pl-[calc(var(--row-px,0.375rem)-2px)]',
+		density.text.row,
+		'text-ink-muted transition-ink outline-hidden select-none',
 		'data-focused:bg-hover data-focused:text-ink data-selected:text-ink',
 		// The list moves the focus between rows with the arrow keys, thus the shade above is
 		// also the keyboard's. The ring says it when the keyboard put it there.
 		'data-focus-visible:shadow-focus',
 		'data-disabled:pointer-events-none data-disabled:opacity-45',
-		'[&_svg]:pointer-events-none [&_svg]:size-3.5 [&_svg]:shrink-0',
+		'[&_svg]:pointer-events-none [&_svg]:size-[var(--icon-size-sm,0.875rem)] [&_svg]:shrink-0',
 		className
 	)}
 	{...restProps}

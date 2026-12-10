@@ -16,7 +16,7 @@ export const clockVariants = tv({
 			'relative isolate flex items-center',
 			'mask-[linear-gradient(to_bottom,transparent,black_30%,black_70%,transparent)]'
 		],
-		band: [density.row, '-z-1 rounded-lg bg-hover'],
+		band: [density.row, '-z-1 rounded-[var(--row-radius,0.5rem)] bg-hover'],
 		separator: 'text-ink-subtle',
 		// Seven rows of the kit's 24px, the chosen one in the middle and three on each side; five of
 		// its 44px on a touch device.
@@ -31,20 +31,26 @@ export const clockVariants = tv({
 		// No fill on the chosen row: the band already marks it. Ink and weight lift it.
 		item: [
 			density.row,
+			density.text.row,
 			'flex cursor-default items-center justify-center text-ink-subtle tabular-nums transition-ink',
 			'hover:text-ink data-selected:font-medium data-selected:text-ink',
 			// The keyboard focus of a column: the kit's focus drawn inward on the chosen row, as one
 			// outside it would be cut by the scroll.
-			'rounded-lg in-data-focus-visible:data-selected:shadow-focus-inset',
+			'rounded-[var(--row-radius,0.5rem)] in-data-focus-visible:data-selected:shadow-focus-inset',
 			'data-disabled:cursor-not-allowed data-disabled:opacity-45'
 		]
 	},
 	variants: {
 		variant: {
 			// A card of its own around the wheels.
-			outline: { frame: 'rounded-xl bg-surface p-1 shadow-sm' },
+			outline: {
+				frame:
+					'rounded-[var(--panel-radius,0.75rem)] bg-surface p-[var(--panel-pad,0.25rem)] shadow-sm'
+			},
 			// On a soft grey with no edge, as a filled field.
-			filled: { frame: 'rounded-xl bg-ink/4 p-1' },
+			filled: {
+				frame: 'rounded-[var(--panel-radius,0.75rem)] bg-ink/4 p-[var(--panel-pad,0.25rem)]'
+			},
 			// The wheels straight on the surface they sit on, for a clock inside a card or a panel.
 			ghost: {}
 		}

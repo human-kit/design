@@ -34,7 +34,7 @@ export const timePickerVariants = tv({
 		],
 		// The panel grows from the corner that faces the box.
 		popover: [
-			'z-50 overflow-hidden rounded-xl bg-overlay text-body p-1 text-ink shadow-lg outline-hidden',
+			'z-50 overflow-hidden rounded-[var(--panel-radius,0.75rem)] bg-overlay text-body p-[var(--panel-pad,0.25rem)] text-ink shadow-lg outline-hidden',
 			'data-entering:animate-in data-entering:fade-in-0 data-entering:zoom-in-98 data-entering:animation-duration-[100ms]',
 			'data-exiting:animate-out data-exiting:fade-out-0 data-exiting:zoom-out-98 data-exiting:animation-duration-[100ms]',
 			'data-[placement=bottom-start]:origin-top-left data-[placement=bottom-end]:origin-top-right',
@@ -46,7 +46,7 @@ export const timePickerVariants = tv({
 		// would go away with the scroll.
 		band: [
 			density.row,
-			'pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 rounded-lg bg-hover'
+			'pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 rounded-[var(--row-radius,0.5rem)] bg-hover'
 		],
 		clock:
 			'relative flex items-center mask-[linear-gradient(to_bottom,transparent,black_30%,black_70%,transparent)]',
@@ -61,11 +61,12 @@ export const timePickerVariants = tv({
 		// No fill on the chosen row: the band already marks it. Ink and weight lift it.
 		item: [
 			density.row,
+			density.text.row,
 			'flex cursor-default items-center justify-center text-ink-subtle tabular-nums transition-ink',
 			'hover:text-ink data-selected:font-medium data-selected:text-ink',
 			// The keyboard focus of a column: the kit's focus drawn inward on the chosen row, as one
 			// outside it would be cut by the scroll.
-			'rounded-lg in-data-focus-visible:data-selected:shadow-focus-inset',
+			'rounded-[var(--row-radius,0.5rem)] in-data-focus-visible:data-selected:shadow-focus-inset',
 			'data-disabled:cursor-not-allowed data-disabled:opacity-45'
 		]
 	},

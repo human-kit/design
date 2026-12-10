@@ -14,17 +14,18 @@ export const autocompleteVariants = tv({
 			field.listSearch,
 			'has-[input:disabled]:cursor-not-allowed has-[input:disabled]:opacity-45'
 		],
-		icon: 'pointer-events-none size-3.5 shrink-0 text-ink-subtle',
+		icon: ['pointer-events-none shrink-0 text-ink-subtle', density.icon.sm],
 		input: [
 			'h-full min-w-0 flex-1 truncate bg-transparent text-ink outline-hidden placeholder:text-ink-subtle',
 			'disabled:cursor-not-allowed'
 		],
-		list: 'flex max-h-60 flex-col gap-0.5 overflow-y-auto p-1 outline-hidden',
+		list: 'flex max-h-60 flex-col gap-0.5 overflow-y-auto p-[var(--panel-pad,0.25rem)] outline-hidden',
 		// The primitive counts the rows once they mount, so the server takes the list for empty: the
 		// row hides itself while the list holds a row, and the first paint has no "No results".
 		empty: [
 			density.row,
-			'flex items-center ps-6 pe-1.5 text-ink-subtle select-none',
+			density.text.row,
+			'flex items-center ps-[calc(var(--row-px,0.375rem)+var(--icon-size-sm,0.875rem)+var(--row-gap,0.5rem)-4px)] pe-[var(--row-px,0.375rem)] text-ink-subtle select-none',
 			'[[role=listbox]:has([data-item-id])_&]:hidden'
 		]
 	}

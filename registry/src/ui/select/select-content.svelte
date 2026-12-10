@@ -47,7 +47,7 @@
 -->
 <SelectPrimitive.Popover
 	class={cn(
-		'bg-overlay text-body text-ink w-(--trigger-width) min-w-32 overflow-hidden rounded-xl shadow-lg',
+		'bg-overlay text-body text-ink w-(--trigger-width) min-w-32 overflow-hidden rounded-[var(--panel-radius,0.75rem)] shadow-lg',
 		'data-entering:animate-in data-entering:fade-in-0 data-entering:zoom-in-98 data-entering:animation-duration-[100ms]',
 		'data-exiting:animate-out data-exiting:fade-out-0 data-exiting:zoom-out-98 data-exiting:animation-duration-[100ms]',
 		'data-[placement=bottom]:origin-top data-[placement=top]:origin-bottom',
@@ -57,7 +57,10 @@
 	{...restProps}
 >
 	<SelectPrimitive.List
-		class={cn('flex max-h-60 flex-col gap-0.5 overflow-y-auto p-1 outline-hidden', listClass)}
+		class={cn(
+			'flex max-h-60 flex-col gap-0.5 overflow-y-auto p-[var(--panel-pad,0.25rem)] outline-hidden',
+			listClass
+		)}
 		{items}
 		{virtualizer}
 		{getItemKey}

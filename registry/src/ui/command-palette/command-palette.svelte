@@ -175,7 +175,7 @@
 		<DialogPrimitive.Content
 			class={cn(
 				'mt-[12dvh] flex max-h-[min(28rem,70dvh)] w-[calc(100vw-2rem)] max-w-136 flex-col self-start overflow-hidden',
-				'bg-overlay text-body text-ink rounded-xl shadow-xl outline-hidden',
+				'bg-overlay text-body text-ink rounded-[var(--panel-radius,0.75rem)] shadow-xl outline-hidden',
 				'data-entering:animate-in data-entering:fade-in-0 data-entering:zoom-in-95 data-entering:animation-duration-[100ms]',
 				'data-exiting:animate-out data-exiting:fade-out-0 data-exiting:zoom-out-95 data-exiting:animation-duration-[100ms]',
 				className
