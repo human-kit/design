@@ -2,13 +2,22 @@ import { tv } from '@registry/lib/utils';
 import { density } from '@registry/lib/density';
 
 /**
- * In a panel that holds a checkable row, the text of every other row (and of the group labels)
- * starts where the checkable rows' text does: past their indicator column. The panel is the
- * closest `role="menu"`; a submenu is portalled, thus each panel decides on its own rows.
- * The row's side room + the indicator's icon + the gap: 6 + 14 + 8 under a mouse.
+ * The indicator column is the checkable rows' own: a plain row or a group label lines up with their
+ * text only inside their group, a `Menu.RadioGroup` or a `Menu.Group` that holds a checkable row.
+ * Outside it, in the same panel, past a separator or in another group, a row keeps its own start,
+ * so one checked row (a workspace switcher's) does not push every action of the menu inwards.
+ * The row's side room + the indicator's icon + the gap: 6 + 14 + 8 under a mouse. Written out
+ * whole, as Tailwind finds a class only as it reads in the source.
  */
 export const menuInset =
-	'[[role=menu]:has([data-menu-indicator])_&]:pl-[calc(var(--row-px,0.375rem)+var(--icon-size-sm,0.875rem)+var(--row-gap,0.5rem))]';
+	'[[role=group]:has(>*>[data-menu-indicator])>&]:pl-[calc(var(--row-px,0.375rem)+var(--icon-size-sm,0.875rem)+var(--row-gap,0.5rem))]';
+
+/**
+ * A group label right before a checkable row, with no group around them (a run of
+ * `Menu.CheckboxItem` straight in the panel), names those rows: it starts where their text does.
+ */
+export const menuLabelInset =
+	'has-[+*>[data-menu-indicator]]:pl-[calc(var(--row-px,0.375rem)+var(--icon-size-sm,0.875rem)+var(--row-gap,0.5rem))]';
 
 /**
  * A row of a menu. It answers the pointer and the keyboard through `data-highlighted`, the

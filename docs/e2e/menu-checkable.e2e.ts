@@ -141,10 +141,14 @@ test('a checkbox row toggles with Space and Enter and keeps the menu open', asyn
 	await expect(state(page)).toContainText('photos=true notes=false reset=1');
 });
 
-test('the texts of a menu with checkable rows share one left edge', async ({ page }) => {
+test('the texts of a checkable group share one left edge, and rows outside it keep theirs', async ({
+	page
+}) => {
 	await load(page);
+	const inset = async (menu: Locator, row: Locator) =>
+		(await textLeft(row)) - ((await menu.boundingBox())?.x ?? 0);
 
-	// Only one row of three is on: the others keep the check's column.
+	// Only one row of three is on: the others keep the check's column, as does the group's label.
 	const sort = await open(page, 'Sort');
 	const sortEdges = await Promise.all([
 		textLeft(sort.getByText('Sort by')),
@@ -153,22 +157,52 @@ test('the texts of a menu with checkable rows share one left edge', async ({ pag
 	expect(new Set(sortEdges.map(Math.round)).size).toBe(1);
 	await page.keyboard.press('Escape');
 
-	// Checkbox rows, their group label and a plain row past a separator.
+	// Checkbox rows and their group label line up; the plain row past the separator, outside the
+	// group, keeps its own start.
 	const view = await open(page, 'View');
 	const viewEdges = await Promise.all([
 		textLeft(view.getByText('Show')),
-		...(await view.getByRole('menuitemcheckbox').all()).map(textLeft),
-		textLeft(view.getByRole('menuitem', { name: 'Reset the view' }))
+		...(await view.getByRole('menuitemcheckbox').all()).map(textLeft)
 	]);
 	expect(new Set(viewEdges.map(Math.round)).size).toBe(1);
-	const viewInset = viewEdges[0] - ((await view.boundingBox())?.x ?? 0);
+	const checkInset = await inset(view, view.getByText('Show'));
+	const resetInset = await inset(view, view.getByRole('menuitem', { name: 'Reset the view' }));
+	expect(resetInset).toBeLessThan(checkInset);
 	await page.keyboard.press('Escape');
 
 	// A menu with plain rows only keeps its text at the row's own padding: no empty column.
 	const actions = await open(page, 'Actions');
-	const actionsEdge = await textLeft(actions.getByRole('menuitem', { name: 'Edit' }));
-	const actionsBox = await actions.boundingBox();
-	expect(actionsEdge - (actionsBox?.x ?? 0)).toBeLessThan(viewInset);
+	expect(await inset(actions, actions.getByRole('menuitem', { name: 'Edit' }))).toBe(resetInset);
+});
+
+test("one checked row does not push the panel's other rows inwards", async ({ page }) => {
+	await load(page);
+	// HILO's workspace switcher: a one-row choice with an icon, then plain rows with icons, past
+	// separators and in another group.
+	const menu = await open(page, 'Workspace');
+	const x = (await menu.boundingBox())?.x ?? 0;
+	const left = async (locator: Locator) =>
+		Math.round((await locator.evaluate((node) => node.getBoundingClientRect().left)) - x);
+	const iconLeft = (row: Locator) => left(row.locator(':scope > svg').first());
+
+	// Inside the choice, the label starts past the check, as the chosen row's icon does.
+	const chosen = menu.getByRole('menuitemradio', { name: 'Acme' });
+	const check = await left(chosen.locator('[data-menu-indicator]'));
+	expect(Math.round((await textLeft(menu.getByText('Workspaces'))) - x)).toBe(
+		await iconLeft(chosen)
+	);
+
+	// Outside it, every row and label starts at the row's own room: where the check does.
+	for (const name of [
+		'Create workspace',
+		'Invite people to Acme',
+		'Create a channel',
+		'Browse channels',
+		'Administration'
+	]) {
+		expect(await iconLeft(menu.getByRole('menuitem', { name })), name).toBe(check);
+	}
+	expect(Math.round((await textLeft(menu.getByText('Channels', { exact: true }))) - x)).toBe(check);
 });
 
 test('a long label truncates beside the check', async ({ page }) => {

@@ -38,7 +38,12 @@ export const doc: ComponentDoc = {
 		'view-options': {
 			title: 'Turn things on and off',
 			description:
-				'A `Menu.CheckboxItem` turns one thing on or off. Bind its `checked`. The menu stays open on a toggle, so several can be set in one go. The check sits in a column of its own on the left, kept on every row: the texts line up whichever rows are on, and a plain `Menu.Item` or `Menu.GroupLabel` in the same panel starts its text there too, on its own.'
+				'A `Menu.CheckboxItem` turns one thing on or off. Bind its `checked`. The menu stays open on a toggle, so several can be set in one go. The check sits in a column of its own on the left, kept on every row: the texts line up whichever rows are on, and a `Menu.GroupLabel` or a plain `Menu.Item` inside the same group starts its text there too. A row outside the group, such as the reset past the separator, keeps its own start.'
+		},
+		switcher: {
+			title: 'A choice among actions',
+			description:
+				'The check column belongs to the checkable group alone. A switcher whose `Menu.RadioGroup` holds a single row, the current workspace, leaves the actions under it at their own start, past the separator or in another group. To line a plain row up with the checks, put it inside the group.'
 		},
 		context: {
 			title: 'Context menu',
@@ -313,7 +318,7 @@ export const doc: ComponentDoc = {
 		},
 		{
 			part: 'Menu.RadioGroup',
-			note: 'The rows of one choice: `role="group"`, named by a `Menu.GroupLabel` inside it. Plus every attribute of a `<div>`.',
+			note: 'The rows of one choice: `role="group"`, named by a `Menu.GroupLabel` inside it. Its label and any plain row inside it start past the check column; rows outside it keep their own start. Plus every attribute of a `<div>`.',
 			props: [
 				{
 					name: 'value',
@@ -393,12 +398,12 @@ export const doc: ComponentDoc = {
 		},
 		{
 			part: 'Menu.Group',
-			note: 'Holds a few rows and the label that names them. It takes the attributes of a `<div>`.',
+			note: 'Holds a few rows and the label that names them. When it holds a `Menu.CheckboxItem` or a `Menu.RadioItem`, its label and plain rows start past the check column. It takes the attributes of a `<div>`.',
 			props: [{ name: 'children', type: 'Snippet', description: 'The label and the rows.' }]
 		},
 		{
 			part: 'Menu.GroupLabel',
-			note: 'The name of the rows under it. It takes the attributes of a `<div>`.',
+			note: 'The name of the rows under it. Inside a checkable group, or right before a checkable row, it starts where their text does. It takes the attributes of a `<div>`.',
 			props: [{ name: 'children', type: 'Snippet', description: 'The name.' }]
 		},
 		{
