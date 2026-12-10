@@ -62,9 +62,7 @@ export const density = {
 	 */
 	choice: {
 		row: 'relative touch:py-[calc((var(--tap-target)-1.1875rem)/2)]',
-		label: "touch:after:absolute touch:after:inset-0 touch:after:content-['']",
-		/** The group of such rows: on touch the rows' own room spaces them. */
-		group: 'touch:gap-y-0'
+		label: "touch:after:absolute touch:after:inset-0 touch:after:content-['']"
 	}
 } as const;
 

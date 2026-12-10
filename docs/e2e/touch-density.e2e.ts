@@ -114,6 +114,24 @@ function hits(locator: Locator, dx: number, dy: number) {
 	);
 }
 
+/** Per stack of labelled choices, the room between the text of one row and the label of the next. */
+function choiceRhythm(page: Page) {
+	return family(page, 'choices').evaluate((section) => {
+		const stacks = new Map<Element, Element[]>();
+		for (const row of section.querySelectorAll('[data-choice-row]')) {
+			const stack = row.parentElement!;
+			stacks.set(stack, [...(stacks.get(stack) ?? []), row]);
+		}
+		return [...stacks.values()].map((rows) =>
+			rows.slice(1).map((row, i) => {
+				const above = rows[i].querySelector('label')!.parentElement!.getBoundingClientRect();
+				const label = row.querySelector('label')!.getBoundingClientRect();
+				return Math.round(label.top - above.bottom);
+			})
+		);
+	});
+}
+
 test.describe('under a mouse', () => {
 	test('every family keeps its compact height', async ({ page }) => {
 		await load(page);
@@ -124,6 +142,11 @@ test.describe('under a mouse', () => {
 		await load(page);
 		await expect.poll(() => fontSize(page.getByRole('textbox', { name: 'Email' }))).toBe('13px');
 		await expect.poll(() => fontSize(page.getByRole('textbox', { name: 'Name' }))).toBe('12px');
+	});
+
+	test('a stack of labelled rows keeps its own gap', async ({ page }) => {
+		await load(page);
+		expect(await choiceRhythm(page)).toEqual([[12], [10, 10], [12]]);
 	});
 
 	test('small controls keep their own hit area', async ({ page }) => {
@@ -239,6 +262,13 @@ test.describe('on a touch device', () => {
 			stars.nth(1).evaluate((node) => node.getBoundingClientRect().left)
 		]);
 		expect(b).toBeGreaterThanOrEqual(a);
+	});
+
+	test('a stack of labelled rows keeps one rhythm, its own gap or not', async ({ page }) => {
+		await load(page);
+		// From the text of one row to the label of the next, in the demos' `gap-3` stacks and in a
+		// radio group, a description or none.
+		expect(await choiceRhythm(page)).toEqual([[25], [25, 25], [25]]);
 	});
 
 	test('a tap anywhere on a labelled row toggles it', async ({ page }) => {

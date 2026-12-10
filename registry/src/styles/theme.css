@@ -998,6 +998,29 @@
 	}
 }
 
+/*
+ * A labelled Checkbox, Radio or Switch is a 44px row on touch (`data-choice-row`): its own room
+ * spaces it. A stack of such rows drops its row gap there, whoever set it, a group of the kit or
+ * an app's `gap-3`, so every stack keeps one rhythm. Under a mouse the gap stays.
+ */
+@layer utilities {
+	@media (pointer: coarse) {
+		:where(:not([data-density='compact'], [data-density='compact'] *)):has(
+			> [data-choice-row] + [data-choice-row]
+		) {
+			row-gap: 0;
+		}
+	}
+	:where([data-density='touch'], [data-density='touch'] *):not(
+			:where(
+				[data-density='touch'] [data-density='compact'],
+				[data-density='touch'] [data-density='compact'] *
+			)
+		):has(> [data-choice-row] + [data-choice-row]) {
+		row-gap: 0;
+	}
+}
+
 @layer base {
 	/* Tailwind v4 draws a bare `border` in currentColor. Here it uses the line token. */
 	*,

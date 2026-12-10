@@ -73,7 +73,7 @@
 
 {#if label}
 	<!-- The box sits on the first line of the label, so a label that wraps keeps it at the top. -->
-	<div class={cn('flex w-fit gap-2', density.choice.row, className)}>
+	<div data-choice-row class={cn('flex w-fit gap-2', density.choice.row, className)}>
 		<span class="flex h-4.75 items-center">{@render box()}</span>
 		<div class="flex min-w-0 flex-col gap-0.5">
 			<label

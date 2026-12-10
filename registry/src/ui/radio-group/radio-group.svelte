@@ -2,7 +2,6 @@
 	import { RadioGroup as RadioGroupPrimitive } from '@human-kit/ui/radio-group';
 	import type { ComponentProps } from 'svelte';
 	import { cn } from '@registry/lib/utils';
-	import { density } from '@registry/lib/density';
 
 	type Props = ComponentProps<typeof RadioGroupPrimitive.Root> & {
 		/** The choice is wrong: every circle turns red. A `Field` around the group sets it from its `error`. */
@@ -31,7 +30,6 @@
 	class={cn(
 		'group/radio-group flex',
 		orientation === 'horizontal' ? 'flex-row flex-wrap gap-x-5 gap-y-2' : 'flex-col gap-2.5',
-		density.choice.group,
 		className
 	)}
 	{...restProps}

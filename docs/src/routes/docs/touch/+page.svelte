@@ -149,8 +149,10 @@
 		<p>
 			A checkbox, a radio, a switch, a slider's thumb and a small icon button keep their look. An
 			invisible box around each grows its target to 44px on touch. A checkbox, a radio or a switch
-			with a label is a 44px row, and a tap anywhere on it, the description too, toggles it. Stack
-			such rows with no gap on touch: their own room spaces them, as the groups do.
+			with a label is a 44px row, and a tap anywhere on it, the description too, toggles it. Their
+			own room spaces such rows: on touch a stack of them drops its row gap, yours or a group's, so
+			a row with a description keeps the rhythm of one without. The rows have to be the direct
+			children of the stack.
 		</p>
 	</section>
 
