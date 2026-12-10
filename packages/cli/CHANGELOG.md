@@ -1,5 +1,11 @@
 # @human-kit/design
 
+## 0.4.1
+
+### Patch Changes
+
+- [#11](https://github.com/human-kit/design/pull/11) [`e7fafd5`](https://github.com/human-kit/design/commit/e7fafd52963a27e00e2302ad853c3b6029ede7fd) Thanks [@Agustin-Delgado](https://github.com/Agustin-Delgado)! - Touch density now scales each part in proportion, not only its height. On a coarse pointer the type, icons, side room, gaps, corners, panel room, checkboxes, radios and switches grow with the rows and controls: buttons take 15px labels and 20px icons, list rows 16px text and 18px icons, field labels 15px, dialogs a 17px title. Every size is a theme variable (`--row-text`, `--control-text`, `--icon-size`, `--control-px`, `--row-px`, `--panel-pad`, `--control-radius`, `--choice-scale` and more) whose compact value is the desktop one, so nothing changes under a mouse. Line tabs scroll sideways on touch, and the transfer list stacks its two lists on a phone.
+
 ## 0.4.0
 
 ### Minor Changes
