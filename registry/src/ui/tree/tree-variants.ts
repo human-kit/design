@@ -15,11 +15,12 @@ export const treeVariants = tv({
 		variant: {
 			// Rows straight on the surface it sits on. The 4px inset is the focus halo's room: the
 			// tree scrolls, so it cuts what reaches past its edge.
-			ghost: 'rounded-lg p-1',
+			ghost: 'rounded-lg p-[var(--panel-pad,0.25rem)]',
 			// A card of its own around the rows.
-			outline: 'rounded-xl bg-surface p-1 shadow-sm',
+			outline:
+				'rounded-[var(--panel-radius,0.75rem)] bg-surface p-[var(--panel-pad,0.25rem)] shadow-sm',
 			// On a soft grey with no edge, as a filled field: lighter than a card.
-			filled: 'rounded-xl bg-ink/4 p-1'
+			filled: 'rounded-[var(--panel-radius,0.75rem)] bg-ink/4 p-[var(--panel-pad,0.25rem)]'
 		}
 	},
 	defaultVariants: { variant: 'outline' }

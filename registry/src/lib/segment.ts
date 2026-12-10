@@ -9,8 +9,8 @@
  * out whole, with its states: Tailwind finds a class only as it reads in the source.
  */
 export const segment = {
-	rail: 'gap-0.5 rounded-lg bg-surface-sunken p-0.5',
-	chip: 'rounded-[calc(var(--radius-lg)-2px)]',
+	rail: 'gap-0.5 rounded-[var(--control-radius,0.5rem)] bg-surface-sunken p-0.5',
+	chip: 'rounded-[calc(var(--control-radius,0.5rem)-2px)]',
 	/**
 	 * The picked option drawn as the chip itself, until the sliding chip is measured on the
 	 * client: the server's paint already looks as the page will. Its focus halo wins the shadow.

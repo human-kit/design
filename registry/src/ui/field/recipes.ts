@@ -6,7 +6,10 @@ import { tv } from '@registry/lib/utils';
  */
 export const fieldLabelVariants = tv({
 	// A 19px line, not the body's 20: with the 4px under it, a field takes a round height.
-	base: 'block w-fit text-body leading-4.75 transition-[color,opacity]',
+	base: [
+		'block w-fit transition-[color,opacity]',
+		'text-[length:var(--label-text,0.8125rem)] leading-[calc(var(--label-text,0.8125rem)+6px)]'
+	],
 	variants: {
 		invalid: { true: 'text-danger-ink', false: 'text-ink' },
 		disabled: { true: 'opacity-45', false: '' }
@@ -20,7 +23,10 @@ export const fieldLabelVariants = tv({
  * is one, so a field that goes wrong does not push the form down.
  */
 export const fieldMessageVariants = tv({
-	base: 'text-caption leading-3.75 transition-[color,opacity]',
+	base: [
+		'transition-[color,opacity]',
+		'text-[length:var(--caption-text,0.6875rem)] leading-[calc(var(--caption-text,0.6875rem)+4px)]'
+	],
 	variants: {
 		tone: {
 			hint: 'text-ink-muted',

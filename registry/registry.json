@@ -19,7 +19,7 @@
 		"density": {
 			"type": "registry:lib",
 			"title": "Density",
-			"description": "The kit's heights read from the theme's density variables: compact under a mouse, grown on a touch device. Shared by every part with a row, a control or a field."
+			"description": "The kit's density read from the theme's variables: heights, type, icons, side room, gaps and corners, compact under a mouse and grown in proportion on a touch device. Shared by every part with a row, a control or a field."
 		},
 		"control": {
 			"type": "registry:lib",

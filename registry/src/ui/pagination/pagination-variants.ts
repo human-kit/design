@@ -14,7 +14,7 @@ export const paginationVariants = tv({
 		list: 'flex items-center gap-0.5 touch:gap-0',
 		// As wide as a square button, and wider for a number of three digits.
 		page: `${density.minWidth} w-auto px-1 tabular-nums aria-[current=page]:bg-hover aria-[current=page]:font-medium aria-[current=page]:text-ink touch:min-w-9`,
-		ellipsis: `${density.square.default} grid place-items-center text-ink-subtle [&_svg]:size-3.5 touch:w-9`,
+		ellipsis: `${density.square.default} grid place-items-center text-ink-subtle ${density.icons.sm} touch:w-9`,
 		step: 'rtl:[&_svg]:-scale-x-100 touch:w-9'
 	}
 });

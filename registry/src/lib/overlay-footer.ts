@@ -10,7 +10,7 @@ import { tv, type VariantProps } from '@registry/lib/utils';
  * as the footer. Stacked, the main action comes first, on top.
  */
 export const overlayFooterVariants = tv({
-	base: 'flex shrink-0 gap-2 border-t border-line bg-surface-muted p-1 empty:hidden',
+	base: 'flex shrink-0 gap-2 border-t border-line bg-surface-muted p-[var(--panel-pad,0.25rem)] empty:hidden',
 	variants: {
 		orientation: {
 			horizontal: 'flex-col-reverse sm:flex-row sm:justify-end',

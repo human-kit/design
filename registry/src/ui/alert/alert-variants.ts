@@ -11,7 +11,7 @@ import { tv, type VariantProps } from '@registry/lib/utils';
  */
 export const alertVariants = tv({
 	slots: {
-		root: 'relative flex w-full items-start rounded-xl text-body',
+		root: 'relative flex w-full items-start rounded-[var(--panel-radius,0.75rem)] text-body',
 		icon: 'shrink-0',
 		// The words and the action: the action stands at the end of the first line, and drops
 		// under the words once the words would get narrower than their basis.

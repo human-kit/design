@@ -8,7 +8,7 @@ import { tv, type VariantProps } from '@registry/lib/utils';
 export const dropzoneVariants = tv({
 	slots: {
 		root: [
-			'flex w-full cursor-pointer rounded-xl border text-body text-ink outline-hidden',
+			'flex w-full cursor-pointer rounded-[var(--panel-radius,0.75rem)] border text-body text-ink outline-hidden',
 			'transition-[border-color,box-shadow] duration-150 ease-out',
 			'data-focus-visible:shadow-focus',
 			// A file held over it: only the edge turns to the primary, solid. The icon and the

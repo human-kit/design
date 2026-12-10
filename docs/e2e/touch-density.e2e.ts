@@ -99,6 +99,98 @@ const touch = {
 	plainRow: 32
 };
 
+/**
+ * The proportions of each family, read off the lab page: the type, the icon, the side room and the
+ * corner, which grow with the height on touch so a part does not read as a taller empty box.
+ */
+async function proportions(page: Page) {
+	const lists = family(page, 'lists');
+	const style = (locator: Locator, ...props: string[]) =>
+		locator.evaluate((node, props) => {
+			const css = getComputedStyle(node);
+			return props.map((prop) => css.getPropertyValue(prop)).join(' ');
+		}, props);
+	const icon = (locator: Locator) => style(locator.locator('svg').first(), 'width');
+	const button = page.getByRole('button', { name: 'Default', exact: true });
+	const favourite = family(page, 'buttons').getByRole('button', { name: 'Favourite' });
+	const option = lists.getByRole('option', { name: 'Cali' });
+	const tree = lists.getByRole('treeitem', { name: 'Consent form' });
+	const nav = family(page, 'navigation').getByRole('link', { name: 'Patients' });
+	const choices = family(page, 'choices');
+	return {
+		button: await style(button, 'font-size', 'padding-left', 'border-top-left-radius'),
+		buttonSm: await style(
+			page.getByRole('button', { name: 'Small', exact: true }),
+			'font-size',
+			'padding-left'
+		),
+		buttonIcon: await icon(favourite),
+		iconButton: await icon(family(page, 'buttons').getByRole('button', { name: 'Add' }).nth(3)),
+		tab: await style(family(page, 'tabs').getByRole('tab', { name: 'Summary' }), 'font-size'),
+		segment: await style(family(page, 'tabs').getByRole('tab', { name: 'List' }), 'font-size'),
+		option: await style(option, 'font-size', 'padding-right', 'border-top-left-radius'),
+		check: await icon(lists.getByRole('option', { name: 'Medellín' })),
+		tree: await style(tree, 'font-size'),
+		treeIcon: await icon(tree),
+		nav: await style(nav, 'font-size', 'padding-left'),
+		navIcon: await icon(nav),
+		accordion: await style(
+			family(page, 'accordion').getByRole('button', { name: 'Retrieval' }),
+			'font-size'
+		),
+		day: await style(
+			family(page, 'calendar').getByRole('button', { name: /20/ }).first(),
+			'font-size'
+		),
+		label: await style(choices.getByText('Send a copy to the patient'), 'font-size'),
+		checkbox: await style(choices.getByRole('checkbox').first(), 'width'),
+		radio: await style(choices.getByRole('radio').first(), 'width'),
+		switch: await style(choices.getByRole('switch').first(), 'width', 'height')
+	};
+}
+
+const compactProportions = {
+	button: '12px 8px 8px',
+	buttonSm: '12px 6px',
+	buttonIcon: '16px',
+	iconButton: '16px',
+	tab: '13px',
+	segment: '12px',
+	option: '13px 6px 8px',
+	check: '14px',
+	tree: '13px',
+	treeIcon: '14px',
+	nav: '13px 8px',
+	navIcon: '16px',
+	accordion: '13px',
+	day: '13px',
+	label: '13px',
+	checkbox: '16px',
+	radio: '16px',
+	switch: '36px 20px'
+};
+
+const touchProportions = {
+	button: '15px 14px 12px',
+	buttonSm: '14px 12px',
+	buttonIcon: '20px',
+	iconButton: '20px',
+	tab: '15px',
+	segment: '15px',
+	option: '16px 12px 10px',
+	check: '18px',
+	tree: '16px',
+	treeIcon: '18px',
+	nav: '16px 14px',
+	navIcon: '20px',
+	accordion: '16px',
+	day: '15px',
+	label: '15px',
+	checkbox: '20px',
+	radio: '20px',
+	switch: '45px 25px'
+};
+
 /** The element a tap at a point lands on, as `elementFromPoint` finds it. */
 function hits(locator: Locator, dx: number, dy: number) {
 	return locator.evaluate(
@@ -138,6 +230,11 @@ test.describe('under a mouse', () => {
 		expect(await heights(page)).toEqual(compact);
 	});
 
+	test('every family keeps its compact type, icons, room and corners', async ({ page }) => {
+		await load(page);
+		expect(await proportions(page)).toEqual(compactProportions);
+	});
+
 	test('fields keep their compact type', async ({ page }) => {
 		await load(page);
 		await expect.poll(() => fontSize(page.getByRole('textbox', { name: 'Email' }))).toBe('13px');
@@ -164,6 +261,7 @@ test.describe('under a mouse', () => {
 		await load(page);
 		await page.evaluate(() => (document.documentElement.dataset.density = 'touch'));
 		expect(await heights(page)).toEqual(touch);
+		expect(await proportions(page)).toEqual(touchProportions);
 		await expect.poll(() => fontSize(page.getByRole('textbox', { name: 'Email' }))).toBe('16px');
 	});
 
@@ -194,6 +292,32 @@ test.describe('on a touch device', () => {
 	test('every family grows to its touch height', async ({ page }) => {
 		await load(page);
 		expect(await heights(page)).toEqual(touch);
+	});
+
+	test('every family grows in proportion: type, icons, room and corners', async ({ page }) => {
+		await load(page);
+		expect(await proportions(page)).toEqual(touchProportions);
+	});
+
+	test('the trigger of a select and its options share one size of type', async ({ page }) => {
+		await load(page);
+		const trigger = family(page, 'lists').getByRole('combobox', { name: 'Currency' }).first();
+		await trigger.tap();
+		const option = page.getByRole('option', { name: 'Euro' });
+		await expect(option).toBeVisible();
+		expect(await fontSize(option)).toBe(await fontSize(trigger));
+	});
+
+	test('nothing on the page runs past the width of the phone', async ({ page }) => {
+		await load(page);
+		// Elements inside a box that scrolls sideways (the table's frame, the tab strip) are let be.
+		const wide = await page.evaluate(() =>
+			[...document.querySelectorAll('main *')]
+				.filter((node) => !node.closest('[data-family="table"], [role="tablist"]'))
+				.filter((node) => node.getBoundingClientRect().right > window.innerWidth + 0.5)
+				.map((node) => node.outerHTML.slice(0, 80))
+		);
+		expect(wide).toEqual([]);
 	});
 
 	test('fields set 16px type, so iOS does not zoom into them', async ({ page }) => {
@@ -236,11 +360,15 @@ test.describe('on a touch device', () => {
 
 	test('a switch, a slider thumb and a table checkbox take a 44px hit area', async ({ page }) => {
 		await load(page);
-		// A switch is 36px wide: its target reaches 4px past each side, not 6.
+		// A switch is 45 x 25: as wide as a target already, its target reaches 9.5px over and under
+		// it and none past its sides.
 		const toggle = family(page, 'choices').getByRole('switch').first();
-		const { width } = await box(toggle);
-		expect(await hits(toggle, -width / 2 - 3, 0)).toBe(true);
-		expect(await hits(toggle, -width / 2 - 5, 0)).toBe(false);
+		expect(await box(toggle)).toEqual({ width: 45, height: 25 });
+		const target = await toggle.evaluate((node) => {
+			const { top, left } = getComputedStyle(node, '::before');
+			return { top, left };
+		});
+		expect(target).toEqual({ top: '-9.5px', left: '0px' });
 
 		// The thumb is 24px and its target 44: 21px off its centre still lands on it.
 		const thumb = family(page, 'ranges').getByRole('slider').first().locator('..');
@@ -248,7 +376,7 @@ test.describe('on a touch device', () => {
 		expect(await hits(thumb, 21, 0)).toBe(true);
 		expect(await hits(thumb, 23, 0)).toBe(false);
 
-		// The box of a row is 16px; the row is 44 and the target fills it.
+		// The box of a row is 20px; the row is 44 and the target fills it.
 		const check = family(page, 'table').getByRole('checkbox').nth(1);
 		expect(await hits(check, 0, 21)).toBe(true);
 	});
@@ -268,7 +396,7 @@ test.describe('on a touch device', () => {
 		await load(page);
 		// From the text of one row to the label of the next, in the demos' `gap-3` stacks and in a
 		// radio group, a description or none.
-		expect(await choiceRhythm(page)).toEqual([[25], [25, 25], [25]]);
+		expect(await choiceRhythm(page)).toEqual([[23], [23, 23], [23]]);
 	});
 
 	test('a tap anywhere on a labelled row toggles it', async ({ page }) => {
@@ -283,9 +411,7 @@ test.describe('on a touch device', () => {
 		await page.touchscreen.tap(spot.x + spot.width / 2, spot.y + spot.height / 2);
 		await expect(row).toHaveAttribute('aria-checked', 'true');
 		const label = family(page, 'choices').getByText('Send a copy to the patient');
-		expect(await height(label.locator('xpath=ancestor::div[contains(@class,"gap-2")][1]'))).toBe(
-			44
-		);
+		expect(await height(label.locator('xpath=ancestor::div[@data-choice-row][1]'))).toBe(44);
 	});
 
 	test('the open lists and wheels have 44px rows', async ({ page }) => {

@@ -9,11 +9,13 @@ import { density } from '@registry/lib/density';
  */
 export const transferListVariants = tv({
 	slots: {
-		root: 'grid w-full grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-stretch gap-3 text-body text-ink',
+		// On a phone the two lists stand one over the other, the moves between them in a row: side by
+		// side, at a finger's type, neither had room for its words.
+		root: 'grid w-full grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-stretch gap-3 text-body text-ink touch:max-sm:grid-cols-1',
 		// The keyboard's ring goes round the whole card while its list or a row in it has the focus:
 		// the list scrolls, so a ring on it or on a row would be cut.
 		panel: [
-			'flex min-w-0 flex-col rounded-xl bg-surface shadow-sm transition-shadow duration-150 ease-out',
+			'flex min-w-0 flex-col rounded-[var(--panel-radius,0.75rem)] bg-surface shadow-sm transition-shadow duration-150 ease-out',
 			'has-[[role=listbox]:focus-visible]:shadow-[var(--shadow-sm),var(--shadow-focus)]',
 			'has-[[role=option][data-focus-visible]]:shadow-[var(--shadow-sm),var(--shadow-focus)]'
 		],
@@ -21,14 +23,17 @@ export const transferListVariants = tv({
 		// stands over the magnifier, and the count's chip sits as far from the card's side as
 		// from its top, 8px, so it rests in the corner.
 		header: 'flex h-8 shrink-0 items-center gap-2 px-2 pt-1',
-		title: 'min-w-0 flex-1 truncate text-small font-medium text-ink-muted',
+		title: ['min-w-0 flex-1 truncate font-medium text-ink-muted', density.text.meta],
 		// A chip, so the number holds the same room on both sides of it.
-		count:
-			'grid h-5 min-w-5 shrink-0 place-items-center rounded-md bg-ink/5 px-1.5 text-caption text-ink-muted tabular-nums',
+		count: [
+			'grid h-5 min-w-5 shrink-0 place-items-center rounded-md bg-ink/5 px-1.5 text-ink-muted tabular-nums',
+			density.text.caption,
+			'h-[calc(var(--caption-leading,1rem)+0.25rem)] min-w-[calc(var(--caption-leading,1rem)+0.25rem)]'
+		],
 		// The autocomplete's search, filled. Its end holds the clear button, 2px in, as a search
 		// field's does.
 		search: [field.listSearch, 'pe-0.5'],
-		searchIcon: 'pointer-events-none size-3.5 shrink-0 text-ink-subtle',
+		searchIcon: ['pointer-events-none shrink-0 text-ink-subtle', density.icon.sm],
 		input: [
 			'h-full min-w-0 flex-1 truncate bg-transparent text-ink outline-hidden placeholder:text-ink-subtle',
 			// The browser's own cross would stand beside ours.
@@ -41,21 +46,26 @@ export const transferListVariants = tv({
 			'transition-ink hover:bg-hover hover:text-ink',
 			fieldSize.addon.default
 		],
-		list: 'flex h-60 flex-col gap-0.5 overflow-y-auto rounded-b-xl p-1 outline-hidden',
+		list: 'flex h-60 flex-col gap-0.5 overflow-y-auto rounded-b-[var(--panel-radius,0.75rem)] p-[var(--panel-pad,0.25rem)] outline-hidden',
 		// The listbox's row: the check in a column of its own, grey under the pointer and on the
 		// focused row while the list holds the focus.
 		item: [
 			density.row,
-			'group/item relative grid shrink-0 cursor-default grid-cols-[0.875rem_minmax(0,1fr)] items-center gap-1.5 rounded-lg ps-1 pe-1.5',
+			density.text.row,
+			'group/item relative grid shrink-0 cursor-default grid-cols-[var(--icon-size-sm,0.875rem)_minmax(0,1fr)] items-center gap-[calc(var(--row-gap,0.5rem)-2px)] rounded-[var(--row-radius,0.5rem)] ps-[calc(var(--row-px,0.375rem)-2px)] pe-[var(--row-px,0.375rem)]',
 			'text-ink-muted transition-ink outline-hidden select-none',
 			'hovered:bg-hover hovered:text-ink in-focus-within:data-focused:bg-hover in-focus-within:data-focused:text-ink',
 			'data-selected:text-ink',
 			'data-disabled:pointer-events-none data-disabled:opacity-45',
-			'[&_svg]:pointer-events-none [&_svg]:size-3.5 [&_svg]:shrink-0'
+			'[&_svg]:pointer-events-none [&_svg]:size-[var(--icon-size-sm,0.875rem)] [&_svg]:shrink-0'
 		],
 		check: 'invisible text-ink-muted group-data-selected/item:visible',
-		empty: 'grid flex-1 place-items-center px-3 text-center text-caption text-ink-subtle',
-		moves: 'flex flex-col items-center justify-center gap-1.5',
-		icon: 'rtl:-scale-x-100'
+		empty: [
+			'grid flex-1 place-items-center px-3 text-center text-ink-subtle',
+			density.text.caption
+		],
+		moves: 'flex flex-col items-center justify-center gap-1.5 touch:max-sm:flex-row',
+		// Stacked, the arrows point down to the second list and up to the first, in either direction.
+		icon: 'rtl:-scale-x-100 touch:max-sm:rotate-90 touch:max-sm:rtl:scale-x-100'
 	}
 });

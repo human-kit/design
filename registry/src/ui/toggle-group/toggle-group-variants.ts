@@ -37,7 +37,7 @@ export function getToggleGroupLook(): () => Look {
  */
 export const toggleGroupVariants = tv({
 	slots: {
-		root: 'flex w-fit items-center rounded-lg',
+		root: ['flex w-fit items-center', density.radius],
 		item: 'data-focus-visible:z-10',
 		indicator: 'hidden'
 	},
@@ -80,12 +80,16 @@ export const toggleGroupVariants = tv({
 		{
 			variant: 'outline',
 			orientation: 'horizontal',
-			class: { item: 'first:rounded-l-lg last:rounded-r-lg' }
+			class: {
+				item: 'first:rounded-l-[var(--control-radius,0.5rem)] last:rounded-r-[var(--control-radius,0.5rem)]'
+			}
 		},
 		{
 			variant: 'outline',
 			orientation: 'vertical',
-			class: { item: 'first:rounded-t-lg last:rounded-b-lg' }
+			class: {
+				item: 'first:rounded-t-[var(--control-radius,0.5rem)] last:rounded-b-[var(--control-radius,0.5rem)]'
+			}
 		},
 		// A chip is 4px shorter than its toggle, for the rail around it.
 		{ variant: 'segment', size: 'sm', class: { item: density.inset.sm } },

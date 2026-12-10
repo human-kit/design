@@ -11,8 +11,9 @@ import { density } from '@registry/lib/density';
 export const calendarVariants = tv({
 	slots: {
 		root: 'w-fit text-body text-ink',
-		header: 'flex h-8 items-center justify-between gap-2 ps-2 pe-0.5 touch:h-11',
-		heading: 'min-w-0 truncate font-medium first-letter:uppercase',
+		header:
+			'flex h-[max(2rem,calc(var(--control-height,1.625rem)+4px))] items-center justify-between gap-2 ps-2 pe-0.5',
+		heading: ['min-w-0 truncate font-medium first-letter:uppercase', density.text.row],
 		nav: 'flex items-center gap-0.5',
 		// The months side by side; the gaps between the rows of a month are 2px, and the days of a
 		// row touch, so a stretch is one band.
@@ -20,9 +21,14 @@ export const calendarVariants = tv({
 			'flex gap-4 select-none',
 			'[&_table]:border-separate [&_table]:border-spacing-x-0 [&_table]:border-spacing-y-0.5'
 		],
-		headerCell: [density.dayWidth, 'h-6 text-center text-caption font-normal text-ink-subtle'],
+		headerCell: [
+			density.dayWidth,
+			density.text.caption,
+			'h-[calc(var(--caption-leading,1rem)+0.5rem)] text-center font-normal text-ink-subtle'
+		],
 		cell: [
 			density.day,
+			density.text.label,
 			'relative grid cursor-default place-items-center rounded-lg tabular-nums outline-hidden transition-ink',
 			'hovered:bg-hover data-pressed:bg-hover data-focus-visible:shadow-focus',
 			// Today: a dot under the number.
@@ -44,10 +50,14 @@ export const calendarVariants = tv({
 			// The month alone, for a popover or a card that already has a box.
 			ghost: {},
 			// On a card of its own, for a month standing on the page.
-			outline: { root: 'rounded-xl bg-surface p-1.5 shadow-sm' },
+			outline: {
+				root: 'rounded-[var(--panel-radius,0.75rem)] bg-surface p-[calc(var(--panel-pad,0.25rem)+2px)] shadow-sm'
+			},
 			// On a soft grey with no edge, as a filled field: a month that stands apart from the
 			// page without the weight of a card.
-			filled: { root: 'rounded-xl bg-ink/4 p-1.5' }
+			filled: {
+				root: 'rounded-[var(--panel-radius,0.75rem)] bg-ink/4 p-[calc(var(--panel-pad,0.25rem)+2px)]'
+			}
 		}
 	},
 	defaultVariants: { variant: 'outline' }

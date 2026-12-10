@@ -3,7 +3,7 @@ import { tv } from '@registry/lib/utils';
 export const checkboxVariants = tv({
 	slots: {
 		root: [
-			'group/checkbox relative inline-flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-sm outline-hidden select-none',
+			'group/checkbox relative inline-flex size-[calc(1rem*var(--choice-scale,1))] shrink-0 cursor-pointer items-center justify-center rounded-[calc(0.25rem*var(--choice-scale,1))] outline-hidden select-none',
 			// The box is 16px, the target 24px: the band around it presses it too (WCAG 2.5.8),
 			// and 44px on a touch device.
 			'hit-area [--hit-area-inset:-0.25rem]',
@@ -31,7 +31,8 @@ export const checkboxVariants = tv({
 			'data-readonly:data-checked:hover:shadow-primary-rest data-readonly:data-indeterminate:hover:shadow-primary-rest'
 		],
 		// Both marks are drawn and the state picks one, so an uncontrolled box shows the right one.
-		check: 'pointer-events-none size-3 stroke-3 group-data-indeterminate/checkbox:hidden',
-		dash: 'pointer-events-none hidden size-3 stroke-3 group-data-indeterminate/checkbox:block'
+		check:
+			'pointer-events-none size-[calc(0.75rem*var(--choice-scale,1))] stroke-3 group-data-indeterminate/checkbox:hidden',
+		dash: 'pointer-events-none hidden size-[calc(0.75rem*var(--choice-scale,1))] stroke-3 group-data-indeterminate/checkbox:block'
 	}
 });

@@ -9,7 +9,7 @@ export const pinInputVariants = tv({
 	slots: {
 		root: 'flex w-fit items-center gap-1.5',
 		cell: [
-			'rounded-lg text-center text-ink tabular-nums caret-transparent outline-hidden placeholder:text-ink-subtle',
+			'rounded-[var(--control-radius,0.5rem)] text-center text-ink tabular-nums caret-transparent outline-hidden placeholder:text-ink-subtle',
 			field.box.within,
 			'data-invalid:shadow-invalid data-invalid:focus-within:shadow-invalid-focus data-readonly:cursor-default',
 			// One size for a finger, whatever the size: a 44px cell and 20px digits.

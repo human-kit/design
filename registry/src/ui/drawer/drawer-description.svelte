@@ -8,6 +8,9 @@
 </script>
 
 <DrawerPrimitive.Description
-	class={cn('text-body text-ink-muted leading-4.75', className)}
+	class={cn(
+		'text-ink-muted text-[length:var(--label-text,0.8125rem)] leading-[calc(var(--label-text,0.8125rem)+6px)]',
+		className
+	)}
 	{...restProps}
 />

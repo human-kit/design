@@ -1,4 +1,5 @@
 import { tv } from '@registry/lib/utils';
+import { density } from '@registry/lib/density';
 
 /** What a toast may carry besides its words: one button that acts on the message. */
 export type ToastData = { action?: { label: string; onClick: () => void } };
@@ -14,7 +15,7 @@ export const toastVariants = tv({
 		viewport:
 			'fixed end-[max(1rem,env(safe-area-inset-right))] bottom-[max(1rem,env(safe-area-inset-bottom))] z-50 w-90 max-w-[calc(100vw-2rem)] outline-hidden rtl:end-[max(1rem,env(safe-area-inset-left))]',
 		root: [
-			'absolute inset-x-0 bottom-0 flex items-start gap-2.5 rounded-xl bg-surface p-3 shadow-lg outline-hidden select-none',
+			'absolute inset-x-0 bottom-0 flex items-start gap-2.5 rounded-[var(--panel-radius,0.75rem)] bg-surface p-3 shadow-lg outline-hidden select-none',
 			'focus-visible:shadow-[var(--shadow-lg),var(--shadow-focus)]',
 			// The place in the stack: behind, 10px up and 5% smaller a step, cut to the front one's
 			// height, its words hidden; spread, the heights in front of it and a gap of 8px each.
@@ -43,10 +44,14 @@ export const toastVariants = tv({
 			// The pointer crosses the gap between two spread toasts without leaving the stack.
 			"after:absolute after:inset-x-0 after:top-full after:h-(--gap) after:content-['']"
 		],
-		icon: 'mt-0.5 size-4 shrink-0 [&_svg]:size-4',
+		icon: [
+			'mt-[calc((var(--label-leading,1.25rem)-var(--icon-size,1rem))/2)] shrink-0',
+			density.icon.default,
+			density.icons.default
+		],
 		content: 'flex min-w-0 flex-1 flex-col gap-0.5',
-		title: 'text-body font-medium text-ink',
-		description: 'text-body text-ink-muted',
+		title: ['font-medium text-ink', density.text.label],
+		description: ['text-ink-muted', density.text.label],
 		// The primitive's action is a plain button, without the state marks the button's styles
 		// follow, so its hover, press and ring are written on the pseudo-classes.
 		action: [
@@ -56,8 +61,9 @@ export const toastVariants = tv({
 			'focus-visible:shadow-focus'
 		],
 		close: [
-			'hit-area relative -my-0.5 -me-0.5 grid size-6 shrink-0 cursor-pointer place-items-center rounded-lg text-ink-subtle outline-hidden',
-			'transition-ink hover:bg-hover hover:text-ink focus-visible:shadow-focus [&_svg]:size-3.5'
+			'hit-area relative -my-0.5 -me-0.5 grid size-[calc(var(--icon-size-sm,0.875rem)+10px)] shrink-0 cursor-pointer place-items-center rounded-lg text-ink-subtle outline-hidden',
+			'transition-ink hover:bg-hover hover:text-ink focus-visible:shadow-focus',
+			density.icons.sm
 		]
 	}
 });

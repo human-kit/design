@@ -15,7 +15,7 @@ export const dropzoneFilesVariants = tv({
 		// the kit's other floating parts do, and it never takes the pointer itself. Its width is
 		// the file's, from the shape of the image or the page it shows.
 		card: [
-			'pointer-events-none fixed top-0 left-0 z-50 overflow-hidden rounded-xl bg-surface shadow-lg ring-1 ring-ink/8',
+			'pointer-events-none fixed top-0 left-0 z-50 overflow-hidden rounded-[var(--panel-radius,0.75rem)] bg-surface shadow-lg ring-1 ring-ink/8',
 			'opacity-0 scale-96 blur-[2px] transition-[opacity,scale,filter] duration-200 ease-(--ease-out-strong)',
 			'data-open:opacity-100 data-open:scale-100 data-open:blur-none',
 			'motion-reduce:transition-opacity'

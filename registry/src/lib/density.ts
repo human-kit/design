@@ -1,12 +1,13 @@
 /**
- * The heights of the kit, read from the theme's density variables: compact under a mouse, grown
- * for a finger on a touch device (`(pointer: coarse)`), or forced with `data-density` on an
- * element. Every part takes its height from here, so a list row, a control and a field switch
- * together and a change to a step is made in the theme once.
+ * The density of the kit, read from the theme's variables: compact under a mouse, grown for a
+ * finger on a touch device (`(pointer: coarse)`), or forced with `data-density` on an element.
+ * Every part takes its height here, and its type, its icons, its side room, its gaps and its
+ * corners, so a part grows as a whole on touch rather than as a taller box, and a change to a step
+ * is made in the theme once.
  *
- * Each value carries the compact height as the fallback of its variable: a part added to a
- * project whose theme predates the variables keeps its compact size instead of losing its height.
- * Each value is written out whole: Tailwind finds a class only as it reads in the source.
+ * Each value carries the compact size as the fallback of its variable: a part added to a project
+ * whose theme predates the variables keeps its compact size instead of losing it. Each value is
+ * written out whole: Tailwind finds a class only as it reads in the source.
  */
 export const density = {
 	/** A row of a list: a menu, a select, a listbox, a combobox, a tree, a wheel. 24, touch 44. */
@@ -61,9 +62,63 @@ export const density = {
 	 * the row it was: the box answers its own hover.
 	 */
 	choice: {
-		row: 'relative touch:py-[calc((var(--tap-target)-1.1875rem)/2)]',
-		label: "touch:after:absolute touch:after:inset-0 touch:after:content-['']"
-	}
+		row: 'relative gap-[calc(0.5rem*var(--choice-scale,1))] touch:py-[calc((var(--tap-target)-var(--label-text,0.8125rem)-6px)/2)]',
+		label: "touch:after:absolute touch:after:inset-0 touch:after:content-['']",
+		/** The slot of the box: as tall as the label's first line, so the box sits on it. */
+		slot: 'flex h-[calc(var(--label-text,0.8125rem)+6px)] items-center'
+	},
+
+	/**
+	 * The type of each role, a size and a line height that switch together. A role, not a step of
+	 * the type scale: a button's label and a row's text are 12 and 13 under a mouse, 15 and 16 for a
+	 * finger, as a phone's own controls are.
+	 */
+	text: {
+		controlSm: 'text-[length:var(--control-text-sm,0.75rem)]/[var(--control-leading-sm,1.125rem)]',
+		control: 'text-[length:var(--control-text,0.75rem)]/[var(--control-leading,1.125rem)]',
+		controlLg: 'text-[length:var(--control-text-lg,0.8125rem)]/[var(--control-leading-lg,1.25rem)]',
+		/** A tab, a page, a day, the label of a field or a choice. 13, touch 15. */
+		label: 'text-[length:var(--label-text,0.8125rem)]/[var(--label-leading,1.25rem)]',
+		/** A row of a list, a nav item, an accordion's title. 13, touch 16. */
+		row: 'text-[length:var(--row-text,0.8125rem)]/[var(--row-leading,1.25rem)]',
+		/** The quiet words beside a row: a group's heading, a count. 12, touch 14. */
+		meta: 'text-[length:var(--meta-text,0.75rem)]/[var(--meta-leading,1.125rem)]',
+		/** The quietest: a shortcut, a weekday, a hint. 11, touch 13. */
+		caption: 'text-[length:var(--caption-text,0.6875rem)]/[var(--caption-leading,1rem)]',
+		/** The title of an overlay. 14, touch 17. */
+		title: 'text-[length:var(--title-text,0.875rem)]/[var(--title-leading,1.375rem)]'
+	},
+	/** An icon's square, set on the icon itself. 14 and 16, touch 18 and 20. */
+	icon: {
+		sm: 'size-[var(--icon-size-sm,0.875rem)]',
+		default: 'size-[var(--icon-size,1rem)]'
+	},
+	/** The same square, set on every icon a part holds. */
+	icons: {
+		sm: '[&_svg]:size-[var(--icon-size-sm,0.875rem)]',
+		default: '[&_svg]:size-[var(--icon-size,1rem)]'
+	},
+	/** A control's side room, by step. 6, 8 and 12; touch 12, 14 and 18. */
+	px: {
+		sm: 'px-[var(--control-px-sm,0.375rem)]',
+		default: 'px-[var(--control-px,0.5rem)]',
+		lg: 'px-[var(--control-px-lg,0.75rem)]'
+	},
+	/** Between a control's icon and its label. 6, touch 8. */
+	gap: 'gap-[var(--control-gap,0.375rem)]',
+	/** A control's corner. 8, touch 12. */
+	radius: 'rounded-[var(--control-radius,0.5rem)]',
+	/** A chip set 2px inside a control (a segment's): the control's corner less those 2px. */
+	chipRadius: 'rounded-[calc(var(--control-radius,0.5rem)-2px)]',
+	/** A row of a list: its corner, its side room and the gap after its check or icon. */
+	rowRadius: 'rounded-[var(--row-radius,0.5rem)]',
+	rowPx: 'px-[var(--row-px,0.375rem)]',
+	rowGap: 'gap-[var(--row-gap,0.5rem)]',
+	/** A floating panel or a card that holds rows: its corner and the room around its rows. */
+	panelRadius: 'rounded-[var(--panel-radius,0.75rem)]',
+	panelPad: 'p-[var(--panel-pad,0.25rem)]',
+	/** The side room of a dialog's or a drawer's text. 12, touch 16. */
+	overlayPx: 'px-[var(--overlay-px,0.75rem)]'
 } as const;
 
 /**

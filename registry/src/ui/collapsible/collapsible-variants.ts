@@ -33,7 +33,11 @@ export const collapsibleVariants = tv({
 			// A ghost button's row across the width, its text where the text around it starts: the
 			// fill under the pointer reaches 8px past it on each side. The panel's text starts there too.
 			ghost: {
-				trigger: [density.control.default, '-mx-2 rounded-lg px-2 hovered:bg-hover'],
+				trigger: [
+					density.control.default,
+					density.px.default,
+					'-mx-[var(--control-px,0.5rem)] rounded-lg hovered:bg-hover'
+				],
 				content: 'pt-1'
 			},
 			outline: {

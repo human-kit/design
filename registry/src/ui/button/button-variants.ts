@@ -1,5 +1,6 @@
 import { tv, type VariantProps } from '@registry/lib/utils';
 import { controlSize } from '@registry/lib/control';
+import { density } from '@registry/lib/density';
 
 /**
  * A control with a box stands off the page and sinks while it is pressed. In light the shadow
@@ -13,7 +14,9 @@ const lifted = [
 
 export const buttonVariants = tv({
 	base: [
-		'relative inline-flex max-w-full min-w-0 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg font-medium whitespace-nowrap select-none',
+		'relative inline-flex max-w-full min-w-0 shrink-0 cursor-pointer items-center justify-center font-medium whitespace-nowrap select-none',
+		density.gap,
+		density.radius,
 		// A press shows in the shadow and the fill alone: the box does not shrink under it.
 		'transition-[opacity,box-shadow,color,background-color] duration-150 ease-out outline-hidden',
 		// The ring follows `data-focus-visible`, not `:focus-visible`: the primitive also
@@ -21,7 +24,8 @@ export const buttonVariants = tv({
 		'data-focus-visible:shadow-focus',
 		'data-disabled:pointer-events-none data-disabled:cursor-not-allowed data-disabled:opacity-45',
 		'data-pending:cursor-progress',
-		'[&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0'
+		'[&_svg]:pointer-events-none [&_svg]:shrink-0',
+		density.icons.default
 	],
 	variants: {
 		/** The shape: how much the button stands out. */
@@ -88,11 +92,11 @@ export const buttonVariants = tv({
 		},
 		// The icon's box carries a margin around its glyph. With the same padding on both sides,
 		// a label led by an icon stands further from its left edge than from its right one.
-		{ iconed: true, size: 'sm', class: 'pl-1 touch:pl-2' },
-		{ iconed: true, size: 'default', class: 'pl-1.5 touch:pl-2.5' },
-		{ iconed: true, size: 'lg', class: 'pl-2' },
+		{ iconed: true, size: 'sm', class: 'pl-[calc(var(--control-px-sm,0.375rem)-2px)]' },
+		{ iconed: true, size: 'default', class: 'pl-[calc(var(--control-px,0.5rem)-2px)]' },
+		{ iconed: true, size: 'lg', class: 'pl-[calc(var(--control-px-lg,0.75rem)-4px)]' },
 		// The count ends the button as far from its edge as the icon's ink starts it.
-		{ counted: true, size: 'sm', class: 'pr-1.25 touch:pr-2' },
+		{ counted: true, size: 'sm', class: 'pr-[calc(var(--control-px-sm,0.375rem)-1px)]' },
 		// On an 18px box the lift of the hover reads as the border swelling. It keeps its rest.
 		{
 			variant: 'outline',

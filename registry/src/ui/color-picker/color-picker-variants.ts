@@ -21,7 +21,7 @@ const pill = [
 export const colorPickerVariants = tv({
 	slots: {
 		root: 'flex w-62 flex-col gap-1 text-body text-ink data-disabled:opacity-45',
-		card: 'flex flex-col overflow-hidden rounded-xl bg-surface shadow-sm',
+		card: 'flex flex-col overflow-hidden rounded-[var(--panel-radius,0.75rem)] bg-surface shadow-sm',
 		// The square, edge to edge: the card's corners round it. White to the hue across, black
 		// up from the foot.
 		area: [

@@ -30,16 +30,17 @@ export const comboboxVariants = tv({
 		// `duration-*`: that utility also sets the transition's, and the panel then slid each time
 		// its position was corrected.
 		popover: [
-			'z-50 w-(--trigger-width) min-w-32 overflow-hidden rounded-xl bg-overlay text-body text-ink shadow-lg outline-hidden',
+			'z-50 w-(--trigger-width) min-w-32 overflow-hidden rounded-[var(--panel-radius,0.75rem)] bg-overlay text-body text-ink shadow-lg outline-hidden',
 			'data-entering:animate-in data-entering:fade-in-0 data-entering:zoom-in-98 data-entering:animation-duration-[100ms]',
 			'data-exiting:animate-out data-exiting:fade-out-0 data-exiting:zoom-out-98 data-exiting:animation-duration-[100ms]',
 			'data-[placement=bottom]:origin-top data-[placement=top]:origin-bottom'
 		],
 		list: [
-			'flex max-h-60 flex-col gap-0.5 overflow-y-auto p-1 outline-hidden',
+			'flex max-h-60 flex-col gap-0.5 overflow-y-auto p-[var(--panel-pad,0.25rem)] outline-hidden',
 			// What shows when the text matches nothing: a quiet line where the rows would be.
-			'[&_[data-empty-placeholder]]:flex [&_[data-empty-placeholder]]:h-6 [&_[data-empty-placeholder]]:items-center',
-			'[&_[data-empty-placeholder]]:px-1.5 [&_[data-empty-placeholder]]:text-ink-subtle'
+			'[&_[data-empty-placeholder]]:flex [&_[data-empty-placeholder]]:h-(--row-height,1.5rem) [&_[data-empty-placeholder]]:items-center',
+			'[&_[data-empty-placeholder]]:px-[var(--row-px,0.375rem)] [&_[data-empty-placeholder]]:text-ink-subtle',
+			'[&_[data-empty-placeholder]]:text-[length:var(--row-text,0.8125rem)]'
 		]
 	},
 	variants: {
