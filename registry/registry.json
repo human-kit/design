@@ -16,6 +16,11 @@
 			"title": "Field Recipe",
 			"description": "The field family's box, looks and sizes. Shared by the input, the textarea, the select, the combobox, and the search, number, date and pin fields."
 		},
+		"density": {
+			"type": "registry:lib",
+			"title": "Density",
+			"description": "The kit's heights read from the theme's density variables: compact under a mouse, grown on a touch device. Shared by every part with a row, a control or a field."
+		},
 		"control": {
 			"type": "registry:lib",
 			"title": "Control",
