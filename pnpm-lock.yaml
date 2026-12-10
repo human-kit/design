@@ -60,8 +60,8 @@ importers:
         specifier: workspace:*
         version: link:../registry
       '@human-kit/ui':
-        specifier: ^1.11.3
-        version: 1.11.3(svelte@5.57.3(@typescript-eslint/types@8.72.1))
+        specifier: ^1.12.0
+        version: 1.12.0(svelte@5.57.3(@typescript-eslint/types@8.72.1))
       '@lucide/svelte':
         specifier: ^0.574.0
         version: 0.574.0(svelte@5.57.3(@typescript-eslint/types@8.72.1))
@@ -121,8 +121,8 @@ importers:
         specifier: ^5.3.0
         version: 5.3.0
       '@human-kit/ui':
-        specifier: ^1.11.3
-        version: 1.11.3(svelte@5.57.3(@typescript-eslint/types@8.72.1))
+        specifier: ^1.12.0
+        version: 1.12.0(svelte@5.57.3(@typescript-eslint/types@8.72.1))
       '@lucide/svelte':
         specifier: ^0.574.0
         version: 0.574.0(svelte@5.57.3(@typescript-eslint/types@8.72.1))
@@ -425,8 +425,8 @@ packages:
   '@fontsource/dm-serif-display@5.3.0':
     resolution: {integrity: sha512-ecRclUcYeto9fB7ghkB36H4MtUoaUYFjjornWYYeLCMHzaWEDPk2kIWgZOq0mKBNRxclRSieKcFeLonlMYDTKg==}
 
-  '@human-kit/ui@1.11.3':
-    resolution: {integrity: sha512-RMEcaybv60yIRz2Yq58Maf8OwHMNy54dpLkLta8y2C+AS/FnBSL5YdoE5ZR8vi46a0PRMaPlfn7sDVAXezTIow==}
+  '@human-kit/ui@1.12.0':
+    resolution: {integrity: sha512-NkCb8QkcGgbIPfOoBtSOUDxYt4bgr4xla2FQ9ViK+8GyabO4YKtSiB7dWbCnI7Edk/5QeXq1N62NucVWb2+j9g==}
     engines: {node: '>=20'}
     peerDependencies:
       svelte: ^5.0.0
@@ -1364,6 +1364,7 @@ packages:
   glob@13.0.6:
     resolution: {integrity: sha512-Wjlyrolmm8uDpm/ogGyXZXb1Z+Ca2B8NbJwqBVg0axK9GbBeoS7yGV6vjXnYdGm6X53iehEuxxbyiKp8QmN4Vw==}
     engines: {node: 18 || 20 || >=22}
+    deprecated: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
 
   globals@14.0.0:
     resolution: {integrity: sha512-oahGvuMGQlPw/ivIYBjVSrWAfWLBeku5tpPE2fOPLi+WHffIWbuh2tCjhyQhTBPMf5E9jDEH4FOmTYgYwbKwtQ==}
@@ -2569,7 +2570,7 @@ snapshots:
 
   '@fontsource/dm-serif-display@5.3.0': {}
 
-  '@human-kit/ui@1.11.3(svelte@5.57.3(@typescript-eslint/types@8.72.1))':
+  '@human-kit/ui@1.12.0(svelte@5.57.3(@typescript-eslint/types@8.72.1))':
     dependencies:
       '@floating-ui/dom': 1.8.0
       esm-env: 1.2.2

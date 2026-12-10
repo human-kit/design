@@ -263,8 +263,13 @@ export const doc: ComponentDoc = {
 				{
 					name: 'checked',
 					type: 'boolean',
-					default: 'false',
 					description: 'Whether the row is on. Bindable.'
+				},
+				{
+					name: 'defaultChecked',
+					type: 'boolean',
+					default: 'false',
+					description: 'Whether the row is on at the start, when you give no `checked`.'
 				},
 				{
 					name: 'onCheckedChange',
@@ -314,6 +319,11 @@ export const doc: ComponentDoc = {
 					name: 'value',
 					type: 'string',
 					description: 'The value of the row that is on. Bindable.'
+				},
+				{
+					name: 'defaultValue',
+					type: 'string',
+					description: 'The value of the row that is on at the start, when you give no `value`.'
 				},
 				{
 					name: 'onValueChange',
