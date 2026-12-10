@@ -24,7 +24,7 @@ export const doc: ComponentDoc = {
 		virtualized: {
 			title: 'A long tree',
 			description:
-				"For thousands of rows, give the nodes as `items`, a snippet that draws one top-level node, and `virtualizer`: the tree draws only the open rows near its viewport. Rows are one height, the `rowHeight` it is told: 24px, 44 on a touch device, thus read it once the page mounts with `densityHeight('--row-height', 24)` from the density lib, and the tree is the element that scrolls, so give it a height. The arrows, Home, End, typing and opening a branch reach every row. Sections are not drawn, and rows do not slide open."
+				"For thousands of rows, give the nodes as `items`, a snippet that draws one top-level node, and `virtualizer`: the tree draws only the open rows near its viewport. Rows are one height, the `rowHeight` it is told: 24px, 40 on a touch device, thus read it once the page mounts with `densityHeight('--row-height', 24)` from the density lib, and the tree is the element that scrolls, so give it a height. The arrows, Home, End, typing and opening a branch reach every row. Sections are not drawn, and rows do not slide open."
 		}
 	},
 	guidelines: [

@@ -21,7 +21,7 @@ export const doc: ComponentDoc = {
 		virtualized: {
 			title: 'A long list',
 			description:
-				'With thousands of rows, set `virtualizer={{ rowHeight }}`, the height of a row read once the page mounts with `densityHeight(\'--row-height\', 24)` (24px, 44 on a touch device): both lists draw only the rows near their viewport. The search, Shift ranges and "move all" still reach the rows that are not drawn, since they work on the array.'
+				'With thousands of rows, set `virtualizer={{ rowHeight }}`, the height of a row read once the page mounts with `densityHeight(\'--row-height\', 24)` (24px, 40 on a touch device): both lists draw only the rows near their viewport. The search, Shift ranges and "move all" still reach the rows that are not drawn, since they work on the array.'
 		}
 	},
 	guidelines: [
@@ -121,7 +121,7 @@ export const doc: ComponentDoc = {
 					name: 'virtualizer',
 					type: '{ rowHeight?: number; overscan?: number }',
 					description:
-						'Draws only the rows near the viewport, in both lists. `rowHeight` is the height of a row, 24 or 44 on a touch device; without it the first row is measured.'
+						'Draws only the rows near the viewport, in both lists. `rowHeight` is the height of a row, 24 or 40 on a touch device; without it the first row is measured.'
 				},
 				{
 					name: 'disabledKeys',

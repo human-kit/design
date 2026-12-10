@@ -166,9 +166,9 @@ export const fieldSize = {
 	face,
 	/** The lines of a box that holds several: their height and the room above and below them. */
 	block: {
-		sm: 'py-1 leading-4 touch:py-1.5 touch:leading-6',
-		default: 'py-1.5 leading-5 touch:py-2 touch:leading-6',
-		lg: 'py-1.5 leading-6 touch:py-2.5'
+		sm: 'py-1 leading-4 touch:leading-6',
+		default: 'py-1.5 leading-5 touch:leading-6',
+		lg: 'py-1.5 leading-6 touch:py-2'
 	},
 	/** Where the text starts and ends inside the box, on both sides. */
 	inline: { sm: 'px-1.5 touch:px-2.5', default: 'px-2 touch:px-3', lg: 'px-2.5 touch:px-3.5' },

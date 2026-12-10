@@ -8,14 +8,14 @@ import { density } from '@registry/lib/density';
  */
 export const paginationVariants = tv({
 	slots: {
-		// On a touch device the places are 40px tall but 36 wide and touch each other: nine of
-		// them, the arrows included, still fit the 358px of a phone's column.
-		root: 'flex w-fit items-center gap-0.5 touch:gap-0',
-		list: 'flex items-center gap-0.5 touch:gap-0',
+		// On a touch device the places are 36px squares: nine of them, the arrows and their gaps
+		// included, take 340px of the 358 of a phone's column.
+		root: 'flex w-fit items-center gap-0.5',
+		list: 'flex items-center gap-0.5',
 		// As wide as a square button, and wider for a number of three digits.
-		page: `${density.minWidth} w-auto px-1 tabular-nums aria-[current=page]:bg-hover aria-[current=page]:font-medium aria-[current=page]:text-ink touch:min-w-9`,
-		ellipsis: `${density.square.default} grid place-items-center text-ink-subtle ${density.icons.sm} touch:w-9`,
-		step: 'rtl:[&_svg]:-scale-x-100 touch:w-9'
+		page: `${density.minWidth} w-auto px-1 tabular-nums aria-[current=page]:bg-hover aria-[current=page]:font-medium aria-[current=page]:text-ink`,
+		ellipsis: `${density.square.default} grid place-items-center text-ink-subtle ${density.icons.sm}`,
+		step: 'rtl:[&_svg]:-scale-x-100'
 	}
 });
 

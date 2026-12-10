@@ -27,7 +27,7 @@ export const doc: ComponentDoc = {
 		virtualized: {
 			title: 'A long list',
 			description:
-				"For thousands of rows, give the array as `items` on the root, a snippet that draws one row, and `virtualizer` on the list: the root filters the array itself and the list draws only the rows near its viewport. Rows are one height, the `rowHeight` it is told: 24px, 44 on a touch device, thus read it once the page mounts with `densityHeight('--row-height', 24)` from the density lib. Put the empty text in the `empty` snippet, since the row snippet has no place for it."
+				"For thousands of rows, give the array as `items` on the root, a snippet that draws one row, and `virtualizer` on the list: the root filters the array itself and the list draws only the rows near its viewport. Rows are one height, the `rowHeight` it is told: 24px, 40 on a touch device, thus read it once the page mounts with `densityHeight('--row-height', 24)` from the density lib. Put the empty text in the `empty` snippet, since the row snippet has no place for it."
 		}
 	},
 	guidelines: [

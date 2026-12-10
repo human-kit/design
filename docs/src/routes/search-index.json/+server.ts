@@ -142,7 +142,7 @@ const GUIDES: SearchRecord[] = [
 		parent: 'Touch',
 		title: 'The scale',
 		href: '/docs/touch#scale',
-		body: 'heights 44px 40px 36px row button field 16px font pin input calendar accordion pagination table'
+		body: 'heights 40px 36px 32px row button field 16px font pin input calendar accordion pagination table'
 	},
 	{
 		id: 'section:touch:variables',

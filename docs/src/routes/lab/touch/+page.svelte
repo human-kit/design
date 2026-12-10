@@ -37,7 +37,13 @@
 	import TransferListBasic from '$lib/demos/transfer-list/basic.svelte';
 	import TreeBasic from '$lib/demos/tree/basic.svelte';
 	import * as Input from '@registry/ui/input';
+	import * as Button from '@registry/ui/button';
+	import * as Menu from '@registry/ui/menu';
+	import ChevronDown from '@lucide/svelte/icons/chevron-down';
+	import SlidersHorizontal from '@lucide/svelte/icons/sliders-horizontal';
 	import ResizableBasic from '$lib/demos/resizable/basic.svelte';
+
+	let sort = $state('available');
 
 	// The tests wait for it: a tap before hydration opens nothing.
 	let hydrated = $state(false);
@@ -77,6 +83,29 @@
 		</div>
 	{/snippet}
 	{@render section('fields', fields)}
+
+	<!--
+		The head of a list in an app (almara's donors): a filter button, a count and a sort menu, on
+		one line at a phone's 358px column. The touch sizes must not wrap it.
+	-->
+	{#snippet toolbar()}
+		<div data-toolbar class="flex w-full flex-wrap items-center gap-2">
+			<Button.Root><SlidersHorizontal /> Filtros</Button.Root>
+			<span class="text-small text-ink-muted whitespace-nowrap">224 donantes</span>
+			<Menu.Root>
+				<Menu.Trigger class="ms-auto">Disponibles primero <ChevronDown /></Menu.Trigger>
+				<Menu.Content>
+					<Menu.RadioGroup bind:value={sort}>
+						<Menu.GroupLabel>Ordenar por</Menu.GroupLabel>
+						<Menu.RadioItem value="available">Disponibles primero</Menu.RadioItem>
+						<Menu.RadioItem value="age-asc">Edad: menor primero</Menu.RadioItem>
+						<Menu.RadioItem value="recent">Más recientes</Menu.RadioItem>
+					</Menu.RadioGroup>
+				</Menu.Content>
+			</Menu.Root>
+		</div>
+	{/snippet}
+	{@render section('toolbar', toolbar)}
 
 	{#snippet buttons()}
 		<ButtonSizes />

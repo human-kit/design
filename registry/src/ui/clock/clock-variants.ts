@@ -19,12 +19,12 @@ export const clockVariants = tv({
 		band: [density.row, '-z-1 rounded-[var(--row-radius,0.5rem)] bg-hover'],
 		separator: 'text-ink-subtle',
 		// Seven rows of the kit's 24px, the chosen one in the middle and three on each side; five of
-		// its 44px on a touch device.
+		// its 40px on a touch device.
 		// The wheels are scrolled to the time on the client, which the server cannot do: until then
 		// they are not shown, and come in at their place instead of jumping to it.
 		column: [
 			density.wheel,
-			'w-10 overflow-y-auto rounded-lg outline-hidden touch:w-12',
+			'w-10 overflow-y-auto rounded-lg outline-hidden touch:w-11',
 			'opacity-0 transition-opacity duration-150 ease-out in-data-settled:opacity-100 motion-reduce:transition-none',
 			'[scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
 		],

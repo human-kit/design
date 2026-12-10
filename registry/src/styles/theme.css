@@ -452,48 +452,53 @@
  * Each part reads its sizes here, so a row, a control and a field change together, and a project
  * can move one step for every part at once. The compact values are the kit's desktop sizes.
  *
- * The touch heights follow the 44px a finger needs (Apple's HIG, WCAG 2.5.5): a row of a list is
- * 44, a control or a field 40, with its small and large steps 36 and 44 around it. The type takes
- * the sizes of a phone's own controls (15px on a button, 16px on a row, 13px for the quiet words),
- * the icons a step over the type as on desktop, and the side room grows with the height so a label
- * keeps as much air at its sides as over and under it. Corners grow too: a 12px corner on a 40px
- * button is the 8px corner of a 26px one.
+ * The touch sizes are a phone's dense ones, a step under its system defaults so a screen holds as
+ * much as an app built for it: a row of a list is 40, a control or a field 36, with its small and
+ * large steps 32 and 40 around it. The 44px a finger needs (Apple's HIG, WCAG 2.5.5) is kept where
+ * a part is smaller than that: `--tap-target` grows the invisible hit area of a checkbox, a switch,
+ * a slider's thumb or a star to 44 whatever it draws. A row among rows is its own target, 40px
+ * from its neighbour's. The type takes the sizes of a phone's compact controls (14px on a button,
+ * 15px on a row, 13px for the quiet words), the icons a step over the type as on desktop, and the
+ * side room grows with the height so a label keeps as much air at its sides as over and under it.
+ * Corners grow too: a 10px corner on a 36px button is the 8px corner of a 26px one. A field keeps
+ * 16px type, a field's own rule (`fieldSize` in lib/field-recipe): under that, iOS zooms the page
+ * into it on focus.
  *
  *   variable              compact   touch   what reads it
- *   --row-height          24        44      a row of a menu, a select, a listbox, a tree, a wheel
- *   --control-height-sm   24        36      a small button, toggle or field
- *   --control-height      26        40      a button, a toggle, a tab, a field
- *   --control-height-lg   30        44      a large button, toggle or field
- *   --section-height      32        48      a row that opens: the accordion's
- *   --nav-height          26        44      an item of a nav list or a sidebar
- *   --day-size            28        40      a day of a calendar
+ *   --row-height          24        40      a row of a menu, a select, a listbox, a tree, a wheel
+ *   --control-height-sm   24        32      a small button, toggle or field
+ *   --control-height      26        36      a button, a toggle, a tab, a field
+ *   --control-height-lg   30        40      a large button, toggle or field
+ *   --section-height      32        44      a row that opens: the accordion's
+ *   --nav-height          26        40      an item of a nav list or a sidebar
+ *   --day-size            28        36      a day of a calendar
  *   --tap-target          0         44      the least a hit area grows to (`hit-area`)
  *
- *   --control-text-sm     12/18     14/20   the label of a small button or toggle
- *   --control-text        12/18     15/20   the label of a button, a toggle, a segment
- *   --control-text-lg     13/20     16/24   the label of a large button
- *   --label-text          13/20     15/22   a tab, a field's or a choice's label, a page, a day
- *   --row-text            13/20     16/24   a row of a list, a nav item, an accordion's title
- *   --meta-text           12/18     14/20   a group's heading, a count, a panel's title
- *   --caption-text        11/16     13/18   a shortcut, a weekday, a hint under a field
- *   --title-text          14/22     17/24   the title of a dialog, a drawer, a popover
+ *   --control-text-sm     12/18     13/18   the label of a small button or toggle
+ *   --control-text        12/18     14/20   the label of a button, a toggle, a segment
+ *   --control-text-lg     13/20     15/20   the label of a large button
+ *   --label-text          13/20     14/20   a tab, a field's or a choice's label, a page, a day
+ *   --row-text            13/20     15/22   a row of a list, a nav item, an accordion's title
+ *   --meta-text           12/18     13/18   a group's heading, a count, a panel's title
+ *   --caption-text        11/16     12/16   a shortcut, a weekday, a hint under a field
+ *   --title-text          14/22     16/24   the title of a dialog, a drawer, a popover
  *   (each a size and a line height: `--*-text` and `--*-leading`)
  *
- *   --icon-size-sm        14        18      the icon of a row or a small control, a check
- *   --icon-size           16        20      the icon of a control or a nav item, a chevron
- *   --control-px-sm       6         12      the side room of a small control
- *   --control-px          8         14      the side room of a control or a nav item
- *   --control-px-lg       12        18      the side room of a large control
- *   --control-gap         6         8       between a control's icon and its label
- *   --control-radius      8         12      the corner of a control or a field
- *   --control-radius-sm   6         12      the corner of a small field
- *   --row-px              6         12      the side room of a row of a list
- *   --row-gap             8         12      between a row's icon or check and its text
- *   --panel-pad           4         6       the room between a panel and its rows
- *   --panel-radius        12        16      the corner of a panel: a menu, a list, a card
- *   --row-radius          8         10      the corner of a row: the panel's less its room
- *   --overlay-px          12        16      the side room of a dialog's or a drawer's text
- *   --choice-scale        1         1.25    a checkbox, a radio, a switch (16 -> 20)
+ *   --icon-size-sm        14        16      the icon of a row or a small control, a check
+ *   --icon-size           16        18      the icon of a control or a nav item, a chevron
+ *   --control-px-sm       6         10      the side room of a small control
+ *   --control-px          8         12      the side room of a control or a nav item
+ *   --control-px-lg       12        16      the side room of a large control
+ *   --control-gap         6         6       between a control's icon and its label
+ *   --control-radius      8         10      the corner of a control or a field
+ *   --control-radius-sm   6         10      the corner of a small field
+ *   --row-px              6         10      the side room of a row of a list
+ *   --row-gap             8         10      between a row's icon or check and its text
+ *   --panel-pad           4         5       the room between a panel and its rows
+ *   --panel-radius        12        14      the corner of a panel: a menu, a list, a card
+ *   --row-radius          8         9       the corner of a row: the panel's less its room
+ *   --overlay-px          12        14      the side room of a dialog's or a drawer's text
+ *   --choice-scale        1         1.125   a checkbox, a radio, a switch (16 -> 18)
  *
  * A pointer keeps a part's own hit area, thus `--tap-target` is 0 in compact.
  */
@@ -542,88 +547,88 @@
 
 @media (pointer: coarse) {
 	:root:not([data-density='compact']) {
-		--row-height: 2.75rem;
-		--control-height-sm: 2.25rem;
-		--control-height: 2.5rem;
-		--control-height-lg: 2.75rem;
-		--section-height: 3rem;
-		--nav-height: 2.75rem;
-		--day-size: 2.5rem;
+		--row-height: 2.5rem;
+		--control-height-sm: 2rem;
+		--control-height: 2.25rem;
+		--control-height-lg: 2.5rem;
+		--section-height: 2.75rem;
+		--nav-height: 2.5rem;
+		--day-size: 2.25rem;
 		--tap-target: 2.75rem;
-		--control-text-sm: 0.875rem;
-		--control-leading-sm: 1.25rem;
-		--control-text: 0.9375rem;
+		--control-text-sm: 0.8125rem;
+		--control-leading-sm: 1.125rem;
+		--control-text: 0.875rem;
 		--control-leading: 1.25rem;
-		--control-text-lg: 1rem;
-		--control-leading-lg: 1.5rem;
-		--label-text: 0.9375rem;
-		--label-leading: 1.375rem;
-		--row-text: 1rem;
-		--row-leading: 1.5rem;
-		--meta-text: 0.875rem;
-		--meta-leading: 1.25rem;
-		--caption-text: 0.8125rem;
-		--caption-leading: 1.125rem;
-		--title-text: 1.0625rem;
+		--control-text-lg: 0.9375rem;
+		--control-leading-lg: 1.25rem;
+		--label-text: 0.875rem;
+		--label-leading: 1.25rem;
+		--row-text: 0.9375rem;
+		--row-leading: 1.375rem;
+		--meta-text: 0.8125rem;
+		--meta-leading: 1.125rem;
+		--caption-text: 0.75rem;
+		--caption-leading: 1rem;
+		--title-text: 1rem;
 		--title-leading: 1.5rem;
-		--icon-size-sm: 1.125rem;
-		--icon-size: 1.25rem;
-		--control-px-sm: 0.75rem;
-		--control-px: 0.875rem;
-		--control-px-lg: 1.125rem;
-		--control-gap: 0.5rem;
-		--control-radius: 0.75rem;
-		--control-radius-sm: 0.75rem;
-		--row-px: 0.75rem;
-		--row-gap: 0.75rem;
-		--panel-pad: 0.375rem;
-		--panel-radius: 1rem;
-		--row-radius: 0.625rem;
-		--overlay-px: 1rem;
-		--choice-scale: 1.25;
+		--icon-size-sm: 1rem;
+		--icon-size: 1.125rem;
+		--control-px-sm: 0.625rem;
+		--control-px: 0.75rem;
+		--control-px-lg: 1rem;
+		--control-gap: 0.375rem;
+		--control-radius: 0.625rem;
+		--control-radius-sm: 0.625rem;
+		--row-px: 0.625rem;
+		--row-gap: 0.625rem;
+		--panel-pad: 0.3125rem;
+		--panel-radius: 0.875rem;
+		--row-radius: 0.5625rem;
+		--overlay-px: 0.875rem;
+		--choice-scale: 1.125;
 	}
 }
 
 [data-density='touch'] {
-	--row-height: 2.75rem;
-	--control-height-sm: 2.25rem;
-	--control-height: 2.5rem;
-	--control-height-lg: 2.75rem;
-	--section-height: 3rem;
-	--nav-height: 2.75rem;
-	--day-size: 2.5rem;
+	--row-height: 2.5rem;
+	--control-height-sm: 2rem;
+	--control-height: 2.25rem;
+	--control-height-lg: 2.5rem;
+	--section-height: 2.75rem;
+	--nav-height: 2.5rem;
+	--day-size: 2.25rem;
 	--tap-target: 2.75rem;
-	--control-text-sm: 0.875rem;
-	--control-leading-sm: 1.25rem;
-	--control-text: 0.9375rem;
+	--control-text-sm: 0.8125rem;
+	--control-leading-sm: 1.125rem;
+	--control-text: 0.875rem;
 	--control-leading: 1.25rem;
-	--control-text-lg: 1rem;
-	--control-leading-lg: 1.5rem;
-	--label-text: 0.9375rem;
-	--label-leading: 1.375rem;
-	--row-text: 1rem;
-	--row-leading: 1.5rem;
-	--meta-text: 0.875rem;
-	--meta-leading: 1.25rem;
-	--caption-text: 0.8125rem;
-	--caption-leading: 1.125rem;
-	--title-text: 1.0625rem;
+	--control-text-lg: 0.9375rem;
+	--control-leading-lg: 1.25rem;
+	--label-text: 0.875rem;
+	--label-leading: 1.25rem;
+	--row-text: 0.9375rem;
+	--row-leading: 1.375rem;
+	--meta-text: 0.8125rem;
+	--meta-leading: 1.125rem;
+	--caption-text: 0.75rem;
+	--caption-leading: 1rem;
+	--title-text: 1rem;
 	--title-leading: 1.5rem;
-	--icon-size-sm: 1.125rem;
-	--icon-size: 1.25rem;
-	--control-px-sm: 0.75rem;
-	--control-px: 0.875rem;
-	--control-px-lg: 1.125rem;
-	--control-gap: 0.5rem;
-	--control-radius: 0.75rem;
-	--control-radius-sm: 0.75rem;
-	--row-px: 0.75rem;
-	--row-gap: 0.75rem;
-	--panel-pad: 0.375rem;
-	--panel-radius: 1rem;
-	--row-radius: 0.625rem;
-	--overlay-px: 1rem;
-	--choice-scale: 1.25;
+	--icon-size-sm: 1rem;
+	--icon-size: 1.125rem;
+	--control-px-sm: 0.625rem;
+	--control-px: 0.75rem;
+	--control-px-lg: 1rem;
+	--control-gap: 0.375rem;
+	--control-radius: 0.625rem;
+	--control-radius-sm: 0.625rem;
+	--row-px: 0.625rem;
+	--row-gap: 0.625rem;
+	--panel-pad: 0.3125rem;
+	--panel-radius: 0.875rem;
+	--row-radius: 0.5625rem;
+	--overlay-px: 0.875rem;
+	--choice-scale: 1.125;
 }
 
 /* Exposes each token as a Tailwind utility: --color-ink -> text-ink, bg-ink, border-ink, ... */

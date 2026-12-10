@@ -108,7 +108,7 @@ export const doc: ComponentDoc = {
 		virtualized: {
 			title: 'A long table',
 			description:
-				'For thousands of rows, give the body the array as `items`, a snippet that draws one row, and `virtualizer={{ rowHeight }}`: only the rows near the viewport are drawn. The frame is the scroller, so give it a height with `frameClass`, and keep every row one height: 32px, or 44 on a touch device when a row can be chosen or opened, thus read it once the page mounts with `Math.max(32, densityHeight(\'--tap-target\', 0))` from the density lib. `keyboardNavigation="row"` makes one focus stop per row, not per cell, which is cheaper while rows come and go. Give the table a least width with `class`, so a phone scrolls it sideways.'
+				'For thousands of rows, give the body the array as `items`, a snippet that draws one row, and `virtualizer={{ rowHeight }}`: only the rows near the viewport are drawn. The frame is the scroller, so give it a height with `frameClass`, and keep every row one height: 32px, or 40 on a touch device when a row can be chosen or opened, thus read it once the page mounts with `Math.max(32, densityHeight(\'--row-height\', 24))` from the density lib. `keyboardNavigation="row"` makes one focus stop per row, not per cell, which is cheaper while rows come and go. Give the table a least width with `class`, so a phone scrolls it sideways.'
 		}
 	},
 	guidelines: [
