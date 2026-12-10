@@ -106,6 +106,93 @@ const GUIDES: SearchRecord[] = [
 		body: 'prefers-reduced-motion overlays open close animation'
 	},
 	{
+		id: 'guide:touch',
+		kind: 'guide',
+		title: 'Touch',
+		href: '/docs/touch',
+		body: 'The components stay compact under a mouse and grow for a finger on a phone or a tablet. Touch density mobile 44px tap target pointer coarse data-density'
+	},
+	{
+		id: 'section:touch:detection',
+		kind: 'section',
+		parent: 'Touch',
+		title: 'Detection',
+		href: '/docs/touch#detection',
+		body: 'pointer coarse media query phone tablet touch laptop primary pointer width'
+	},
+	{
+		id: 'section:touch:data-density',
+		kind: 'section',
+		parent: 'Touch',
+		title: 'Force a density',
+		href: '/docs/touch#data-density',
+		body: 'data-density compact touch html attribute override nested'
+	},
+	{
+		id: 'section:touch:scale',
+		kind: 'section',
+		parent: 'Touch',
+		title: 'The scale',
+		href: '/docs/touch#scale',
+		body: 'heights 44px 40px 36px row button field 16px font pin input calendar accordion pagination table'
+	},
+	{
+		id: 'section:touch:variables',
+		kind: 'section',
+		parent: 'Touch',
+		title: 'Variables',
+		href: '/docs/touch#variables',
+		body: '--row-height --control-height --control-height-sm --control-height-lg --section-height --nav-height --day-size --tap-target CSS variables'
+	},
+	{
+		id: 'section:touch:hit-areas',
+		kind: 'section',
+		parent: 'Touch',
+		title: 'Hit areas',
+		href: '/docs/touch#hit-areas',
+		body: 'checkbox radio switch slider thumb icon button 44px target labelled row tap'
+	},
+	{
+		id: 'section:touch:hover',
+		kind: 'section',
+		parent: 'Touch',
+		title: 'Hover',
+		href: '/docs/touch#hover',
+		body: 'hover hover media query hovered variant data-hovered sticky tap highlight touch-action manipulation double tap'
+	},
+	{
+		id: 'section:touch:tooltips',
+		kind: 'section',
+		parent: 'Touch',
+		title: 'Tooltips',
+		href: '/docs/touch#tooltips',
+		body: 'long press essential information aria-label'
+	},
+	{
+		id: 'section:touch:safe-areas',
+		kind: 'section',
+		parent: 'Touch',
+		title: 'Safe areas',
+		href: '/docs/touch#safe-areas',
+		body: 'env safe-area-inset viewport-fit cover notch home bar drawer toast dvh'
+	},
+	{
+		id: 'section:touch:virtualized-lists',
+		kind: 'section',
+		parent: 'Touch',
+		title: 'Virtualized lists',
+		href: '/docs/touch#virtualized-lists',
+		body: 'rowHeight virtualizer densityHeight onMount'
+	},
+	{
+		id: 'section:touch:your-parts',
+		kind: 'section',
+		parent: 'Touch',
+		title: 'In your own parts',
+		href: '/docs/touch#your-parts',
+		body: 'density lib touch variant hit-area utility hovered variant'
+	},
+	{
 		id: 'guide:labels',
 		kind: 'guide',
 		title: 'Labels',

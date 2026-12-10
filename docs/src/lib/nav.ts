@@ -73,6 +73,7 @@ export const nav: NavGroup[] = [
 		items: [
 			{ href: '/docs/installation', title: 'Installation', n: 0 },
 			{ href: '/docs/theming', title: 'Theming', n: 0 },
+			{ href: '/docs/touch', title: 'Touch', n: 0 },
 			{ href: '/docs/labels', title: 'Labels', n: 0 }
 		]
 	},
