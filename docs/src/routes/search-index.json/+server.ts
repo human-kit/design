@@ -40,7 +40,15 @@ const GUIDES: SearchRecord[] = [
 		parent: 'Installation',
 		title: 'Add components',
 		href: '/docs/installation#add-components',
-		body: 'add button dialog select copies files --overwrite CLI'
+		body: 'add button dialog select copies files human-kit-lock.json CLI'
+	},
+	{
+		id: 'section:installation:updates-and-local-edits',
+		kind: 'section',
+		parent: 'Installation',
+		title: 'Updates and local edits',
+		href: '/docs/installation#updates-and-local-edits',
+		body: 'update --overwrite --force local edits shared files control.ts lock hash git diff'
 	},
 	{
 		id: 'section:installation:use-them',

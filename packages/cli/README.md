@@ -40,7 +40,18 @@ npx @human-kit/design add button dialog select
 
 `add` copies the components to `src/lib/components/ui`, together with the components that they import. Then it installs the missing npm packages with the package manager of the project (pnpm, yarn, bun or npm, from the lockfile).
 
-If a file in the project has changes, `add` does not replace it. Use `--overwrite` to replace it.
+### Updates and local edits
+
+`add` records a hash of each file it writes in `human-kit-lock.json`. Commit it with `human-kit.json`. On the next run, it compares each file with that hash:
+
+- A file still as the CLI wrote it takes the new version of the registry, with or without a flag.
+- A file with local edits is kept, and the command prints a warning for it and the command that replaces it.
+- `--overwrite` replaces the files of the components you name, even with local edits. The shared files they pull in (`lib/control.ts`, `lib/floating.ts`, `lib/labels.ts`, `utils.ts`, the theme) are still kept when edited: `add menu --overwrite` does not drop a patch you made to `control.ts`.
+- `--force` replaces every file that differs from the registry, local edits or not.
+
+A project from 0.3.0 or older has no hashes yet. There, a file that differs from the registry may have local edits, thus it is kept too: check it, then run with `--force`. Each file that matches the registry is recorded, so it updates cleanly from then on.
+
+Before `--force`, commit your work: then `git diff` shows what the registry changed, and you can put back the edits you need. Better still, keep app-specific changes out of the kit's files. Pass a class to the component, or wrap it in a component of your own, so an update replaces the kit's files without a conflict.
 
 With pnpm, yarn or bun, use `pnpm dlx`, `yarn dlx` or `bunx` in place of `npx`.
 
@@ -50,7 +61,8 @@ With pnpm, yarn or bun, use `pnpm dlx`, `yarn dlx` or `bunx` in place of `npx`.
 | ------------------ | ------- | ----------------------------------------------------------------------- |
 | `--css <path>`     | `init`  | The CSS file that imports Tailwind. Default: `src/app.css`.             |
 | `--registry <src>` | both    | A registry URL or folder. It replaces the registry in `human-kit.json`. |
-| `--overwrite`      | `add`   | Replace the files that have changes.                                    |
+| `--overwrite`      | `add`   | Replace the named components' files, even with local edits.             |
+| `--force`          | `add`   | Replace every file that differs, shared files with local edits too.     |
 | `--no-install`     | both    | Show the missing packages, but do not install them.                     |
 | `-h`, `--help`     |         | Show the help.                                                          |
 | `-v`, `--version`  |         | Show the version.                                                       |
