@@ -4,6 +4,7 @@ import { dirname, join, relative } from 'node:path';
 import { aliasToPath, libAliasWarning } from '../config.ts';
 import { addStyleImport, addThemeImport, styleFile, THEME_FILE } from '../css.ts';
 import {
+	cliCommand,
 	detectPackageManager,
 	install,
 	installCommand,
@@ -116,6 +117,10 @@ export async function add(options: AddOptions): Promise<AddResult> {
 	}
 	for (const path of result.skipped) {
 		logger.warn(`skipped  ${path} (it has changes; use --overwrite to replace it)`);
+	}
+	if (result.skipped.length > 0) {
+		const names = options.names.join(' ');
+		logger.info(`To replace them: ${cliCommand(cwd, `add ${names} --overwrite`)}`);
 	}
 
 	result.dependencies = await missingDependencies(cwd, dependencies);

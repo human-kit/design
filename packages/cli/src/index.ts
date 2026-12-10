@@ -3,6 +3,7 @@ import { parseArgs } from 'node:util';
 import { add } from './commands/add.ts';
 import { init } from './commands/init.ts';
 import { CONFIG_FILE, readConfig } from './config.ts';
+import { cliCommand } from './install.ts';
 import type { Logger } from './types.ts';
 
 export type { Config, RegistryItem } from './types.ts';
@@ -65,14 +66,16 @@ export async function run(argv: string[], cwd = process.cwd(), logger = consoleL
 			install: values.install,
 			logger
 		});
-		logger.info('Done. Add a component: npx @human-kit/design add button');
+		logger.info(`Done. Add a component: ${cliCommand(cwd, 'add button')}`);
 		return;
 	}
 
 	if (command === 'add') {
-		if (names.length === 0) throw new Error('Give one or more component names: add button dialog');
+		if (names.length === 0)
+			throw new Error(`Give one or more component names: ${cliCommand(cwd, 'add button dialog')}`);
 		const config = await readConfig(cwd);
-		if (!config) throw new Error(`${CONFIG_FILE} does not exist. Run init first.`);
+		if (!config)
+			throw new Error(`${CONFIG_FILE} does not exist. Run ${cliCommand(cwd, 'init')} first.`);
 		if (values.registry) config.registry = values.registry;
 		await add({
 			cwd,

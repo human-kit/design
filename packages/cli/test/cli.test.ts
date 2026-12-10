@@ -7,6 +7,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { buildRegistry, type RegistryItem } from '../../../registry/scripts/build.ts';
 import { addStyleImport, addThemeImport, removeStyleImport } from '../src/css.ts';
 import { run } from '../src/index.ts';
+import { runnerOf } from '../src/install.ts';
 import type { Logger } from '../src/types.ts';
 
 let registryDir: string;
@@ -598,5 +599,42 @@ describe('addStyleImport and removeStyleImport', () => {
 			css: "@import 'tailwindcss';\nbody {}\n",
 			removed: true
 		});
+	});
+});
+
+describe('printed commands', () => {
+	it('names the runner that started the CLI', () => {
+		const agents: [string, string][] = [
+			['pnpm/11.5.2 npm/? node/v22.18.0 win32 x64', 'pnpm dlx'],
+			['npm/10.9.2 node/v22.18.0 linux x64 workspaces/false', 'npx'],
+			['yarn/4.9.1 npm/? node/v22.18.0 darwin arm64', 'yarn dlx'],
+			['yarn/1.22.22 npm/? node/v22.18.0 darwin arm64', 'npx'],
+			['bun/1.2.19 npm/? node/v24.3.0 linux x64', 'bunx']
+		];
+		for (const [agent, runner] of agents) expect(runnerOf(cwd, agent)).toBe(runner);
+	});
+
+	it("falls back to the project's package manager", async () => {
+		await writeFile(join(cwd, 'pnpm-lock.yaml'), '');
+		expect(runnerOf(cwd, '')).toBe('pnpm dlx');
+	});
+
+	it('prints the hints with the runner in use', async () => {
+		const saved = process.env.npm_config_user_agent;
+		process.env.npm_config_user_agent = 'pnpm/11.5.2 npm/? node/v22.18.0 win32 x64';
+		try {
+			await init();
+			expect(logs).toContain('Done. Add a component: pnpm dlx @human-kit/design add button');
+			await add('button');
+			await writeFile(join(cwd, 'src/lib/components/ui/button/button.svelte'), '<!-- mine -->');
+			logs = [];
+			await add('button');
+			expect(logs).toContain('To replace them: pnpm dlx @human-kit/design add button --overwrite');
+			await rm(join(cwd, 'human-kit.json'));
+			await expect(add('button')).rejects.toThrow('Run pnpm dlx @human-kit/design init first.');
+		} finally {
+			if (saved === undefined) delete process.env.npm_config_user_agent;
+			else process.env.npm_config_user_agent = saved;
+		}
 	});
 });

@@ -24,6 +24,25 @@ export function detectPackageManager(cwd: string): PackageManager {
 	return 'npm';
 }
 
+/**
+ * How the user runs this CLI, to print a command they can paste: the runner that started it
+ * (`npm_config_user_agent`, set by npx, pnpm dlx, yarn dlx and bunx), else the project's package
+ * manager. Yarn 1 has no `dlx`: it gets npx.
+ */
+export function runnerOf(cwd: string, agent = process.env.npm_config_user_agent ?? '') {
+	const match = /^(pnpm|yarn|bun|npm)\/(\d+)/.exec(agent);
+	const manager = match ? (match[1] as PackageManager) : detectPackageManager(cwd);
+	if (manager === 'pnpm') return 'pnpm dlx';
+	if (manager === 'bun') return 'bunx';
+	if (manager === 'yarn' && (!match || Number(match[2]) >= 2)) return 'yarn dlx';
+	return 'npx';
+}
+
+/** A command of this CLI as the user runs it: `pnpm dlx @human-kit/design add button`. */
+export function cliCommand(cwd: string, args: string) {
+	return `${runnerOf(cwd)} @human-kit/design ${args}`;
+}
+
 function nameOf(spec: string) {
 	const at = spec.lastIndexOf('@');
 	return at > 0 ? spec.slice(0, at) : spec;
