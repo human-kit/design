@@ -7,3 +7,6 @@ docs/static/r
 .changeset/pre.json
 test-results
 playwright-report
+
+# The performance bench: its own workspace, and generated fixture apps in each library's style
+bench

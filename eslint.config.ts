@@ -14,7 +14,9 @@ export default defineConfig(
 			'**/node_modules/**',
 			'**/.vercel/**',
 			// Gitignored scratch scripts the Playwright MCP writes; flat config does not read .gitignore.
-			'.playwright-mcp/**'
+			'.playwright-mcp/**',
+			// The performance bench is its own workspace, with its own apps and their own configs.
+			'bench/**'
 		]
 	},
 	js.configs.recommended,

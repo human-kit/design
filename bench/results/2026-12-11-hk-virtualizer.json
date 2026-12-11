@@ -1,0 +1,891 @@
+{
+	"label": "2026-12-11-hk-virtualizer",
+	"createdAt": "2026-12-11T21:43:49.794Z",
+	"machine": {
+		"platform": "win32",
+		"node": "v25.2.1",
+		"cpus": "AMD Ryzen 5 2600 Six-Core Processor            ",
+		"cores": 12,
+		"browser": "chromium 160.0.8195.19"
+	},
+	"runs": 5,
+	"throttle": 4,
+	"versions": {
+		"hk-design": {
+			"@human-kit/ui": "1.14.0",
+			"svelte": "5.60.2",
+			"@sveltejs/kit": "3.5.2",
+			"tailwindcss": "4.3.5",
+			"vite": "8.4.2",
+			"@human-kit/design (CLI)": "0.4.2"
+		}
+	},
+	"stress": {
+		"hk-design": {
+			"lists": {
+				"select-1000": {
+					"openInp": {
+						"best": 2712,
+						"median": 3616,
+						"worst": 4656,
+						"spread": 0.717,
+						"samples": [
+							2712,
+							3312,
+							3616,
+							4416,
+							4656
+						]
+					},
+					"openVisible": {
+						"best": 2713.1,
+						"median": 3621.5,
+						"worst": 4666.9,
+						"spread": 0.72,
+						"samples": [
+							2713.1,
+							3313.5,
+							3621.5,
+							4416.9,
+							4666.9
+						]
+					},
+					"scrollP50": {
+						"best": 16.7,
+						"median": 16.7,
+						"worst": 16.7,
+						"spread": 0,
+						"samples": [
+							16.7,
+							16.7,
+							16.7,
+							16.7,
+							16.7
+						]
+					},
+					"scrollP95": {
+						"best": 16.7,
+						"median": 16.7,
+						"worst": 16.8,
+						"spread": 0.006,
+						"samples": [
+							16.7,
+							16.7,
+							16.7,
+							16.7,
+							16.8
+						]
+					},
+					"scrollDropped": {
+						"best": 0,
+						"median": 0,
+						"worst": 0.03,
+						"spread": 0,
+						"samples": [
+							0,
+							0,
+							0,
+							0.01,
+							0.03
+						]
+					},
+					"optionsInDom": 1000,
+					"failures": [],
+					"errors": []
+				},
+				"select-5000": {
+					"openInp": {
+						"best": 14592,
+						"median": 20680,
+						"worst": 23744,
+						"spread": 0.627,
+						"samples": [
+							14592,
+							16488,
+							20680,
+							20928,
+							23744
+						]
+					},
+					"openVisible": {
+						"best": 14587.9,
+						"median": 20693.3,
+						"worst": 23759.4,
+						"spread": 0.629,
+						"samples": [
+							14587.9,
+							16496.6,
+							20693.3,
+							20942.5,
+							23759.4
+						]
+					},
+					"scrollP50": {
+						"best": 16.7,
+						"median": 16.7,
+						"worst": 33.3,
+						"spread": 0.994,
+						"samples": [
+							16.7,
+							16.7,
+							16.7,
+							33.3,
+							33.3
+						]
+					},
+					"scrollP95": {
+						"best": 33.3,
+						"median": 50,
+						"worst": 66.7,
+						"spread": 1.003,
+						"samples": [
+							33.3,
+							49.9,
+							50,
+							66.6,
+							66.7
+						]
+					},
+					"scrollDropped": {
+						"best": 0.08,
+						"median": 0.34,
+						"worst": 0.54,
+						"spread": 5.857,
+						"samples": [
+							0.08,
+							0.33,
+							0.34,
+							0.51,
+							0.54
+						]
+					},
+					"optionsInDom": 5000,
+					"failures": [],
+					"errors": []
+				},
+				"combobox-1000": {
+					"openInp": {
+						"best": 4304,
+						"median": 4528,
+						"worst": 5112,
+						"spread": 0.188,
+						"samples": [
+							4304,
+							4328,
+							4528,
+							4832,
+							5112
+						]
+					},
+					"openVisible": {
+						"best": 4359.9,
+						"median": 4586.8,
+						"worst": 5178.8,
+						"spread": 0.188,
+						"samples": [
+							4359.9,
+							4360.6,
+							4586.8,
+							4888,
+							5178.8
+						]
+					},
+					"scrollP50": {
+						"best": 16.7,
+						"median": 16.7,
+						"worst": 16.7,
+						"spread": 0,
+						"samples": [
+							16.7,
+							16.7,
+							16.7,
+							16.7,
+							16.7
+						]
+					},
+					"scrollP95": {
+						"best": 16.7,
+						"median": 16.8,
+						"worst": 16.8,
+						"spread": 0.006,
+						"samples": [
+							16.7,
+							16.7,
+							16.8,
+							16.8,
+							16.8
+						]
+					},
+					"scrollDropped": {
+						"best": 0,
+						"median": 0,
+						"worst": 0,
+						"spread": 0,
+						"samples": [
+							0,
+							0,
+							0,
+							0,
+							0
+						]
+					},
+					"optionsInDom": 1000,
+					"failures": [],
+					"errors": []
+				},
+				"combobox-5000": {
+					"openInp": {
+						"best": 11280,
+						"median": 18104,
+						"worst": 21632,
+						"spread": 0.918,
+						"samples": [
+							11280,
+							12296,
+							18104,
+							18440,
+							21632
+						]
+					},
+					"openVisible": {
+						"best": 11418.3,
+						"median": 18257.8,
+						"worst": 21807.1,
+						"spread": 0.91,
+						"samples": [
+							11418.3,
+							12439,
+							18257.8,
+							18449.8,
+							21807.1
+						]
+					},
+					"scrollP50": {
+						"best": 16.7,
+						"median": 16.7,
+						"worst": 16.7,
+						"spread": 0,
+						"samples": [
+							16.7,
+							16.7,
+							16.7,
+							16.7,
+							16.7
+						]
+					},
+					"scrollP95": {
+						"best": 33.4,
+						"median": 33.4,
+						"worst": 50,
+						"spread": 0.497,
+						"samples": [
+							33.4,
+							33.4,
+							33.4,
+							50,
+							50
+						]
+					},
+					"scrollDropped": {
+						"best": 0.12,
+						"median": 0.25,
+						"worst": 0.39,
+						"spread": 2.182,
+						"samples": [
+							0.12,
+							0.16,
+							0.25,
+							0.26,
+							0.39
+						]
+					},
+					"optionsInDom": 5000,
+					"failures": [],
+					"errors": []
+				},
+				"select-5000-virtual": {
+					"openInp": {
+						"best": 368,
+						"median": 464,
+						"worst": 512,
+						"spread": 0.391,
+						"samples": [
+							368,
+							416,
+							464,
+							472,
+							512
+						]
+					},
+					"openVisible": {
+						"best": 366.5,
+						"median": 465.9,
+						"worst": 515.1,
+						"spread": 0.405,
+						"samples": [
+							366.5,
+							419.8,
+							465.9,
+							477.3,
+							515.1
+						]
+					},
+					"scrollP50": {
+						"best": 16.7,
+						"median": 16.7,
+						"worst": 33.3,
+						"spread": 0.994,
+						"samples": [
+							16.7,
+							16.7,
+							16.7,
+							16.8,
+							33.3
+						]
+					},
+					"scrollP95": {
+						"best": 33.4,
+						"median": 33.4,
+						"worst": 33.4,
+						"spread": 0,
+						"samples": [
+							33.4,
+							33.4,
+							33.4,
+							33.4,
+							33.4
+						]
+					},
+					"scrollDropped": {
+						"best": 0.3,
+						"median": 0.4,
+						"worst": 0.54,
+						"spread": 0.778,
+						"samples": [
+							0.3,
+							0.33,
+							0.4,
+							0.48,
+							0.54
+						]
+					},
+					"optionsInDom": 27,
+					"failures": [],
+					"errors": []
+				},
+				"combobox-5000-virtual": {
+					"openInp": {
+						"best": 360,
+						"median": 408,
+						"worst": 488,
+						"spread": 0.356,
+						"samples": [
+							360,
+							368,
+							408,
+							456,
+							488
+						]
+					},
+					"openVisible": {
+						"best": 380,
+						"median": 416.5,
+						"worst": 517.8,
+						"spread": 0.363,
+						"samples": [
+							380,
+							392.4,
+							416.5,
+							488.6,
+							517.8
+						]
+					},
+					"scrollP50": {
+						"best": 16.7,
+						"median": 16.7,
+						"worst": 16.8,
+						"spread": 0.006,
+						"samples": [
+							16.7,
+							16.7,
+							16.7,
+							16.7,
+							16.8
+						]
+					},
+					"scrollP95": {
+						"best": 33.4,
+						"median": 33.4,
+						"worst": 50,
+						"spread": 0.497,
+						"samples": [
+							33.4,
+							33.4,
+							33.4,
+							33.4,
+							50
+						]
+					},
+					"scrollDropped": {
+						"best": 0.13,
+						"median": 0.17,
+						"worst": 0.49,
+						"spread": 2.667,
+						"samples": [
+							0.13,
+							0.15,
+							0.17,
+							0.36,
+							0.49
+						]
+					},
+					"optionsInDom": 27,
+					"failures": [],
+					"errors": []
+				}
+			},
+			"remount": {
+				"buttons-500": {
+					"mountFirst": {
+						"best": 747.3,
+						"median": 995.9,
+						"worst": 1053.8,
+						"spread": 0.41,
+						"samples": [
+							747.3,
+							980.7,
+							995.9,
+							1022.5,
+							1053.8
+						]
+					},
+					"unmountFirst": {
+						"best": 63.9,
+						"median": 66.3,
+						"worst": 83.1,
+						"spread": 0.3,
+						"samples": [
+							63.9,
+							65.3,
+							66.3,
+							71.4,
+							83.1
+						]
+					},
+					"mountSecond": {
+						"best": 474.5,
+						"median": 842.6,
+						"worst": 970.9,
+						"spread": 1.046,
+						"samples": [
+							474.5,
+							719.8,
+							842.6,
+							936.7,
+							970.9
+						]
+					},
+					"unmountSecond": {
+						"best": 23.2,
+						"median": 43.2,
+						"worst": 83.5,
+						"spread": 2.599,
+						"samples": [
+							23.2,
+							40.8,
+							43.2,
+							53.2,
+							83.5
+						]
+					},
+					"errors": []
+				},
+				"inputs-200": {
+					"mountFirst": {
+						"best": 371.9,
+						"median": 466.2,
+						"worst": 570.4,
+						"spread": 0.534,
+						"samples": [
+							371.9,
+							444.7,
+							466.2,
+							549.4,
+							570.4
+						]
+					},
+					"unmountFirst": {
+						"best": 35.6,
+						"median": 40.2,
+						"worst": 48.4,
+						"spread": 0.36,
+						"samples": [
+							35.6,
+							38.6,
+							40.2,
+							41.5,
+							48.4
+						]
+					},
+					"mountSecond": {
+						"best": 304.8,
+						"median": 371.1,
+						"worst": 454.7,
+						"spread": 0.492,
+						"samples": [
+							304.8,
+							363.9,
+							371.1,
+							440.2,
+							454.7
+						]
+					},
+					"unmountSecond": {
+						"best": 15.6,
+						"median": 17.3,
+						"worst": 28,
+						"spread": 0.795,
+						"samples": [
+							15.6,
+							16.9,
+							17.3,
+							27.3,
+							28
+						]
+					},
+					"errors": []
+				},
+				"select-1000": {
+					"mountFirst": {
+						"best": 30.7,
+						"median": 57.4,
+						"worst": 64.1,
+						"spread": 1.088,
+						"samples": [
+							30.7,
+							48.1,
+							57.4,
+							62.3,
+							64.1
+						]
+					},
+					"unmountFirst": {
+						"best": 3,
+						"median": 10.1,
+						"worst": 27.9,
+						"spread": 8.3,
+						"samples": [
+							3,
+							6.8,
+							10.1,
+							25.6,
+							27.9
+						]
+					},
+					"mountSecond": {
+						"best": 11.2,
+						"median": 32.3,
+						"worst": 70.7,
+						"spread": 5.312,
+						"samples": [
+							11.2,
+							27.6,
+							32.3,
+							46.2,
+							70.7
+						]
+					},
+					"unmountSecond": {
+						"best": 4.9,
+						"median": 7.6,
+						"worst": 12.7,
+						"spread": 1.592,
+						"samples": [
+							4.9,
+							6.5,
+							7.6,
+							8.6,
+							12.7
+						]
+					},
+					"errors": []
+				},
+				"select-5000": {
+					"mountFirst": {
+						"best": 52.9,
+						"median": 59.5,
+						"worst": 77.7,
+						"spread": 0.469,
+						"samples": [
+							52.9,
+							53.8,
+							59.5,
+							63.1,
+							77.7
+						]
+					},
+					"unmountFirst": {
+						"best": 7,
+						"median": 16.7,
+						"worst": 23.5,
+						"spread": 2.357,
+						"samples": [
+							7,
+							9.2,
+							16.7,
+							18.2,
+							23.5
+						]
+					},
+					"mountSecond": {
+						"best": 12,
+						"median": 35.9,
+						"worst": 67.7,
+						"spread": 4.642,
+						"samples": [
+							12,
+							26,
+							35.9,
+							38.3,
+							67.7
+						]
+					},
+					"unmountSecond": {
+						"best": 1.7,
+						"median": 8,
+						"worst": 14.7,
+						"spread": 7.647,
+						"samples": [
+							1.7,
+							4.5,
+							8,
+							9.7,
+							14.7
+						]
+					},
+					"errors": []
+				},
+				"combobox-1000": {
+					"mountFirst": {
+						"best": 8.4,
+						"median": 27.1,
+						"worst": 52.3,
+						"spread": 5.226,
+						"samples": [
+							8.4,
+							20.5,
+							27.1,
+							39.6,
+							52.3
+						]
+					},
+					"unmountFirst": {
+						"best": 15.9,
+						"median": 16.4,
+						"worst": 23.8,
+						"spread": 0.497,
+						"samples": [
+							15.9,
+							16.2,
+							16.4,
+							18.4,
+							23.8
+						]
+					},
+					"mountSecond": {
+						"best": 12.1,
+						"median": 34.2,
+						"worst": 39.1,
+						"spread": 2.231,
+						"samples": [
+							12.1,
+							30.1,
+							34.2,
+							38.2,
+							39.1
+						]
+					},
+					"unmountSecond": {
+						"best": 2,
+						"median": 6.8,
+						"worst": 9.1,
+						"spread": 3.55,
+						"samples": [
+							2,
+							6.4,
+							6.8,
+							9,
+							9.1
+						]
+					},
+					"errors": []
+				},
+				"combobox-5000": {
+					"mountFirst": {
+						"best": 26.8,
+						"median": 44.3,
+						"worst": 52.5,
+						"spread": 0.959,
+						"samples": [
+							26.8,
+							41.8,
+							44.3,
+							44.7,
+							52.5
+						]
+					},
+					"unmountFirst": {
+						"best": 5,
+						"median": 14.8,
+						"worst": 27.3,
+						"spread": 4.46,
+						"samples": [
+							5,
+							11.1,
+							14.8,
+							17.5,
+							27.3
+						]
+					},
+					"mountSecond": {
+						"best": 8.6,
+						"median": 32,
+						"worst": 48.1,
+						"spread": 4.593,
+						"samples": [
+							8.6,
+							30.7,
+							32,
+							33.9,
+							48.1
+						]
+					},
+					"unmountSecond": {
+						"best": 1.4,
+						"median": 4.7,
+						"worst": 28.3,
+						"spread": 19.214,
+						"samples": [
+							1.4,
+							2.2,
+							4.7,
+							13,
+							28.3
+						]
+					},
+					"errors": []
+				},
+				"checkbox-200": {
+					"mountFirst": {
+						"best": 469.6,
+						"median": 855.7,
+						"worst": 928.5,
+						"spread": 0.977,
+						"samples": [
+							469.6,
+							740,
+							855.7,
+							906.6,
+							928.5
+						]
+					},
+					"unmountFirst": {
+						"best": 35.7,
+						"median": 60.4,
+						"worst": 62.6,
+						"spread": 0.754,
+						"samples": [
+							35.7,
+							53.3,
+							60.4,
+							62.2,
+							62.6
+						]
+					},
+					"mountSecond": {
+						"best": 228.5,
+						"median": 843,
+						"worst": 888.8,
+						"spread": 2.89,
+						"samples": [
+							228.5,
+							839.9,
+							843,
+							860,
+							888.8
+						]
+					},
+					"unmountSecond": {
+						"best": 12.7,
+						"median": 39,
+						"worst": 45.2,
+						"spread": 2.559,
+						"samples": [
+							12.7,
+							37.2,
+							39,
+							40,
+							45.2
+						]
+					},
+					"errors": []
+				},
+				"table-100": {
+					"mountFirst": {
+						"best": 4176.3,
+						"median": 4885.2,
+						"worst": 6341,
+						"spread": 0.518,
+						"samples": [
+							4176.3,
+							4829.8,
+							4885.2,
+							5655,
+							6341
+						]
+					},
+					"unmountFirst": {
+						"best": 44.7,
+						"median": 115.9,
+						"worst": 148.6,
+						"spread": 2.324,
+						"samples": [
+							44.7,
+							60.3,
+							115.9,
+							122.3,
+							148.6
+						]
+					},
+					"mountSecond": {
+						"best": 3114.5,
+						"median": 4652.3,
+						"worst": 4882.7,
+						"spread": 0.568,
+						"samples": [
+							3114.5,
+							4566.5,
+							4652.3,
+							4828.9,
+							4882.7
+						]
+					},
+					"unmountSecond": {
+						"best": 61.6,
+						"median": 87,
+						"worst": 99.7,
+						"spread": 0.619,
+						"samples": [
+							61.6,
+							74,
+							87,
+							94,
+							99.7
+						]
+					},
+					"errors": []
+				}
+			}
+		}
+	}
+}

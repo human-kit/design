@@ -1,0 +1,15 @@
+{
+	"name": "@human-kit/design-bench",
+	"private": true,
+	"type": "module",
+	"description": "Performance comparison of @human-kit/design against shadcn/ui, MUI and shadcn-svelte.",
+	"scripts": {
+		"build": "pnpm -r --workspace-concurrency=1 run build",
+		"bench": "node run.mjs"
+	},
+	"devDependencies": {
+		"axe-core": "4.14.1",
+		"playwright": "1.66.0",
+		"source-map-js": "1.2.1"
+	}
+}
