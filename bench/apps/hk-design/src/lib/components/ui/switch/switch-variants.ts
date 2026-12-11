@@ -1,0 +1,58 @@
+import { tv, type VariantProps } from '#lib/utils.ts';
+
+/**
+ * No border: a translucent rail and a white thumb that floats on it. Pressed, the thumb
+ * stretches towards where it is going: off it grows to the right from its place, on it steps
+ * back by as much as it grows so its right edge stays. It lands on a curve that settles
+ * rather than stops.
+ */
+export const switchVariants = tv({
+	slots: {
+		root: [
+			'hit-area relative inline-flex shrink-0 cursor-pointer items-center rounded-full pl-[calc(0.125rem*var(--choice-scale,1))] outline-hidden select-none',
+			'bg-track-strong inset-shadow-2xs transition-[background-color,box-shadow,opacity] duration-200 ease-out',
+			'data-checked:bg-primary data-checked:shadow-primary-inset',
+			// The colour says the state, the halo says the focus.
+			'data-focus-visible:shadow-focus',
+			'data-invalid:shadow-invalid data-invalid:data-focus-visible:shadow-invalid-focus',
+			'data-disabled:cursor-not-allowed data-disabled:opacity-45',
+			'data-readonly:cursor-default'
+		],
+		thumb: [
+			'pointer-events-none block rounded-full bg-white shadow-knob',
+			'transition-[translate,width] duration-260 ease-(--ease-glide) motion-reduce:transition-none'
+		]
+	},
+	// Read-only keeps its focus, but the thumb no longer reaches for the other side.
+	variants: {
+		size: {
+			// 16px, for a dense panel of settings where each row is a line of small text.
+			sm: {
+				root: 'h-[calc(1rem*var(--choice-scale,1))] w-[calc(1.75rem*var(--choice-scale,1))]',
+				thumb: [
+					'size-[calc(0.75rem*var(--choice-scale,1))] data-checked:translate-x-[calc(0.75rem*var(--choice-scale,1))]',
+					'data-pressed:not-data-readonly:w-[calc(1rem*var(--choice-scale,1))] data-checked:data-pressed:not-data-readonly:translate-x-[calc(0.5rem*var(--choice-scale,1))]'
+				]
+			},
+			// Its rail stands 20px: on the line of a label, it is no taller than the text.
+			default: {
+				root: 'h-[calc(1.25rem*var(--choice-scale,1))] w-[calc(2.25rem*var(--choice-scale,1))]',
+				thumb: [
+					'size-[calc(1rem*var(--choice-scale,1))] data-checked:translate-x-[calc(1rem*var(--choice-scale,1))]',
+					'data-pressed:not-data-readonly:w-[calc(1.25rem*var(--choice-scale,1))] data-checked:data-pressed:not-data-readonly:translate-x-[calc(0.75rem*var(--choice-scale,1))]'
+				]
+			},
+			// The height of the default button, for a setting in a toolbar.
+			lg: {
+				root: 'h-[calc(1.5rem*var(--choice-scale,1))] w-[calc(2.5rem*var(--choice-scale,1))]',
+				thumb: [
+					'size-[calc(1.25rem*var(--choice-scale,1))] data-checked:translate-x-[calc(1rem*var(--choice-scale,1))]',
+					'data-pressed:not-data-readonly:w-[calc(1.5rem*var(--choice-scale,1))] data-checked:data-pressed:not-data-readonly:translate-x-[calc(0.75rem*var(--choice-scale,1))]'
+				]
+			}
+		}
+	},
+	defaultVariants: { size: 'default' }
+});
+
+export type SwitchSize = NonNullable<VariantProps<typeof switchVariants>['size']>;

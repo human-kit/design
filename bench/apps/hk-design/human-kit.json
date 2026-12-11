@@ -1,0 +1,10 @@
+{
+	"$schema": "https://design.human-kit.com/schema.json",
+	"registry": "https://design.human-kit.com/r",
+	"css": "src/routes/layout.css",
+	"font": true,
+	"aliases": {
+		"lib": "#lib",
+		"ui": "#lib/components/ui"
+	}
+}

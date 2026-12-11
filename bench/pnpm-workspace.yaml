@@ -1,0 +1,12 @@
+# Separate workspace root: the bench never joins the repo workspace, so it
+# cannot change what @human-kit/design publishes or how the docs build.
+packages:
+  - 'apps/*'
+allowBuilds:
+  esbuild: true
+minimumReleaseAgeExclude:
+  - playwright-core@1.66.0
+  - playwright@1.66.0
+  - '@human-kit/ui@1.14.0'
+  - '@lucide/svelte@1.90.0'
+  - lucide-react@1.90.0

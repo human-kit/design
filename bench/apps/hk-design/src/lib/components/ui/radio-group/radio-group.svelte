@@ -1,0 +1,38 @@
+<script lang="ts">
+	import { RadioGroup as RadioGroupPrimitive } from '@human-kit/ui/radio-group';
+	import type { ComponentProps } from 'svelte';
+	import { cn } from '#lib/utils.ts';
+
+	type Props = ComponentProps<typeof RadioGroupPrimitive.Root> & {
+		/** The choice is wrong: every circle turns red. A `Field` around the group sets it from its `error`. */
+		invalid?: boolean;
+	};
+
+	let {
+		value = $bindable(),
+		invalid = false,
+		orientation = 'vertical',
+		class: className,
+		children,
+		...restProps
+	}: Props = $props();
+</script>
+
+<!--
+	The set alone. Its question, a hint and an error are a `Field`'s, with `group`: the field names
+	the set and links the line under it, as it does for any other control.
+-->
+<RadioGroupPrimitive.Root
+	bind:value
+	{orientation}
+	aria-invalid={invalid || undefined}
+	data-invalid={invalid || undefined}
+	class={cn(
+		'group/radio-group flex',
+		orientation === 'horizontal' ? 'flex-row flex-wrap gap-x-5 gap-y-2' : 'flex-col gap-2.5',
+		className
+	)}
+	{...restProps}
+>
+	{@render children?.()}
+</RadioGroupPrimitive.Root>

@@ -1,0 +1,8 @@
+@import '@fontsource-variable/geist';
+@import '@fontsource-variable/geist-mono';
+
+/*
+ * The Geist faces that the theme names first in --font-sans and --font-mono: about 150 KB of
+ * fonts. To use another typeface, delete this file and its import, or run init with --no-font,
+ * then set --font-sans in your CSS. Without either, the system's faces stand in.
+ */
