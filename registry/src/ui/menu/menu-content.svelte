@@ -4,12 +4,15 @@
 	import { floatingPanel } from '@registry/lib/floating';
 	import { cn } from '@registry/lib/utils';
 
-	let {
-		class: className,
-		offset = 4,
-		children,
-		...restProps
-	}: ComponentProps<typeof MenuPrimitive.Content> = $props();
+	type Props = ComponentProps<typeof MenuPrimitive.Content> & {
+		/**
+		 * No padding on the panel, for content that brings its own, such as an Autocomplete: its
+		 * search row and its list are inset already, and the panel's 4px would double the edge.
+		 */
+		flush?: boolean;
+	};
+
+	let { class: className, offset = 4, flush = false, children, ...restProps }: Props = $props();
 </script>
 
 <!--
@@ -19,6 +22,7 @@
 	and the panel then slid each time its position was corrected.
 	Past 320px a long row is cut with an ellipsis rather than stretching the panel: the cap is
 	kept against the positioning's inline size by `floatingPanel`.
+	`flush` drops the padding for content with its own inset, such as an Autocomplete.
 -->
 <MenuPrimitive.Content
 	{offset}
@@ -28,6 +32,7 @@
 		'data-exiting:animate-out data-exiting:fade-out-0 data-exiting:zoom-out-98 data-exiting:animation-duration-[100ms]',
 		'data-[placement=bottom]:origin-top data-[placement=left]:origin-right data-[placement=right]:origin-left data-[placement=top]:origin-bottom',
 		floatingPanel,
+		flush && 'p-0',
 		className
 	)}
 	{...restProps}

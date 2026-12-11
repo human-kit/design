@@ -30,6 +30,11 @@ export const doc: ComponentDoc = {
 			description:
 				'A `Menu.SubmenuRoot` holds a `Menu.SubmenuTrigger` and its own `Menu.Content`, which opens to the side on hover, on a press, or with the right arrow, and closes with the left one. Keep it to one level: a list inside a list inside a list is lost to the pointer.'
 		},
+		'searchable-submenu': {
+			title: 'Searchable submenu',
+			description:
+				'A long list of choices, such as the banks of an account, goes in a submenu as an `Autocomplete.Root`. The search takes the focus as the submenu opens, so the typed text filters the rows; the arrows move through them, Enter or a click picks one and closes the whole menu, with the focus back on the trigger. Give `closeOnSelect={false}` on `Autocomplete.List` to keep it open. The Autocomplete is inset already, so its `Menu.Content` is `flush`.'
+		},
 		sort: {
 			title: 'Pick one',
 			description:
@@ -63,7 +68,8 @@ export const doc: ComponentDoc = {
 	accessibility: [
 		'The trigger is a `<button>` with `aria-haspopup` and `aria-expanded`. Enter, Space or Down opens the menu on its first row, Up on its last.',
 		'The panel is `role="menu"` with `role="menuitem"` rows. The arrows move between rows and wrap around, and a typed letter jumps to a row.',
-		'Escape closes the menu and puts the focus back on the trigger. Tab or a click outside closes the whole chain. In a submenu, Left closes that level only.',
+		'Escape closes the menu and puts the focus back on the trigger. Tab or a click outside closes the whole chain. In a submenu, Left closes that level only; in a search that holds text, Left moves the caret instead.',
+		'A panel that holds an `Autocomplete.Root` opens with the focus in its search, and a pick in the list closes the whole menu like a row does.',
 		'A `Menu.CheckboxItem` is `role="menuitemcheckbox"` and a `Menu.RadioItem` is `role="menuitemradio"`, both with `aria-checked`. Enter or Space toggles the row like a click. The check is drawn for the eye only; the state is read from `aria-checked`.',
 		'A disabled row stays in view and is skipped. Prefer it to hiding the row, so the menu does not change shape.',
 		'A context trigger is a tab stop with `aria-keyshortcuts="Shift+F10"`. It cannot claim `aria-haspopup`, so it must never be the only way to an action.'
@@ -205,6 +211,13 @@ export const doc: ComponentDoc = {
 					type: 'boolean',
 					default: 'true',
 					description: 'A press outside closes it.'
+				},
+				{
+					name: 'flush',
+					type: 'boolean',
+					default: 'false',
+					description:
+						'No padding, for content that brings its own inset, such as an `Autocomplete.Root`.'
 				}
 			]
 		},

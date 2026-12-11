@@ -5,6 +5,7 @@
 -->
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import * as Autocomplete from '@registry/ui/autocomplete';
 	import * as Button from '@registry/ui/button';
 	import * as Menu from '@registry/ui/menu';
 	import * as Tooltip from '@registry/ui/tooltip';
@@ -21,6 +22,11 @@
 	let reset = $state(0);
 	let language = $state('es');
 	let workspace = $state('acme');
+	// almara's "switch bank" submenu: many rows, filtered by an Autocomplete in a flush panel.
+	const banks = Array.from({ length: 96 }, (_, index) =>
+		index === 40 ? 'Prudential' : index === 41 ? 'Prosperity' : `Bank ${index + 1}`
+	);
+	let bank = $state<(string | number)[]>(['Bank 1']);
 	let tipAnchor = $state<HTMLButtonElement | null>(null);
 	// The tests wait for it: a click before hydration opens nothing.
 	let hydrated = $state(false);
@@ -99,6 +105,32 @@
 		</Menu.Content>
 	</Menu.Root>
 
+	<Menu.Root>
+		<Menu.Trigger>Account</Menu.Trigger>
+		<Menu.Content aria-label="Account">
+			<Menu.Item>Profile</Menu.Item>
+			<Menu.SubmenuRoot>
+				<Menu.SubmenuTrigger>Switch bank</Menu.SubmenuTrigger>
+				<Menu.Content flush aria-label="Switch bank" class="w-64">
+					<Autocomplete.Root>
+						<Autocomplete.Input aria-label="Search banks" placeholder="Search banks…" />
+						<Autocomplete.List
+							aria-label="Banks"
+							value={bank}
+							onChange={(value) => (bank = Array.from(value))}
+						>
+							{#each banks as name (name)}
+								<Autocomplete.Item id={name}>{name}</Autocomplete.Item>
+							{/each}
+							<Autocomplete.Empty>No banks match</Autocomplete.Empty>
+						</Autocomplete.List>
+					</Autocomplete.Root>
+				</Menu.Content>
+			</Menu.SubmenuRoot>
+			<Menu.Item>Sign out</Menu.Item>
+		</Menu.Content>
+	</Menu.Root>
+
 	<Button.Root variant="outline" bind:element={tipAnchor}>Long tip</Button.Root>
 	<Tooltip.Root
 		anchor={tipAnchor}
@@ -106,6 +138,6 @@
 	/>
 
 	<output data-testid="state">
-		sort={sort} photos={photos} notes={notes} reset={reset} language={language}
+		sort={sort} photos={photos} notes={notes} reset={reset} language={language} bank={bank[0]}
 	</output>
 </main>

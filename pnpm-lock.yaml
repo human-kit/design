@@ -60,8 +60,8 @@ importers:
         specifier: workspace:*
         version: link:../registry
       '@human-kit/ui':
-        specifier: ^1.12.0
-        version: 1.12.0(svelte@5.57.3(@typescript-eslint/types@8.72.1))
+        specifier: ^1.16.0
+        version: 1.16.0(svelte@5.57.3(@typescript-eslint/types@8.72.1))
       '@lucide/svelte':
         specifier: ^0.574.0
         version: 0.574.0(svelte@5.57.3(@typescript-eslint/types@8.72.1))
@@ -121,8 +121,8 @@ importers:
         specifier: ^5.3.0
         version: 5.3.0
       '@human-kit/ui':
-        specifier: ^1.12.0
-        version: 1.12.0(svelte@5.57.3(@typescript-eslint/types@8.72.1))
+        specifier: ^1.16.0
+        version: 1.16.0(svelte@5.57.3(@typescript-eslint/types@8.72.1))
       '@lucide/svelte':
         specifier: ^0.574.0
         version: 0.574.0(svelte@5.57.3(@typescript-eslint/types@8.72.1))
@@ -425,8 +425,8 @@ packages:
   '@fontsource/dm-serif-display@5.3.0':
     resolution: {integrity: sha512-ecRclUcYeto9fB7ghkB36H4MtUoaUYFjjornWYYeLCMHzaWEDPk2kIWgZOq0mKBNRxclRSieKcFeLonlMYDTKg==}
 
-  '@human-kit/ui@1.12.0':
-    resolution: {integrity: sha512-NkCb8QkcGgbIPfOoBtSOUDxYt4bgr4xla2FQ9ViK+8GyabO4YKtSiB7dWbCnI7Edk/5QeXq1N62NucVWb2+j9g==}
+  '@human-kit/ui@1.16.0':
+    resolution: {integrity: sha512-Zi6N1jCOBhAkMoodfFp1SU6VokVV3/sV7vX5+L4qHsTeaSDpONm3rKrj0H4qW460FNKMrdw3M890+Mqv6h+FdA==}
     engines: {node: '>=20'}
     peerDependencies:
       svelte: ^5.0.0
@@ -2570,7 +2570,7 @@ snapshots:
 
   '@fontsource/dm-serif-display@5.3.0': {}
 
-  '@human-kit/ui@1.12.0(svelte@5.57.3(@typescript-eslint/types@8.72.1))':
+  '@human-kit/ui@1.16.0(svelte@5.57.3(@typescript-eslint/types@8.72.1))':
     dependencies:
       '@floating-ui/dom': 1.8.0
       esm-env: 1.2.2

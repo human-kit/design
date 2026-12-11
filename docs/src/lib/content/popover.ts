@@ -132,6 +132,13 @@ export const doc: ComponentDoc = {
 					description: 'The element whose edges the panel keeps within.'
 				},
 				{
+					name: 'flush',
+					type: 'boolean',
+					default: 'false',
+					description:
+						'No padding and no gap, for content that brings its own inset, such as an `Autocomplete.Root` or a list.'
+				},
+				{
 					name: 'nonModal',
 					type: 'boolean',
 					default: 'false',
