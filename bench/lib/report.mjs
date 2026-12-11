@@ -10,6 +10,8 @@
  */
 
 import { readFile } from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { COMPONENTS, STRESS } from '../scripts/generate.mjs';
 
 const APPS = ['hk-design', 'shadcn-svelte', 'shadcn-react', 'mui'];
@@ -33,32 +35,47 @@ function table(header, rows) {
 }
 
 /**
- * hk against one other library on one metric, lower is better.
- * Deterministic metrics (bytes, counts) have no spread; a gap under 3% is a tie.
+ * One library against another on one metric, lower is better. The rule the Markdown verdict and
+ * the HTML tables share. Deterministic metrics (bytes, counts) have no spread; a gap under 3% is
+ * a tie. A timing gap inside the larger spread of the two (at least 5%) is inconclusive.
+ *
+ * Returns { outcome: 'win' | 'loss' | 'tie' | 'inconclusive', factor, noise, lean } from the
+ * first library's side, or null when either value is missing. `lean` is how the medians lean on
+ * an inconclusive result: above 1 the first is faster.
  */
-export function verdict(hk, other, { deterministic = false, floor = 0 } = {}) {
-	if (hk == null || other == null) return 'n/a';
+export function compare(a, b, { deterministic = false, floor = 0 } = {}) {
+	if (a == null || b == null) return null;
 	// Below the floor a value is noise (one frame for a timing, 50 ms for TBT): both are raised
 	// to it, so 1 ms against 0 ms is a tie and not a 100x gap.
 	const value = (stat, key) => Math.max(typeof stat === 'number' ? stat : stat[key], floor);
-	const hkValue = value(hk, 'best');
-	const otherValue = value(other, 'best');
-	if (otherValue === 0 && hkValue === 0) return 'tie';
-	const ratio = (a, b) => (a < b ? b / Math.max(a, 0.01) : a / Math.max(b, 0.01));
-	const delta = (hkValue - otherValue) / (Math.min(hkValue, otherValue) || 1);
-	const noise = deterministic ? 0.03 : Math.max(hk.spread ?? 0, other.spread ?? 0, 0.05);
+	const aValue = value(a, 'best');
+	const bValue = value(b, 'best');
+	const ratio = (x, y) => (x < y ? y / Math.max(x, 0.01) : x / Math.max(y, 0.01));
+	const factor = ratio(aValue, bValue);
+	if (aValue === bValue) return { outcome: 'tie', factor: 1, noise: 0, lean: 1 };
+	const delta = (aValue - bValue) / (Math.min(aValue, bValue) || 1);
+	const noise = deterministic ? 0.03 : Math.max(a.spread ?? 0, b.spread ?? 0, 0.05);
 	if (Math.abs(delta) < noise) {
-		if (deterministic) return 'tie';
-		// Still say which way the medians lean, without calling it a result.
-		const hkMedian = value(hk, 'median');
-		const otherMedian = value(other, 'median');
-		const lean = ratio(hkMedian, otherMedian);
-		const side = lean < 1.1 ? '' : hkMedian < otherMedian ? `, median ${lean.toFixed(1)}x faster` : `, median ${lean.toFixed(1)}x slower`;
-		return `inconclusive (±${Math.round(noise * 100)}%${side})`;
+		if (deterministic) return { outcome: 'tie', factor, noise, lean: 1 };
+		const aMedian = value(a, 'median');
+		const bMedian = value(b, 'median');
+		return { outcome: 'inconclusive', factor, noise, lean: bMedian / Math.max(aMedian, 0.01) };
 	}
-	const factor = ratio(hkValue, otherValue);
-	const shown = factor.toFixed(factor < 1.1 ? 2 : 1);
-	return hkValue < otherValue ? `**win** ${shown}x` : `loss ${shown}x`;
+	return { outcome: aValue < bValue ? 'win' : 'loss', factor, noise, lean: 1 };
+}
+
+/** hk against one other library, as the Markdown verdict prints it. */
+export function verdict(hk, other, options) {
+	const result = compare(hk, other, options);
+	if (!result) return 'n/a';
+	if (result.outcome === 'tie') return 'tie';
+	if (result.outcome === 'inconclusive') {
+		const lean = result.lean >= 1 ? result.lean : 1 / result.lean;
+		const side = lean < 1.1 ? '' : `, median ${lean.toFixed(1)}x ${result.lean >= 1 ? 'faster' : 'slower'}`;
+		return `inconclusive (±${Math.round(result.noise * 100)}%${side})`;
+	}
+	const shown = result.factor.toFixed(result.factor < 1.1 ? 2 : 1);
+	return result.outcome === 'win' ? `**win** ${shown}x` : `loss ${shown}x`;
 }
 
 function weightSection(report) {
@@ -373,6 +390,6 @@ export async function render(file) {
 	return `${out.join('\n')}\n`;
 }
 
-if (process.argv[1] && process.argv[1].endsWith('report.mjs')) {
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
 	process.stdout.write(await render(process.argv[2]));
 }

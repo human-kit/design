@@ -21,6 +21,7 @@ pnpm install
 pnpm exec playwright install chromium-headless-shell
 node run.mjs --build --label my-run   # regenerate the pages, build the four apps, measure
 node lib/report.mjs results/my-run.json > results/my-run.md
+node lib/html-report.mjs results/my-run.json   # colored HTML tables, see below
 ```
 
 The options are documented at the top of `run.mjs`: `--phases`, `--apps`, `--runs`,
@@ -130,6 +131,16 @@ Chromium 160 headless, 5 runs, 4x CPU throttle. Full tables, with the per-compon
 weights, the load metrics of every page and the CPU profile of every scenario:
 [`results/2026-12-11.md`](results/2026-12-11.md) (raw: `results/2026-12-11.json`). The
 virtualized extras: [`results/2026-12-11-hk-virtualizer.md`](results/2026-12-11-hk-virtualizer.md).
+
+Colored HTML tables, in the look of the hk ui benchmark tables (`lib/html-report.mjs`, same
+verdict rule, inconclusive cells in amber):
+
+- `results/2026-12-11-hk-design-vs-best.html`: hk design against the best of the other three
+  on every row and metric.
+- `results/2026-12-11-side-by-side.html`: the four libraries per metric, the clear winner of
+  each row in green.
+- One page per area with both views: `results/2026-12-11-weight.html`, `-server.html`,
+  `-first-load.html`, `-interactions.html`, `-stress.html`, `-accessibility.html`.
 
 ### Versions
 
