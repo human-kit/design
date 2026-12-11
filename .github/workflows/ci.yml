@@ -119,6 +119,34 @@ jobs:
           npx --no-install human-kit-design --version
           npx --no-install human-kit-design --help
 
+  # A fresh SvelteKit + adapter-node app, `init` and `add` from the built CLI against the local
+  # registry, then the production build: what a user runs on day one. A package saved in the
+  # wrong place (tw-animate-css in dependencies, up to 0.4.2) fails the build here.
+  cli-e2e:
+    name: CLI end-to-end (${{ matrix.manager }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        manager: [npm, pnpm]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm run registry:build
+
+      - run: pnpm --filter @human-kit/design build
+
+      - run: node packages/cli/test/e2e/sveltekit-build.mjs ${{ matrix.manager }}
+
   changeset-check:
     name: Changeset Check
     if: github.event_name == 'pull_request'

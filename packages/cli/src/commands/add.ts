@@ -4,12 +4,15 @@ import { dirname, join, relative } from 'node:path';
 import { aliasToPath, libAliasWarning } from '../config.ts';
 import { addStyleImport, addThemeImport, styleFile, THEME_FILE } from '../css.ts';
 import {
+	buildTimeDependencies,
 	cliCommand,
 	detectPackageManager,
 	install,
 	installCommand,
+	misplacedDependencies,
 	missingDependencies,
-	outdatedDependencies
+	outdatedDependencies,
+	splitDependencies
 } from '../install.ts';
 import { hashContent, LOCK_FILE, readLock, writeLock } from '../lock.ts';
 import { resolveItems } from '../registry.ts';
@@ -178,18 +181,39 @@ export async function add(options: AddOptions): Promise<AddResult> {
 	}
 	reportSkipped(cwd, options, result.kept, logger);
 
+	// Packages only the CSS imports are dev dependencies: see buildTimeDependencies.
+	const buildTime = buildTimeDependencies(items);
 	result.dependencies = await missingDependencies(cwd, dependencies);
-	if (result.dependencies.length > 0) {
+	const groups = splitDependencies(result.dependencies, buildTime);
+	const manager = detectPackageManager(cwd);
+	for (const [specs, dev] of [
+		[groups.runtime, false],
+		[groups.dev, true]
+	] as const) {
+		if (specs.length === 0) continue;
 		if (options.install === false) {
-			const command = installCommand(detectPackageManager(cwd), result.dependencies);
-			logger.info(`Install the dependencies: ${command.join(' ')}`);
+			const what = dev ? 'the build-time dependencies' : 'the dependencies';
+			logger.info(`Install ${what}: ${installCommand(manager, specs, { dev }).join(' ')}`);
 		} else {
-			install(cwd, result.dependencies);
+			install(cwd, specs, { dev });
 		}
 	}
 
+	const misplaced = await misplacedDependencies(cwd, buildTime);
+	if (misplaced.length > 0) {
+		const verb = manager === 'npm' ? 'uninstall' : 'remove';
+		const specs = misplaced.map(
+			(name) => dependencies.find((spec) => spec.startsWith(`${name}@`)) ?? name
+		);
+		const one = misplaced.length === 1;
+		logger.warn(
+			`${misplaced.join(', ')} ${one ? 'is' : 'are'} only imported by CSS: move ${one ? 'it' : 'them'} to devDependencies, since a SvelteKit build fails with ${one ? 'it' : 'them'} in dependencies. ` +
+				`${manager} ${verb} ${misplaced.join(' ')} && ${installCommand(manager, specs, { dev: true }).join(' ')}`
+		);
+	}
+
 	for (const { name, installed, range } of await outdatedDependencies(cwd, dependencies)) {
-		const command = installCommand(detectPackageManager(cwd), [`${name}@${range}`]);
+		const command = installCommand(manager, [`${name}@${range}`], { dev: buildTime.has(name) });
 		logger.warn(
 			`${name} ${installed} is older than the ${range} the components are built for. Update it: ${command.join(' ')}`
 		);
