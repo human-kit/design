@@ -1,5 +1,15 @@
 # @human-kit/design
 
+## 0.5.0
+
+### Minor Changes
+
+- [#16](https://github.com/human-kit/design/pull/16) [`8a4b5f7`](https://github.com/human-kit/design/commit/8a4b5f749e022dc1dbebf0388f617fb4a0b30228) Thanks [@Agustin-Delgado](https://github.com/Agustin-Delgado)! - `Menu.Content` and `Popover.Content` take `flush`: no padding on the panel (and no gap on a popover), for content that brings its own inset, such as an `Autocomplete.Root`. A searchable submenu, a menu panel holding an Autocomplete, drew 4px from the panel and 4px more from the Autocomplete; with `flush` the search and the rows sit one inset from the edge. The Menu docs add a "Searchable submenu" example. Its focus on open and its close on a pick come from `@human-kit/ui` 1.16.0, which the components now require: `add` warns when a project has an older one.
+
+### Patch Changes
+
+- [#17](https://github.com/human-kit/design/pull/17) [`52ee17f`](https://github.com/human-kit/design/commit/52ee17f11e191bc198ab6b645e6395b569539efb) Thanks [@Agustin-Delgado](https://github.com/Agustin-Delgado)! - `init` and `add` save the packages that only the CSS imports (`tw-animate-css` and the Geist fonts) as dev dependencies, with each package manager's flag. In `dependencies`, `tw-animate-css` broke the production build of a fresh SvelteKit app with adapter-node: its server build resolves every runtime dependency as JavaScript, and the package exports only a stylesheet. A project that already has it in `dependencies` gets a warning with the command that moves it.
+
 ## 0.4.2
 
 ### Patch Changes
