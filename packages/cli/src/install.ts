@@ -89,17 +89,75 @@ export async function outdatedDependencies(cwd: string, specs: string[]) {
 	return outdated;
 }
 
-export function installCommand(manager: PackageManager, specs: string[]) {
-	const verb = manager === 'npm' ? 'install' : 'add';
-	return [manager, verb, ...specs];
+const CSS_IMPORT = /@import\s+(?:url\()?['"]([^'"]+)['"]/g;
+const JS_IMPORT = /(?:from\s+|import\s*\(?\s*)['"]([^'"]+)['"]/g;
+
+function packageOf(specifier: string) {
+	const parts = specifier.split('/');
+	return specifier.startsWith('@') ? parts.slice(0, 2).join('/') : parts[0];
 }
 
-export function install(cwd: string, specs: string[]) {
-	const [command, ...args] = installCommand(detectPackageManager(cwd), specs);
+/**
+ * The packages that the items only `@import` from CSS: the theme's animations, the fonts. The
+ * bundler reads them at build time and nothing imports them at run time, thus they are dev
+ * dependencies. In `dependencies` they also break a SvelteKit build: its server build resolves
+ * every runtime dependency as JavaScript, and `tw-animate-css` exports nothing but a stylesheet.
+ * A package that any script imports, or that an item lists without importing it (an icon of the
+ * documented usage), stays a runtime dependency.
+ */
+export function buildTimeDependencies(items: { files: { path: string; content: string }[] }[]) {
+	const fromCss = new Set<string>();
+	const fromScript = new Set<string>();
+	for (const item of items) {
+		for (const file of item.files) {
+			const css = file.path.endsWith('.css');
+			for (const [, specifier] of file.content.matchAll(css ? CSS_IMPORT : JS_IMPORT)) {
+				if (specifier.startsWith('.') || specifier.includes(':')) continue;
+				(css ? fromCss : fromScript).add(packageOf(specifier));
+			}
+		}
+	}
+	return new Set([...fromCss].filter((name) => !fromScript.has(name)));
+}
+
+/** Splits `name@range` specs into the runtime and the build-time ones. */
+export function splitDependencies(specs: string[], buildTime: Set<string>) {
+	const runtime: string[] = [];
+	const dev: string[] = [];
+	for (const spec of specs) (buildTime.has(nameOf(spec)) ? dev : runtime).push(spec);
+	return { runtime, dev };
+}
+
+/**
+ * The build-time packages the project has in `dependencies`: an install by 0.4.2 or older put
+ * `tw-animate-css` there, which breaks the build of a SvelteKit app.
+ */
+export async function misplacedDependencies(cwd: string, buildTime: Set<string>) {
+	const path = join(cwd, 'package.json');
+	if (!existsSync(path)) return [];
+	const pkg = JSON.parse(await readFile(path, 'utf8'));
+	return Object.keys(pkg.dependencies ?? {}).filter((name) => buildTime.has(name));
+}
+
+/** The flag that saves a package as a dev dependency, in each package manager's spelling. */
+const DEV_FLAG: Record<PackageManager, string> = {
+	npm: '--save-dev',
+	pnpm: '--save-dev',
+	yarn: '--dev',
+	bun: '--dev'
+};
+
+export function installCommand(manager: PackageManager, specs: string[], { dev = false } = {}) {
+	const verb = manager === 'npm' ? 'install' : 'add';
+	return [manager, verb, ...(dev ? [DEV_FLAG[manager]] : []), ...specs];
+}
+
+export function install(cwd: string, specs: string[], options: { dev?: boolean } = {}) {
+	const [command, ...args] = installCommand(detectPackageManager(cwd), specs, options);
 	// A shell finds `pnpm.cmd` and `npm.cmd` on Windows. The specs are `name@range` from the
 	// registry. They are quoted, thus a `^` or a `>` stays a part of the argument. One string,
 	// because Node 24+ deprecates an args array together with `shell: true` (DEP0190).
-	const line = [command, ...args.map((arg) => `"${arg}"`)].join(' ');
+	const line = [command, ...args.map((arg) => (arg.startsWith('-') ? arg : `"${arg}"`))].join(' ');
 	const result = spawnSync(line, { cwd, stdio: 'inherit', shell: true });
 	if (result.status !== 0) {
 		throw new Error(`${command} ${args.join(' ')} failed.`);

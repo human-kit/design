@@ -7,7 +7,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { buildRegistry, type RegistryItem } from '../../../registry/scripts/build.ts';
 import { addStyleImport, addThemeImport, removeStyleImport } from '../src/css.ts';
 import { run } from '../src/index.ts';
-import { runnerOf } from '../src/install.ts';
+import { buildTimeDependencies, installCommand, runnerOf } from '../src/install.ts';
 import type { Logger } from '../src/types.ts';
 
 let registryDir: string;
@@ -89,7 +89,8 @@ describe('init', () => {
 		expect(JSON.parse(await read('human-kit.json')).font).toBe(false);
 		expect(await read('src/app.css')).toBe(THEME_ONLY);
 		expect(existsSync(join(cwd, 'src/human-kit-font.css'))).toBe(false);
-		const line = logs.find((message) => message.startsWith('Install the dependencies:')) ?? '';
+		const line =
+			logs.find((message) => message.startsWith('Install the build-time dependencies:')) ?? '';
 		expect(line).toContain('tw-animate-css');
 		expect(line).not.toContain('@fontsource-variable');
 
@@ -253,6 +254,70 @@ describe('add', () => {
 		expect(line).toMatch(/@human-kit\/ui@\^\d/);
 		expect(line).toMatch(/@lucide\/svelte@/);
 		expect(line).not.toMatch(/tailwindcss@/);
+	});
+
+	it('installs the packages only the CSS imports as dev dependencies', async () => {
+		await init();
+		const runtime = logs.find((message) => message.startsWith('Install the dependencies:')) ?? '';
+		const dev =
+			logs.find((message) => message.startsWith('Install the build-time dependencies:')) ?? '';
+		// A SvelteKit server build resolves every runtime dependency as JavaScript, and
+		// tw-animate-css exports only a stylesheet: in dependencies, `vite build` fails.
+		expect(dev).toMatch(/^Install the build-time dependencies: npm install --save-dev /);
+		expect(dev).toMatch(/tw-animate-css@\^\d/);
+		expect(dev).toMatch(/@fontsource-variable\/geist@/);
+		expect(dev).toMatch(/@fontsource-variable\/geist-mono@/);
+		expect(runtime).toMatch(/clsx@/);
+		expect(runtime).not.toContain('tw-animate-css');
+		expect(runtime).not.toContain('@fontsource-variable');
+	});
+
+	it('marks every package that only a stylesheet imports as build-time, and no other', () => {
+		const buildTime = buildTimeDependencies(items);
+		expect([...buildTime].sort()).toEqual([
+			'@fontsource-variable/geist',
+			'@fontsource-variable/geist-mono',
+			'tw-animate-css'
+		]);
+	});
+
+	it.each([
+		['npm', ['npm', 'install', '--save-dev', 'a@^1.0.0']],
+		['pnpm', ['pnpm', 'add', '--save-dev', 'a@^1.0.0']],
+		['yarn', ['yarn', 'add', '--dev', 'a@^1.0.0']],
+		['bun', ['bun', 'add', '--dev', 'a@^1.0.0']]
+	] as const)('saves a dev dependency with the flag of %s', (manager, command) => {
+		expect(installCommand(manager, ['a@^1.0.0'], { dev: true })).toEqual(command);
+		expect(installCommand(manager, ['a@^1.0.0'])).toEqual(
+			command.filter((arg) => !arg.startsWith('--'))
+		);
+	});
+
+	it("uses the dev flag of the project's package manager", async () => {
+		await writeFile(join(cwd, 'pnpm-lock.yaml'), '');
+		await init();
+		const dev =
+			logs.find((message) => message.startsWith('Install the build-time dependencies:')) ?? '';
+		expect(dev).toMatch(/^Install the build-time dependencies: pnpm add --save-dev /);
+	});
+
+	it('says how to move tw-animate-css out of the dependencies an older version put it in', async () => {
+		await writeFile(
+			join(cwd, 'package.json'),
+			JSON.stringify({
+				name: 'app',
+				dependencies: { 'tw-animate-css': '^1.4.0' },
+				devDependencies: { tailwindcss: '^4.1.0' }
+			})
+		);
+		await init();
+		const warning = logs.find((line) => line.includes('only imported by CSS')) ?? '';
+		expect(warning).toMatch(
+			/^warning: tw-animate-css is only imported by CSS: move it to devDependencies/
+		);
+		expect(warning).toMatch(
+			/npm uninstall tw-animate-css && npm install --save-dev tw-animate-css@\^\d/
+		);
 	});
 
 	it('warns when an installed package is older than the registry asks for', async () => {
