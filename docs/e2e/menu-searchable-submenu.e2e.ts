@@ -1,14 +1,8 @@
-import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 
 // A "switch bank" submenu: Menu.SubmenuRoot > Menu.Content flush > Autocomplete with 96 rows. The
 // panel's padding is the registry's; where the focus goes on open and whether a pick closes the
-// menu are the primitive's, and those two need @human-kit/ui 1.16.0.
-
-const uiPackage = new URL('../node_modules/@human-kit/ui/package.json', import.meta.url);
-const uiVersion: string = JSON.parse(readFileSync(uiPackage, 'utf8')).version;
-const [major, minor] = uiVersion.split('.').map(Number);
-const uiHasEmbeddedLists = major > 1 || (major === 1 && minor >= 16);
+// menu are the primitive's (@human-kit/ui 1.16.0).
 
 async function load(page: Page) {
 	await page.goto('/lab/menu');
@@ -45,9 +39,7 @@ test('a flush panel has no padding of its own: the search sits one inset from it
 	expect(Math.round(search!.y - panel!.y)).toBe(4);
 });
 
-test.describe('with the primitive of @human-kit/ui 1.16', () => {
-	test.skip(!uiHasEmbeddedLists, `@human-kit/ui ${uiVersion} has no embedded-list support yet`);
-
+test.describe('focus and close on a pick', () => {
 	test('opening the submenu puts the focus in the search, and typing filters the rows', async ({
 		page
 	}) => {
