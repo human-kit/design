@@ -257,6 +257,8 @@ describe('add', () => {
 	});
 
 	it('installs the packages only the CSS imports as dev dependencies', async () => {
+		// The lockfile picks npm: without one, the runner of the tests (pnpm in CI) would.
+		await writeFile(join(cwd, 'package-lock.json'), '{}');
 		await init();
 		const runtime = logs.find((message) => message.startsWith('Install the dependencies:')) ?? '';
 		const dev =
@@ -310,6 +312,7 @@ describe('add', () => {
 				devDependencies: { tailwindcss: '^4.1.0' }
 			})
 		);
+		await writeFile(join(cwd, 'package-lock.json'), '{}');
 		await init();
 		const warning = logs.find((line) => line.includes('only imported by CSS')) ?? '';
 		expect(warning).toMatch(
