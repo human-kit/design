@@ -509,12 +509,13 @@ function grow(
 	// It arrives at the look it rests at: a part that shows only under the pointer (a row's menu
 	// button) stays unseen, instead of flashing in and blinking out as the morph ends.
 	const shown = { opacity: style.opacity, scale: '1', filter: 'blur(0)' };
-	// The margin opens to the one it has. An `auto` one that pushes the part to the end of its row
-	// is read as the room it takes, and closes over the part, so the part grows from that end and
-	// pushes nothing: held at 0, it grew beside its neighbour and jumped to the end at the last
-	// frame. Any other margin closes with the gap, as the part takes its room with it.
+	// An `auto` margin that pushes the part to the end of its row is left alone: it takes up the
+	// room the part leaves, frame by frame, so the part grows from that end and pushes nothing,
+	// even as the row's own padding eases. Written in px it grew beside its neighbour and jumped to
+	// the end at the last frame. Any other margin opens to the one it has, and closes with the gap,
+	// as the part takes its room with it.
 	const margin = parseFloat(style.getPropertyValue(cssName(side))) || 0;
-	const closedMargin = margin > 0.5 && autoMargin(part, side) ? margin + size : -gap;
+	const keepMargin = margin > 0.5 && autoMargin(part, side);
 	const [start, end] = axis === 'x' ? ['Left', 'Right'] : ['Top', 'Bottom'];
 	const edges = [`padding${start}`, `padding${end}`, `border${start}Width`, `border${end}Width`];
 	// Narrower than its content, it would spill over its neighbours. Held in the keyframes so no
@@ -523,13 +524,13 @@ function grow(
 	const closed = {
 		...clip,
 		[extent]: '0px',
-		[side]: `${closedMargin}px`,
+		...(keepMargin ? {} : { [side]: `${-gap}px` }),
 		...Object.fromEntries(edges.map((edge) => [edge, '0px']))
 	};
 	const open = {
 		...clip,
 		[extent]: `${size}px`,
-		[side]: `${margin}px`,
+		...(keepMargin ? {} : { [side]: `${margin}px` }),
 		...Object.fromEntries(edges.map((edge) => [edge, style.getPropertyValue(cssName(edge))]))
 	};
 	const frames: Keyframe[] = out

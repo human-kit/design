@@ -33,10 +33,13 @@ export const drag = {
 	placeholder: 'data-placeholder:opacity-0 data-placeholder:translate-none!',
 	/**
 	 * The grip that starts a drag: quiet until the pointer is on it, its ring for the keyboard.
-	 * On a touch device it keeps its size, the hit area grows to a finger.
+	 * On a touch device it keeps its size, the hit area grows to a finger. A control beside it (a
+	 * card's checkbox) grows too, and came later, so its hit area lay over half the grip: a tap on
+	 * the dots ticked the box. The grip stands above its neighbours, and its own hit area grows
+	 * only away from what follows it, so each keeps the box it draws.
 	 */
 	handle: [
-		'hit-area relative grid w-[calc(var(--icon-size-sm,0.875rem)+4px)] shrink-0 cursor-grab place-items-center self-stretch',
+		'hit-area relative z-1 before:end-0! grid w-[calc(var(--icon-size-sm,0.875rem)+4px)] shrink-0 cursor-grab place-items-center self-stretch',
 		'rounded-[calc(var(--row-radius,0.5rem)-2px)] text-ink-subtle transition-ink outline-hidden',
 		'hover:text-ink data-focus-visible:text-ink data-focus-visible:shadow-focus',
 		'data-disabled:cursor-default data-disabled:opacity-45 data-disabled:hover:text-ink-subtle',

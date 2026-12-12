@@ -30,11 +30,19 @@ async function dragOffset(page: Page, grip: Locator, touch: boolean): Promise<Po
 	const itemBox = await item.boundingBox();
 	const gripBox = await grip.boundingBox();
 	if (!itemBox || !gripBox) throw new Error('Nothing to drag');
-	// Off the grip's edge a little: on a phone the hit area of a checkbox beside it can reach in.
+	// At the middle of a grip, or 20px into a card that is its own grip.
 	const start = {
-		x: gripBox.x + Math.min(6, gripBox.width / 2),
+		x: gripBox.x + Math.min(20, gripBox.width / 2),
 		y: gripBox.y + gripBox.height / 2
 	};
+	// The press must land on the grip. Just scrolled into view, a demo's block can still skip its
+	// content (`content-visibility`) for a frame, and the press would go to the block. On a phone,
+	// a checkbox beside a grip once laid its hit area over half of it.
+	await expect
+		.poll(() =>
+			grip.evaluate((node, { x, y }) => node.contains(document.elementFromPoint(x, y)), start)
+		)
+		.toBe(true);
 	const grabbed = { x: start.x - itemBox.x, y: start.y - itemBox.y };
 	const path = Array.from({ length: 8 }, (_, i) => ({
 		x: start.x + 6 * (i + 1),
@@ -140,35 +148,35 @@ for (const touch of [true, false]) {
 }
 
 /**
- * Samples the first row's menu button on every frame of the playground's morph after `toggle`:
- * the distance of its end from the row's end, and its opacity.
+ * Turns `toggle` and reads the first row's menu button through the playground's morph: each
+ * animation in the list is held at the same points of its run, so slow and fast machines read the
+ * same frames. At each, the distance of the button's end from the row's content end, and its
+ * opacity.
  */
 async function sampleMenuButton(page: Page, toggle: Locator) {
-	await page.evaluate(() => {
-		const samples: { end: number; opacity: number }[] = [];
-		(window as unknown as { samples: typeof samples }).samples = samples;
-		const t0 = performance.now();
-		const frame = () => {
-			const row = document.querySelector('[data-sortable-list] > [data-drag-key]');
-			const button = row?.querySelector('[data-sortable-move-targets]');
-			if (row && button) {
-				const rowBox = row.getBoundingClientRect();
-				const style = getComputedStyle(row);
-				const rowEnd = rowBox.right - parseFloat(style.paddingRight);
-				samples.push({
-					end: Math.round(rowEnd - button.getBoundingClientRect().right),
-					opacity: Number(getComputedStyle(button).opacity)
-				});
-			}
-			if (performance.now() - t0 < 400) requestAnimationFrame(frame);
-		};
-		requestAnimationFrame(frame);
-	});
 	await toggle.click();
-	await page.waitForTimeout(500);
-	return page.evaluate(
-		() => (window as unknown as { samples: { end: number; opacity: number }[] }).samples
-	);
+	return page.evaluate(() => {
+		const list = document.querySelector('[data-sortable-list]')!;
+		const animations = list.getAnimations({ subtree: true });
+		for (const animation of animations) animation.pause();
+		const samples: { at: number; end: number; opacity: number }[] = [];
+		for (const at of [0, 20, 40, 60, 80, 100, 120, 140, 160, 180, 200]) {
+			for (const animation of animations) animation.currentTime = at;
+			const row = list.querySelector(':scope > [data-drag-key]')!;
+			const button = row.querySelector('[data-sortable-move-targets]');
+			if (!button) continue;
+			const rowEnd =
+				row.getBoundingClientRect().right - parseFloat(getComputedStyle(row).paddingRight);
+			// The box the layout gives it, without the scale it grows from: the morph scales it
+			// about its middle.
+			const box = button.getBoundingClientRect();
+			const scale = parseFloat(getComputedStyle(button).scale) || 1;
+			const right = (box.left + box.right) / 2 + box.width / scale / 2;
+			samples.push({ at, end: rowEnd - right, opacity: Number(getComputedStyle(button).opacity) });
+		}
+		for (const animation of animations) animation.finish();
+		return samples;
+	});
 }
 
 for (const touch of [false, true]) {
@@ -184,9 +192,12 @@ for (const touch of [false, true]) {
 				expect(samples.length, `frames with the button, turned ${step}`).toBeGreaterThan(3);
 				// Its end holds at the row's end, as the room the `auto` margin gives: it used to grow
 				// beside the text and jump to the end on the last frame.
-				for (const { end } of samples) expect(Math.abs(end)).toBeLessThanOrEqual(1);
+				for (const { at, end } of samples) {
+					expect(Math.abs(end), `end off the row's at ${at}ms, turned ${step}`).toBeLessThan(0.5);
+				}
 				// Under a mouse it rests unseen until the row is hovered: it must not flash in.
 				if (!touch) for (const { opacity } of samples) expect(opacity).toBe(0);
+				await page.evaluate(() => new Promise(requestAnimationFrame));
 			}
 		});
 	});
