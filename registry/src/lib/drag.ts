@@ -61,6 +61,28 @@ const LAND_MS = 200;
 const reducedMotion = () =>
 	typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+/**
+ * The copy under the pointer of the root `container`. It is drawn under the body, out of the root,
+ * and named after the root's id by `data-drag-overlay`.
+ */
+function overlayOf(container: HTMLElement) {
+	if (!container.id) return null;
+	const selector = `[data-drag-overlay="${CSS.escape(container.id)}"]`;
+	return container.ownerDocument.querySelector<HTMLElement>(selector);
+}
+
+/**
+ * Where the copy under the pointer takes its look from, now that it is drawn under the body: the
+ * density and the dark theme that an ancestor of the root forces on what it holds. Variables an
+ * ancestor sets itself (`style="--row-radius: …"`) stay behind, as for every overlay of the kit.
+ */
+export function overlayScope(root: HTMLElement | null | undefined) {
+	return {
+		density: root?.closest<HTMLElement>('[data-density]')?.dataset.density,
+		dark: !!root?.closest('.dark')
+	};
+}
+
 /** The items to animate in `container`, by key: not the copies inside the overlay. */
 function keyed(container: HTMLElement, prefix: string) {
 	const nodes = new Map<string, HTMLElement>();
@@ -85,7 +107,7 @@ export function slideOnDrop(container: HTMLElement | null, draggedKey: string, p
 	if (!container || reducedMotion()) return;
 	const before = new Map<string, DOMRect>();
 	for (const [key, node] of keyed(container, prefix)) before.set(key, node.getBoundingClientRect());
-	const overlay = container.querySelector('[data-sortable-overlay]');
+	const overlay = overlayOf(container);
 	if (overlay) before.set(draggedKey, overlay.getBoundingClientRect());
 
 	void tick().then(() => {
