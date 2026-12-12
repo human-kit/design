@@ -57,7 +57,7 @@ export const doc: ComponentDoc = {
 	api: [
 		{
 			part: 'Kanban.Root',
-			note: 'Plus every attribute of a `<div>`. The copy that follows the pointer is in it already.',
+			note: 'Plus every attribute of a `<div>`. The copy that follows the pointer is in it already, drawn under the body: an ancestor that transforms or contains its layout does not move it off the pointer.',
 			props: [
 				{
 					name: 'columns',

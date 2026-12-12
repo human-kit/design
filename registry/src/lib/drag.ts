@@ -33,10 +33,13 @@ export const drag = {
 	placeholder: 'data-placeholder:opacity-0 data-placeholder:translate-none!',
 	/**
 	 * The grip that starts a drag: quiet until the pointer is on it, its ring for the keyboard.
-	 * On a touch device it keeps its size, the hit area grows to a finger.
+	 * On a touch device it keeps its size, the hit area grows to a finger. A control beside it (a
+	 * card's checkbox) grows too, and came later, so its hit area lay over half the grip: a tap on
+	 * the dots ticked the box. The grip stands above its neighbours, and its own hit area grows
+	 * only away from what follows it, so each keeps the box it draws.
 	 */
 	handle: [
-		'hit-area relative grid w-[calc(var(--icon-size-sm,0.875rem)+4px)] shrink-0 cursor-grab place-items-center self-stretch',
+		'hit-area relative z-1 before:end-0! grid w-[calc(var(--icon-size-sm,0.875rem)+4px)] shrink-0 cursor-grab place-items-center self-stretch',
 		'rounded-[calc(var(--row-radius,0.5rem)-2px)] text-ink-subtle transition-ink outline-hidden',
 		'hover:text-ink data-focus-visible:text-ink data-focus-visible:shadow-focus',
 		'data-disabled:cursor-default data-disabled:opacity-45 data-disabled:hover:text-ink-subtle',
@@ -60,6 +63,28 @@ const LAND_MS = 200;
 
 const reducedMotion = () =>
 	typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/**
+ * The copy under the pointer of the root `container`. It is drawn under the body, out of the root,
+ * and named after the root's id by `data-drag-overlay`.
+ */
+function overlayOf(container: HTMLElement) {
+	if (!container.id) return null;
+	const selector = `[data-drag-overlay="${CSS.escape(container.id)}"]`;
+	return container.ownerDocument.querySelector<HTMLElement>(selector);
+}
+
+/**
+ * Where the copy under the pointer takes its look from, now that it is drawn under the body: the
+ * density and the dark theme that an ancestor of the root forces on what it holds. Variables an
+ * ancestor sets itself (`style="--row-radius: …"`) stay behind, as for every overlay of the kit.
+ */
+export function overlayScope(root: HTMLElement | null | undefined) {
+	return {
+		density: root?.closest<HTMLElement>('[data-density]')?.dataset.density,
+		dark: !!root?.closest('.dark')
+	};
+}
 
 /** The items to animate in `container`, by key: not the copies inside the overlay. */
 function keyed(container: HTMLElement, prefix: string) {
@@ -85,7 +110,7 @@ export function slideOnDrop(container: HTMLElement | null, draggedKey: string, p
 	if (!container || reducedMotion()) return;
 	const before = new Map<string, DOMRect>();
 	for (const [key, node] of keyed(container, prefix)) before.set(key, node.getBoundingClientRect());
-	const overlay = container.querySelector('[data-sortable-overlay]');
+	const overlay = overlayOf(container);
 	if (overlay) before.set(draggedKey, overlay.getBoundingClientRect());
 
 	void tick().then(() => {

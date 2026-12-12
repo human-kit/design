@@ -3,7 +3,8 @@
 	import type { KanbanDragEndDetails, KanbanOverlayRenderState } from '@human-kit/ui/kanban';
 	import type { SortableRootContext } from '@human-kit/ui/sortable';
 	import type { ComponentProps, Snippet } from 'svelte';
-	import { copyOf, findItem, slideOnDrop } from '@registry/lib/drag';
+	import { Portal } from '@human-kit/ui/portal';
+	import { copyOf, findItem, overlayScope, slideOnDrop } from '@registry/lib/drag';
 	import { cn } from '@registry/lib/utils';
 	import { kanbanVariants } from './kanban-variants';
 
@@ -52,16 +53,29 @@
 	{...restProps}
 >
 	{@render children?.()}
-	<KanbanPrimitive.Overlay class={styles.overlay()}>
-		{#snippet children(state: KanbanOverlayRenderState)}
-			{#if overlay}
-				{@render overlay(state)}
-			{:else}
-				{@const key = `${state.kind}:${String(state.id)}`}
-				<!-- A const: the state is new each time the target changes, the key is not, thus the
-				     copy is made once a drag and lifts once. -->
-				<div class="contents" {@attach copyOf(findItem(element, key))}></div>
-			{/if}
-		{/snippet}
-	</KanbanPrimitive.Overlay>
+	<!-- The copy is `position: fixed`, thus drawn under the body: an ancestor that transforms, filters
+	     or contains its layout (`content-visibility`, `contain`) would place it in that ancestor's
+	     box, far from the pointer. Only during a pointer drag, so it comes last in the body, above
+	     a dialog that holds the root, and the server draws nothing for it. -->
+	{#if pointerDrag}
+		{@const scope = overlayScope(element)}
+		<Portal>
+			<KanbanPrimitive.Overlay
+				class={cn(styles.overlay(), scope.dark && 'dark')}
+				data-density={scope.density}
+				data-drag-overlay={element?.id}
+			>
+				{#snippet children(state: KanbanOverlayRenderState)}
+					{#if overlay}
+						{@render overlay(state)}
+					{:else}
+						{@const key = `${state.kind}:${String(state.id)}`}
+						<!-- A const: the state is new each time the target changes, the key is not, thus the
+						     copy is made once a drag and lifts once. -->
+						<div class="contents" {@attach copyOf(findItem(element, key))}></div>
+					{/if}
+				{/snippet}
+			</KanbanPrimitive.Overlay>
+		</Portal>
+	{/if}
 </KanbanPrimitive.Root>
