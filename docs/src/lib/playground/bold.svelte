@@ -168,7 +168,7 @@
 	<!-- The trigger shows only the value, thus the open list says which prop it sets, in line with
 	     the text of its rows. The list is already named by the label, thus a reader skips this. -->
 	<div
-		class="text-caption text-ink-subtle shrink-0 pt-1 pb-0.5 pl-6 font-medium"
+		class="text-caption text-ink-subtle shrink-0 px-[var(--row-px,0.375rem)] pt-1 pb-0.5 font-medium"
 		aria-hidden="true"
 	>
 		{title(c.name)}
