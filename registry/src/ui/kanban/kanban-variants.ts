@@ -38,7 +38,7 @@ export const kanbanVariants = tv({
 		// A section row set in the tray, the accordion's height: the title, and the count at its end.
 		// The grey under the pointer says the column can be picked up; a locked one cannot.
 		header: [
-			density.sectionInset,
+			density.section,
 			density.rowRadius,
 			'flex min-w-0 flex-1 cursor-grab items-center gap-1.5 px-2 outline-hidden select-none',
 			'transition-ink hover:bg-hover data-focus-visible:shadow-focus',

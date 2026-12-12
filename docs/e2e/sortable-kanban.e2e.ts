@@ -192,7 +192,7 @@ for (const touch of [false, true]) {
 			const height = (locator: Locator) =>
 				locator.evaluate((node) => Math.round(node.getBoundingClientRect().height));
 			expect(await height(row)).toBe(touch ? 36 : 24);
-			expect(await height(header)).toBe(touch ? 36 : 28);
+			expect(await height(header)).toBe(touch ? 40 : 32);
 		});
 	});
 }
