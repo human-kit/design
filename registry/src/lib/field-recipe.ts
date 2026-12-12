@@ -126,10 +126,11 @@ const looks = {
  * The search at the head of a list that is always in sight (the autocomplete, the transfer list):
  * the filled look, so it reads as a field and not as one more row. It sits 4px in, as the rows do,
  * so its halo fits; its magnifier starts where the rows' text does, as their check sits at the
- * far end.
+ * far end. Under it the same inset again, on top of the list's own: the first row starts two
+ * insets down (8px), so the field and a lit row do not touch, whatever panel holds the list.
  */
 const listSearch = lines(
-	'mx-[var(--panel-pad,0.25rem)] mt-[var(--panel-pad,0.25rem)] flex shrink-0 items-center gap-[calc(var(--row-gap,0.5rem)-2px)] touch:text-heading',
+	'mx-[var(--panel-pad,0.25rem)] mt-[var(--panel-pad,0.25rem)] mb-[var(--panel-pad,0.25rem)] flex shrink-0 items-center gap-[calc(var(--row-gap,0.5rem)-2px)] touch:text-heading',
 	'rounded-[var(--row-radius,0.5rem)] px-[var(--row-px,0.375rem)]',
 	density.control.default,
 	'transition-[box-shadow,background-color] duration-150 ease-out',

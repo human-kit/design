@@ -4,7 +4,10 @@
 -->
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import * as Autocomplete from '@registry/ui/autocomplete';
 	import * as Combobox from '@registry/ui/combobox';
+	import * as Popover from '@registry/ui/popover';
+	import TransferListBasic from '$lib/demos/transfer-list/basic.svelte';
 
 	const doctors = [
 		{ id: 'ramirez', name: 'Dr. Ana Ramírez' },
@@ -13,6 +16,8 @@
 		{ id: 'pena', name: 'Dr. Julián Peña' },
 		{ id: 'rojas', name: 'Dr. Sofía Rojas' }
 	];
+
+	const tests = ['Blood count', 'Blood glucose', 'Cholesterol', 'Ferritin', 'Vitamin D'];
 
 	let staticValue = $state<string | number | null | (string | number)[]>('castro');
 	let rowValue = $state<string | number | null | (string | number)[]>(null);
@@ -40,4 +45,40 @@
 			<Combobox.Item id={doctor.id}>{doctor.name}</Combobox.Item>
 		{/snippet}
 	</Combobox.Root>
+
+	<!-- A list with a search at its head, in each container it sits in: a card, a popover with its
+	     own padding, a flush popover. The gap from the search to the first row is the list's own. -->
+	{#snippet tests_list(name: string)}
+		<Autocomplete.Root>
+			<Autocomplete.Input aria-label={name} placeholder="Search tests…" />
+			<Autocomplete.List aria-label={`${name} results`}>
+				{#each tests as test (test)}
+					<Autocomplete.Item id={test}>{test}</Autocomplete.Item>
+				{/each}
+				<Autocomplete.Empty>No tests match</Autocomplete.Empty>
+			</Autocomplete.List>
+		</Autocomplete.Root>
+	{/snippet}
+
+	<div class="bg-surface w-60 rounded-xl shadow-sm" data-testid="card-autocomplete">
+		{@render tests_list('Card search')}
+	</div>
+
+	<Popover.Root>
+		<Popover.Trigger>Padded popover</Popover.Trigger>
+		<Popover.Content aria-label="Padded popover">
+			{@render tests_list('Padded search')}
+		</Popover.Content>
+	</Popover.Root>
+
+	<Popover.Root>
+		<Popover.Trigger>Flush popover</Popover.Trigger>
+		<Popover.Content flush aria-label="Flush popover" class="w-60">
+			{@render tests_list('Flush search')}
+		</Popover.Content>
+	</Popover.Root>
+
+	<div class="w-full" data-testid="transfer-list">
+		<TransferListBasic />
+	</div>
 </main>
