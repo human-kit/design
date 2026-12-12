@@ -49,7 +49,20 @@ const sections: [label: string, names: string[]][] = [
 		'Layout',
 		['accordion', 'collapsible', 'morph', 'overflow-row', 'resizable', 'scroll-area', 'separator']
 	],
-	['Data display', ['avatar', 'badge', 'description-list', 'kbd', 'table', 'timeline', 'tree']],
+	[
+		'Data display',
+		[
+			'avatar',
+			'badge',
+			'description-list',
+			'kanban',
+			'kbd',
+			'sortable',
+			'table',
+			'timeline',
+			'tree'
+		]
+	],
 	['Feedback', ['alert', 'empty-state', 'progress', 'spinner']]
 ];
 
