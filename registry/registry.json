@@ -51,6 +51,11 @@
 			"title": "Option Check",
 			"description": "The check of a chosen row, at its far end so it never pushes the text. Shared by the menu's checkable rows, Select, Combobox, Listbox, Autocomplete and Transfer List."
 		},
+		"drag": {
+			"type": "registry:lib",
+			"title": "Drag",
+			"description": "How a drag looks and moves: the room the items open, the item carried by the keyboard, the copy that lifts under the pointer, the grip, and the slide of each item to its new place on a drop. Shared by Sortable and Kanban."
+		},
 		"labels": {
 			"type": "registry:lib",
 			"title": "Labels",
@@ -192,6 +197,11 @@
 			"title": "Input",
 			"description": "A text field, in a box, in place or over a line."
 		},
+		"kanban": {
+			"type": "registry:ui",
+			"title": "Kanban",
+			"description": "A board of columns with cards, moved by a drag, the keyboard or a menu: a card within its column or to another, a column along the board."
+		},
 		"kbd": {
 			"type": "registry:ui",
 			"title": "Kbd",
@@ -299,6 +309,11 @@
 			"type": "registry:ui",
 			"title": "Slider",
 			"description": "A number, or a range of two, picked by moving a thumb along a track."
+		},
+		"sortable": {
+			"type": "registry:ui",
+			"title": "Sortable",
+			"description": "A list whose rows the user puts in order, by a drag, the keyboard or a menu of moves, within one list or across several."
 		},
 		"spinner": {
 			"type": "registry:ui",
