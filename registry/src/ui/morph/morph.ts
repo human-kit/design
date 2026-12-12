@@ -439,6 +439,29 @@ function hasDrawnBefore(part: Element) {
 
 type Flow = { gap: number; axis: 'x' | 'y' };
 
+/** The CSS name of a style property: `marginInlineStart` is `margin-inline-start`. */
+const cssName = (key: string) => key.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+
+/**
+ * Whether a margin of the part is `auto`, which the computed style gives as the room it takes.
+ * Without the typed style map, an `auto` margin set to `auto` again keeps the part where it is,
+ * where any other moves it; the inline style is put back as it was.
+ */
+function autoMargin(part: Element, side: string) {
+	const name = cssName(side);
+	if (typeof part.computedStyleMap === 'function') {
+		return String(part.computedStyleMap().get(name)) === 'auto';
+	}
+	if (!(part instanceof HTMLElement)) return false;
+	const inline = part.getAttribute('style');
+	const at = part.getBoundingClientRect();
+	part.style.setProperty(name, 'auto', 'important');
+	const moved = part.getBoundingClientRect();
+	if (inline === null) part.removeAttribute('style');
+	else part.setAttribute('style', inline);
+	return Math.abs(at.left - moved.left) < 0.5 && Math.abs(at.top - moved.top) < 0.5;
+}
+
 /**
  * The way its parent lays a part out, if in a line: a row, where it pushes its neighbours aside,
  * or a column, where it pushes what is under it down. The gap beside it goes with it.
@@ -480,10 +503,18 @@ function grow(
 	// shows once there is space for it; going out, the part is gone before its room closes. Squeezed
 	// while it shows, it would be clipped and slid into its neighbour, as two steppers into each other.
 	const hidden = { opacity: '0', scale: '0.75', filter: 'blur(2px)' };
-	const shown = { opacity: '1', scale: '1', filter: 'blur(0)' };
 	// Its padding and border close with it: at a width of 0 a chip still kept them, 12px of room
 	// that the row gave back in one step when the copy went.
 	const style = getComputedStyle(part);
+	// It arrives at the look it rests at: a part that shows only under the pointer (a row's menu
+	// button) stays unseen, instead of flashing in and blinking out as the morph ends.
+	const shown = { opacity: style.opacity, scale: '1', filter: 'blur(0)' };
+	// The margin opens to the one it has. An `auto` one that pushes the part to the end of its row
+	// is read as the room it takes, and closes over the part, so the part grows from that end and
+	// pushes nothing: held at 0, it grew beside its neighbour and jumped to the end at the last
+	// frame. Any other margin closes with the gap, as the part takes its room with it.
+	const margin = parseFloat(style.getPropertyValue(cssName(side))) || 0;
+	const closedMargin = margin > 0.5 && autoMargin(part, side) ? margin + size : -gap;
 	const [start, end] = axis === 'x' ? ['Left', 'Right'] : ['Top', 'Bottom'];
 	const edges = [`padding${start}`, `padding${end}`, `border${start}Width`, `border${end}Width`];
 	// Narrower than its content, it would spill over its neighbours. Held in the keyframes so no
@@ -492,19 +523,14 @@ function grow(
 	const closed = {
 		...clip,
 		[extent]: '0px',
-		[side]: `${-gap}px`,
+		[side]: `${closedMargin}px`,
 		...Object.fromEntries(edges.map((edge) => [edge, '0px']))
 	};
 	const open = {
 		...clip,
 		[extent]: `${size}px`,
-		[side]: '0px',
-		...Object.fromEntries(
-			edges.map((edge) => [
-				edge,
-				style.getPropertyValue(edge.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`))
-			])
-		)
+		[side]: `${margin}px`,
+		...Object.fromEntries(edges.map((edge) => [edge, style.getPropertyValue(cssName(edge))]))
 	};
 	const frames: Keyframe[] = out
 		? [
