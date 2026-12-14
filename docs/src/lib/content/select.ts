@@ -6,11 +6,11 @@ const usage = `<script lang="ts">
 	import * as Select from '$lib/components/ui/select';
 
 	const currencies = [
-		{ id: 'cop', label: 'Colombian peso' },
+		{ id: 'ars', label: 'Argentine peso' },
 		{ id: 'usd', label: 'US dollar' }
 	];
 
-	let value = $state<string | number | null>('cop');
+	let value = $state<string | number | null>('ars');
 </${'script'}>
 
 <Select.Root bind:value items={currencies}>
@@ -41,6 +41,16 @@ export const doc: ComponentDoc = {
 			description:
 				'`sheet="touch"` on `Select.Content` opens the options in a sheet from the bottom of the screen on a touch device, and in the popover under a mouse. The sheet has a bar with the name of the field and a Done button, and rows as tall as a field, the check at their end. A swipe down, a press outside and Escape close it as the popover closes. Opt in for a form on a phone, where the popover would cover the next field. Try it with the phone mode of your browser.'
 		},
+		'sheet-bar': {
+			title: 'Your own sheet bar',
+			description:
+				'Among the options, `Select.SheetBar` replaces the bar of the sheet: `start` and `end` take a `Select.SheetAction` each, and the children the title, the name of the field when left out. Both actions close the sheet: `confirm` keeps the choice, `cancel` puts back the value the select had when the sheet opened. Give the root `closeOnSelect={false}`, so a choice waits for one of the two. `Select.SheetFooter` adds a footer under the list. They are drawn in the sheet only: in a popover, under a mouse with `sheet="touch"`, they draw nothing. Here `sheet="always"`, so the sheet opens under a mouse too.'
+		},
+		inline: {
+			title: 'Inline',
+			description:
+				'`look="inline"` draws the value alone, in the muted ink with its chevron and no box, for the end of a line whose words name it: give the root `aria-labelledby` with their id. It is the look of a select in a row of a settings list.'
+		},
 		native: {
 			title: 'The native picker',
 			description:
@@ -60,10 +70,11 @@ export const doc: ComponentDoc = {
 		'Use `look="button"` in a toolbar or a dock, where the trigger sits among buttons, not fields.',
 		'Use `look="inline"` at the end of a row of a settings list: the value alone, with its chevron, named by the row.',
 		"Use `native` when the options are plain words and the phone's own picker is what people expect, as in a long form. Keep the kit's list when an option needs more than its text, or the sheet when the select should look the same on every phone.",
-		'Give `sheet="touch"` to a select in a form that people fill on a phone. Leave it off in a toolbar or a filter, where the popover keeps the list beside what it changes.'
+		'Give `sheet="touch"` to a select in a form that people fill on a phone. Leave it off in a toolbar or a filter, where the popover keeps the list beside what it changes.',
+		'Keep the default bar of the sheet unless the choice must be confirmed: `Select.SheetBar` with Cancel and Done is for a value that changes something at once, as a price, where a wrong tap should be undone with one press.'
 	],
 	accessibility: [
-		'The trigger is a native `<button>` with `role="combobox"` and `aria-haspopup="listbox"`. Its name is the label and then the value: "Currency, Colombian peso".',
+		'The trigger is a native `<button>` with `role="combobox"` and `aria-haspopup="listbox"`. Its name is the label and then the value: "Currency, Argentine peso".',
 		'`Select.Label` is a `<label>` for the trigger: a click on it focuses the trigger, as the label of a native select does. Without one, give `aria-label` on the root.',
 		'On the trigger, `ArrowDown`, `ArrowUp`, `Enter` and `Space` open the list on the chosen option. A typed letter opens it on the first option that starts with it.',
 		'In the list, the arrows move, `Home` and `End` jump to the ends, typing searches, and `Enter` or `Space` chooses. `Escape` closes it with no change, and the focus goes back to the trigger.',
@@ -234,9 +245,74 @@ export const doc: ComponentDoc = {
 						'The words of the button that closes the sheet. The `done` label sets it for every select.'
 				},
 				{
+					name: 'sheetClass',
+					type: 'string',
+					description:
+						"The class of the sheet. `class` is the popover's: a width set for the popover would squeeze the sheet."
+				},
+				{
 					name: 'listClass',
 					type: 'string',
 					description: 'The class of the list inside the popover.'
+				},
+				{
+					name: 'children',
+					type: 'Snippet | Snippet<[T]>',
+					description:
+						'The options, or with `items`, a snippet that draws one. Among the options written out, a `Select.SheetBar` and a `Select.SheetFooter`.'
+				}
+			]
+		},
+		{
+			part: 'SheetBar',
+			note: "Plus every attribute of a `<div>`. Write it among the options of `Select.Content`: it replaces the sheet's bar, and draws nothing in a popover. It is `Drawer.Bar`, with the same API: a fix to one reaches the other.",
+			props: [
+				{
+					name: 'start',
+					type: 'Snippet',
+					description: 'The action at the start: the way out, as a `Select.SheetAction`.'
+				},
+				{
+					name: 'end',
+					type: 'Snippet',
+					description:
+						'The action at the end: the one that keeps, as a `Select.SheetAction` with `tone="confirm"`.'
+				},
+				{
+					name: 'children',
+					type: 'Snippet',
+					description:
+						"The title, centred on the sheet, and the sheet's name. The default is the name of the field."
+				}
+			]
+		},
+		{
+			part: 'SheetAction',
+			note: 'Plus every attribute of a native `<button>`. In a `Select.SheetBar` or a `Select.SheetFooter`; it draws nothing in a popover. It is `Drawer.Action`, with `close` always on.',
+			props: [
+				{
+					name: 'tone',
+					type: "'cancel' | 'confirm'",
+					default: "'cancel'",
+					description:
+						"Both close the sheet. `cancel`, in the muted ink, puts back the value the select had when the sheet opened; `confirm`, in the primary's ink and semibold, keeps the choice."
+				},
+				{
+					name: 'children',
+					type: 'Snippet',
+					description: 'The words of the action.'
+				}
+			]
+		},
+		{
+			part: 'SheetFooter',
+			note: 'Plus every attribute of a `<div>`. Optional: write it among the options, and the sheet draws it under the list, as `Drawer.Footer`. It draws nothing in a popover.',
+			props: [
+				{
+					name: 'orientation',
+					type: "'horizontal' | 'vertical'",
+					default: "'horizontal'",
+					description: 'Its buttons in a row from `sm` up, or stacked at every width.'
 				}
 			]
 		},

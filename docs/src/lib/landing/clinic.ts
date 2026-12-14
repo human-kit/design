@@ -49,7 +49,7 @@ Carolina Mejía|Transfer|ruiz|2026-12-10|18
 Juliana Ortiz|On hold|vega|2026-12-22|1
 Andrea Salazar|Stimulation|luna|2026-12-11|7
 Mariana Cárdenas|Pregnant|ruiz|2026-12-16|28
-Catalina Restrepo|Beta pending|vega|2026-12-12|26
+Catalina Bustos|Beta pending|vega|2026-12-12|26
 Manuela Giraldo|Stimulation|ruiz|2026-12-14|5
 Sara Londoño|Transfer|luna|2026-12-15|20
 Elena Navarro|Stimulation|vega|2026-12-14|11

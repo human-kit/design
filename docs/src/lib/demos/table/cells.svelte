@@ -30,9 +30,9 @@
 		}
 	] as const;
 
-	// The clinic's zone, written out in the format and in the header: Bogotá is UTC−5 all year.
+	// The clinic's zone, written out in the format and in the header: Buenos Aires is UTC−3 all year.
 	const format = new Intl.DateTimeFormat('en-US', {
-		timeZone: 'America/Bogota',
+		timeZone: 'America/Argentina/Buenos_Aires',
 		day: 'numeric',
 		month: 'short',
 		hour: '2-digit',
@@ -54,7 +54,7 @@
 			<Table.Head id="patient" rowHeader>Patient</Table.Head>
 			<Table.Head id="result" width={104}>Beta test</Table.Head>
 			<Table.Head id="doctor" width={120}>Doctor</Table.Head>
-			<Table.Head id="at" width={128} class="text-end">Transfer (Bogotá)</Table.Head>
+			<Table.Head id="at" width={168} class="text-end">Transfer (Buenos Aires)</Table.Head>
 		</Table.Row>
 	</Table.Header>
 	<Table.Body>

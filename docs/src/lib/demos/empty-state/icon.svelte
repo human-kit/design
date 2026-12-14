@@ -4,7 +4,7 @@
 	import SearchX from '@lucide/svelte/icons/search-x';
 </script>
 
-<EmptyState.Root title="No patients match “Restrepo”" class="max-w-md">
+<EmptyState.Root title="No patients match “Bustos”" class="max-w-md">
 	Check the spelling, or search by document number instead.
 	{#snippet icon()}<SearchX />{/snippet}
 	{#snippet actions()}

@@ -29,6 +29,19 @@ test.describe('under a mouse', () => {
 		await expect(page.getByRole('option', { name: 'Euro' })).toBeVisible();
 		await expect(page.locator('[data-select-sheet]')).toHaveCount(0);
 	});
+
+	test("a select's own sheet bar, actions and footer draw nothing in a popover", async ({
+		page
+	}) => {
+		await load(page);
+		await page.locator('[data-family="custom-sheet"]').getByRole('combobox').click();
+		await expect(page.getByRole('option', { name: 'Euro' })).toBeVisible();
+		await expect(page.locator('[data-select-sheet]')).toHaveCount(0);
+		await expect(page.locator('[data-drawer-bar]')).toHaveCount(0);
+		await expect(page.getByRole('button', { name: 'Cancel' })).toHaveCount(0);
+		await expect(page.getByTestId('custom-sheet-footer')).toHaveCount(0);
+		await expect(page.getByText('Rates update every morning.')).toHaveCount(0);
+	});
 });
 
 test.describe('on a touch device', () => {
@@ -100,6 +113,83 @@ test.describe('on a touch device', () => {
 		await expect(trigger).toHaveText('US dollar');
 	});
 
+	test("a select's own sheet bar replaces the default one, with its footer", async ({ page }) => {
+		const problems: string[] = [];
+		page.on('console', (message) => {
+			if (message.type() === 'error' || message.type() === 'warning') problems.push(message.text());
+		});
+		page.on('pageerror', (error) => problems.push(error.message));
+		await load(page);
+		await page.locator('[data-family="custom-sheet"]').getByRole('combobox').tap();
+		const sheet = page.locator('[data-select-sheet]');
+		await expect(sheet).toBeVisible();
+		await expect(sheet).toHaveAccessibleName('Currency');
+		await expect(sheet.locator('[data-drawer-bar]')).toHaveCount(1);
+		await expect(sheet.getByRole('button', { name: 'Done' })).toHaveCount(1);
+		await expect(sheet.getByRole('button', { name: 'Close' })).toHaveCount(0);
+		await expect(sheet.getByRole('heading', { name: 'Currency' })).toBeVisible();
+		// Cancel, the title and Done on one line, read at one instant: the sheet may still slide.
+		const centres = await sheet.locator('[data-drawer-bar]').evaluate((bar) =>
+			[...bar.querySelectorAll('button, h2')].map((node) => {
+				const { top, height } = node.getBoundingClientRect();
+				return Math.round(top + height / 2);
+			})
+		);
+		expect(centres).toHaveLength(3);
+		expect(new Set(centres).size).toBe(1);
+		// The footer stands under the list.
+		const footer = sheet.getByTestId('custom-sheet-footer');
+		await expect(footer).toBeVisible();
+		const below = await footer.evaluate((node) => {
+			const list = node.parentElement!.querySelector('[role=listbox]')!;
+			return node.getBoundingClientRect().top >= list.getBoundingClientRect().bottom - 0.5;
+		});
+		expect(below).toBe(true);
+		// The focus is in the sheet, not lost with a bar that was swapped out.
+		expect(await sheet.evaluate((node) => node.contains(document.activeElement))).toBe(true);
+		expect(problems).toEqual([]);
+	});
+
+	test("Cancel puts back the select's value, Done keeps the new one", async ({ page }) => {
+		await load(page);
+		// Not by its role: the sheet is modal, and hides the rest of the page from it.
+		const trigger = page.locator('[data-family="custom-sheet"] [data-select-trigger]');
+		const sheet = page.locator('[data-select-sheet]');
+		await expect(trigger).toHaveText('Argentine peso');
+
+		await trigger.tap();
+		await sheet.getByRole('option', { name: 'Euro' }).tap();
+		// `closeOnSelect={false}`: the choice stays open for Cancel or Done.
+		await expect(sheet).toBeVisible();
+		await expect(trigger).toHaveText('Euro');
+		await sheet.getByRole('button', { name: 'Cancel' }).tap();
+		await expect(sheet).toHaveCount(0);
+		await expect(trigger).toHaveText('Argentine peso');
+
+		await trigger.tap();
+		await sheet.getByRole('option', { name: 'US dollar' }).tap();
+		await sheet.getByRole('button', { name: 'Done' }).tap();
+		await expect(sheet).toHaveCount(0);
+		await expect(trigger).toHaveText('US dollar');
+
+		// Cancel goes back to the value the sheet opened with, not to the first one.
+		await trigger.tap();
+		await sheet.getByRole('option', { name: 'Euro' }).tap();
+		await sheet.getByRole('button', { name: 'Cancel' }).tap();
+		await expect(trigger).toHaveText('US dollar');
+	});
+
+	test('the default sheet bar stays the same: the title and Done', async ({ page }) => {
+		await load(page, '?open=select');
+		const sheet = page.locator('[data-select-sheet]');
+		await expect(sheet).toBeVisible();
+		const bar = sheet.locator('[data-drawer-bar]');
+		await expect(bar.locator('> div')).toHaveCount(3);
+		await expect(bar.locator('> div').nth(0)).toBeEmpty();
+		await expect(bar.locator('> div').nth(1)).toHaveText('Currency');
+		await expect(bar.locator('> div').nth(2).getByRole('button')).toHaveText('Done');
+	});
+
 	test('a drawer with a bar draws no close button and no footer', async ({ page }) => {
 		await load(page, '?open=bar');
 		const drawer = page.getByRole('dialog', { name: 'New supplier' });
@@ -119,6 +209,25 @@ test.describe('on a touch device', () => {
 			)
 		);
 		expect(new Set(tops).size).toBe(1);
+		// The bar's look, now drawn from the shared sheet bar, is the drawer's as before.
+		const look = await drawer.locator('[data-drawer-bar]').evaluate((bar) => {
+			const style = getComputedStyle(bar);
+			const [cancel, save] = bar.querySelectorAll('button');
+			return {
+				columns: style.gridTemplateColumns.split(' ').length,
+				paddingLeft: style.paddingLeft,
+				cancelWeight: getComputedStyle(cancel).fontWeight,
+				saveWeight: getComputedStyle(save).fontWeight,
+				cancelPadding: getComputedStyle(cancel).paddingLeft
+			};
+		});
+		expect(look).toEqual({
+			columns: 3,
+			paddingLeft: '8px',
+			cancelWeight: '400',
+			saveWeight: '600',
+			cancelPadding: '12px'
+		});
 		await cancel.tap();
 		await expect(drawer).toHaveCount(0);
 	});

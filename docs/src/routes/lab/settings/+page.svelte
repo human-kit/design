@@ -1,7 +1,8 @@
 <!--
 	A fixture for the end-to-end tests and the screenshots of the settings list and the sheets,
 	not a page of the docs. `?variant=` picks the look of the settings list; `?open=bar` opens the
-	drawer with its bar, `?open=select` the select's sheet, `?open=dialog` the dialog's form.
+	drawer with its bar, `?open=select` the select's sheet, `?open=custom` the select's sheet with
+	its own bar and footer, `?open=dialog` the dialog's form.
 -->
 <script lang="ts">
 	import { onMount } from 'svelte';
@@ -26,16 +27,18 @@
 	);
 
 	const currencies = [
-		{ id: 'cop', label: 'Colombian peso' },
+		{ id: 'ars', label: 'Argentine peso' },
 		{ id: 'usd', label: 'US dollar' },
 		{ id: 'eur', label: 'Euro' }
 	];
-	let currency = $state<string | number | null>('cop');
-	let formCurrency = $state<string | number | null>('cop');
+	let currency = $state<string | number | null>('ars');
+	let formCurrency = $state<string | number | null>('ars');
 	let payer = $state('insurer');
 	let barOpen = $state(false);
 	let dialogOpen = $state(false);
 	let selectOpen = $state(false);
+	let customCurrency = $state<string | number | null>('ars');
+	let customOpen = $state(false);
 
 	// The tests wait for it: a tap before hydration opens nothing.
 	let hydrated = $state(false);
@@ -47,6 +50,7 @@
 		if (open === 'bar') barOpen = true;
 		if (open === 'dialog') dialogOpen = true;
 		if (open === 'select') selectOpen = true;
+		if (open === 'custom') customOpen = true;
 	});
 </script>
 
@@ -57,7 +61,7 @@
 {#snippet fields()}
 	<Field.Root label="Legal name" required>
 		{#snippet children(control)}
-			<Input.Root {...control} placeholder="Andes Lab S.A.S." />
+			<Input.Root {...control} placeholder="Andes Lab S.A." />
 		{/snippet}
 	</Field.Root>
 	<Field.Root label="Email" description="Where purchase orders are sent.">
@@ -86,13 +90,38 @@
 		</div>
 	</section>
 
+	<section data-family="custom-sheet">
+		<Select.Root
+			bind:value={customCurrency}
+			items={currencies}
+			bind:open={customOpen}
+			closeOnSelect={false}
+		>
+			<Select.Label>Payment currency</Select.Label>
+			<Select.Trigger />
+			<Select.Content sheet="touch">
+				<Select.SheetBar>
+					{#snippet start()}<Select.SheetAction>Cancel</Select.SheetAction>{/snippet}
+					Currency
+					{#snippet end()}<Select.SheetAction tone="confirm">Done</Select.SheetAction>{/snippet}
+				</Select.SheetBar>
+				{#each currencies as option (option.id)}
+					<Select.Item id={option.id}>{option.label}</Select.Item>
+				{/each}
+				<Select.SheetFooter data-testid="custom-sheet-footer">
+					<p class="text-small text-ink-muted">Rates update every morning.</p>
+				</Select.SheetFooter>
+			</Select.Content>
+		</Select.Root>
+	</section>
+
 	{#each shown as look (look)}
 		<section data-family="settings-{look}" class="flex flex-col gap-3">
 			<h2 class="text-ink-muted text-small">{look}</h2>
 			<SettingsList.Root variant={look}>
 				<SettingsList.Section title="Clinic">
 					<SettingsList.Row label="Name">
-						<SettingsList.Value>Celagem Bogotá</SettingsList.Value>
+						<SettingsList.Value>Clínica Palermo</SettingsList.Value>
 					</SettingsList.Row>
 					<SettingsList.Row label="Currency">
 						{#snippet children(control)}

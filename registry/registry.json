@@ -46,6 +46,11 @@
 			"title": "Overlay Footer",
 			"description": "The ledge under an overlay where its buttons live, in a row or stacked. Shared by the dialog's and the drawer's footer."
 		},
+		"sheet-bar": {
+			"type": "registry:lib",
+			"title": "Sheet Bar",
+			"description": "The bar at the top of a sheet, its title in the middle and its actions as words at the ends, cancel and confirm. Shared by the drawer's bar and the select's sheet."
+		},
 		"option-check": {
 			"type": "registry:lib",
 			"title": "Option Check",

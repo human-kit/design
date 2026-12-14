@@ -20,7 +20,7 @@
 		<Dialog.Body>
 			<Field.Root label="Legal name" required>
 				{#snippet children(control)}
-					<Input.Root {...control} bind:value={name} placeholder="Andes Lab S.A.S." />
+					<Input.Root {...control} bind:value={name} placeholder="Andes Lab S.A." />
 				{/snippet}
 			</Field.Root>
 			<Field.Root label="Email" description="Where purchase orders are sent.">

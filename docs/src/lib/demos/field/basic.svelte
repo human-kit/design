@@ -7,6 +7,6 @@
 
 <Field.Root label="Supplier" description="The legal name, as on the invoice." required class="w-64">
 	{#snippet children(control)}
-		<Input.Root {...control} bind:value={supplier} placeholder="Andes Lab S.A.S." />
+		<Input.Root {...control} bind:value={supplier} placeholder="Andes Lab S.A." />
 	{/snippet}
 </Field.Root>

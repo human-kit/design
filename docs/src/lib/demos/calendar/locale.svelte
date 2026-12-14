@@ -6,7 +6,7 @@
 <!-- The month, the weekdays and the first day of the week follow each locale; the arrows turn
      with a right-to-left page. -->
 <div class="flex flex-wrap items-start justify-center gap-4">
-	<LocaleProvider locale="es-CO">
+	<LocaleProvider locale="es-AR">
 		<Calendar.Root aria-label="Día de la cita" defaultValue="2026-11-20" />
 	</LocaleProvider>
 	<LocaleProvider locale="de-DE">

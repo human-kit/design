@@ -2,11 +2,11 @@
 	import * as Select from '@registry/ui/select';
 
 	const currencies = [
-		{ id: 'cop', label: 'Colombian peso' },
+		{ id: 'ars', label: 'Argentine peso' },
 		{ id: 'usd', label: 'US dollar' },
 		{ id: 'eur', label: 'Euro' }
 	];
-	let currency = $state<string | number | null>('cop');
+	let currency = $state<string | number | null>('ars');
 </script>
 
 <!-- On a phone the options open in a sheet from the bottom; under a mouse, in the popover. -->

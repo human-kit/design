@@ -23,19 +23,19 @@
 	import Playground from '$lib/playground/playground.svelte';
 	import { props, type Values } from '$lib/playground/types';
 
-	const clinics = ['Bogotá', 'Medellín', 'Cali', 'Barranquilla', 'Cartagena'];
+	const clinics = ['Buenos Aires', 'Córdoba', 'Rosario', 'Mendoza', 'La Plata'];
 
-	let selected = $state<(string | number)[]>(['Medellín']);
+	let selected = $state<(string | number)[]>(['Córdoba']);
 
 	function code(values: Values) {
 		// A closing script tag in this string would end this block, thus it is split.
 		return `<script lang="ts">
 	import * as Listbox from '$lib/components/ui/listbox';
 
-	const clinics = ['Bogotá', 'Medellín', 'Cali', 'Barranquilla', 'Cartagena'];
+	const clinics = ['Buenos Aires', 'Córdoba', 'Rosario', 'Mendoza', 'La Plata'];
 </${'script'}>
 
-<Listbox.Root aria-label="Clinic"${props(values, controls)} defaultValue={['Medellín']}>
+<Listbox.Root aria-label="Clinic"${props(values, controls)} defaultValue={['Córdoba']}>
 	{#each clinics as clinic (clinic)}
 		<Listbox.Item id={clinic}>{clinic}</Listbox.Item>
 	{/each}

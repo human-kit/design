@@ -8,10 +8,10 @@ const usage = `<script lang="ts">
 <SettingsList.Root>
 	<SettingsList.Section title="Clinic" description="Shown on every invoice.">
 		<SettingsList.Row label="Name">
-			<SettingsList.Value>Celagem Bogotá</SettingsList.Value>
+			<SettingsList.Value>Clínica Palermo</SettingsList.Value>
 		</SettingsList.Row>
 		<SettingsList.Row label="Currency">
-			<SettingsList.Value>Colombian peso</SettingsList.Value>
+			<SettingsList.Value>Argentine peso</SettingsList.Value>
 		</SettingsList.Row>
 	</SettingsList.Section>
 </SettingsList.Root>`;
@@ -30,7 +30,7 @@ export const doc: ComponentDoc = {
 		'Each section is a `role="group"` named by its title and described by its description: a screen reader announces the group as it enters it.',
 		'Each row hands its control an id and the ids of its label and description, through `children(control)`. Spread them on the control: its name is the label, its description the line under it.',
 		'The label is a `<label for>` the control and covers its row: a tap anywhere on the row reaches the control, as on a phone. The control stays above it, so a press on the control is its own.',
-		'A select is named through its root: give `Select.Root` the row\'s `aria-labelledby`, and its name reads as the label and the value: "Currency, Colombian peso".',
+		'A select is named through its root: give `Select.Root` the row\'s `aria-labelledby`, and its name reads as the label and the value: "Currency, Argentine peso".',
 		'A radio group around a few rows keeps its arrow keys: give `RadioGroup.Root` an `aria-label` with the question the title asks.',
 		'The separators are drawn, not elements: they are not read.'
 	],
