@@ -9,7 +9,8 @@ export const dropzoneFilesVariants = tv({
 	slots: {
 		list: 'flex flex-col gap-0.5',
 		row: 'flex h-7 items-center gap-2 rounded-md ps-2 pe-0.75 text-small text-ink hover:bg-hover',
-		name: 'min-w-0 flex-1 truncate',
+		// Cut in the middle, by `middle-truncate`, so the extension always shows.
+		name: 'flex-1',
 		size: 'shrink-0 text-caption text-ink-muted tabular-nums',
 		// Over the page and out of the way of the pointer. Its look comes in from a light blur, as
 		// the kit's other floating parts do, and it never takes the pointer itself. Its width is
@@ -31,7 +32,7 @@ export const dropzoneFilesVariants = tv({
 		// A file with nothing to draw shows its kind instead.
 		kind: 'grid h-24 place-items-center border-b border-line bg-ink/3 font-mono text-heading text-ink-subtle uppercase',
 		caption: 'flex flex-col gap-0.5 px-3 py-2',
-		captionName: 'truncate text-small font-medium text-ink',
+		captionName: 'text-small font-medium text-ink',
 		captionMeta: 'text-caption text-ink-muted'
 	}
 });
