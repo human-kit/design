@@ -96,13 +96,19 @@ for (const [name, viewport] of Object.entries(viewports)) {
 
 			for (const { path, open } of pages) {
 				test(`the copy button covers no code on ${path}`, async ({ page }) => {
+					// A cold dev server compiles the page on the first visit, and may reload it.
+					test.setTimeout(60_000);
 					await page.goto(path);
 					await page.waitForLoadState('networkidle');
+					await expect
+						.poll(async () => (await page.evaluate(overlaps)).frames, { timeout: 20_000 })
+						.toBeGreaterThan(0);
 					await page.evaluate((d) => (document.documentElement.dataset.density = d), density);
 					await open?.(page);
 
 					const { frames, overlaps: found } = await page.evaluate(overlaps);
 					expect(frames, 'code frames on the page').toBeGreaterThan(0);
+					expect(await page.evaluate(() => document.documentElement.dataset.density)).toBe(density);
 					expect(found).toEqual([]);
 				});
 			}
