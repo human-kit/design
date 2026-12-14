@@ -16,7 +16,7 @@
 	</Table.Header>
 	<Table.Body>
 		<Table.Empty>
-			<EmptyState.Root size="sm" title="No patients match “Restrepo”">
+			<EmptyState.Root size="sm" title="No patients match “Bustos”">
 				Check the spelling, or search by document number.
 				{#snippet icon()}<SearchX />{/snippet}
 				{#snippet actions()}

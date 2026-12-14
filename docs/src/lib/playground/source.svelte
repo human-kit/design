@@ -1,6 +1,6 @@
 <script lang="ts">
 	import Code from '$lib/components/code.svelte';
-	import CopyButton from '$lib/components/copy-button.svelte';
+	import CodeFrame from '$lib/components/code-frame.svelte';
 
 	let { id, code, hidden = false }: { id: string; code: string; hidden?: boolean } = $props();
 
@@ -27,14 +27,13 @@
 		: 'grid-rows-[1fr] opacity-100'}"
 	inert={hidden}
 >
-	<div class="relative min-h-0 overflow-hidden">
+	<CodeFrame copy={code} class="bg-block min-h-0 overflow-hidden">
 		<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 		<pre
 			{id}
-			class="bg-block text-ink focus-visible:shadow-focus-inset max-h-96 overflow-auto p-3 pe-11 font-mono text-[0.8125rem] leading-5 outline-hidden"
+			class="text-ink focus-visible:shadow-focus-inset max-h-96 overflow-auto px-2.5 pt-1.5 pb-2.5 font-mono text-[0.8125rem] leading-5 outline-hidden"
 			role="region"
 			aria-label="Code"
 			tabindex="0">{#if drawn}<Code code={drawn} />{/if}</pre>
-		<CopyButton text={code} class="absolute top-[11px] right-[11px]" />
-	</div>
+	</CodeFrame>
 </div>

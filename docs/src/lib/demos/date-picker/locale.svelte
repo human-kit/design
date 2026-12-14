@@ -9,7 +9,7 @@
 	<LocaleProvider locale="en-US">
 		<DatePicker.Root aria-label="Appointment day" defaultValue="2026-11-20" class="w-40" />
 	</LocaleProvider>
-	<LocaleProvider locale="es-CO">
+	<LocaleProvider locale="es-AR">
 		<DatePicker.Root aria-label="Día de la cita" defaultValue="2026-11-20" class="w-40" />
 	</LocaleProvider>
 	<LocaleProvider locale="ja-JP">

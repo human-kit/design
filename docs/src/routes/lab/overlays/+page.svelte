@@ -19,7 +19,7 @@
 	import * as Tooltip from '@registry/ui/tooltip';
 
 	const currencies = [
-		{ id: 'cop', label: 'Colombian peso' },
+		{ id: 'ars', label: 'Argentine peso' },
 		{ id: 'usd', label: 'US dollar' },
 		{ id: 'eur', label: 'Euro' }
 	];
@@ -28,10 +28,10 @@
 		{ id: 'ortega', name: 'Dr. Luis Ortega' }
 	];
 
-	let currency = $state<string | number | null>('cop');
+	let currency = $state<string | number | null>('ars');
 	let doctor = $state<string | number | null | (string | number)[]>(null);
 	let action = $state('none');
-	let drawerCurrency = $state<string | number | null>('cop');
+	let drawerCurrency = $state<string | number | null>('ars');
 	let print = $state<HTMLButtonElement | null>(null);
 	// The tests wait for it: a click before hydration opens nothing.
 	let hydrated = $state(false);

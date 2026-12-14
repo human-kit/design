@@ -1,11 +1,16 @@
 <script lang="ts" generics="T extends object = object">
-	import { Select as SelectPrimitive, useSelectContext } from '@human-kit/ui/select';
+	import {
+		Select as SelectPrimitive,
+		useSelectContext,
+		type SelectKey
+	} from '@human-kit/ui/select';
 	import { Drawer as DrawerPrimitive } from '@human-kit/ui/drawer';
-	import type { ComponentProps, Snippet } from 'svelte';
+	import { untrack, type ComponentProps, type Snippet } from 'svelte';
 	import { cn } from '@registry/lib/utils';
 	import { isTouchDensity } from '@registry/lib/density';
 	import { useLabels } from '@registry/lib/labels';
 	import * as Drawer from '@registry/ui/drawer';
+	import { setSelectSheetContext } from './select-sheet-context';
 
 	type ListProps = ComponentProps<typeof SelectPrimitive.List<T>>;
 
@@ -44,9 +49,13 @@
 		 * (`w-56`) would squeeze the sheet, which spans the screen.
 		 */
 		sheetClass?: string;
-		/** The words of the button that closes the sheet. */
+		/** The words of the button that closes the sheet. A `Select.SheetBar` replaces it. */
 		doneLabel?: string;
-		/** The options, or with `items`, a snippet that draws one. */
+		/**
+		 * The options, or with `items`, a snippet that draws one. Among the options, a
+		 * `Select.SheetBar` replaces the sheet's bar and a `Select.SheetFooter` adds a footer under
+		 * the list; in a popover they draw nothing.
+		 */
 		children?: Snippet | Snippet<[T]>;
 	};
 
@@ -99,6 +108,38 @@
 		return named || ctx.ariaLabel || '';
 	});
 
+	// The value as the sheet opened, which a `Select.SheetAction` of the `cancel` tone puts back.
+	let openedWith = new Set<SelectKey>();
+	let wasOpen = false;
+	$effect.pre(() => {
+		const open = ctx.isOpen;
+		if (open && !wasOpen) openedWith = new Set(untrack(() => ctx.selectedKeys));
+		wasOpen = open;
+	});
+
+	// The parts of the sheet written among the options, drawn here in their place.
+	const parts = $state<{ bar: Snippet | null; footer: Snippet | null }>({
+		bar: null,
+		footer: null
+	});
+	setSelectSheetContext({
+		get mode() {
+			return mode;
+		},
+		get title() {
+			return title;
+		},
+		register(slot, draw) {
+			parts[slot] = draw;
+			return () => {
+				if (parts[slot] === draw) parts[slot] = null;
+			};
+		},
+		restore() {
+			ctx.commitSelection(new Set(openedWith));
+		}
+	});
+
 	const listClasses = 'flex flex-col gap-0.5 overflow-y-auto outline-hidden';
 </script>
 
@@ -107,6 +148,8 @@
 		The sheet: the kit's drawer, opened and closed by the select. A press outside, a swipe down,
 		the Escape key and the button in the bar all close the select; a choice closes it as the
 		popover's does. Its rows are a field's height, and their text starts where the bar's does.
+		A `Select.SheetBar` among the options takes the default bar's place, and a
+		`Select.SheetFooter` stands under the list.
 	-->
 	<DrawerPrimitive.Root
 		side="bottom"
@@ -118,12 +161,16 @@
 		}}
 	>
 		<Drawer.Content side="bottom" size="sm" data-select-sheet class={sheetClass}>
-			<Drawer.Bar>
-				<Drawer.Title>{title}</Drawer.Title>
-				{#snippet end()}
-					<Drawer.Action tone="confirm" close>{doneLabel ?? labels.done}</Drawer.Action>
-				{/snippet}
-			</Drawer.Bar>
+			{#if parts.bar}
+				{@render parts.bar()}
+			{:else}
+				<Drawer.Bar>
+					<Drawer.Title>{title}</Drawer.Title>
+					{#snippet end()}
+						<Drawer.Action tone="confirm" close>{doneLabel ?? labels.done}</Drawer.Action>
+					{/snippet}
+				</Drawer.Bar>
+			{/if}
 			<SelectPrimitive.List
 				class={cn(
 					listClasses,
@@ -137,6 +184,7 @@
 				{getItemText}
 				{children}
 			/>
+			{@render parts.footer?.()}
 		</Drawer.Content>
 	</DrawerPrimitive.Root>
 {:else}

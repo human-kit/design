@@ -6,7 +6,7 @@
 	type Donor = { id: string; label: string };
 
 	const bloodTypes = ['O+', 'O−', 'A+', 'A−', 'B+', 'B−', 'AB+', 'AB−'];
-	const cities = ['Bogotá', 'Medellín', 'Cali', 'Barranquilla', 'Bucaramanga', 'Pereira'];
+	const cities = ['Buenos Aires', 'Córdoba', 'Rosario', 'Mendoza', 'Mar del Plata', 'Tucumán'];
 
 	// Three thousand donors, the same on every load: the code makes each row unique.
 	const donors: Donor[] = Array.from({ length: 3_000 }, (_, index) => {

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import type { HTMLAttributes } from 'svelte/elements';
-	import { drawerBarVariants } from './drawer-bar-variants';
+	import { sheetBarVariants } from '@registry/lib/sheet-bar';
 	import { registerDrawerBar } from './drawer-bar-context';
 
 	type Props = Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'class'> & {
@@ -17,7 +17,7 @@
 	let { class: className, start, end, children, ...restProps }: Props = $props();
 
 	registerDrawerBar();
-	const styles = drawerBarVariants();
+	const styles = sheetBarVariants();
 </script>
 
 <!-- Three columns, the outer two of one width, so the title stands in the middle of the panel

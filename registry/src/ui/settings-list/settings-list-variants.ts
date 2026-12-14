@@ -42,7 +42,13 @@ export const settingsListVariants = tv({
 		// The slot of a control: as tall as the label's first line, so the control sits on it
 		// whether a description follows or not.
 		// Above the label's cover, so a press on the control is the control's own.
-		slot: 'relative z-1 flex h-[var(--row-leading,1.25rem)] max-w-[60%] min-w-0 shrink-0 items-center',
+		// In the label's type: a control drawn inline (a select's trigger, in the block its root
+		// renders) sits on the line of its box, and the page's taller line put its text 1px under
+		// the label's, more under a mouse.
+		slot: [
+			'relative z-1 flex h-[var(--row-leading,1.25rem)] max-w-[60%] min-w-0 shrink-0 items-center',
+			density.text.row
+		],
 		text: 'flex min-w-0 flex-1 flex-col gap-0.5',
 		label: [
 			'text-ink',

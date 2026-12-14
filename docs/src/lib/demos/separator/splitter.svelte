@@ -7,7 +7,7 @@
 	const patients = [
 		{ name: 'Ana María Ruiz', meta: 'IVF · day 9' },
 		{ name: 'Lucía Fernández', meta: 'Frozen transfer' },
-		{ name: 'Valentina Gómez Arango', meta: 'Egg freezing' },
+		{ name: 'Valentina Gómez Ferreyra', meta: 'Egg freezing' },
 		{ name: 'Sofía Herrera', meta: 'First visit' },
 		{ name: 'Mariana López', meta: 'IUI · day 12' }
 	];

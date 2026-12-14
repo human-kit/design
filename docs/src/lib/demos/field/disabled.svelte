@@ -5,6 +5,6 @@
 
 <Field.Root label="Currency" description="Set by the company." disabled class="w-64">
 	{#snippet children(control)}
-		<Input.Root {...control} value="COP" />
+		<Input.Root {...control} value="ARS" />
 	{/snippet}
 </Field.Root>

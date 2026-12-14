@@ -10,7 +10,7 @@
 	import SlidersIcon from '@lucide/svelte/icons/sliders-horizontal';
 	import { getContext, type Snippet } from 'svelte';
 	import Code from '$lib/components/code.svelte';
-	import CopyButton from '$lib/components/copy-button.svelte';
+	import CodeFrame from '$lib/components/code-frame.svelte';
 	import CodeToggle from './code-toggle.svelte';
 	import { LOOKS, LOOK_KEY, type Look } from './looks';
 	import { play, snapshot } from '@registry/ui/morph';
@@ -250,15 +250,15 @@
 			{@render stageBox('border-frame border-b')}
 			<div class="flex flex-col md:flex-row">
 				{@render panel(look.panel)}
-				<div
-					class="border-frame bg-surface-muted relative min-w-0 flex-1 border-t md:border-s md:border-t-0"
+				<CodeFrame
+					copy={source}
+					class="border-frame bg-surface-muted min-w-0 flex-1 border-t md:border-s md:border-t-0"
 				>
 					<pre
-						class="text-ink overflow-auto p-4 pe-12 font-mono text-[0.8125rem] leading-[1.6]"><Code
+						class="text-ink overflow-auto px-4 pt-1 pb-4 font-mono text-[0.8125rem] leading-[1.6]"><Code
 							code={source}
 						/></pre>
-					<CopyButton text={source} class="absolute top-2 right-2" />
-				</div>
+				</CodeFrame>
 			</div>
 		{/if}
 		{#if look.layout !== 'code'}

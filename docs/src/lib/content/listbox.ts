@@ -4,13 +4,13 @@ import type { ComponentDoc } from './types';
 const usage = `<script lang="ts">
 	import * as Listbox from '$lib/components/ui/listbox';
 
-	let clinic = $state(['Medellín']);
+	let clinic = $state(['Córdoba']);
 </${'script'}>
 
 <Listbox.Root aria-label="Clinic" bind:value={clinic}>
-	<Listbox.Item id="Bogotá">Bogotá</Listbox.Item>
-	<Listbox.Item id="Medellín">Medellín</Listbox.Item>
-	<Listbox.Item id="Cali">Cali</Listbox.Item>
+	<Listbox.Item id="Buenos Aires">Buenos Aires</Listbox.Item>
+	<Listbox.Item id="Córdoba">Córdoba</Listbox.Item>
+	<Listbox.Item id="Rosario">Rosario</Listbox.Item>
 </Listbox.Root>`;
 
 export const doc: ComponentDoc = {

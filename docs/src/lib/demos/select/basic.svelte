@@ -2,12 +2,12 @@
 	import * as Select from '@registry/ui/select';
 
 	const currencies = [
-		{ id: 'cop', label: 'Colombian peso' },
+		{ id: 'ars', label: 'Argentine peso' },
 		{ id: 'usd', label: 'US dollar' },
 		{ id: 'eur', label: 'Euro' }
 	];
 
-	let value = $state<string | number | null>('cop');
+	let value = $state<string | number | null>('ars');
 </script>
 
 <Select.Root bind:value name="currency" items={currencies} class="w-64">

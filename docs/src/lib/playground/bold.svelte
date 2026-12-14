@@ -28,9 +28,12 @@
 	import * as Button from '@registry/ui/button';
 	import * as Input from '@registry/ui/input';
 	import * as Select from '@registry/ui/select';
+	import * as SettingsList from '@registry/ui/settings-list';
+	import * as Switch from '@registry/ui/switch';
 	import * as Toggle from '@registry/ui/toggle';
 	import * as ToggleGroup from '@registry/ui/toggle-group';
 	import type { Snippet } from 'svelte';
+	import CodeFrame from '$lib/components/code-frame.svelte';
 	import CopyButton from '$lib/components/copy-button.svelte';
 	import CodeToggle from './code-toggle.svelte';
 	import Source from './source.svelte';
@@ -246,6 +249,78 @@
 	</Select.Root>
 {/snippet}
 
+<!-- The props on a phone: a settings list under the preview, a row per prop with its value at the
+     end, as a phone's own settings. The dock's captions over small buttons, wrapped on three
+     lines, read as noise at that width. Both are drawn and the breakpoint shows one, so the
+     server's page is right at any width and nothing swaps as it hydrates. A pick opens as a sheet
+     on touch; a flag is a switch. -->
+{#snippet phoneProps()}
+	<div class="w-full px-4 pb-4 md:hidden">
+		<SettingsList.Root variant="outline">
+			<SettingsList.Section aria-label="Props">
+				{#each choices as c (c.name)}
+					<SettingsList.Row label={title(c.name)}>
+						{#snippet children(control)}
+							{#if c.arrows}
+								<!-- The arrows' ghost buttons hang out by their own inset, wider on touch, so the
+								     last glyph ends where the values and the switches do. -->
+								<Arrows
+									control={c}
+									class="touch:-me-3 -me-1.5"
+									bind:value={() => values[c.name] as string, (next) => (values[c.name] = next)}
+								/>
+							{:else}
+								<Select.Root
+									items={c.options.map((o) => ({ id: o, label: optionLabel(c, o) }))}
+									aria-labelledby={control['aria-labelledby']}
+									bind:value={
+										() => values[c.name] as string, (n) => (values[c.name] = String(n ?? c.default))
+									}
+								>
+									<Select.Trigger id={control.id} look="inline" />
+									<Select.Content sheet="touch" placement="bottom-end" class="min-w-40">
+										{#each c.options as o (o)}
+											<Select.Item id={o}>{optionLabel(c, o)}</Select.Item>
+										{/each}
+									</Select.Content>
+								</Select.Root>
+							{/if}
+						{/snippet}
+					</SettingsList.Row>
+				{/each}
+				{#each texts as t (t.name)}
+					<SettingsList.Row label={title(t.name)}>
+						{#snippet children(control)}
+							<!-- A ghost field: no box until it is used. It keeps its own inset, so its halo
+							     and its corners stay inside the row, clear of the box's corner. -->
+							<Input.Root
+								{...control}
+								variant="ghost"
+								size="sm"
+								class="text-ink-muted focus:text-ink w-44 text-end"
+								autocomplete="off"
+								bind:value={() => values[t.name] as string, (v) => (values[t.name] = v ?? '')}
+							/>
+						{/snippet}
+					</SettingsList.Row>
+				{/each}
+				{#each flags as f (f.name)}
+					<SettingsList.Row label={title(f.name)}>
+						{#snippet children(control)}
+							<Switch.Root
+								{...control}
+								bind:checked={
+									() => values[f.name] as boolean, (on) => (values[f.name] = on ?? false)
+								}
+							/>
+						{/snippet}
+					</SettingsList.Row>
+				{/each}
+			</SettingsList.Section>
+		</SettingsList.Root>
+	</div>
+{/snippet}
+
 {#snippet segments(c: Choice)}
 	<ToggleGroup.Root
 		selectionMode="single"
@@ -336,7 +411,7 @@
 			     sets it as wide as the widest. -->
 			<div
 				{@attach fitted}
-				class="bg-block-dock mb-4 flex max-w-[calc(100%-2rem)] flex-wrap items-end justify-center gap-x-0.5 rounded-[calc(var(--radius-lg)+4px)] p-1 pt-1.5 whitespace-nowrap shadow-md"
+				class="bg-block-dock mb-4 hidden max-w-[calc(100%-2rem)] flex-wrap items-end justify-center gap-x-0.5 rounded-[calc(var(--radius-lg)+4px)] p-1 pt-1.5 whitespace-nowrap shadow-md md:flex"
 			>
 				{#each choices as c, i (c.name)}
 					{#if i > 0}{@render dockBreak()}{/if}
@@ -415,6 +490,7 @@
 			<!-- svelte-ignore hydration_html_changed -->
 			{@html fitDockScript()}
 			<!-- eslint-enable svelte/no-unused-svelte-ignore, svelte/no-at-html-tags -->
+			{@render phoneProps()}
 		</div>
 		<Source {id} code={source} hidden={!expanded} />
 	{:else if look === 'dock'}
@@ -471,47 +547,49 @@
 		<!-- The code is the panel: click a value in it to change it. -->
 		<div class="grid md:grid-cols-[1fr_1.1fr]">
 			<div class="flex min-h-80 items-center justify-center p-8">{@render preview(values)}</div>
-			<div
-				class="border-frame bg-surface-muted relative border-t p-5 font-mono text-[0.8125rem] leading-[1.9] md:border-s md:border-t-0"
+			<CodeFrame
+				copy={source}
+				class="border-frame bg-surface-muted border-t md:border-s md:border-t-0"
 			>
-				<CopyButton text={source} class="absolute top-2 right-2" />
-				<div><span class="text-ink-subtle">&lt;</span><span class={tokenTag}>{tag}</span></div>
-				{#each choices as c (c.name)}
-					<div class="ps-4 {values[c.name] === c.default ? 'opacity-55' : ''}">
-						<span class={tokenAttr}>{c.name}</span><span class="text-ink-subtle">="</span><button
-							class="hover:bg-hover cursor-pointer rounded-sm px-0.5 text-[#0a3069] dark:text-[#a5d6ff]"
-							onclick={() => cycle(c)}>{values[c.name]}</button
-						><span class="text-ink-subtle">"</span>
+				<div class="px-5 pt-1 pb-5 font-mono text-[0.8125rem] leading-[1.9]">
+					<div><span class="text-ink-subtle">&lt;</span><span class={tokenTag}>{tag}</span></div>
+					{#each choices as c (c.name)}
+						<div class="ps-4 {values[c.name] === c.default ? 'opacity-55' : ''}">
+							<span class={tokenAttr}>{c.name}</span><span class="text-ink-subtle">="</span><button
+								class="hover:bg-hover cursor-pointer rounded-sm px-0.5 text-[#0a3069] dark:text-[#a5d6ff]"
+								onclick={() => cycle(c)}>{values[c.name]}</button
+							><span class="text-ink-subtle">"</span>
+						</div>
+					{/each}
+					{#each flags as f (f.name)}
+						<div class="ps-4 {values[f.name] ? '' : 'opacity-55'}">
+							<span class={tokenAttr}>{f.name}</span><span class="text-ink-subtle">={'{'}</span
+							><button
+								class="hover:bg-hover cursor-pointer rounded-sm px-0.5 text-[#cf222e] dark:text-[#ff7b72]"
+								onclick={() => flip(f.name)}>{String(values[f.name])}</button
+							><span class="text-ink-subtle">}</span>
+						</div>
+					{/each}
+					<div><span class="text-ink-subtle">&gt;</span></div>
+					{#each texts as t (t.name)}
+						<div class="ps-4">
+							<input
+								class="text-ink hover:bg-hover field-sizing-content rounded-sm bg-transparent px-0.5 outline-none"
+								aria-label={title(t.name)}
+								bind:value={() => values[t.name] as string, (v) => (values[t.name] = v)}
+							/>
+						</div>
+					{/each}
+					<div>
+						<span class="text-ink-subtle">&lt;/</span><span class={tokenTag}>{tag}</span><span
+							class="text-ink-subtle">&gt;</span
+						>
 					</div>
-				{/each}
-				{#each flags as f (f.name)}
-					<div class="ps-4 {values[f.name] ? '' : 'opacity-55'}">
-						<span class={tokenAttr}>{f.name}</span><span class="text-ink-subtle">={'{'}</span
-						><button
-							class="hover:bg-hover cursor-pointer rounded-sm px-0.5 text-[#cf222e] dark:text-[#ff7b72]"
-							onclick={() => flip(f.name)}>{String(values[f.name])}</button
-						><span class="text-ink-subtle">}</span>
-					</div>
-				{/each}
-				<div><span class="text-ink-subtle">&gt;</span></div>
-				{#each texts as t (t.name)}
-					<div class="ps-4">
-						<input
-							class="text-ink hover:bg-hover field-sizing-content rounded-sm bg-transparent px-0.5 outline-none"
-							aria-label={title(t.name)}
-							bind:value={() => values[t.name] as string, (v) => (values[t.name] = v)}
-						/>
-					</div>
-				{/each}
-				<div>
-					<span class="text-ink-subtle">&lt;/</span><span class={tokenTag}>{tag}</span><span
-						class="text-ink-subtle">&gt;</span
-					>
+					<p class="text-ink-subtle mt-4 font-sans text-[0.75rem]">
+						Click a value to change it. Dimmed lines are defaults.
+					</p>
 				</div>
-				<p class="text-ink-subtle mt-4 font-sans text-[0.75rem]">
-					Click a value to change it. Dimmed lines are defaults.
-				</p>
-			</div>
+			</CodeFrame>
 		</div>
 	{:else if look === 'matrix'}
 		<!-- Every pair of the first two props at once: the picked cell is the one you get. -->
