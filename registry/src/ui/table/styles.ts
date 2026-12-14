@@ -102,8 +102,11 @@ export const tableVariants = tv({
 		// The column's name is the button. The arrow says which way once it sorts; before, a faint
 		// pair shows under the pointer only. In a column aligned to the end the arrow leads, so
 		// the name ends where the numbers under it end.
+		// In a rounded frame a column's name can end near its top corner, 3.5px under the frame's
+		// top: there its grey takes the corner of a row in a panel, set by the frame, so the two
+		// run parallel wherever the columns fall (6px stood inside a 13px corner on touch).
 		sort: [
-			'group/sort hit-area relative -mx-1 inline-flex h-6 cursor-pointer items-center gap-1 rounded-md px-1 outline-hidden',
+			'group/sort hit-area relative -mx-1 inline-flex h-6 cursor-pointer items-center gap-1 rounded-[var(--table-sort-radius,var(--radius-md))] px-1 outline-hidden',
 			'transition-ink hover:bg-hover hover:text-ink data-sorted:text-ink in-[.text-end]:flex-row-reverse',
 			'data-focus-visible:shadow-focus focus-visible:shadow-focus',
 			'[&_svg]:size-3.5 [&_svg]:shrink-0'
@@ -139,13 +142,13 @@ export const tableVariants = tv({
 			// A card of its own around the rows.
 			outline: {
 				frame:
-					'rounded-[var(--panel-radius,0.75rem)] bg-surface shadow-sm [--table-surface:var(--color-surface)]'
+					'rounded-[var(--panel-radius,0.75rem)] bg-surface shadow-sm [--table-surface:var(--color-surface)] [--table-sort-radius:var(--row-radius,0.5rem)]'
 			},
 			// On a soft grey with no edge, as a filled field: lighter than a card. The sticky header
 			// and the pinned columns paint the same grey, made opaque over the surface.
 			filled: {
 				frame:
-					'rounded-[var(--panel-radius,0.75rem)] bg-(--table-surface) [--table-surface:color-mix(in_oklch,var(--color-ink)_4%,var(--color-surface))]'
+					'rounded-[var(--panel-radius,0.75rem)] bg-(--table-surface) [--table-surface:color-mix(in_oklch,var(--color-ink)_4%,var(--color-surface))] [--table-sort-radius:var(--row-radius,0.5rem)]'
 			},
 			// Rows straight on the surface it sits on, for a table inside a card or a panel. Set
 			// `--table-surface` to that surface when it is not the kit's.
