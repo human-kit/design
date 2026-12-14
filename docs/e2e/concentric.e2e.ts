@@ -8,8 +8,9 @@ import { expect, test, type Page } from '@playwright/test';
 // too round or too square reads as a mistake before anyone can say why.
 //
 // The test visits every component's page and the lab pages, in the compact and the touch density,
-// and checks every element with a rounded corner against the nearest rounded box around it. It
-// fails with the page, the element, the corner, the radii and the room between them.
+// at a desktop's width and at a phone's, and checks every element with a rounded corner against
+// the nearest rounded box around it. It fails with the page, the element, the corner, the radii
+// and the room between them.
 
 /** How close to the outer corner an inner box has to sit, on both axes, to be nested in it. */
 const NEAR = { min: 0.75, max: 8.5 };
@@ -200,30 +201,43 @@ function report(path: string, violations: Violation[]) {
 		.join('\n');
 }
 
-for (const density of ['compact', 'touch'] as const) {
-	test.describe(`${density} density`, () => {
-		for (const path of pages) {
-			test(`nested corners are concentric on ${path}`, async ({ page }) => {
-				// Before the page's own code: a part that reads the density as it mounts reads this one.
-				// The script runs before the parser has made <html>, thus it waits for it.
-				await page.addInitScript((value) => {
-					const apply = () => {
-						if (!document.documentElement) return false;
-						document.documentElement.dataset.density = value;
-						return true;
-					};
-					if (apply()) return;
-					const observer = new MutationObserver(() => apply() && observer.disconnect());
-					observer.observe(document, { childList: true });
-				}, density);
-				const violations = await check(page, path);
-				// A full list across the run, for a sweep: CONCENTRIC_OUT=file.jsonl.
-				if (process.env.CONCENTRIC_OUT && violations.length > 0) {
-					const lines = violations.map((v) => JSON.stringify({ path, density, ...v }) + '\n');
-					appendFileSync(process.env.CONCENTRIC_OUT, lines.join(''));
-				}
-				expect(violations, report(path, violations)).toEqual([]);
-			});
-		}
-	});
+// At the desktop's width and at a phone's: a narrow page wraps, stacks and scrolls the parts
+// differently, and puts other boxes near other corners (a column's name at the end of a table
+// that scrolls across, the props of a playground in a settings list).
+const widths = [
+	{ name: 'desktop', viewport: undefined },
+	{ name: 'phone', viewport: { width: 390, height: 844 } }
+] as const;
+
+for (const { name: width, viewport } of widths) {
+	for (const density of ['compact', 'touch'] as const) {
+		test.describe(`${density} density, ${width} width`, () => {
+			if (viewport) test.use({ viewport });
+			for (const path of pages) {
+				test(`nested corners are concentric on ${path}`, async ({ page }) => {
+					// Before the page's own code: a part that reads the density as it mounts reads this one.
+					// The script runs before the parser has made <html>, thus it waits for it.
+					await page.addInitScript((value) => {
+						const apply = () => {
+							if (!document.documentElement) return false;
+							document.documentElement.dataset.density = value;
+							return true;
+						};
+						if (apply()) return;
+						const observer = new MutationObserver(() => apply() && observer.disconnect());
+						observer.observe(document, { childList: true });
+					}, density);
+					const violations = await check(page, path);
+					// A full list across the run, for a sweep: CONCENTRIC_OUT=file.jsonl.
+					if (process.env.CONCENTRIC_OUT && violations.length > 0) {
+						const lines = violations.map(
+							(v) => JSON.stringify({ path, density, width, ...v }) + '\n'
+						);
+						appendFileSync(process.env.CONCENTRIC_OUT, lines.join(''));
+					}
+					expect(violations, report(path, violations)).toEqual([]);
+				});
+			}
+		});
+	}
 }

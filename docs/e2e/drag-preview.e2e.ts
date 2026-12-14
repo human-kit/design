@@ -185,7 +185,10 @@ for (const touch of [false, true]) {
 
 		test('the menu of moves grows and shrinks at the end of its row', async ({ page }) => {
 			await open(page, '/docs/components/sortable');
-			const toggle = page.getByRole('button', { name: 'Menu of moves', exact: true });
+			// On a phone the props are a settings list, and the flag is its row's switch.
+			const toggle = touch
+				? page.locator('[data-settings-list]').getByRole('switch', { name: 'Menu of moves' })
+				: page.getByRole('button', { name: 'Menu of moves', exact: true });
 			await page.locator('[data-drag-key="check-in"]').scrollIntoViewIfNeeded();
 			for (const step of ['off', 'on']) {
 				const samples = await sampleMenuButton(page, toggle);
