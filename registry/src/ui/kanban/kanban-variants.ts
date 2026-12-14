@@ -46,10 +46,11 @@ export const kanbanVariants = tv({
 		],
 		lock: ['shrink-0 text-ink-subtle', density.icon.sm],
 		title: ['min-w-0 flex-1 truncate font-medium', density.text.row],
-		// The transfer list's count chip, so a number holds the same room on both sides of it. Full,
+		// The transfer list's count chip, so a number holds the same room on both sides of it. A pill:
+		// it sits a few pixels inside a rounded row, and a round end follows any corner. Full,
 		// it takes the warning tone: the column takes no more cards until one leaves.
 		count: [
-			'grid shrink-0 place-items-center rounded-md bg-ink/5 px-1.5 text-ink-muted tabular-nums',
+			'grid shrink-0 place-items-center rounded-full bg-ink/5 px-1.5 text-ink-muted tabular-nums',
 			density.text.caption,
 			'h-[calc(var(--caption-leading,1rem)+0.25rem)] min-w-[calc(var(--caption-leading,1rem)+0.25rem)]',
 			'group-data-full/column:bg-warning-soft group-data-full/column:text-warning-ink'
@@ -71,7 +72,7 @@ export const kanbanVariants = tv({
 		// dark a plain surface is the tray's own shade. Its text is the row's; what it holds beyond
 		// that is the app's. A card that cannot move lies flat, its edge only.
 		card: [
-			'group/item relative flex flex-col gap-1 rounded-[var(--row-radius,0.5rem)] bg-overlay px-2.5 py-2 text-ink shadow-xs outline-hidden select-none',
+			'group/item relative flex flex-col gap-1 touch:gap-0.5 rounded-[var(--row-radius,0.5rem)] bg-overlay px-2.5 py-2 text-ink shadow-xs outline-hidden select-none',
 			density.text.row,
 			'transition-[box-shadow] duration-150 ease-out',
 			'not-has-[[data-sortable-handle]]:cursor-grab',
@@ -80,10 +81,12 @@ export const kanbanVariants = tv({
 			'data-disabled:cursor-default! data-disabled:text-ink-muted data-disabled:shadow-2xs data-disabled:hover:shadow-2xs',
 			// Carried by the keyboard, the card floats above the rest.
 			'data-dragging:shadow-md not-has-[[data-sortable-handle]]:data-dragging:data-focus-visible:shadow-[var(--shadow-md),var(--shadow-focus)]',
-			// The menu of moves sits in the card's top corner, out of the text's way, centred on the
-			// first line: the card's 8px top, less half of what the 22px button stands over the line.
-			'[&_[data-sortable-move-targets]]:absolute [&_[data-sortable-move-targets]]:end-1.5',
-			'[&_[data-sortable-move-targets]]:top-[calc(0.5rem+(var(--row-leading,1.25rem)-1.375rem)/2)]',
+			// The menu of moves sits in the card's top corner, out of the text's way, a panel's room
+			// in: the card is its panel, so its corner is the card's less that room, and the two run
+			// parallel. It still covers the first line.
+			'[&_[data-sortable-move-targets]]:absolute [&_[data-sortable-move-targets]]:end-[var(--panel-pad,0.25rem)]',
+			'[&_[data-sortable-move-targets]]:top-[var(--panel-pad,0.25rem)]',
+			'[&_[data-sortable-move-targets]]:rounded-[calc(var(--row-radius,0.5rem)-var(--panel-pad,0.25rem))]',
 			'has-[[data-sortable-move-targets]]:pe-8',
 			drag.shiftY,
 			drag.carried,
@@ -93,7 +96,9 @@ export const kanbanVariants = tv({
 			'data-lifted:bg-overlay data-lifted:shadow-lg data-lifted:rotate-2 starting:data-lifted:shadow-xs starting:data-lifted:rotate-0 motion-reduce:data-lifted:rotate-0',
 			drag.lift
 		],
-		handle: drag.handle,
+		// A card's grip stands a panel's room in from its side, not a row's 2px: its corner is the
+		// card's less that room.
+		handle: [drag.handle, 'rounded-[calc(var(--row-radius,0.5rem)-var(--panel-pad,0.25rem))]'],
 		overlay: 'z-50'
 	}
 });

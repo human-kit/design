@@ -8,6 +8,6 @@
 </script>
 
 <DrawerPrimitive.Title
-	class={cn(density.text.title, 'text-ink font-medium', className)}
+	class={cn(density.text.title, density.weight.title, 'text-ink', className)}
 	{...restProps}
 />

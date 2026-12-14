@@ -20,6 +20,7 @@ const sections: [label: string, names: string[]][] = [
 			'radio-group',
 			'rating',
 			'search-field',
+			'settings-list',
 			'slider',
 			'switch',
 			'textarea',

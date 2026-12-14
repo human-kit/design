@@ -3,6 +3,7 @@
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 	import type { ComponentProps, Snippet } from 'svelte';
 	import { cn } from '@registry/lib/utils';
+	import { density } from '@registry/lib/density';
 	import { buttonVariants } from '@registry/ui/button';
 	import { inputVariants, type InputSize, type InputVariant } from '@registry/ui/input';
 
@@ -13,8 +14,10 @@
 		/**
 		 * A field among fields, or a button among buttons: in a toolbar or a dock the trigger is the
 		 * kit's button of the same weight as `variant`, the outline, the filled or the ghost one.
+		 * `inline` is the value alone, in the muted ink with its chevron and no box: the end of a
+		 * row of a settings list, whose label names it.
 		 */
-		look?: 'field' | 'button';
+		look?: 'field' | 'button' | 'inline';
 		/** The content of the trigger. The default is the selected value. */
 		children?: Snippet;
 	};
@@ -52,27 +55,37 @@
 	them. With `look="button"` it is the kit's button instead, for a toolbar, pressed while open. It keeps the focus ring while its list is open, since the focus is still its own.
 -->
 <SelectPrimitive.Trigger
-	class={look === 'button'
-		? buttonVariants({
-				variant: buttonVariant,
-				size,
-				// An inline box sits on the baseline of the root's line, which then stands a pixel
-				// taller than the button and pushes it down in a row. At the top it is as tall.
-				class: cn(buttonOpen[buttonVariant], 'gap-1 align-top [&_svg]:size-3.5', className)
-			})
-		: inputVariants({
-				variant,
-				size,
-				class: cn(
-					'flex cursor-pointer items-center justify-between gap-1.5 text-left',
-					'data-[state=open]:shadow-focus data-placeholder:text-ink-subtle',
-					// A line has its halo under it only, as on its focus.
-					variant === 'underline' &&
-						'data-[state=open]:border-primary data-[state=open]:shadow-focus-line',
-					'[&_svg]:pointer-events-none [&_svg]:shrink-0',
-					className
-				)
-			})}
+	class={look === 'inline'
+		? cn(
+				'inline-flex max-w-full min-w-0 cursor-pointer items-center gap-1 rounded-[var(--control-radius-sm,0.375rem)] text-left',
+				density.text.row,
+				'text-ink-muted transition-ink outline-hidden select-none',
+				'hovered:text-ink data-[state=open]:text-ink data-focus-visible:shadow-focus',
+				'data-placeholder:text-ink-subtle data-disabled:cursor-not-allowed data-disabled:opacity-45',
+				'[&_svg]:pointer-events-none [&_svg]:shrink-0',
+				className
+			)
+		: look === 'button'
+			? buttonVariants({
+					variant: buttonVariant,
+					size,
+					// An inline box sits on the baseline of the root's line, which then stands a pixel
+					// taller than the button and pushes it down in a row. At the top it is as tall.
+					class: cn(buttonOpen[buttonVariant], 'gap-1 align-top [&_svg]:size-3.5', className)
+				})
+			: inputVariants({
+					variant,
+					size,
+					class: cn(
+						'flex cursor-pointer items-center justify-between gap-1.5 text-left',
+						'data-[state=open]:shadow-focus data-placeholder:text-ink-subtle',
+						// A line has its halo under it only, as on its focus.
+						variant === 'underline' &&
+							'data-[state=open]:border-primary data-[state=open]:shadow-focus-line',
+						'[&_svg]:pointer-events-none [&_svg]:shrink-0',
+						className
+					)
+				})}
 	{...restProps}
 >
 	{#snippet children({ open })}
@@ -84,7 +97,12 @@
 		<ChevronDown
 			aria-hidden="true"
 			class={cn(
-				'text-ink-subtle size-3.5 transition-transform duration-150 motion-reduce:transition-none',
+				'text-ink-subtle transition-transform duration-150 motion-reduce:transition-none',
+				look === 'inline'
+					? cn(density.icon.default, 'text-current')
+					: look === 'field'
+						? 'touch:size-[var(--icon-size,1rem)] size-3.5'
+						: 'size-3.5',
 				open && 'rotate-180'
 			)}
 		/>

@@ -299,6 +299,11 @@
 			"title": "Separator",
 			"description": "A line between two groups, or one that the pointer and the keys move to size a pane."
 		},
+		"settings-list": {
+			"type": "registry:ui",
+			"title": "Settings List",
+			"description": "Settings in groups, as a phone draws them: a title, a box of rows each with its label and its value or control, and a line of help."
+		},
 		"sidebar": {
 			"type": "registry:ui",
 			"title": "Sidebar",

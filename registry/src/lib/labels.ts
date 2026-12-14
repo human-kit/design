@@ -18,6 +18,8 @@ import { getContext, setContext } from 'svelte';
 export type Labels = {
 	/** The close button of a dialog, a drawer, a toast; the Escape hint of the command palette. */
 	close: string;
+	/** The action that closes the sheet of a select (`Select.Content` with `sheet`). */
+	done: string;
 	/** The close button of an alert. */
 	dismiss: string;
 	/** Calendar, date picker and date range picker. */
@@ -88,6 +90,7 @@ export type Labels = {
 
 export const defaultLabels: Labels = {
 	close: 'Close',
+	done: 'Done',
 	dismiss: 'Dismiss',
 	previousMonth: 'Previous month',
 	nextMonth: 'Next month',

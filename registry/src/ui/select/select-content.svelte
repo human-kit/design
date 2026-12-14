@@ -1,7 +1,11 @@
 <script lang="ts" generics="T extends object = object">
-	import { Select as SelectPrimitive } from '@human-kit/ui/select';
+	import { Select as SelectPrimitive, useSelectContext } from '@human-kit/ui/select';
+	import { Drawer as DrawerPrimitive } from '@human-kit/ui/drawer';
 	import type { ComponentProps, Snippet } from 'svelte';
 	import { cn } from '@registry/lib/utils';
+	import { isTouchDensity } from '@registry/lib/density';
+	import { useLabels } from '@registry/lib/labels';
+	import * as Drawer from '@registry/ui/drawer';
 
 	type ListProps = ComponentProps<typeof SelectPrimitive.List<T>>;
 
@@ -22,6 +26,18 @@
 		getItemKey?: ListProps['getItemKey'];
 		/** Reads the text of an item for the typeahead, when it is not its `textValue`, `label` or `name`. */
 		getItemText?: ListProps['getItemText'];
+		/**
+		 * Opens the options in a sheet from the bottom of the screen instead of a popover under the
+		 * field: `touch` on a touch device only (a coarse pointer, or `data-density="touch"`),
+		 * `always` everywhere. The sheet has a bar with the title and a button that closes it, and
+		 * rows as tall as a field. Off by default: a popover keeps the field and its options in one
+		 * glance, and a sheet is for a form on a phone, where the popover would cover the next field.
+		 */
+		sheet?: 'touch' | 'always';
+		/** The title of the sheet. The default is the text of `Select.Label`. */
+		sheetTitle?: string;
+		/** The words of the button that closes the sheet. */
+		doneLabel?: string;
 		/** The options, or with `items`, a snippet that draws one. */
 		children?: Snippet | Snippet<[T]>;
 	};
@@ -34,37 +50,102 @@
 		virtualizer,
 		getItemKey,
 		getItemText,
+		sheet,
+		sheetTitle,
+		doneLabel,
 		children,
 		...restProps
 	}: Props = $props();
+
+	const ctx = useSelectContext('Select.Content');
+	const labels = useLabels();
+
+	// Popover or sheet, decided as the list opens, where the device is known, and kept while it
+	// closes, so the sheet slides away instead of turning into a popover on its way out.
+	let shownAs: 'popover' | 'sheet' = 'popover';
+	const mode = $derived.by(() => {
+		if (ctx.isOpen) {
+			shownAs =
+				sheet === 'always' || (sheet === 'touch' && isTouchDensity(ctx.triggerRef))
+					? 'sheet'
+					: 'popover';
+		}
+		return shownAs;
+	});
+
+	// The sheet's title: the field's own name, read as it opens.
+	const title = $derived.by(() => {
+		if (sheetTitle) return sheetTitle;
+		if (!ctx.isOpen || typeof document === 'undefined') return '';
+		const label = ctx.labelId ? document.getElementById(ctx.labelId) : null;
+		return label?.textContent?.trim() || ctx.ariaLabel || '';
+	});
+
+	const listClasses = 'flex flex-col gap-0.5 overflow-y-auto outline-hidden';
 </script>
 
-<!--
-	The panel grows from the edge that faces the field, read from the side it opened on: from the
-	centre, a tall panel's near edge slid toward the field while it faded in. The durations are
-	set as `animation-duration`: a `duration-*` utility also sets the transition's, and the panel
-	then slid each time its position was corrected.
--->
-<SelectPrimitive.Popover
-	class={cn(
-		'bg-overlay text-body text-ink w-(--trigger-width) min-w-32 overflow-hidden rounded-[var(--panel-radius,0.75rem)] shadow-lg',
-		'data-entering:animate-in data-entering:fade-in-0 data-entering:zoom-in-98 data-entering:animation-duration-[100ms]',
-		'data-exiting:animate-out data-exiting:fade-out-0 data-exiting:zoom-out-98 data-exiting:animation-duration-[100ms]',
-		'data-[placement=bottom]:origin-top data-[placement=top]:origin-bottom',
-		className
-	)}
-	{offset}
-	{...restProps}
->
-	<SelectPrimitive.List
+{#if mode === 'sheet'}
+	<!--
+		The sheet: the kit's drawer, opened and closed by the select. A press outside, a swipe down,
+		the Escape key and the button in the bar all close the select; a choice closes it as the
+		popover's does. Its rows are a field's height, and their text starts where the bar's does.
+	-->
+	<DrawerPrimitive.Root
+		side="bottom"
+		open={ctx.isOpen}
+		controlledOpen
+		triggerRef={ctx.triggerRef}
+		onOpenChange={(open) => {
+			if (!open) ctx.close('imperative-action');
+		}}
+	>
+		<Drawer.Content side="bottom" size="sm" data-select-sheet class={className}>
+			<Drawer.Bar>
+				<Drawer.Title>{title}</Drawer.Title>
+				{#snippet end()}
+					<Drawer.Action tone="confirm" close>{doneLabel ?? labels.done}</Drawer.Action>
+				{/snippet}
+			</Drawer.Bar>
+			<SelectPrimitive.List
+				class={cn(
+					listClasses,
+					'min-h-0 flex-1 [--row-height:var(--control-height,1.625rem)]',
+					'px-[calc(var(--overlay-px,0.75rem)-var(--row-px,0.375rem))] pt-1 pb-3',
+					listClass
+				)}
+				{items}
+				{virtualizer}
+				{getItemKey}
+				{getItemText}
+				{children}
+			/>
+		</Drawer.Content>
+	</DrawerPrimitive.Root>
+{:else}
+	<!--
+		The panel grows from the edge that faces the field, read from the side it opened on: from the
+		centre, a tall panel's near edge slid toward the field while it faded in. The durations are
+		set as `animation-duration`: a `duration-*` utility also sets the transition's, and the panel
+		then slid each time its position was corrected.
+	-->
+	<SelectPrimitive.Popover
 		class={cn(
-			'flex max-h-60 flex-col gap-0.5 overflow-y-auto p-[var(--panel-pad,0.25rem)] outline-hidden',
-			listClass
+			'bg-overlay text-body text-ink w-(--trigger-width) min-w-32 overflow-hidden rounded-[var(--panel-radius,0.75rem)] shadow-lg',
+			'data-entering:animate-in data-entering:fade-in-0 data-entering:zoom-in-98 data-entering:animation-duration-[100ms]',
+			'data-exiting:animate-out data-exiting:fade-out-0 data-exiting:zoom-out-98 data-exiting:animation-duration-[100ms]',
+			'data-[placement=bottom]:origin-top data-[placement=top]:origin-bottom',
+			className
 		)}
-		{items}
-		{virtualizer}
-		{getItemKey}
-		{getItemText}
-		{children}
-	/>
-</SelectPrimitive.Popover>
+		{offset}
+		{...restProps}
+	>
+		<SelectPrimitive.List
+			class={cn(listClasses, 'max-h-60 p-[var(--panel-pad,0.25rem)]', listClass)}
+			{items}
+			{virtualizer}
+			{getItemKey}
+			{getItemText}
+			{children}
+		/>
+	</SelectPrimitive.Popover>
+{/if}

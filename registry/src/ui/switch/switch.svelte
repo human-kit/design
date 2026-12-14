@@ -66,6 +66,7 @@
 				id={labelId}
 				for={controlId}
 				class={fieldLabelVariants({
+					choice: true,
 					invalid,
 					disabled,
 					class: cn(density.choice.label, disabled ? 'cursor-not-allowed' : 'cursor-pointer')

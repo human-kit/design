@@ -10,9 +10,9 @@
  * written out whole: Tailwind finds a class only as it reads in the source.
  */
 export const density = {
-	/** A row of a list: a menu, a select, a listbox, a combobox, a tree, a wheel. 24, touch 36. */
+	/** A row of a list inside a panel: a menu, a select, a listbox, a combobox, a tree, a wheel. 24, touch 36. */
 	row: 'h-[var(--row-height,1.5rem)]',
-	/** A box of the control scale: a button, a toggle, a field. 24, 26 and 30; touch 28, 32, 36. */
+	/** A box of the control scale: a button, a toggle, a field. 24, 26 and 30; touch 32, 40, 44. */
 	control: {
 		sm: 'h-[var(--control-height-sm,1.5rem)]',
 		default: 'h-[var(--control-height,1.625rem)]',
@@ -45,7 +45,7 @@ export const density = {
 	 * device, whose rows are taller.
 	 */
 	wheel: 'h-[calc(var(--row-height,1.5rem)*7)] touch:h-[calc(var(--row-height,1.5rem)*5)]',
-	/** A row that opens on what it holds: the accordion's. 32, touch 40. */
+	/** A row that opens on what it holds, the accordion's, and a row of a settings list. 32, touch 40. */
 	section: 'h-[var(--section-height,2rem)]',
 	/** The same row set 2px inside its slot, as the ghost accordion's. */
 	sectionInset: 'h-[calc(var(--section-height,2rem)-4px)]',
@@ -70,25 +70,36 @@ export const density = {
 
 	/**
 	 * The type of each role, a size and a line height that switch together. A role, not a step of
-	 * the type scale: a button's label and a row's text are 12 and 13 under a mouse, 13 and 14 for a
-	 * finger, as a phone's own controls are.
+	 * the type scale: a button's label and a row's text are 12 and 13 under a mouse, 15 and 16 for a
+	 * finger, as a phone's own controls are. The 16px text and the titles are tracked a little
+	 * tighter on touch, as a phone sets its larger type.
 	 */
 	text: {
 		controlSm: 'text-[length:var(--control-text-sm,0.75rem)]/[var(--control-leading-sm,1.125rem)]',
 		control: 'text-[length:var(--control-text,0.75rem)]/[var(--control-leading,1.125rem)]',
 		controlLg: 'text-[length:var(--control-text-lg,0.8125rem)]/[var(--control-leading-lg,1.25rem)]',
-		/** A tab, a page, a day, the label of a field or a choice. 13, touch 13. */
+		/** A tab, a page, a day, the label of a field or a choice. 13, touch 14. */
 		label: 'text-[length:var(--label-text,0.8125rem)]/[var(--label-leading,1.25rem)]',
-		/** A row of a list, a nav item, an accordion's title. 13, touch 14. */
-		row: 'text-[length:var(--row-text,0.8125rem)]/[var(--row-leading,1.25rem)]',
-		/** The quiet words beside a row: a group's heading, a count. 12, touch 12. */
+		/** A row of a list, a nav item, an accordion's title. 13, touch 16. */
+		row: 'text-[length:var(--row-text,0.8125rem)]/[var(--row-leading,1.25rem)] tracking-[var(--row-tracking,normal)]',
+		/** The quiet words beside a row: a group's heading, a count. 12, touch 13. */
 		meta: 'text-[length:var(--meta-text,0.75rem)]/[var(--meta-leading,1.125rem)]',
-		/** The quietest: a shortcut, a weekday, a hint. 11, touch 11. */
+		/** The quietest: a shortcut, a weekday, a hint. 11, touch 13. */
 		caption: 'text-[length:var(--caption-text,0.6875rem)]/[var(--caption-leading,1rem)]',
-		/** The title of an overlay. 14, touch 15. */
-		title: 'text-[length:var(--title-text,0.875rem)]/[var(--title-leading,1.375rem)]'
+		/** The title of an overlay. 14, touch 17. */
+		title:
+			'text-[length:var(--title-text,0.875rem)]/[var(--title-leading,1.375rem)] tracking-[var(--title-tracking,normal)]'
 	},
-	/** An icon's square, set on the icon itself. 14 and 16, touch 15 and 16. */
+	/**
+	 * The weight of each role that changes with the density: a title (500, touch 600), the label of
+	 * a field (400, touch 500) and the label of a control (500, touch 550).
+	 */
+	weight: {
+		title: 'font-[number:var(--title-weight,500)]',
+		label: 'font-[number:var(--label-weight,400)]',
+		control: 'font-[number:var(--control-weight,500)]'
+	},
+	/** An icon's square, set on the icon itself. 14 and 16, touch 18. */
 	icon: {
 		sm: 'size-[var(--icon-size-sm,0.875rem)]',
 		default: 'size-[var(--icon-size,1rem)]'
@@ -98,7 +109,7 @@ export const density = {
 		sm: '[&_svg]:size-[var(--icon-size-sm,0.875rem)]',
 		default: '[&_svg]:size-[var(--icon-size,1rem)]'
 	},
-	/** A control's side room, by step. 6, 8 and 12; touch 9, 11 and 14. */
+	/** A control's side room, by step. 6, 8 and 12; touch 12, 16 and 18. */
 	px: {
 		sm: 'px-[var(--control-px-sm,0.375rem)]',
 		default: 'px-[var(--control-px,0.5rem)]',
@@ -129,7 +140,7 @@ export const density = {
 	/** A floating panel or a card that holds rows: its corner and the room around its rows. */
 	panelRadius: 'rounded-[var(--panel-radius,0.75rem)]',
 	panelPad: 'p-[var(--panel-pad,0.25rem)]',
-	/** The side room of a dialog's or a drawer's text. 12, touch 13. */
+	/** The side room of a dialog's or a drawer's text. 12, touch 20. */
 	overlayPx: 'px-[var(--overlay-px,0.75rem)]'
 } as const;
 
@@ -153,4 +164,20 @@ export function densityHeight(variable: string, fallback: number, element?: Elem
 	if (Number.isNaN(number)) return fallback;
 	if (value.endsWith('rem')) return number * (parseFloat(getComputedStyle(root).fontSize) || 16);
 	return number;
+}
+
+/**
+ * Whether an element is drawn at the touch density, by the theme's own rule: the closest
+ * `data-density` wins, and without one a coarse primary pointer. For a part that changes what it
+ * renders on touch, not only its sizes, as a select that opens in a sheet. False on the server,
+ * which cannot know the device: decide it as the part opens, not as it first renders.
+ */
+export function isTouchDensity(element?: Element | null) {
+	if (typeof window === 'undefined') return false;
+	const forced = (element ?? document.documentElement)
+		.closest('[data-density]')
+		?.getAttribute('data-density');
+	if (forced === 'touch') return true;
+	if (forced === 'compact') return false;
+	return matchMedia('(pointer: coarse)').matches;
 }
