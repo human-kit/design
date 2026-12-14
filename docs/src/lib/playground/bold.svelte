@@ -31,6 +31,7 @@
 	import * as Toggle from '@registry/ui/toggle';
 	import * as ToggleGroup from '@registry/ui/toggle-group';
 	import type { Snippet } from 'svelte';
+	import CodeFrame from '$lib/components/code-frame.svelte';
 	import CopyButton from '$lib/components/copy-button.svelte';
 	import CodeToggle from './code-toggle.svelte';
 	import Source from './source.svelte';
@@ -471,47 +472,49 @@
 		<!-- The code is the panel: click a value in it to change it. -->
 		<div class="grid md:grid-cols-[1fr_1.1fr]">
 			<div class="flex min-h-80 items-center justify-center p-8">{@render preview(values)}</div>
-			<div
-				class="border-frame bg-surface-muted relative border-t p-5 font-mono text-[0.8125rem] leading-[1.9] md:border-s md:border-t-0"
+			<CodeFrame
+				copy={source}
+				class="border-frame bg-surface-muted border-t md:border-s md:border-t-0"
 			>
-				<CopyButton text={source} class="absolute top-2 right-2" />
-				<div><span class="text-ink-subtle">&lt;</span><span class={tokenTag}>{tag}</span></div>
-				{#each choices as c (c.name)}
-					<div class="ps-4 {values[c.name] === c.default ? 'opacity-55' : ''}">
-						<span class={tokenAttr}>{c.name}</span><span class="text-ink-subtle">="</span><button
-							class="hover:bg-hover cursor-pointer rounded-sm px-0.5 text-[#0a3069] dark:text-[#a5d6ff]"
-							onclick={() => cycle(c)}>{values[c.name]}</button
-						><span class="text-ink-subtle">"</span>
+				<div class="px-5 pt-1 pb-5 font-mono text-[0.8125rem] leading-[1.9]">
+					<div><span class="text-ink-subtle">&lt;</span><span class={tokenTag}>{tag}</span></div>
+					{#each choices as c (c.name)}
+						<div class="ps-4 {values[c.name] === c.default ? 'opacity-55' : ''}">
+							<span class={tokenAttr}>{c.name}</span><span class="text-ink-subtle">="</span><button
+								class="hover:bg-hover cursor-pointer rounded-sm px-0.5 text-[#0a3069] dark:text-[#a5d6ff]"
+								onclick={() => cycle(c)}>{values[c.name]}</button
+							><span class="text-ink-subtle">"</span>
+						</div>
+					{/each}
+					{#each flags as f (f.name)}
+						<div class="ps-4 {values[f.name] ? '' : 'opacity-55'}">
+							<span class={tokenAttr}>{f.name}</span><span class="text-ink-subtle">={'{'}</span
+							><button
+								class="hover:bg-hover cursor-pointer rounded-sm px-0.5 text-[#cf222e] dark:text-[#ff7b72]"
+								onclick={() => flip(f.name)}>{String(values[f.name])}</button
+							><span class="text-ink-subtle">}</span>
+						</div>
+					{/each}
+					<div><span class="text-ink-subtle">&gt;</span></div>
+					{#each texts as t (t.name)}
+						<div class="ps-4">
+							<input
+								class="text-ink hover:bg-hover field-sizing-content rounded-sm bg-transparent px-0.5 outline-none"
+								aria-label={title(t.name)}
+								bind:value={() => values[t.name] as string, (v) => (values[t.name] = v)}
+							/>
+						</div>
+					{/each}
+					<div>
+						<span class="text-ink-subtle">&lt;/</span><span class={tokenTag}>{tag}</span><span
+							class="text-ink-subtle">&gt;</span
+						>
 					</div>
-				{/each}
-				{#each flags as f (f.name)}
-					<div class="ps-4 {values[f.name] ? '' : 'opacity-55'}">
-						<span class={tokenAttr}>{f.name}</span><span class="text-ink-subtle">={'{'}</span
-						><button
-							class="hover:bg-hover cursor-pointer rounded-sm px-0.5 text-[#cf222e] dark:text-[#ff7b72]"
-							onclick={() => flip(f.name)}>{String(values[f.name])}</button
-						><span class="text-ink-subtle">}</span>
-					</div>
-				{/each}
-				<div><span class="text-ink-subtle">&gt;</span></div>
-				{#each texts as t (t.name)}
-					<div class="ps-4">
-						<input
-							class="text-ink hover:bg-hover field-sizing-content rounded-sm bg-transparent px-0.5 outline-none"
-							aria-label={title(t.name)}
-							bind:value={() => values[t.name] as string, (v) => (values[t.name] = v)}
-						/>
-					</div>
-				{/each}
-				<div>
-					<span class="text-ink-subtle">&lt;/</span><span class={tokenTag}>{tag}</span><span
-						class="text-ink-subtle">&gt;</span
-					>
+					<p class="text-ink-subtle mt-4 font-sans text-[0.75rem]">
+						Click a value to change it. Dimmed lines are defaults.
+					</p>
 				</div>
-				<p class="text-ink-subtle mt-4 font-sans text-[0.75rem]">
-					Click a value to change it. Dimmed lines are defaults.
-				</p>
-			</div>
+			</CodeFrame>
 		</div>
 	{:else if look === 'matrix'}
 		<!-- Every pair of the first two props at once: the picked cell is the one you get. -->
