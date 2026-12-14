@@ -35,7 +35,8 @@ export const doc: ComponentDoc = {
 		'A paste while the zone has the focus counts as a drop.',
 		'Give it a name with `aria-label`, or `aria-labelledby` pointing at a visible label.',
 		'A drop does not move the focus, so a screen reader hears nothing on its own. Put the result in `announcement`, "2 files added", and it is read out politely.',
-		'The focus ring shows for the keyboard only. `disabled` takes the zone out of the tab order.'
+		'The focus ring shows for the keyboard only. `disabled` takes the zone out of the tab order.',
+		'`Dropzone.Files` cuts a long name in the middle, `1797288114184…336580.jpg`, so the extension always shows. A screen reader hears the whole name, and a copy of the row takes it whole. The split and its classes are the `middle-truncate` lib, `splitMiddle()` and `middleTruncate`, for your own lists of files.'
 	],
 	api: [
 		{
