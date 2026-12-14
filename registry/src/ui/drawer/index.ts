@@ -5,10 +5,10 @@ import Body from './drawer-body.svelte';
 import Content from './drawer-content.svelte';
 import { drawerContentVariants, type DrawerSide, type DrawerSize } from './drawer-content-variants';
 import {
-	drawerActionVariants,
-	drawerBarVariants,
-	type DrawerActionTone
-} from './drawer-bar-variants';
+	sheetActionVariants as drawerActionVariants,
+	sheetBarVariants as drawerBarVariants,
+	type SheetActionTone as DrawerActionTone
+} from '@registry/lib/sheet-bar';
 import Description from './drawer-description.svelte';
 import Footer from './drawer-footer.svelte';
 import Header from './drawer-header.svelte';

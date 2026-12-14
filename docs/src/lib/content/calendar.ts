@@ -15,7 +15,7 @@ export const doc: ComponentDoc = {
 		locale: {
 			title: 'Locale',
 			description:
-				'Wrap the calendar in a `LocaleProvider`: the month, the weekdays and the first day of the week follow it, here in Colombian Spanish, German and Arabic. In a right-to-left page the arrows turn with it.'
+				'Wrap the calendar in a `LocaleProvider`: the month, the weekdays and the first day of the week follow it, here in Argentine Spanish, German and Arabic. In a right-to-left page the arrows turn with it.'
 		},
 		range: {
 			title: 'Range and closed days',

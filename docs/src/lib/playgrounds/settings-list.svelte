@@ -24,12 +24,12 @@
 	import { props, type Values } from '$lib/playground/types';
 
 	const currencies = [
-		{ id: 'cop', label: 'Colombian peso' },
+		{ id: 'ars', label: 'Argentine peso' },
 		{ id: 'usd', label: 'US dollar' },
 		{ id: 'eur', label: 'Euro' }
 	];
 	const tests = ['HIV', 'Hepatitis B', 'Hepatitis C'];
-	let currency = $state<string | number | null>('cop');
+	let currency = $state<string | number | null>('ars');
 
 	function code(values: Values) {
 		// A closing script tag in this string would end this block, thus it is split.
@@ -43,7 +43,7 @@
 <SettingsList.Root${props(values, controls)}>
 	<SettingsList.Section title="Clinic">
 		<SettingsList.Row label="Name">
-			<SettingsList.Value>Celagem Bogotá</SettingsList.Value>
+			<SettingsList.Value>Clínica Palermo</SettingsList.Value>
 		</SettingsList.Row>
 		<SettingsList.Row label="Currency">
 			{#snippet children(control)}
@@ -77,7 +77,7 @@
 		<SettingsList.Root class="w-full max-w-md" variant={values.variant as SettingsListVariant}>
 			<SettingsList.Section title="Clinic">
 				<SettingsList.Row label="Name">
-					<SettingsList.Value>Celagem Bogotá</SettingsList.Value>
+					<SettingsList.Value>Clínica Palermo</SettingsList.Value>
 				</SettingsList.Row>
 				<SettingsList.Row label="Currency">
 					{#snippet children(control)}

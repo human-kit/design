@@ -2,16 +2,16 @@
 	import * as Select from '@registry/ui/select';
 
 	const currencies = [
-		{ id: 'cop', label: 'Colombian peso' },
+		{ id: 'ars', label: 'Argentine peso' },
 		{ id: 'usd', label: 'US dollar' },
 		{ id: 'eur', label: 'Euro' }
 	];
 	const clinics = [
-		{ id: 'bog', label: 'Bogotá' },
-		{ id: 'med', label: 'Medellín' },
-		{ id: 'cal', label: 'Cali' }
+		{ id: 'bue', label: 'Buenos Aires' },
+		{ id: 'cor', label: 'Córdoba' },
+		{ id: 'ros', label: 'Rosario' }
 	];
-	let currency = $state<string | number | null>('cop');
+	let currency = $state<string | number | null>('ars');
 	let clinic = $state<string | number | null>(null);
 </script>
 

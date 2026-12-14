@@ -25,7 +25,7 @@ export const doc: ComponentDoc = {
 		bar: {
 			title: 'A bar instead of a footer',
 			description:
-				"A sheet as a phone draws one: `Drawer.Bar` at the top holds the way out at the start, the title in the middle and the action at the end, and the panel has no footer and no close button of its own. `Drawer.Action` is a word, not a box: `cancel` in the muted ink, `confirm` in the primary's ink. Give `close` to the one that only closes."
+				"A sheet as a phone draws one: `Drawer.Bar` at the top holds the way out at the start, the title in the middle and the action at the end, and the panel has no footer and no close button of its own. `Drawer.Action` is a word, not a box: `cancel` in the muted ink, `confirm` in the primary's ink. Give `close` to the one that only closes. The select's sheet draws the same bar: `Select.SheetBar` and `Select.SheetAction` are these two."
 		},
 		stacked: {
 			title: 'Stacked buttons',
@@ -231,7 +231,7 @@ export const doc: ComponentDoc = {
 		},
 		{
 			part: 'Drawer.Bar',
-			note: 'Plus every attribute of a `<div>`. Put it first in `Drawer.Content`, with a `Drawer.Title` as its child: the panel then draws no close button, and the sheet needs no footer.',
+			note: 'Plus every attribute of a `<div>`. Put it first in `Drawer.Content`, with a `Drawer.Title` as its child: the panel then draws no close button, and the sheet needs no footer. Its look comes from the `sheet-bar` lib, shared with `Select.SheetBar`.',
 			props: [
 				{
 					name: 'start',

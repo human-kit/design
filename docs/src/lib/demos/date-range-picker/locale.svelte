@@ -12,7 +12,7 @@
 			class="w-64"
 		/>
 	</LocaleProvider>
-	<LocaleProvider locale="es-CO">
+	<LocaleProvider locale="es-AR">
 		<DateRangePicker.Root
 			aria-label="Fechas del tratamiento"
 			defaultValue={{ start: '2026-11-10', end: '2026-11-19' }}

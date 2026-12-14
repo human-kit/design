@@ -49,7 +49,7 @@
 
 <Field.Root${texts}${props(values, controls, [...TEXTS, 'error'])}>
 	{#snippet children(control)}
-		<Input.Root {...control} placeholder="Andes Lab S.A.S." bind:value={supplier} />
+		<Input.Root {...control} placeholder="Andes Lab S.A." bind:value={supplier} />
 	{/snippet}
 </Field.Root>`;
 	}
@@ -67,7 +67,7 @@
 			disabled={values.disabled as boolean}
 		>
 			{#snippet children(control)}
-				<Input.Root {...control} placeholder="Andes Lab S.A.S." bind:value={supplier} />
+				<Input.Root {...control} placeholder="Andes Lab S.A." bind:value={supplier} />
 			{/snippet}
 		</Field.Root>
 	{/snippet}

@@ -43,7 +43,7 @@
 				<Button.Root {size} variant="outline" class="max-sm:hidden">Cancel</Button.Root>
 				<Input.Root
 					{size}
-					value="Andes Lab S.A.S."
+					value="Andes Lab S.A."
 					aria-label="Supplier, {px} pixels tall"
 					class="flex-1"
 				/>

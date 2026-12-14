@@ -46,7 +46,7 @@
 			]
 		},
 		{
-			name: 'Valentina Gómez Arango',
+			name: 'Valentina Gómez Ferreyra',
 			meta: 'Egg freezing · retrieval done',
 			stage: 'Done',
 			tone: 'green',

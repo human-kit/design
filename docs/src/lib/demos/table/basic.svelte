@@ -75,7 +75,7 @@ HC-01121|Natalia Vargas|Stimulation|4|Dr. Luna|2026-12-09T15:30:00Z|5400|Egg fre
 		});
 
 	// The clinic's time zone, written out: an instant printed without it is a guess at the hour.
-	const ZONE = 'America/Bogota';
+	const ZONE = 'America/Argentina/Buenos_Aires';
 	const dateParts = new Intl.DateTimeFormat('en-US', {
 		timeZone: ZONE,
 		weekday: 'short',

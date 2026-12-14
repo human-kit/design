@@ -40,7 +40,7 @@ async function heights(page: Page) {
 		buttonLg: await height(page.getByRole('button', { name: 'Large', exact: true })),
 		tab: await height(family(page, 'tabs').getByRole('tab', { name: 'Summary' })),
 		segment: await height(family(page, 'tabs').getByRole('tab', { name: 'List' })),
-		option: await height(lists.getByRole('option', { name: 'Cali' })),
+		option: await height(lists.getByRole('option', { name: 'Rosario' })),
 		treeItem: await height(lists.getByRole('treeitem', { name: 'Consent form' })),
 		day: await height(family(page, 'calendar').getByRole('button', { name: /20/ }).first()),
 		accordion: await height(family(page, 'accordion').getByRole('button', { name: 'Retrieval' })),
@@ -113,7 +113,7 @@ async function proportions(page: Page) {
 	const icon = (locator: Locator) => style(locator.locator('svg').first(), 'width');
 	const button = page.getByRole('button', { name: 'Default', exact: true });
 	const favourite = family(page, 'buttons').getByRole('button', { name: 'Favourite' });
-	const option = lists.getByRole('option', { name: 'Cali' });
+	const option = lists.getByRole('option', { name: 'Rosario' });
 	const tree = lists.getByRole('treeitem', { name: 'Consent form' });
 	const nav = family(page, 'navigation').getByRole('link', { name: 'Patients' });
 	const choices = family(page, 'choices');
@@ -129,7 +129,7 @@ async function proportions(page: Page) {
 		tab: await style(family(page, 'tabs').getByRole('tab', { name: 'Summary' }), 'font-size'),
 		segment: await style(family(page, 'tabs').getByRole('tab', { name: 'List' }), 'font-size'),
 		option: await style(option, 'font-size', 'padding-right', 'border-top-left-radius'),
-		check: await icon(lists.getByRole('option', { name: 'Medellín' })),
+		check: await icon(lists.getByRole('option', { name: 'Córdoba' })),
 		tree: await style(tree, 'font-size'),
 		treeIcon: await icon(tree),
 		nav: await style(nav, 'font-size', 'padding-left'),
@@ -480,7 +480,7 @@ test.describe('on a touch device', () => {
 		await expect.poll(() => height(page.getByRole('textbox', { name: 'Email' }))).toBe(26);
 		await expect.poll(() => fontSize(page.getByRole('textbox', { name: 'Email' }))).toBe('13px');
 		// Outside the compact part, the touch sizes stay.
-		expect(await height(family(page, 'lists').getByRole('option', { name: 'Cali' }))).toBe(36);
+		expect(await height(family(page, 'lists').getByRole('option', { name: 'Rosario' }))).toBe(36);
 
 		await page.evaluate(() => (document.documentElement.dataset.density = 'compact'));
 		expect(await heights(page)).toEqual(compact);

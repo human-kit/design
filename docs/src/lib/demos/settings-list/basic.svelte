@@ -6,18 +6,18 @@
 	import * as RadioGroup from '@registry/ui/radio-group';
 
 	const currencies = [
-		{ id: 'cop', label: 'Colombian peso' },
+		{ id: 'ars', label: 'Argentine peso' },
 		{ id: 'usd', label: 'US dollar' },
 		{ id: 'eur', label: 'Euro' }
 	];
-	let currency = $state<string | number | null>('cop');
+	let currency = $state<string | number | null>('ars');
 	let payer = $state('insurer');
 </script>
 
 <SettingsList.Root class="w-full max-w-md">
 	<SettingsList.Section title="Clinic">
 		<SettingsList.Row label="Name">
-			<SettingsList.Value>Celagem Bogotá</SettingsList.Value>
+			<SettingsList.Value>Clínica Palermo</SettingsList.Value>
 		</SettingsList.Row>
 		<SettingsList.Row label="Currency">
 			{#snippet children(control)}

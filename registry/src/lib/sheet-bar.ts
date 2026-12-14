@@ -2,13 +2,17 @@ import { tv, type VariantProps } from '@registry/lib/utils';
 import { density } from '@registry/lib/density';
 
 /**
+ * The bar at the top of a sheet and its actions, one source for the family: `Drawer.Bar` and
+ * `Drawer.Action` draw them, and the select's sheet does through those two, so a fix here reaches
+ * every sheet.
+ *
  * The bar at the top of a sheet, a phone's own: the way out at the start, the title in the
  * middle, the action that keeps at the end, and no footer. The actions are words, not boxes: the
  * one that leaves in the muted ink, the one that keeps in the primary's ink and a step heavier.
  * The words of the actions start where the panel's text does: the bar takes the panel's side
  * room less the actions' own.
  */
-export const drawerBarVariants = tv({
+export const sheetBarVariants = tv({
 	slots: {
 		root: [
 			'grid shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 py-1',
@@ -20,7 +24,7 @@ export const drawerBarVariants = tv({
 	}
 });
 
-export const drawerActionVariants = tv({
+export const sheetActionVariants = tv({
 	base: [
 		'inline-flex max-w-full shrink-0 cursor-pointer items-center justify-center whitespace-nowrap outline-hidden select-none',
 		density.control.default,
@@ -44,4 +48,4 @@ export const drawerActionVariants = tv({
 	defaultVariants: { tone: 'cancel' }
 });
 
-export type DrawerActionTone = NonNullable<VariantProps<typeof drawerActionVariants>['tone']>;
+export type SheetActionTone = NonNullable<VariantProps<typeof sheetActionVariants>['tone']>;

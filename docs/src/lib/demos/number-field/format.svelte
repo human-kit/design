@@ -14,7 +14,7 @@
 		min={0}
 		step={1000}
 		steppers={false}
-		formatOptions={{ style: 'currency', currency: 'COP', maximumFractionDigits: 0 }}
+		formatOptions={{ style: 'currency', currency: 'ARS', maximumFractionDigits: 0 }}
 	/>
 	<label for="number-format-discount" class="text-ink-muted">Discount</label>
 	<NumberField.Root
