@@ -7,7 +7,10 @@ import { density } from '@registry/lib/density';
 export const press = {
 	sm: '[--press:var(--press-scale-sm)]',
 	lg: '[--press:var(--press-scale-lg)]',
-	icon: '[--press:var(--press-scale-icon)]'
+	icon: '[--press:var(--press-scale-icon)]',
+	// No press: for what is not a box of its own (a link of text) or shares its edges with its
+	// neighbours (a joined group), where a shrinking part pulls away from the shared seams.
+	none: '[--press:none]'
 } as const;
 
 /**

@@ -66,6 +66,21 @@ test('the press goes deeper on a small box than on a large one', async ({ page }
 	expect(await holding(page, item, () => scaleOf(item))).toBe('0.97');
 });
 
+test('a toggle joined into an outline group does not move, one on a rail does', async ({
+	page
+}) => {
+	await load(page, '/docs/components/toggle-group');
+	const item = () => page.getByRole('button', { name: 'Mine' }).first();
+
+	await page.getByRole('combobox').filter({ hasText: 'Ghost' }).click();
+	await page.getByRole('option', { name: 'Outline' }).click();
+	expect(await holding(page, item(), () => scaleOf(item()))).toBe('none');
+
+	await page.getByRole('combobox').filter({ hasText: 'Outline' }).click();
+	await page.getByRole('option', { name: 'Segment' }).click();
+	expect(await holding(page, item(), () => scaleOf(item()))).toBe('0.97');
+});
+
 test('a segmented tab gives a little, a line tab does not move', async ({ page }) => {
 	await load(page, '/docs/components/tabs');
 	const lineTab = page.locator('main [role=tablist]').first().getByRole('tab').nth(1);

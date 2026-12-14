@@ -81,7 +81,7 @@ export const buttonVariants = tv({
 			variant: 'link',
 			class: [
 				// Words, not a box: a press does not move it.
-				'inline-block h-auto w-fit justify-start p-0 text-body shadow-none [--press:1]',
+				`inline-block h-auto w-fit justify-start p-0 text-body shadow-none ${press.none}`,
 				// The focus ring is the same as on every other button, drawn by a pseudo-element a
 				// little larger than the text: it gets room around the letters and takes none from
 				// the layout. Padding offset by a negative margin broke in a shrink-to-fit container.

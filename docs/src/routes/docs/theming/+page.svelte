@@ -122,7 +122,7 @@
 			A button, a toggle, a segmented tab and a drawer's action shrink a little while pressed: in
 			fast on a strong ease-out, back on a spring that runs a hair past its rest. The
 			<code>press</code> utility draws it with CSS alone, so it works before the page hydrates. Rows,
-			fields, checkboxes, switches and links do not move.
+			fields, checkboxes, switches, links and the toggles of a joined outline group do not move.
 		</p>
 		<div class="mt-4 overflow-x-auto">
 			<table class="doc-stack">
