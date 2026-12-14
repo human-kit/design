@@ -90,10 +90,10 @@
 	-->
 	{#snippet toolbar()}
 		<div data-toolbar class="flex w-full flex-wrap items-center gap-2">
-			<Button.Root><SlidersHorizontal /> Filtros</Button.Root>
+			<Button.Root size="sm"><SlidersHorizontal /> Filtros</Button.Root>
 			<span class="text-small text-ink-muted whitespace-nowrap">224 donantes</span>
 			<Menu.Root>
-				<Menu.Trigger class="ms-auto">Disponibles primero <ChevronDown /></Menu.Trigger>
+				<Menu.Trigger size="sm" class="ms-auto">Disponibles primero <ChevronDown /></Menu.Trigger>
 				<Menu.Content>
 					<Menu.RadioGroup bind:value={sort}>
 						<Menu.GroupLabel>Ordenar por</Menu.GroupLabel>

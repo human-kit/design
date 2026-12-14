@@ -132,7 +132,8 @@ function parseBlock(css: string, selector: string) {
 
 /** The aliases, such as `--danger-ink: var(--tone-red-ink)`, from the block both themes share. */
 function parseAliases(css: string) {
-	const start = css.indexOf('\n:root,\n.dark {');
+	// The selector list may go on past `.dark` (the density scopes share the block).
+	const start = css.indexOf('\n:root,\n.dark');
 	const body = start === -1 ? '' : css.slice(start, css.indexOf('\n}', start));
 	return [...body.matchAll(/--([a-z-]+):\s*var\(--([a-z-]+)\)/g)].map(([, name, target]) => [
 		name,

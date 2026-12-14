@@ -79,22 +79,22 @@ const compact = {
 };
 
 const touch = {
-	inputSm: 28,
-	input: 32,
-	inputLg: 36,
-	numberField: 32,
-	search: 32,
-	buttonSm: 28,
-	button: 32,
-	buttonLg: 36,
+	inputSm: 32,
+	input: 40,
+	inputLg: 44,
+	numberField: 40,
+	search: 40,
+	buttonSm: 32,
+	button: 40,
+	buttonLg: 44,
 	tab: 36,
-	segment: 28,
+	segment: 36,
 	option: 36,
 	treeItem: 36,
 	day: 32,
 	accordion: 40,
 	navItem: 36,
-	page: 32,
+	page: 36,
 	selectableRow: 36,
 	plainRow: 32
 };
@@ -171,21 +171,21 @@ const compactProportions = {
 };
 
 const touchProportions = {
-	button: '13px 11px 9px',
-	buttonSm: '12px 9px',
-	buttonIcon: '16px',
-	iconButton: '16px',
-	tab: '13px',
-	segment: '13px',
-	option: '14px 9px 9px',
-	check: '15px',
-	tree: '14px',
-	treeIcon: '15px',
-	nav: '14px 11px',
-	navIcon: '16px',
-	accordion: '14px',
-	day: '13px',
-	label: '13px',
+	button: '15px 16px 9px',
+	buttonSm: '14px 12px',
+	buttonIcon: '18px',
+	iconButton: '18px',
+	tab: '14px',
+	segment: '15px',
+	option: '16px 12px 9px',
+	check: '18px',
+	tree: '16px',
+	treeIcon: '18px',
+	nav: '16px 16px',
+	navIcon: '18px',
+	accordion: '16px',
+	day: '14px',
+	label: '14px',
 	checkbox: '17px',
 	radio: '17px',
 	switch: '38.25px 21.25px'
@@ -304,13 +304,13 @@ test.describe('on a touch device', () => {
 	}) => {
 		await load(page);
 		// The trigger stands in a form beside the fields, thus their 16px; the options are rows of
-		// a list, 14px as every other.
+		// a list, 16px as every other.
 		const trigger = family(page, 'lists').getByRole('combobox', { name: 'Currency' }).first();
 		await trigger.tap();
 		const option = page.getByRole('option', { name: 'Euro' });
 		await expect(option).toBeVisible();
 		expect(await fontSize(trigger)).toBe('16px');
-		expect(await fontSize(option)).toBe('14px');
+		expect(await fontSize(option)).toBe('16px');
 	});
 
 	test('nothing on the page runs past the width of the phone', async ({ page }) => {
@@ -330,6 +330,8 @@ test.describe('on a touch device', () => {
 	}) => {
 		await load(page);
 		// almara's donors list: it held one line with 0.4.0 (331px) and wrapped with 0.4.1 (388px).
+		// On touch a default button is 40px with 15px type, a phone's full-width button: a toolbar
+		// of three takes the small size, 32px with 14px type.
 		const toolbar = family(page, 'toolbar').locator('[data-toolbar]');
 		const { width } = await box(toolbar);
 		expect(width).toBe(358);
@@ -382,7 +384,7 @@ test.describe('on a touch device', () => {
 		await load(page);
 		const group = family(page, 'fields').getByRole('group').first();
 		const [minus, plus] = [group.getByRole('button').first(), group.getByRole('button').last()];
-		expect(await box(minus)).toEqual({ width: 28, height: 28 });
+		expect(await box(minus)).toEqual({ width: 36, height: 36 });
 		const gap = await group.evaluate((node) => {
 			const [a, b] = node.querySelectorAll('button');
 			return b.getBoundingClientRect().left - a.getBoundingClientRect().right;
@@ -429,7 +431,7 @@ test.describe('on a touch device', () => {
 		await load(page);
 		// From the text of one row to the label of the next, in the demos' `gap-3` stacks and in a
 		// radio group, a description or none.
-		expect(await choiceRhythm(page)).toEqual([[25], [25, 25], [25]]);
+		expect(await choiceRhythm(page)).toEqual([[24], [24, 24], [24]]);
 	});
 
 	test('a tap anywhere on a labelled row toggles it', async ({ page }) => {

@@ -8,12 +8,19 @@ import { tv, type VariantProps } from '@registry/lib/utils';
  * Write the buttons in reading order, the main action last. `horizontal` lines them up at the
  * end from `sm` up and stacks them below it; `vertical` stacks them at every width, each as wide
  * as the footer. Stacked, the main action comes first, on top.
+ *
+ * On touch there is no ledge: the buttons stand on the panel itself, as far from its edge as the
+ * text, a box fewer on a small screen. In a row they share the width half and half, the main
+ * action at the end, where a thumb reaches it.
  */
 export const overlayFooterVariants = tv({
-	base: 'flex shrink-0 gap-2 border-t border-line bg-surface-muted p-[var(--panel-pad,0.25rem)] empty:hidden',
+	base: [
+		'flex shrink-0 gap-2 border-t border-line bg-surface-muted p-[var(--panel-pad,0.25rem)] empty:hidden',
+		'touch:gap-3 touch:border-t-0 touch:bg-transparent touch:px-[var(--overlay-px,0.75rem)] touch:pt-1 touch:pb-[var(--overlay-px,0.75rem)]'
+	],
 	variants: {
 		orientation: {
-			horizontal: 'flex-col-reverse sm:flex-row sm:justify-end',
+			horizontal: 'flex-col-reverse sm:flex-row sm:justify-end touch:flex-row touch:*:flex-1',
 			vertical: 'flex-col-reverse'
 		}
 	},

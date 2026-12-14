@@ -7,15 +7,16 @@
 	import { useLabels } from '@registry/lib/labels';
 	import { Drawer as DrawerPrimitive } from '@human-kit/ui/drawer';
 	import XIcon from '@lucide/svelte/icons/x';
-	import type { ComponentProps } from 'svelte';
+	import { setContext, type ComponentProps } from 'svelte';
 	import { cn } from '@registry/lib/utils';
 	import { buttonVariants } from '@registry/ui/button';
+	import { drawerBarKey, type DrawerBarState } from './drawer-bar-context';
 
 	type Props = ComponentProps<typeof DrawerPrimitive.Content> & {
 		/** The edge it hangs on. Give the root the same `side`: the root owns the gesture. */
 		side?: DrawerSide;
 		size?: DrawerSize;
-		/** Shows a close button in the top corner. */
+		/** Shows a close button in the top corner. A panel with a `Drawer.Bar` has none. */
 		showCloseButton?: boolean;
 		/** The accessible name of the close button. */
 		closeLabel?: string;
@@ -32,6 +33,8 @@
 	}: Props = $props();
 
 	const labels = useLabels();
+	const bar = $state<DrawerBarState>({ present: false });
+	setContext(drawerBarKey, bar);
 </script>
 
 <DrawerPrimitive.Portal>
@@ -61,12 +64,19 @@
 		{@render children?.()}
 		<!-- After the content on purpose, as the dialog's: the focus goes to the first control, and
 		     a key pressed out of habit does not close the panel that just opened. -->
-		{#if showCloseButton}
+		{#if showCloseButton && !bar.present}
 			<DrawerPrimitive.Close
 				class={buttonVariants({
 					variant: 'ghost',
 					size: 'icon-sm',
-					class: cn('absolute right-1.5 z-10', side === 'bottom' ? 'top-4.5' : 'top-1.5')
+					// In the corner as far in as a row sits in a panel, so the two corners run
+					// parallel; under the grab bar on a sheet. On touch, level with the title.
+					class: cn(
+						'touch:right-3 absolute z-10',
+						side === 'bottom'
+							? 'touch:top-6 top-4.5 right-1.5'
+							: 'touch:top-3 top-[var(--panel-pad,0.25rem)] right-[var(--panel-pad,0.25rem)]'
+					)
 				})}
 			>
 				<XIcon aria-hidden="true" />

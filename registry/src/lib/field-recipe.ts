@@ -54,10 +54,23 @@ const box = {
 } as const;
 
 /**
+ * The filled look on touch, where a field is the default one too: on a phone a white box with a
+ * ring around every field reads as a stack of boxes, a soft grey as places to type. It keeps a
+ * 1px edge in its own grey (`shadow-filled`), so a field measures what a button with an edge
+ * does and the two line up. The edge steps aside for the focus and the error rings.
+ */
+const touchFilled = {
+	self: 'touch:bg-ink/4 touch:not-data-focused:not-data-invalid:shadow-filled',
+	within: 'touch:bg-ink/4 touch:not-focus-within:not-data-invalid:shadow-filled',
+	segments: 'touch:bg-ink/4 touch:not-data-focus-within:not-data-invalid:shadow-filled',
+	group: 'touch:bg-ink/4 touch:not-has-[>[role=group][data-focus-within]]:shadow-filled'
+} as const;
+
+/**
  * The four looks.
  *
  * - `default`: the white box, the field on a page and on a card alike. Its ring darkens under the
- *   pointer, as a button's edge does.
+ *   pointer, as a button's edge does. On touch it takes the filled look.
  * - `filled`: a soft grey with no edge, a shade deeper under the pointer, the ring on focus. For a
  *   form that should read lighter than a stack of boxes, or a field in a dense panel.
  * - `ghost`: no box until it is used, grey under the pointer, the ring on focus. For a value edited
@@ -69,10 +82,14 @@ const box = {
  */
 const looks = {
 	self: {
-		default:
+		default: lines(
 			'bg-surface hovered:not-data-focused:not-data-invalid:not-data-readonly:shadow-field-hover',
-		filled:
+			touchFilled.self
+		),
+		filled: lines(
 			'bg-ink/4 shadow-none data-readonly:bg-ink/4 hovered:not-data-focused:not-data-readonly:bg-ink/7',
+			touchFilled.self
+		),
 		ghost:
 			'bg-transparent shadow-none data-readonly:bg-transparent hovered:not-data-readonly:bg-hover',
 		underline: lines(
@@ -83,10 +100,14 @@ const looks = {
 		)
 	},
 	within: {
-		default:
+		default: lines(
 			'bg-surface hover:not-focus-within:not-data-invalid:not-data-readonly:shadow-field-hover',
-		filled:
+			touchFilled.within
+		),
+		filled: lines(
 			'bg-ink/4 shadow-none data-readonly:bg-ink/4 hover:not-focus-within:not-data-readonly:bg-ink/7',
+			touchFilled.within
+		),
 		ghost:
 			'bg-transparent shadow-none data-readonly:bg-transparent hover:not-focus-within:not-data-readonly:bg-hover',
 		underline: lines(
@@ -96,9 +117,14 @@ const looks = {
 		)
 	},
 	segments: {
-		default: 'bg-surface hover:not-data-focus-within:not-data-readonly:shadow-field-hover',
-		filled:
+		default: lines(
+			'bg-surface hover:not-data-focus-within:not-data-readonly:shadow-field-hover',
+			touchFilled.segments
+		),
+		filled: lines(
 			'bg-ink/4 shadow-none data-readonly:bg-ink/4 hover:not-data-focus-within:not-data-readonly:bg-ink/7',
+			touchFilled.segments
+		),
 		ghost:
 			'bg-transparent shadow-none data-readonly:bg-transparent hover:not-data-focus-within:not-data-readonly:bg-hover',
 		underline: lines(
@@ -108,10 +134,14 @@ const looks = {
 		)
 	},
 	group: {
-		default:
+		default: lines(
 			'bg-surface hover:not-has-[>[role=group][data-focus-within]]:not-has-[>[role=group][data-readonly]]:shadow-field-hover',
-		filled:
+			touchFilled.group
+		),
+		filled: lines(
 			'bg-ink/4 shadow-none has-[>[role=group][data-readonly]]:bg-ink/4 hover:not-has-[>[role=group][data-focus-within]]:not-has-[>[role=group][data-readonly]]:bg-ink/7',
+			touchFilled.group
+		),
 		ghost:
 			'bg-transparent shadow-none has-[>[role=group][data-readonly]]:bg-transparent hover:not-has-[>[role=group][data-focus-within]]:not-has-[>[role=group][data-readonly]]:bg-hover',
 		underline: lines(
@@ -138,7 +168,18 @@ const listSearch = lines(
 	'focus-within:shadow-focus'
 );
 
-export const field = { box, looks, listSearch } as const;
+/**
+ * A segment of a date or a time field, lit in the primary while it holds the focus. On touch the
+ * field is 40px and the first segment stands 8px inside its corner: its own corner is the
+ * field's less that room, so the two run parallel.
+ */
+const segment = lines(
+	'rounded-[3px] touch:rounded-[max(1px,calc(var(--control-radius,0.5rem)-0.5rem))] px-0.5 outline-hidden',
+	'data-placeholder:text-ink-subtle data-[type=literal]:px-0 data-[type=literal]:text-ink-subtle',
+	'data-focused:bg-primary data-focused:text-on-primary data-placeholder:data-focused:text-on-primary'
+);
+
+export const field = { box, looks, listSearch, segment } as const;
 
 export type FieldVariant = keyof typeof looks.self;
 
@@ -148,13 +189,14 @@ export type FieldVariant = keyof typeof looks.self;
  * corner, the inset and the parts inside the box down with it, so `sm` reads smaller and not only
  * shorter.
  *
- * On a touch device the type of every size is 16px: under that, iOS zooms the page into the field
- * when it takes the focus. The inset and the parts inside grow with the box.
+ * On a touch device the type of every size is 16px, tracked as a row's: under 16, iOS zooms the
+ * page into the field when it takes the focus. The inset and the parts inside grow with the box.
  */
 const face = {
-	sm: 'rounded-[var(--control-radius-sm,0.375rem)] text-small touch:text-heading',
-	default: 'rounded-[var(--control-radius,0.5rem)] text-body touch:text-heading',
-	lg: 'rounded-[var(--control-radius,0.5rem)] text-heading'
+	sm: 'rounded-[var(--control-radius-sm,0.375rem)] text-small tracking-[var(--row-tracking,normal)] touch:text-heading',
+	default:
+		'rounded-[var(--control-radius,0.5rem)] text-body tracking-[var(--row-tracking,normal)] touch:text-heading',
+	lg: 'rounded-[var(--control-radius,0.5rem)] text-heading tracking-[var(--row-tracking,normal)]'
 } as const;
 
 export const fieldSize = {
@@ -186,20 +228,21 @@ export const fieldSize = {
 	},
 	/**
 	 * A square button inside the box (a clear, a chevron, a stepper, a calendar): 2px in from the
-	 * edge, its corner the box's less those 2px, its icon a step with the type.
+	 * edge, its corner the box's less those 2px, its icon a step with the type: on touch the 18px of
+	 * every other icon, a select's chevron too.
 	 */
 	addon: {
 		sm: lines(
 			density.insetSquare.sm,
-			'rounded-[calc(var(--control-radius-sm,0.375rem)-2px)] [&_svg]:size-3 touch:[&_svg]:size-3.5'
+			'rounded-[calc(var(--control-radius-sm,0.375rem)-2px)] [&_svg]:size-3 touch:[&_svg]:size-4'
 		),
 		default: lines(
 			density.insetSquare.default,
-			'rounded-[calc(var(--control-radius,0.5rem)-2px)] [&_svg]:size-3.5 touch:[&_svg]:size-4'
+			'rounded-[calc(var(--control-radius,0.5rem)-2px)] [&_svg]:size-3.5 touch:[&_svg]:size-[var(--icon-size,1rem)]'
 		),
 		lg: lines(
 			density.insetSquare.lg,
-			'rounded-[calc(var(--control-radius,0.5rem)-2px)] [&_svg]:size-4'
+			'rounded-[calc(var(--control-radius,0.5rem)-2px)] [&_svg]:size-4 touch:[&_svg]:size-[var(--icon-size,1rem)]'
 		)
 	},
 	/** An icon that leads the text, as the search's glass. */

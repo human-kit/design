@@ -69,7 +69,7 @@ export const sortableVariants = tv({
 	variants: {
 		variant: {
 			// The rows straight on what holds them: a card, a panel.
-			ghost: { list: 'rounded-lg' },
+			ghost: { list: 'rounded-[var(--panel-radius,0.75rem)]' },
 			// A card of its own around the rows.
 			outline: { list: 'rounded-[var(--panel-radius,0.75rem)] bg-surface shadow-sm' },
 			// On a soft grey with no edge, as a filled field.

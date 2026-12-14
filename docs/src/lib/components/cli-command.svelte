@@ -33,9 +33,10 @@
 </script>
 
 <Tabs.Root id={uid} bind:value={pm.value} class="doc-block bg-block overflow-hidden rounded-xl">
-	<!-- The chips and the copy button sit 6px from the edges; the command starts where the
-	     labels of the chips do, and its letters stand as far from the bottom edge as from the left. -->
-	<div class="flex items-center gap-1 px-1.5 pt-1.5">
+	<!-- The chips and the copy button sit 4px from the edges, so their 8px corners run parallel to
+	     the block's 12px one; the command starts where the labels of the chips do, and its letters
+	     stand as far from the bottom edge as from the left. -->
+	<div class="flex items-center gap-1 px-1 pt-1">
 		<!-- Until the fill has measured, the picked chip draws itself (app.css); then the fill does. -->
 		<div class="relative isolate" bind:this={list} data-pm-sliding={indicator.settled || undefined}>
 			<span
@@ -71,7 +72,7 @@
 			tabindex="0"
 			class="focus-visible:shadow-focus-inset overflow-x-auto outline-hidden"
 		>
-			<pre class="text-ink px-3 pt-1.5 pb-2.5 font-mono text-[0.8125rem] leading-5"><Code
+			<pre class="text-ink px-2.5 pt-1.5 pb-2.5 font-mono text-[0.8125rem] leading-5"><Code
 					code={c.code}
 					lang="bash"
 				/></pre>

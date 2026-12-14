@@ -111,7 +111,7 @@
 					/>
 				{/if}
 				<div class="mt-4 overflow-x-auto">
-					<table>
+					<table class="doc-stack">
 						<thead>
 							<tr>
 								<th scope="col">Prop</th>
@@ -123,13 +123,13 @@
 							{#each part.props as prop (prop.name)}
 								<tr>
 									<td class="align-top"><code>{prop.name}</code></td>
-									<td class="align-top">
+									<td class="align-top" data-label="Type">
 										<code class="whitespace-normal">{prop.type}</code>
 										<p class="text-ink-muted mt-1! text-[0.8125rem]">
 											<Inline text={prop.description} />
 										</p>
 									</td>
-									<td class="align-top">
+									<td class="align-top" data-label="Default">
 										{#if prop.default}<code>{prop.default}</code>{:else}<span
 												class="text-ink-subtle">—</span
 											>{/if}

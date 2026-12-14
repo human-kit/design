@@ -2,7 +2,10 @@ import { tv } from '@registry/lib/utils';
 
 /**
  * The name over a control. Red with the control while what it holds is wrong, so the two read
- * as one thing that failed, and faded with it while it is disabled.
+ * as one thing that failed, and faded with it while it is disabled. On touch it is a step heavier
+ * and a grey under the ink (`--label-ink`), so the value in the field is what reads first. The
+ * label of a choice, the words beside a checkbox, a radio or a switch, is what is chosen: it
+ * keeps the ink and the weight of text.
  */
 export const fieldLabelVariants = tv({
 	// A 19px line, not the body's 20: with the 4px under it, a field takes a round height.
@@ -11,10 +14,16 @@ export const fieldLabelVariants = tv({
 		'text-[length:var(--label-text,0.8125rem)] leading-[calc(var(--label-text,0.8125rem)+6px)]'
 	],
 	variants: {
-		invalid: { true: 'text-danger-ink', false: 'text-ink' },
-		disabled: { true: 'opacity-45', false: '' }
+		invalid: { true: 'text-danger-ink', false: '' },
+		disabled: { true: 'opacity-45', false: '' },
+		choice: { true: '', false: '' }
 	},
-	defaultVariants: { invalid: false, disabled: false }
+	compoundVariants: [
+		{ invalid: false, choice: false, class: 'text-[color:var(--label-ink,var(--ink))]' },
+		{ invalid: false, choice: true, class: 'text-ink' },
+		{ choice: false, class: 'font-[number:var(--label-weight,400)]' }
+	],
+	defaultVariants: { invalid: false, disabled: false, choice: false }
 });
 
 /**

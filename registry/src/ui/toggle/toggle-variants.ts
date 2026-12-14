@@ -9,7 +9,7 @@ import { density } from '@registry/lib/density';
  */
 export const toggleVariants = tv({
 	base: [
-		'relative inline-flex shrink-0 cursor-pointer items-center justify-center font-medium whitespace-nowrap select-none',
+		'relative inline-flex shrink-0 cursor-pointer items-center justify-center font-[number:var(--control-weight,500)] whitespace-nowrap select-none',
 		density.gap,
 		density.radius,
 		'text-ink-muted outline-hidden',

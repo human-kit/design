@@ -1,7 +1,14 @@
 import { Drawer as DrawerPrimitive } from '@human-kit/ui/drawer';
+import Action from './drawer-action.svelte';
+import Bar from './drawer-bar.svelte';
 import Body from './drawer-body.svelte';
 import Content from './drawer-content.svelte';
 import { drawerContentVariants, type DrawerSide, type DrawerSize } from './drawer-content-variants';
+import {
+	drawerActionVariants,
+	drawerBarVariants,
+	type DrawerActionTone
+} from './drawer-bar-variants';
 import Description from './drawer-description.svelte';
 import Footer from './drawer-footer.svelte';
 import Header from './drawer-header.svelte';
@@ -19,11 +26,16 @@ export {
 	Close,
 	Content,
 	Header,
+	Bar,
+	Action,
 	Body,
 	Footer,
 	Title,
 	Description,
 	drawerContentVariants,
+	drawerBarVariants,
+	drawerActionVariants,
+	type DrawerActionTone,
 	type DrawerSide,
 	type DrawerSize
 };

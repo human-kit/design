@@ -13,8 +13,9 @@
 	}: { expanded?: boolean; controls: string; source: string } = $props();
 </script>
 
-<!-- The top right corner of a preview: copy the code, and show it under the preview. -->
-<div class="absolute top-2 right-2 z-10 flex items-center gap-1">
+<!-- The top right corner of a preview: copy the code, and show it under the preview. 4px in, so
+     the buttons' 8px corners run parallel to the frame's 12px one. -->
+<div class="absolute top-1 right-1 z-10 flex items-center gap-1">
 	<CopyButton text={source} />
 	<!-- A hover or a focus fetches the highlighter, which the page does not load up front: by the
 	     click it is usually there, and the code opens coloured. -->

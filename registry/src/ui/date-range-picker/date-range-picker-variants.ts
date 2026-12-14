@@ -22,11 +22,7 @@ export const dateRangePickerVariants = tv({
 		],
 		input: 'flex h-full shrink-0 items-center tabular-nums outline-hidden',
 		dash: 'shrink-0 px-1 text-ink-subtle select-none',
-		segment: [
-			'rounded-[3px] px-0.5 outline-hidden',
-			'data-placeholder:text-ink-subtle data-[type=literal]:px-0 data-[type=literal]:text-ink-subtle',
-			'data-focused:bg-primary data-focused:text-on-primary data-placeholder:data-focused:text-on-primary'
-		],
+		segment: field.segment,
 		trigger: [
 			'ms-auto grid shrink-0 cursor-pointer place-items-center text-ink-subtle outline-hidden',
 			'transition-ink hovered:bg-hover hovered:text-ink data-pressed:text-ink',

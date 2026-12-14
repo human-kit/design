@@ -55,7 +55,7 @@
 			<code>bg-primary</code>, <code>text-primary</code> and <code>border-primary</code>.
 		</p>
 		<div class="mt-4 overflow-x-auto">
-			<table>
+			<table class="doc-stack">
 				<thead>
 					<tr>
 						<th scope="col">Token</th>

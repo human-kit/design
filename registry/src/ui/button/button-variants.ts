@@ -14,7 +14,7 @@ const lifted = [
 
 export const buttonVariants = tv({
 	base: [
-		'relative inline-flex max-w-full min-w-0 shrink-0 cursor-pointer items-center justify-center font-medium whitespace-nowrap select-none',
+		'relative inline-flex max-w-full min-w-0 shrink-0 cursor-pointer items-center justify-center font-[number:var(--control-weight,500)] whitespace-nowrap select-none',
 		density.gap,
 		density.radius,
 		// A press shows in the shadow and the fill alone: the box does not shrink under it.
@@ -38,7 +38,9 @@ export const buttonVariants = tv({
 			outline: `text-ink-muted hovered:text-ink ${lifted}`,
 			// A soft grey with no edge, a shade deeper under the pointer and deeper still while
 			// pressed: an action that stays visible without the weight of a box, as a filled field.
-			filled: 'bg-ink/4 text-ink hovered:not-data-pressed:bg-ink/7 data-pressed:bg-ink/9',
+			// On touch it keeps a 1px edge in its own grey, so it stands as tall as a primary beside it.
+			filled:
+				'bg-ink/4 text-ink hovered:not-data-pressed:bg-ink/7 data-pressed:bg-ink/9 touch:not-data-focus-visible:shadow-filled touch:data-pressed:not-data-focus-visible:shadow-filled-pressed',
 			// Icons and actions that repeat down a list: no box until the pointer is on it.
 			// Its fill under the pointer is there at once, as a menu item's: only the ink eases.
 			ghost:

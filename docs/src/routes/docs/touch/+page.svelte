@@ -1,101 +1,118 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import { force, own, step, viewport, virtual } from './snippets';
 	import Eyebrow from '$lib/shell/eyebrow.svelte';
 	import Heading from '$lib/shell/heading.svelte';
 	import DocToolbar from '$lib/shell/doc-toolbar.svelte';
 	import CodeBlock from '$lib/components/code-block.svelte';
+	import Demo from '$lib/components/demo.svelte';
+	import NativeSelect from '$lib/demos/select/native.svelte';
+	import nativeSelectSource from '$lib/demos/select/native.svelte?raw';
 
 	// The family, its size under a mouse, and on a touch device: height, then type and icon.
 	const scale = [
 		[
 			'Text fields: Input, Textarea, Number Field, Search Field, Combobox, Date and Time Picker',
-			'24 · 26 · 30, 12–16px type, 8px corner',
-			'28 · 32 · 36, 16px type, 9px corner'
+			'24 · 26 · 30, 12–16px type, 8px corner, white with an edge',
+			'32 · 40 · 44, 16px type, 9px corner, the filled grey'
 		],
-		['Field label · hint under a field', '13 · 11', '13 · 11'],
+		['Field label · hint under a field', '13 · 11', '14 medium in a grey under the ink · 13'],
 		['Pin Input cell', '28 · 36 · 44', '36, 16px digits'],
 		[
 			'Button, Toggle, Toggle Group, segmented Tabs',
 			'24 · 26 · 30, 12 · 12 · 13px type, 16px icon, 8px side room',
-			'28 · 32 · 36, 12 · 13 · 14px type, 16px icon, 9 · 11 · 14px side room, 2px less a side beside an icon'
+			'32 · 40 · 44, 14 · 15 · 16px type at 550, 18px icon, 12 · 16 · 18px side room, 2px less a side beside an icon'
 		],
 		[
 			'A button with an icon alone',
 			'24 · 26 · 30 square, 14–16px icon',
-			'28 · 32 · 36 square, 15–16px icon'
+			'32 · 40 · 44 square, 18px icon'
 		],
-		['Line Tabs', '36, 13px', '36, 13px, the strip scrolls sideways'],
+		['Line Tabs', '36, 13px', '36, 14px, the strip scrolls sideways'],
 		[
 			'A row of Menu, Select, Listbox, Combobox, Autocomplete, Tree, Transfer List',
 			'24, 13px, 14px icon and check, 6px side room',
-			'36, 14px, 15px icon and check, 9px side room'
+			'36, 16px, 18px icon and check, 12px side room'
 		],
-		['Shortcut, group label, count', '11–12px', '11–12px'],
+		['Shortcut, group label, count', '11–12px', '13px'],
 		[
 			'A panel around rows: Menu, Select, Listbox, Tree',
-			'4px room, 12px corner',
-			'4px room, 13px corner'
+			'4px room, 12px corner, 8px on its rows',
+			'4px room, 13px corner, 9px on its rows'
 		],
 		['Checkbox, Radio', '16', '17, a 44px target'],
 		['Switch', '36 × 20', '38.25 × 21.25, a 44px target'],
 		[
 			'A labelled Checkbox, Radio or Switch',
 			'its line, 13px label',
-			'a 44px row, 13px label, all of it a target'
+			'a 44px row, 14px label, all of it a target, the control on its first line'
 		],
+		['Settings List row', '32, 13px', '40, 16px, 16px from the edge of its box'],
 		['Slider', '16px thumb', '24px thumb, 44px track and target'],
 		['Rating', 'a star', 'each star a 44px target'],
 		[
 			'Calendar, Date Picker and Date Range Picker day',
 			'28, 13px',
-			'32, 13px; weekday 11px, month 14px'
+			'32, 14px; weekday 13px, month 16px'
 		],
-		['A row of the Time Picker and Clock wheels', '24, seven in view', '36, five in view, 14px'],
-		['Accordion row', '32, 13px title', '40, 14px title, 13px text'],
-		['Sidebar and Nav List item', '26, 13px, 16px icon', '36, 14px, 16px icon'],
-		['Pagination', '26, 12px', '32 square, 13px'],
-		['A Table row that can be chosen or opened', '32, 13px', '36, 13px'],
+		['A row of the Time Picker and Clock wheels', '24, seven in view', '36, five in view, 16px'],
+		['Accordion row', '32, 13px title', '40, 16px title, 14px text'],
+		['Sidebar and Nav List item', '26, 13px, 16px icon', '36, 16px, 18px icon'],
+		['Pagination', '26, 12px', '40 square, 15px'],
+		['A Table row that can be chosen or opened', '32, 13px', '36, 14px'],
 		['Table column grip, Resizable handle', 'their band', 'a 44px target, the same thin line'],
 		[
 			'Dialog, Drawer, Popover',
-			'14px title, 13px text, 12px room',
-			'15px title, 13px text, 13px room'
+			'14px title, 13px text, 12px room, the buttons on a grey ledge',
+			'17px semibold title, 14px text, 20px room, the buttons side by side on the panel'
 		],
-		['Toast', '13px', '13px, 16px icon']
+		[
+			'Kanban card and column',
+			'13px, 4px between name and note',
+			'16px, 2px between name and note'
+		],
+		['Toast', '13px', '14px, 18px icon']
 	];
 
 	// Each variable, compact and touch: a height, a size of type (size/line height), a room or a corner.
 	const variables = [
-		['--row-height', '24', '36', 'a row of a list or a wheel'],
-		['--control-height-sm', '24', '28', 'a small button, toggle or field'],
-		['--control-height', '26', '32', 'a button, a toggle, a tab, a field'],
-		['--control-height-lg', '30', '36', 'a large button, toggle or field'],
-		['--section-height', '32', '40', 'an accordion row'],
+		['--row-height', '24', '36', 'a row of a list inside a panel, a wheel'],
+		['--control-height-sm', '24', '32', 'a small button, toggle or field'],
+		['--control-height', '26', '40', 'a button, a toggle, a tab, a field'],
+		['--control-height-lg', '30', '44', 'a large button, toggle or field'],
+		['--section-height', '32', '40', 'an accordion row, a settings row'],
 		['--nav-height', '26', '36', 'a nav list or sidebar item'],
 		['--day-size', '28', '32', 'a calendar day'],
 		['--tap-target', '0', '44', 'the least a hit area grows to'],
-		['--control-text-sm', '12/18', '12/18', 'a small button or toggle'],
-		['--control-text', '12/18', '13/18', 'a button, a toggle, a segment'],
-		['--control-text-lg', '13/20', '14/20', 'a large button'],
-		['--label-text', '13/20', '13/20', 'a tab, a day, a page, a label, a table'],
-		['--row-text', '13/20', '14/20', 'a row of a list, a nav item, a section title'],
-		['--meta-text', '12/18', '12/18', 'a group heading, a count, a column name'],
-		['--caption-text', '11/16', '11/16', 'a shortcut, a weekday, a hint'],
-		['--title-text', '14/22', '15/22', 'the title of a dialog or a drawer'],
-		['--icon-size-sm', '14', '15', 'the icon of a row or a small control'],
-		['--icon-size', '16', '16', 'the icon of a control or a nav item'],
-		['--control-px-sm', '6', '9', 'the side room of a small control'],
-		['--control-px', '8', '11', 'the side room of a control or a nav item'],
-		['--control-px-lg', '12', '14', 'the side room of a large control'],
+		['--control-text-sm', '12/18', '14/20', 'a small button or toggle'],
+		['--control-text', '12/18', '15/20', 'a button, a toggle, a segment'],
+		['--control-text-lg', '13/20', '16/22', 'a large button'],
+		['--control-weight', '500', '550', 'the label of a button or a toggle'],
+		['--label-text', '13/20', '14/20', 'a tab, a day, a page, a label, a description'],
+		['--label-weight', '400', '500', "a field's label"],
+		['--label-ink-mix', '100%', '47%', "the ink in a field's label, the rest muted"],
+		['--row-text', '13/20', '16/22', 'a row of a list, a nav item, a section title'],
+		['--meta-text', '12/18', '13/18', 'a group heading, a count, a column name'],
+		['--caption-text', '11/16', '13/18', 'a shortcut, a weekday, a hint'],
+		['--title-text', '14/22', '17/24', 'the title of a dialog or a drawer'],
+		['--title-weight', '500', '600', 'the title of a dialog or a drawer'],
+		['--tracking', 'normal', '-0.004em', "the page's text"],
+		['--row-tracking', 'normal', '-0.011em', '16px text: a row, a field'],
+		['--title-tracking', 'normal', '-0.018em', 'a title'],
+		['--icon-size-sm', '14', '18', 'the icon of a row or a small control'],
+		['--icon-size', '16', '18', 'the icon of a control or a nav item'],
+		['--control-px-sm', '6', '12', 'the side room of a small control'],
+		['--control-px', '8', '16', 'the side room of a control or a nav item'],
+		['--control-px-lg', '12', '18', 'the side room of a large control'],
 		['--control-gap', '6', '6', "between a control's icon and label"],
 		['--control-radius', '8', '9', 'the corner of a control or a field'],
 		['--control-radius-sm', '6', '9', 'the corner of a small field'],
-		['--row-px', '6', '9', 'the side room of a row'],
-		['--row-gap', '8', '9', "between a row's icon or check and its text"],
+		['--row-px', '6', '12', 'the side room of a row'],
+		['--row-gap', '8', '12', "between a row's icon or check and its text"],
 		['--panel-pad', '4', '4', 'the room between a panel and its rows'],
 		['--panel-radius', '12', '13', 'the corner of a panel or a card'],
-		['--row-radius', '8', '9', "the corner of a row: the panel's less its room"],
-		['--overlay-px', '12', '13', 'the side room of a dialog, drawer or popover'],
+		['--row-radius', '8', '9', "the corner of a row: derived, the panel's less its room"],
+		['--overlay-px', '12', '20', 'the side room of a dialog, drawer or popover'],
 		['--choice-scale', '1', '1.0625', 'a checkbox, a radio, a switch']
 	];
 </script>
@@ -115,11 +132,12 @@
 		<h1>Touch</h1>
 		<p>
 			The components are compact under a mouse and grow for a finger. On a phone or a tablet each
-			part grows as a whole, the way a phone's own dense controls are drawn: a row is 36px with 14px
-			text and 15px icons, a button 32 with 13px text, 16px icons and wider sides, a field 32 with
-			16px text, and the corners, the checks and the room inside a panel grow with them. What is
-			smaller than a finger keeps an invisible 44px target. There is nothing to set up: the theme
-			does it.
+			part grows as a whole, the way a phone's own controls are drawn, in two heights: a row inside
+			a panel (a menu, a list, a nav) is 36px, and what spans the screen on its own (a field, a
+			button, a row of a settings list) is 40. The type is a phone's: 16px in a row and a field, 15
+			semibold on a button, 14 on a label, 13 for the quiet words and 17 semibold on a title. The
+			corners stay as they are and nest. What is smaller than a finger keeps an invisible 44px
+			target. There is nothing to set up: the theme does it.
 		</p>
 	</header>
 
@@ -150,7 +168,7 @@
 			size of the text; a line height goes with each.
 		</p>
 		<div class="mt-4 overflow-x-auto">
-			<table>
+			<table class="doc-stack">
 				<thead>
 					<tr>
 						<th scope="col">Part</th>
@@ -162,8 +180,8 @@
 					{#each scale as [part, mouse, touch] (part)}
 						<tr>
 							<td>{part}</td>
-							<td>{mouse}</td>
-							<td>{touch}</td>
+							<td data-label="Mouse">{mouse}</td>
+							<td data-label="Touch">{touch}</td>
 						</tr>
 					{/each}
 				</tbody>
@@ -187,7 +205,7 @@
 			<code>--row-leading</code>.
 		</p>
 		<div class="mt-4 overflow-x-auto">
-			<table>
+			<table class="doc-stack">
 				<thead>
 					<tr>
 						<th scope="col">Variable</th>
@@ -200,15 +218,59 @@
 					{#each variables as [name, mouse, touch, use] (name)}
 						<tr>
 							<td><code>{name}</code></td>
-							<td>{mouse}</td>
-							<td>{touch}</td>
-							<td>{use}</td>
+							<td data-label="Mouse">{mouse}</td>
+							<td data-label="Touch">{touch}</td>
+							<td data-label="Use">{use}</td>
 						</tr>
 					{/each}
 				</tbody>
 			</table>
 		</div>
 		<CodeBlock code={step} label="src/app.css" lang="css" />
+	</section>
+
+	<section>
+		<Heading id="fewer-boxes" text="Fewer boxes" />
+		<p>
+			A phone's screen is small, and a box around every part fills it with lines. On touch a field
+			takes the filled look, a soft grey with no ring, whatever its <code>variant</code> says under
+			a mouse; the footer of a dialog and a drawer drops its grey ledge, and its buttons stand side
+			by side on the panel, half and half, the main one at the end. A filled field or button keeps a
+			1px edge in its own grey, so it stands as tall as a primary button beside it. In light, the
+			greys stand a step further apart and the primary is a step deeper; the dark theme keeps its
+			own. For a phone's own patterns, a drawer takes a
+			<a href="{resolve('/docs/components/[name]', { name: 'drawer' })}#bar">bar</a>
+			with Cancel and Save instead of a footer, a select can open its options
+			<a href="{resolve('/docs/components/[name]', { name: 'select' })}#sheet">in a sheet</a>, and
+			settings go in a
+			<a href={resolve('/docs/components/[name]', { name: 'settings-list' })}>Settings List</a>.
+		</p>
+	</section>
+
+	<section>
+		<Heading id="native-pickers" text="Native pickers" />
+		<p>
+			A select can open the phone's own picker, the wheel of iOS or the sheet of Android, instead of
+			the kit's list: <code>native="touch"</code> on <code>Select.Trigger</code> does so on a touch
+			device and keeps the kit's list under a mouse, <code>native="always"</code> everywhere. The trigger
+			looks the same. A menu has no native counterpart on the web, so a Menu or a Context Menu always
+			opens the kit's own list.
+		</p>
+		<div class="mt-4">
+			<Demo component={NativeSelect} source={nativeSelectSource} />
+		</div>
+	</section>
+
+	<section>
+		<Heading id="corners" text="Nested corners" />
+		<p>
+			A rounded box set a few pixels inside another, near its corner, takes the outer corner less
+			the room between them, so the two curves run parallel: a row in a menu, a button in a footer,
+			a chip in a rail. The theme derives the row's corner from the panel's,
+			<code>--row-radius: calc(var(--panel-radius) - var(--panel-pad))</code>, so the two cannot
+			drift apart; change the panel's corner or its room and the rows follow. A test checks every
+			page of these docs, in both densities, for a nested corner that does not.
+		</p>
 	</section>
 
 	<section>

@@ -102,7 +102,7 @@
 	<section>
 		<Heading id="every-label" text="Every label" />
 		<div class="mt-4 overflow-x-auto">
-			<table>
+			<table class="doc-stack">
 				<thead>
 					<tr>
 						<th scope="col">Key</th>

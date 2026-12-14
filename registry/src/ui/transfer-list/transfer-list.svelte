@@ -184,7 +184,9 @@
 			<span class={styles.title()}>{targetLabel}</span>
 			<span class={styles.count()}>{targetCount}</span>
 			{#if reorder}
-				<span class="flex shrink-0 items-center">
+				<!-- A panel's room from the card's side, not the header's 8px: in the corner, the
+				     buttons' curve runs parallel to the card's. -->
+				<span class="-me-1 flex shrink-0 items-center">
 					<TransferListPrimitive.MoveUp class={orderButton}>
 						<ArrowUp aria-hidden="true" />
 					</TransferListPrimitive.MoveUp>

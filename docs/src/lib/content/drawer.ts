@@ -22,6 +22,11 @@ const usage = `<script lang="ts">
 export const doc: ComponentDoc = {
 	usage,
 	examples: {
+		bar: {
+			title: 'A bar instead of a footer',
+			description:
+				"A sheet as a phone draws one: `Drawer.Bar` at the top holds the way out at the start, the title in the middle and the action at the end, and the panel has no footer and no close button of its own. `Drawer.Action` is a word, not a box: `cancel` in the muted ink, `confirm` in the primary's ink. Give `close` to the one that only closes."
+		},
 		stacked: {
 			title: 'Stacked buttons',
 			description:
@@ -39,7 +44,8 @@ export const doc: ComponentDoc = {
 		'Give the root and the content the same `side`. The root owns the drag and defaults to `bottom`; the content owns the look and defaults to `right`.',
 		'Use `sm` for a filter or a short form, `md` for a record, and `lg` for one with a table or two columns.',
 		'Put what scrolls in `Drawer.Body`, and leave the grab bar and the header outside it: a drag there moves the panel, a drag in the body selects text.',
-		'Always keep a way to close it with the keyboard, the close button or `Drawer.Close`: a swipe has no keyboard equivalent.'
+		'Always keep a way to close it with the keyboard, the close button or `Drawer.Close`: a swipe has no keyboard equivalent.',
+		'On a phone, a sheet with a short form reads best with `Drawer.Bar`: Cancel and Save at the top, where they stay in view over the keyboard, and no footer under the fields.'
 	],
 	accessibility: [
 		'The content is a `role="dialog"` with `aria-modal` while open, named by `Drawer.Title` and described by `Drawer.Description`. Always give it a title.',
@@ -191,7 +197,8 @@ export const doc: ComponentDoc = {
 					name: 'showCloseButton',
 					type: 'boolean',
 					default: 'true',
-					description: 'Shows a close button in the top corner.'
+					description:
+						'Shows a close button in the top corner. A panel with a `Drawer.Bar` has none: the way out is in the bar.'
 				},
 				{
 					name: 'closeLabel',
@@ -221,6 +228,46 @@ export const doc: ComponentDoc = {
 			part: 'Drawer.Header',
 			note: 'Plus every attribute of a `<div>`. It holds the title and the description, and keeps room for the close button.',
 			props: [{ name: 'class', type: 'string', description: 'Classes merged onto the header.' }]
+		},
+		{
+			part: 'Drawer.Bar',
+			note: 'Plus every attribute of a `<div>`. Put it first in `Drawer.Content`, with a `Drawer.Title` as its child: the panel then draws no close button, and the sheet needs no footer.',
+			props: [
+				{
+					name: 'start',
+					type: 'Snippet',
+					description: 'The action at the start: the way out, as a `Drawer.Action` with `close`.'
+				},
+				{
+					name: 'end',
+					type: 'Snippet',
+					description: 'The action at the end: the one the sheet is for, as `Save` or `Done`.'
+				},
+				{
+					name: 'children',
+					type: 'Snippet',
+					description: 'The title, centred on the panel whatever the length of the words beside it.'
+				}
+			]
+		},
+		{
+			part: 'Drawer.Action',
+			note: 'Plus every attribute of a native `<button>`, as `type="submit"` and `form` for the form in the body.',
+			props: [
+				{
+					name: 'tone',
+					type: "'cancel' | 'confirm'",
+					default: "'cancel'",
+					description:
+						"The way out, in the muted ink, or the action the sheet is for, in the primary's ink and semibold."
+				},
+				{
+					name: 'close',
+					type: 'boolean',
+					default: 'false',
+					description: 'Closes the drawer when pressed, as `Drawer.Close` does.'
+				}
+			]
 		},
 		{
 			part: 'Drawer.Footer',

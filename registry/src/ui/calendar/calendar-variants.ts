@@ -32,7 +32,9 @@ export const calendarVariants = tv({
 		cell: [
 			density.day,
 			density.text.label,
-			'relative grid cursor-default place-items-center rounded-lg tabular-nums outline-hidden transition-ink',
+			// The days sit 2px further in than a panel's rows, so their corner is a row's less 2px:
+			// the first and last of the month run parallel to the calendar's corner.
+			'relative grid cursor-default place-items-center rounded-[calc(var(--row-radius,0.5rem)-2px)] tabular-nums outline-hidden transition-ink',
 			'hovered:bg-hover data-pressed:bg-hover data-focus-visible:shadow-focus',
 			// Today: a dot under the number.
 			"data-today:after:pointer-events-none data-today:after:absolute data-today:after:bottom-0.5 data-today:after:size-1 data-today:after:rounded-full data-today:after:bg-primary data-today:after:content-['']",

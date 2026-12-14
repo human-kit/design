@@ -1,0 +1,152 @@
+import { expect, test, type Locator, type Page } from '@playwright/test';
+
+// The phone's own patterns: a settings list, a select whose options open in a sheet, and a drawer
+// with a bar at its top instead of a footer. The lab page lays them out; `?open=` opens one.
+
+const phone = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true };
+
+async function load(page: Page, query = '') {
+	await page.goto(`/lab/settings${query}`);
+	await page.locator('main[data-hydrated]').waitFor();
+}
+
+const height = (locator: Locator) =>
+	locator.evaluate((node) => Math.round(node.getBoundingClientRect().height * 10) / 10);
+
+const settings = (page: Page) => page.locator('[data-family="settings-outline"]');
+const row = (page: Page, label: string) =>
+	settings(page).locator('[data-settings-row]').filter({ hasText: label }).first();
+
+test.describe('under a mouse', () => {
+	test('a settings row is a section row, 32px', async ({ page }) => {
+		await load(page, '?variant=outline');
+		expect(await height(row(page, 'Remind by email'))).toBe(32);
+	});
+
+	test('a select with sheet="touch" opens its popover', async ({ page }) => {
+		await load(page);
+		await page.locator('[data-family="form"]').getByRole('combobox').click();
+		await expect(page.getByRole('option', { name: 'Euro' })).toBeVisible();
+		await expect(page.locator('[data-select-sheet]')).toHaveCount(0);
+	});
+});
+
+test.describe('on a touch device', () => {
+	test.use(phone);
+
+	test('a settings row is 40px, and grows with a description', async ({ page }) => {
+		await load(page, '?variant=outline');
+		expect(await height(row(page, 'Remind by email'))).toBe(40);
+		expect(await height(row(page, 'Name'))).toBe(40);
+		expect(await height(row(page, 'HIV'))).toBe(40);
+		expect(await height(row(page, 'Show prices on the agenda'))).toBeGreaterThan(40);
+	});
+
+	test('a switch ends its row, a checkbox leads it, on the line of the label', async ({ page }) => {
+		await load(page, '?variant=outline');
+		const geometry = (label: string, role: 'switch' | 'checkbox') =>
+			row(page, label).evaluate((node, role) => {
+				const box = node.getBoundingClientRect();
+				const control = node.querySelector(`[role=${role}]`)!.getBoundingClientRect();
+				const text = node.querySelector('label')!.getBoundingClientRect();
+				return {
+					start: Math.round(control.left - box.left),
+					end: Math.round(box.right - control.right),
+					// The control's centre against the label's first line.
+					offset: Math.round(control.top + control.height / 2 - (text.top + 11))
+				};
+			}, role);
+		const toggle = await geometry('Show prices on the agenda', 'switch');
+		expect(toggle.end).toBe(16);
+		expect(Math.abs(toggle.offset)).toBeLessThanOrEqual(1);
+		const check = await geometry('HIV', 'checkbox');
+		expect(check.start).toBe(16);
+		expect(Math.abs(check.offset)).toBeLessThanOrEqual(1);
+	});
+
+	test('a tap on the label of a row reaches its control', async ({ page }) => {
+		await load(page, '?variant=outline');
+		const toggle = settings(page).getByRole('switch', { name: 'Show prices on the agenda' });
+		await expect(toggle).toHaveAttribute('aria-checked', 'false');
+		await settings(page).getByText('Show prices on the agenda').tap();
+		await expect(toggle).toHaveAttribute('aria-checked', 'true');
+	});
+
+	test('each section is a group named by its title and described by its help', async ({ page }) => {
+		await load(page, '?variant=outline');
+		const group = settings(page).getByRole('group', { name: 'Screening tests' });
+		await expect(group).toHaveAccessibleDescription('The lab runs every test you pick.');
+		await expect(settings(page).getByRole('combobox', { name: /Currency/ })).toBeVisible();
+	});
+
+	test('a select with sheet="touch" opens a sheet with a bar and 40px rows', async ({ page }) => {
+		await load(page);
+		const trigger = page.locator('[data-family="form"]').getByRole('combobox');
+		await trigger.tap();
+		const sheet = page.locator('[data-select-sheet]');
+		await expect(sheet).toBeVisible();
+		await expect(sheet).toHaveAttribute('role', 'dialog');
+		await expect(sheet).toHaveAccessibleName('Currency');
+		const option = sheet.getByRole('option', { name: 'US dollar' });
+		expect(await height(option)).toBe(40);
+		await option.tap();
+		await expect(sheet).toHaveCount(0);
+		await expect(trigger).toHaveText('US dollar');
+
+		await trigger.tap();
+		await expect(sheet).toBeVisible();
+		await sheet.getByRole('button', { name: 'Done' }).tap();
+		await expect(sheet).toHaveCount(0);
+		await expect(trigger).toHaveText('US dollar');
+	});
+
+	test('a drawer with a bar draws no close button and no footer', async ({ page }) => {
+		await load(page, '?open=bar');
+		const drawer = page.getByRole('dialog', { name: 'New supplier' });
+		await expect(drawer).toBeVisible();
+		await expect(drawer.getByRole('button', { name: 'Close' })).toHaveCount(0);
+		const [cancel, save] = [
+			drawer.getByRole('button', { name: 'Cancel' }),
+			drawer.getByRole('button', { name: 'Save' })
+		];
+		// Cancel, the title and Save on one line at the top.
+		const tops = await Promise.all(
+			[cancel, drawer.getByRole('heading', { name: 'New supplier' }), save].map((part) =>
+				part.evaluate((node) => {
+					const { top, height } = node.getBoundingClientRect();
+					return Math.round(top + height / 2);
+				})
+			)
+		);
+		expect(new Set(tops).size).toBe(1);
+		await cancel.tap();
+		await expect(drawer).toHaveCount(0);
+	});
+
+	test('a dialog footer sets its buttons side by side, half and half', async ({ page }) => {
+		await load(page, '?open=dialog');
+		const dialog = page.getByRole('dialog', { name: 'New supplier' });
+		await expect(dialog).toBeVisible();
+		const boxes = await Promise.all(
+			['Cancel', 'Save supplier'].map((name) =>
+				dialog
+					.getByRole('button', { name })
+					.evaluate((node) => node.getBoundingClientRect().toJSON() as DOMRect)
+			)
+		);
+		expect(Math.round(boxes[0].top)).toBe(Math.round(boxes[1].top));
+		expect(Math.abs(boxes[0].width - boxes[1].width)).toBeLessThanOrEqual(1);
+		// The filled Cancel stands as tall as the primary Save.
+		expect(boxes[0].height).toBe(boxes[1].height);
+	});
+
+	test('the page hydrates without a mismatch', async ({ page }) => {
+		const problems: string[] = [];
+		page.on('console', (message) => {
+			if (/hydrat|mismatch/i.test(message.text())) problems.push(message.text());
+		});
+		page.on('pageerror', (error) => problems.push(error.message));
+		await load(page);
+		expect(problems).toEqual([]);
+	});
+});
