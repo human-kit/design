@@ -11,11 +11,16 @@ export const paginationVariants = tv({
 		// On a touch device the places are 36px squares, a nav item's height and not a button's 40:
 		// nine of them, the arrows and their gaps included, take 340px of the 358 of a phone's
 		// column. The buttons read their height from the control's, thus it is set here.
-		root: 'flex w-fit items-center gap-0.5 touch:[--control-height:var(--nav-height,2.25rem)]',
-		list: 'flex items-center gap-0.5',
-		// As wide as a square button, and wider for a number of three digits.
-		page: `${density.minWidth} w-auto px-1 tabular-nums aria-[current=page]:bg-hover aria-[current=page]:font-medium aria-[current=page]:text-ink`,
-		ellipsis: `${density.square.default} grid place-items-center text-ink-subtle ${density.icons.sm}`,
+		// Where the row has less room than it wants (a phone's column beside a spinner) the places
+		// narrow, down to three quarters of a square, so the row fits rather than pushing the page
+		// sideways; the arrows keep their square.
+		root: 'flex w-fit max-w-full min-w-0 items-center gap-0.5 touch:[--control-height:var(--nav-height,2.25rem)]',
+		list: 'flex min-w-0 items-center gap-0.5',
+		// Each place wants a square and gives way to a narrower one; it never gets narrower than its
+		// number, so a page of three digits keeps it whole.
+		place: 'flex shrink basis-[var(--control-height,1.625rem)]',
+		page: 'w-full min-w-[calc(var(--control-height,1.625rem)*0.75)] px-1 tabular-nums aria-[current=page]:bg-hover aria-[current=page]:font-medium aria-[current=page]:text-ink',
+		ellipsis: `h-[var(--control-height,1.625rem)] w-full min-w-[calc(var(--control-height,1.625rem)*0.75)] grid place-items-center text-ink-subtle ${density.icons.sm}`,
 		step: 'rtl:[&_svg]:-scale-x-100'
 	}
 });
