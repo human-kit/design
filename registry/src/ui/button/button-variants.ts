@@ -1,5 +1,5 @@
 import { tv, type VariantProps } from '@registry/lib/utils';
-import { controlSize } from '@registry/lib/control';
+import { controlSize, press } from '@registry/lib/control';
 import { density } from '@registry/lib/density';
 
 /**
@@ -17,8 +17,9 @@ export const buttonVariants = tv({
 		'relative inline-flex max-w-full min-w-0 shrink-0 cursor-pointer items-center justify-center font-[number:var(--control-weight,500)] whitespace-nowrap select-none',
 		density.gap,
 		density.radius,
-		// A press shows in the shadow and the fill alone: the box does not shrink under it.
-		'transition-[opacity,box-shadow,color,background-color] duration-150 ease-out outline-hidden',
+		// Pressed, the shadow and the fill sink and the box gives a little (the theme's `press`).
+		// Its fill eases, as its ink does.
+		'press [--press-fill-duration:150ms] outline-hidden',
 		// The ring follows `data-focus-visible`, not `:focus-visible`: the primitive also
 		// shows it when the focus comes back from an overlay after a key press.
 		'data-focus-visible:shadow-focus',
@@ -44,7 +45,7 @@ export const buttonVariants = tv({
 			// Icons and actions that repeat down a list: no box until the pointer is on it.
 			// Its fill under the pointer is there at once, as a menu item's: only the ink eases.
 			ghost:
-				'transition-[opacity,box-shadow,color] text-ink-muted hovered:bg-hover hovered:text-ink data-pressed:bg-hover',
+				'[--press-fill-duration:0s] text-ink-muted hovered:bg-hover hovered:text-ink data-pressed:bg-hover',
 			link: 'text-ink underline-offset-4 hovered:underline data-focus-visible:underline'
 		},
 		/**
@@ -63,9 +64,9 @@ export const buttonVariants = tv({
 		size: {
 			...controlSize,
 			// Below the scale, for a button inside another part: a clear in a chip, a step in a list.
-			'icon-xs': 'hit-area size-5.5 [&_svg]:size-3.5',
+			'icon-xs': `hit-area size-5.5 [&_svg]:size-3.5 ${press.icon}`,
 			// Its corner follows its size: the 8px corner on an 18px box makes a circle.
-			'icon-2xs': 'hit-area size-4.5 rounded-md [&_svg]:size-3'
+			'icon-2xs': `hit-area size-4.5 rounded-md [&_svg]:size-3 ${press.icon}`
 		},
 		/** Set by the component when `icon` leads the label. */
 		iconed: { true: '', false: '' },
@@ -79,7 +80,8 @@ export const buttonVariants = tv({
 		{
 			variant: 'link',
 			class: [
-				'inline-block h-auto w-fit justify-start p-0 text-body shadow-none',
+				// Words, not a box: a press does not move it.
+				'inline-block h-auto w-fit justify-start p-0 text-body shadow-none [--press:1]',
 				// The focus ring is the same as on every other button, drawn by a pseudo-element a
 				// little larger than the text: it gets room around the letters and takes none from
 				// the layout. Padding offset by a negative margin broke in a shrink-to-fit container.

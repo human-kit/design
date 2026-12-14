@@ -30,6 +30,19 @@
 		],
 		['ring', 'The focus ring.']
 	];
+
+	const pressTokens = [
+		['--press-scale', 'How far a button shrinks while pressed: 0.97.'],
+		[
+			'--press-scale-sm / -lg / -icon',
+			'The same for a small button, a large one and an icon alone: 0.96, 0.98 and 0.95, so each moves about as many pixels.'
+		],
+		['--press-in-duration / --ease-press-in', 'The press: 110ms on a strong ease-out.'],
+		[
+			'--press-release-duration / --ease-press-release',
+			'The release: 300ms on a spring, a `linear()` curve.'
+		]
+	];
 </script>
 
 <svelte:head>
@@ -104,7 +117,38 @@
 	</section>
 
 	<section>
+		<Heading id="press" text="Press" />
+		<p>
+			A button, a toggle, a segmented tab and a drawer's action shrink a little while pressed: in
+			fast on a strong ease-out, back on a spring that runs a hair past its rest. The
+			<code>press</code> utility draws it with CSS alone, so it works before the page hydrates. Rows,
+			fields, checkboxes, switches and links do not move.
+		</p>
+		<div class="mt-4 overflow-x-auto">
+			<table class="doc-stack">
+				<thead>
+					<tr>
+						<th scope="col">Token</th>
+						<th scope="col">Use</th>
+					</tr>
+				</thead>
+				<tbody>
+					{#each pressTokens as [name, use] (name)}
+						<tr>
+							<td><code>{name}</code></td>
+							<td>{use}</td>
+						</tr>
+					{/each}
+				</tbody>
+			</table>
+		</div>
+	</section>
+
+	<section>
 		<Heading id="reduced-motion" text="Reduced motion" />
-		<p>When the system asks for reduced motion, the overlays open and close with no animation.</p>
+		<p>
+			When the system asks for reduced motion, the overlays open and close with no animation, and a
+			pressed button does not shrink.
+		</p>
 	</section>
 </article>
