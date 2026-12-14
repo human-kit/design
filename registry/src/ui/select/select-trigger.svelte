@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Select as SelectPrimitive } from '@human-kit/ui/select';
+	import { Select as SelectPrimitive, useSelectContext } from '@human-kit/ui/select';
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 	import type { ComponentProps, Snippet } from 'svelte';
 	import { cn } from '@registry/lib/utils';
@@ -18,6 +18,14 @@
 		 * row of a settings list, whose label names it.
 		 */
 		look?: 'field' | 'button' | 'inline';
+		/**
+		 * Opens the phone's own picker instead of the kit's list: a real `<select>`, drawn as this
+		 * trigger, under it. `touch` on a touch device only (a coarse pointer, or
+		 * `data-density="touch"`), `always` everywhere. It needs `items` on the root, which give
+		 * its options, and the single mode; the value, the name, the form and `disabled` stay the
+		 * root's. Off by default.
+		 */
+		native?: 'touch' | 'always';
 		/** The content of the trigger. The default is the selected value. */
 		children?: Snippet;
 	};
@@ -26,6 +34,7 @@
 		variant = 'default',
 		size = 'default',
 		look = 'field',
+		native,
 		class: className,
 		children: content,
 		...restProps
@@ -48,63 +57,138 @@
 		ghost: 'data-[state=open]:bg-hover data-[state=open]:text-ink'
 	} as const;
 	const buttonVariant = $derived(buttonLook[variant]);
+
+	const ctx = useSelectContext('Select.Trigger');
+	// Native everywhere draws no trigger of the kit; native on touch draws both, one hidden by CSS,
+	// so the server's page is right on either device and nothing swaps as it hydrates.
+	const nativeOnly = $derived(native === 'always' && ctx.selectionMode === 'single');
+	const selectedKey = $derived(ctx.selectedKeys.values().next().value);
+	let nativeFocus = $state({ focused: false, visible: false });
+	let nativeHovered = $state(false);
+
+	const triggerClass = $derived(
+		look === 'inline'
+			? cn(
+					'inline-flex max-w-full min-w-0 cursor-pointer items-center gap-1 rounded-[var(--control-radius-sm,0.375rem)] text-left',
+					density.text.row,
+					'text-ink-muted transition-ink outline-hidden select-none',
+					'hovered:text-ink data-[state=open]:text-ink data-focus-visible:shadow-focus',
+					'data-placeholder:text-ink-subtle data-disabled:cursor-not-allowed data-disabled:opacity-45',
+					'[&_svg]:pointer-events-none [&_svg]:shrink-0',
+					className
+				)
+			: look === 'button'
+				? buttonVariants({
+						variant: buttonVariant,
+						size,
+						// An inline box sits on the baseline of the root's line, which then stands a pixel
+						// taller than the button and pushes it down in a row. At the top it is as tall.
+						class: cn(buttonOpen[buttonVariant], 'gap-1 align-top [&_svg]:size-3.5', className)
+					})
+				: inputVariants({
+						variant,
+						size,
+						class: cn(
+							'flex cursor-pointer items-center justify-between gap-1.5 text-left',
+							'data-[state=open]:shadow-focus data-placeholder:text-ink-subtle',
+							// A line has its halo under it only, as on its focus.
+							variant === 'underline' &&
+								'data-[state=open]:border-primary data-[state=open]:shadow-focus-line',
+							'[&_svg]:pointer-events-none [&_svg]:shrink-0',
+							className
+						)
+					})
+	);
 </script>
 
 <!--
 	The trigger is drawn as a field by default: in a form it sits among inputs and reads as one of
 	them. With `look="button"` it is the kit's button instead, for a toolbar, pressed while open. It keeps the focus ring while its list is open, since the focus is still its own.
 -->
-<SelectPrimitive.Trigger
-	class={look === 'inline'
-		? cn(
-				'inline-flex max-w-full min-w-0 cursor-pointer items-center gap-1 rounded-[var(--control-radius-sm,0.375rem)] text-left',
-				density.text.row,
-				'text-ink-muted transition-ink outline-hidden select-none',
-				'hovered:text-ink data-[state=open]:text-ink data-focus-visible:shadow-focus',
-				'data-placeholder:text-ink-subtle data-disabled:cursor-not-allowed data-disabled:opacity-45',
-				'[&_svg]:pointer-events-none [&_svg]:shrink-0',
-				className
-			)
-		: look === 'button'
-			? buttonVariants({
-					variant: buttonVariant,
-					size,
-					// An inline box sits on the baseline of the root's line, which then stands a pixel
-					// taller than the button and pushes it down in a row. At the top it is as tall.
-					class: cn(buttonOpen[buttonVariant], 'gap-1 align-top [&_svg]:size-3.5', className)
-				})
-			: inputVariants({
-					variant,
-					size,
-					class: cn(
-						'flex cursor-pointer items-center justify-between gap-1.5 text-left',
-						'data-[state=open]:shadow-focus data-placeholder:text-ink-subtle',
-						// A line has its halo under it only, as on its focus.
-						variant === 'underline' &&
-							'data-[state=open]:border-primary data-[state=open]:shadow-focus-line',
-						'[&_svg]:pointer-events-none [&_svg]:shrink-0',
-						className
-					)
-				})}
-	{...restProps}
->
-	{#snippet children({ open })}
-		{#if content}
-			{@render content()}
-		{:else}
-			<SelectPrimitive.Value class="min-w-0 truncate" />
-		{/if}
-		<ChevronDown
-			aria-hidden="true"
-			class={cn(
-				'text-ink-subtle transition-transform duration-150 motion-reduce:transition-none',
-				look === 'inline'
-					? cn(density.icon.default, 'text-current')
-					: look === 'field'
-						? 'touch:size-[var(--icon-size,1rem)] size-3.5'
-						: 'size-3.5',
-				open && 'rotate-180'
-			)}
-		/>
-	{/snippet}
-</SelectPrimitive.Trigger>
+{#if !nativeOnly}
+	<SelectPrimitive.Trigger
+		class={cn(triggerClass, native === 'touch' && 'touch:hidden')}
+		{...restProps}
+	>
+		{#snippet children({ open })}
+			{#if content}
+				{@render content()}
+			{:else}
+				<SelectPrimitive.Value class="min-w-0 truncate" />
+			{/if}
+			{@render chevron(open)}
+		{/snippet}
+	</SelectPrimitive.Trigger>
+{/if}
+
+{#snippet chevron(open: boolean)}
+	<ChevronDown
+		aria-hidden="true"
+		class={cn(
+			'text-ink-subtle transition-transform duration-150 motion-reduce:transition-none',
+			look === 'inline'
+				? cn(density.icon.default, 'text-current')
+				: look === 'field'
+					? 'touch:size-[var(--icon-size,1rem)] size-3.5'
+					: 'size-3.5',
+			open && 'rotate-180'
+		)}
+	/>
+{/snippet}
+
+{#if native && ctx.selectionMode === 'single'}
+	<!--
+		The phone's own picker: the trigger's look, its value and its chevron, and over all of it a
+		native `<select>` that cannot be seen, so a tap anywhere on the box opens it. Its focus and
+		its pointer are said on the box in the data attributes the trigger's styles read. It sends
+		nothing with a form: the root's own native control does, with the root's `name`.
+	-->
+	<span
+		class={cn(
+			triggerClass,
+			'relative',
+			native === 'touch' && (look === 'field' ? 'touch:flex hidden' : 'touch:inline-flex hidden')
+		)}
+		data-native-select
+		data-focused={nativeFocus.focused || undefined}
+		data-focus-visible={nativeFocus.visible || undefined}
+		data-hovered={nativeHovered || undefined}
+		data-disabled={ctx.isDisabled || undefined}
+		data-readonly={ctx.isReadOnly || undefined}
+		data-invalid={ctx.isInvalid || undefined}
+		data-placeholder={selectedKey === undefined || undefined}
+	>
+		<span class="min-w-0 truncate">
+			{selectedKey === undefined ? ctx.placeholder : ctx.getLabel(selectedKey)}
+		</span>
+		{@render chevron(false)}
+		<select
+			class="absolute inset-0 size-full cursor-pointer appearance-none text-base opacity-0 disabled:cursor-not-allowed"
+			id={nativeOnly ? ctx.triggerId : undefined}
+			aria-label={ctx.ariaLabel}
+			aria-labelledby={ctx.labelId ?? ctx.ariaLabelledBy}
+			aria-describedby={ctx.ariaDescribedBy}
+			aria-invalid={ctx.isInvalid || undefined}
+			aria-required={ctx.isRequired || undefined}
+			disabled={ctx.isDisabled || ctx.isReadOnly}
+			value={selectedKey === undefined ? '' : String(selectedKey)}
+			onchange={(event) => {
+				const raw = event.currentTarget.value;
+				const key = ctx.orderedKeys.find((candidate) => String(candidate) === raw);
+				if (key !== undefined) ctx.commitSelection(new Set([key]));
+			}}
+			onfocus={(event) => {
+				nativeFocus = { focused: true, visible: event.currentTarget.matches(':focus-visible') };
+			}}
+			onblur={() => (nativeFocus = { focused: false, visible: false })}
+			onpointerenter={() => (nativeHovered = true)}
+			onpointerleave={() => (nativeHovered = false)}
+		>
+			<option value="" disabled hidden={selectedKey !== undefined}>{ctx.placeholder}</option>
+			{#each ctx.orderedKeys as key (key)}
+				<option value={String(key)} disabled={ctx.disabledKeys.has(key)}>{ctx.getLabel(key)}</option
+				>
+			{/each}
+		</select>
+	</span>
+{/if}

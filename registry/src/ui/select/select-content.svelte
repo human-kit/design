@@ -34,8 +34,16 @@
 		 * glance, and a sheet is for a form on a phone, where the popover would cover the next field.
 		 */
 		sheet?: 'touch' | 'always';
-		/** The title of the sheet. The default is the text of `Select.Label`. */
+		/**
+		 * The title of the sheet. The default is the field's name: the text of `Select.Label`, of
+		 * what the root's `aria-labelledby` points at, or its `aria-label`.
+		 */
 		sheetTitle?: string;
+		/**
+		 * The CSS class names of the sheet. `class` is the popover's: a width set for the popover
+		 * (`w-56`) would squeeze the sheet, which spans the screen.
+		 */
+		sheetClass?: string;
 		/** The words of the button that closes the sheet. */
 		doneLabel?: string;
 		/** The options, or with `items`, a snippet that draws one. */
@@ -52,6 +60,7 @@
 		getItemText,
 		sheet,
 		sheetTitle,
+		sheetClass,
 		doneLabel,
 		children,
 		...restProps
@@ -77,8 +86,17 @@
 	const title = $derived.by(() => {
 		if (sheetTitle) return sheetTitle;
 		if (!ctx.isOpen || typeof document === 'undefined') return '';
-		const label = ctx.labelId ? document.getElementById(ctx.labelId) : null;
-		return label?.textContent?.trim() || ctx.ariaLabel || '';
+		const text = (id: string) => document.getElementById(id)?.textContent?.trim() ?? '';
+		if (ctx.labelId && text(ctx.labelId)) return text(ctx.labelId);
+		// A row of a settings list names the select through the root's `aria-labelledby`; the
+		// trigger's own id, which reads the value, is left out.
+		const named = (ctx.ariaLabelledBy ?? '')
+			.split(/\s+/)
+			.filter((id) => id && id !== ctx.triggerRef?.id)
+			.map(text)
+			.filter(Boolean)
+			.join(' ');
+		return named || ctx.ariaLabel || '';
 	});
 
 	const listClasses = 'flex flex-col gap-0.5 overflow-y-auto outline-hidden';
@@ -99,7 +117,7 @@
 			if (!open) ctx.close('imperative-action');
 		}}
 	>
-		<Drawer.Content side="bottom" size="sm" data-select-sheet class={className}>
+		<Drawer.Content side="bottom" size="sm" data-select-sheet class={sheetClass}>
 			<Drawer.Bar>
 				<Drawer.Title>{title}</Drawer.Title>
 				{#snippet end()}

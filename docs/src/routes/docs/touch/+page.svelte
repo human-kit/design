@@ -5,6 +5,9 @@
 	import Heading from '$lib/shell/heading.svelte';
 	import DocToolbar from '$lib/shell/doc-toolbar.svelte';
 	import CodeBlock from '$lib/components/code-block.svelte';
+	import Demo from '$lib/components/demo.svelte';
+	import NativeSelect from '$lib/demos/select/native.svelte';
+	import nativeSelectSource from '$lib/demos/select/native.svelte?raw';
 
 	// The family, its size under a mouse, and on a touch device: height, then type and icon.
 	const scale = [
@@ -165,7 +168,7 @@
 			size of the text; a line height goes with each.
 		</p>
 		<div class="mt-4 overflow-x-auto">
-			<table>
+			<table class="doc-stack">
 				<thead>
 					<tr>
 						<th scope="col">Part</th>
@@ -177,8 +180,8 @@
 					{#each scale as [part, mouse, touch] (part)}
 						<tr>
 							<td>{part}</td>
-							<td>{mouse}</td>
-							<td>{touch}</td>
+							<td data-label="Mouse">{mouse}</td>
+							<td data-label="Touch">{touch}</td>
 						</tr>
 					{/each}
 				</tbody>
@@ -202,7 +205,7 @@
 			<code>--row-leading</code>.
 		</p>
 		<div class="mt-4 overflow-x-auto">
-			<table>
+			<table class="doc-stack">
 				<thead>
 					<tr>
 						<th scope="col">Variable</th>
@@ -215,9 +218,9 @@
 					{#each variables as [name, mouse, touch, use] (name)}
 						<tr>
 							<td><code>{name}</code></td>
-							<td>{mouse}</td>
-							<td>{touch}</td>
-							<td>{use}</td>
+							<td data-label="Mouse">{mouse}</td>
+							<td data-label="Touch">{touch}</td>
+							<td data-label="Use">{use}</td>
 						</tr>
 					{/each}
 				</tbody>
@@ -242,6 +245,20 @@
 			settings go in a
 			<a href={resolve('/docs/components/[name]', { name: 'settings-list' })}>Settings List</a>.
 		</p>
+	</section>
+
+	<section>
+		<Heading id="native-pickers" text="Native pickers" />
+		<p>
+			A select can open the phone's own picker, the wheel of iOS or the sheet of Android, instead of
+			the kit's list: <code>native="touch"</code> on <code>Select.Trigger</code> does so on a touch
+			device and keeps the kit's list under a mouse, <code>native="always"</code> everywhere. The trigger
+			looks the same. A menu has no native counterpart on the web, so a Menu or a Context Menu always
+			opens the kit's own list.
+		</p>
+		<div class="mt-4">
+			<Demo component={NativeSelect} source={nativeSelectSource} />
+		</div>
 	</section>
 
 	<section>

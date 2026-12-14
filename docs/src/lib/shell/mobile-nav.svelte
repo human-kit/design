@@ -4,6 +4,9 @@
 	import MenuIcon from '@lucide/svelte/icons/menu';
 	import { page } from '$app/state';
 	import type { NavGroup } from '$lib/nav';
+	import * as Button from '@registry/ui/button';
+	import ThemeToggle from '$lib/components/theme-toggle.svelte';
+	import Github from './github.svelte';
 	import Sidebar from './sidebar.svelte';
 
 	let { nav }: { nav: NavGroup[] } = $props();
@@ -31,5 +34,25 @@
 		<Drawer.Body class="min-h-0 flex-1 overflow-y-auto p-0">
 			<Sidebar {nav} />
 		</Drawer.Body>
+		<!-- What the header has no room for on a phone: the theme, the repository and the ui kit.
+		     At the foot of the drawer, a thumb reaches it; a panel's room in, so the corners nest. -->
+		<!-- eslint-disable svelte/no-navigation-without-resolve -->
+		<div class="border-line flex shrink-0 items-center gap-1 border-t p-[var(--panel-pad,0.25rem)]">
+			<Button.Root href="https://ui.human-kit.com" variant="ghost" size="sm">
+				@human-kit/ui
+			</Button.Root>
+			<Button.Root
+				href="https://github.com/human-kit/design"
+				target="_blank"
+				rel="noreferrer"
+				aria-label="The repository on GitHub"
+				variant="ghost"
+				size="icon"
+				class="ms-auto"
+			>
+				<Github />
+			</Button.Root>
+			<ThemeToggle />
+		</div>
 	</Drawer.Content>
 </Drawer.Root>

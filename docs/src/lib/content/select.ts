@@ -41,6 +41,11 @@ export const doc: ComponentDoc = {
 			description:
 				'`sheet="touch"` on `Select.Content` opens the options in a sheet from the bottom of the screen on a touch device, and in the popover under a mouse. The sheet has a bar with the name of the field and a Done button, and rows as tall as a field, the check at their end. A swipe down, a press outside and Escape close it as the popover closes. Opt in for a form on a phone, where the popover would cover the next field. Try it with the phone mode of your browser.'
 		},
+		native: {
+			title: 'The native picker',
+			description:
+				"`native` on `Select.Trigger` opens the options in the picker of the device: the wheel of iOS, the sheet of Android. `touch` does so on a touch device only and keeps the kit's list under a mouse, `always` everywhere, where a mouse gets the browser's own list and `Select.Content` can be left out. The trigger looks the same, and the value, the `name`, the form and `disabled` stay the root's. It needs `items` on the root and the single mode. Menus have no native counterpart on the web: a menu cannot open the device's picker."
+		},
 		virtualized: {
 			title: 'A long list',
 			description:
@@ -54,6 +59,7 @@ export const doc: ComponentDoc = {
 		'Give the trigger the `variant` and `size` of the inputs beside it, so the form reads as one.',
 		'Use `look="button"` in a toolbar or a dock, where the trigger sits among buttons, not fields.',
 		'Use `look="inline"` at the end of a row of a settings list: the value alone, with its chevron, named by the row.',
+		"Use `native` when the options are plain words and the phone's own picker is what people expect, as in a long form. Keep the kit's list when an option needs more than its text, or the sheet when the select should look the same on every phone.",
 		'Give `sheet="touch"` to a select in a form that people fill on a phone. Leave it off in a toolbar or a filter, where the popover keeps the list beside what it changes.'
 	],
 	accessibility: [
@@ -184,6 +190,12 @@ export const doc: ComponentDoc = {
 					default: "'field'",
 					description:
 						'A field among fields, a button for a toolbar, or `inline`: the value alone in the muted ink with its chevron, for the end of a row of a settings list.'
+				},
+				{
+					name: 'native',
+					type: "'touch' | 'always'",
+					description:
+						"Opens the picker of the device instead of the kit's list: a real `<select>`, drawn as the trigger. `touch` on a touch device only, `always` everywhere. Needs `items` on the root. Off by default."
 				},
 				{
 					name: 'children',
