@@ -23,6 +23,73 @@ async function code(page: Page, block: ReturnType<Page['locator']>) {
 	return block.getByRole('region', { name: 'Code' });
 }
 
+/**
+ * The vertical centres of each row of a settings list: its label's text, and at the row's end
+ * either a value's text (an inline select, a read value) or a switch. Text is compared by the
+ * box of its line of type; a switch, which has no text, by its middle against the label's middle
+ * between its cap height and its x-height, where the eye puts the centre of a word.
+ */
+function rowCentres(list: ReturnType<Page['locator']>) {
+	return list.evaluate((root) => {
+		const textMid = (element: Element) => {
+			const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT, {
+				acceptNode: (node) =>
+					node.textContent?.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP
+			});
+			const node = walker.nextNode();
+			if (!node) return null;
+			const range = document.createRange();
+			range.selectNodeContents(node);
+			const { top, bottom } = range.getBoundingClientRect();
+			return (top + bottom) / 2;
+		};
+		return [...root.querySelectorAll('[data-settings-row]')].map((row) => {
+			const label = row.querySelector('label')!;
+			const end = row.lastElementChild!;
+			const control = end.querySelector('[role="switch"]');
+			const track = control?.nextElementSibling ?? control;
+			// The label's baseline, read off an empty box sat on it, and its type's heights.
+			const marker = document.createElement('span');
+			marker.style.cssText = 'display:inline-block;width:0;height:0';
+			label.append(marker);
+			const baseline = marker.getBoundingClientRect().top;
+			marker.remove();
+			const style = getComputedStyle(label);
+			const context = document.createElement('canvas').getContext('2d')!;
+			context.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+			const cap = context.measureText('H').actualBoundingBoxAscent;
+			const x = context.measureText('x').actualBoundingBoxAscent;
+			const box = track?.getBoundingClientRect();
+			return {
+				label: label.textContent!.trim(),
+				labelText: textMid(label),
+				labelOptical: baseline - (cap + x) / 4,
+				valueText: control ? null : textMid(end),
+				switchMiddle: box ? (box.top + box.bottom) / 2 : null
+			};
+		});
+	});
+}
+
+/** Every row's value sits on its label's line, and every switch on its label's middle. */
+async function expectAligned(list: ReturnType<Page['locator']>) {
+	const rows = await rowCentres(list);
+	expect(rows.length).toBeGreaterThan(0);
+	for (const row of rows) {
+		// Text on the same line of type has the same centre: closer than the half pixel allowed, which
+		// let a phone's quarter pixel through.
+		if (row.valueText !== null)
+			expect(Math.abs(row.valueText - row.labelText!), `${row.label}: value`).toBeLessThanOrEqual(
+				0.1
+			);
+		if (row.switchMiddle !== null)
+			expect(
+				Math.abs(row.switchMiddle - row.labelOptical),
+				`${row.label}: switch`
+			).toBeLessThanOrEqual(0.5);
+	}
+}
+
 test.describe('on a phone', () => {
 	test.use(phone);
 
@@ -54,6 +121,11 @@ test.describe('on a phone', () => {
 		}
 		await expect(list.getByRole('combobox', { name: 'Variant' })).toHaveText(/Default/);
 		await expect(list.getByRole('switch', { name: 'Disabled' })).not.toBeChecked();
+	});
+
+	test('each value and switch sits on the line of its label', async ({ page }) => {
+		const block = await open(page, '/docs/components/select');
+		await expectAligned(block.locator('[data-settings-list]'));
 	});
 
 	test('a pick made in its sheet changes the preview and the code', async ({ page }) => {
@@ -96,6 +168,12 @@ test.describe('on a phone', () => {
 
 test.describe('on a wide screen', () => {
 	test.use(desktop);
+
+	test('a settings list keeps each value and switch on the line of its label', async ({ page }) => {
+		// The component's own preview, under a mouse: the compact type.
+		const block = await open(page, '/docs/components/settings-list');
+		await expectAligned(block.locator('[data-settings-list]').first());
+	});
 
 	test('the props stay in the dock, and no settings list is drawn', async ({ page }) => {
 		const block = await open(page, '/docs/components/select');
