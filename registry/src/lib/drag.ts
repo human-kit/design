@@ -12,10 +12,17 @@
 import { tick } from 'svelte';
 
 export const drag = {
-	/** The items that make room along a column. */
-	shiftY: 'translate-y-(--sortable-shift)',
-	/** The items that make room along a row. */
-	shiftX: 'translate-x-(--sortable-shift)',
+	/**
+	 * The items that make room along a column. Each item states its own shift as none: the
+	 * primitive writes `--sortable-shift` only on an item that moves, and a custom property is
+	 * inherited, so a card left without one took its column's. Carried along a board, a column
+	 * made the cards of the columns it passed slide down by its width, out of their trays. The
+	 * value the primitive writes is in the item's `style`, thus above this one. Drop the reset once
+	 * the primitive writes `0px` on every item itself.
+	 */
+	shiftY: '[--sortable-shift:0px] translate-y-(--sortable-shift)',
+	/** The items that make room along a row, each with its own shift, as along a column. */
+	shiftX: '[--sortable-shift:0px] translate-x-(--sortable-shift)',
 	/**
 	 * The slide, only while a drag is open (the root and each list show `data-dragging`): at the
 	 * drop the shifts go away in the same frame as the order changes, and the slide on drop takes
@@ -52,9 +59,11 @@ export const drag = {
 	lift: 'data-lifted:transition-[box-shadow,rotate] data-lifted:duration-150 data-lifted:ease-out-strong motion-reduce:transition-none',
 	/**
 	 * The room a list grows by at its end while an item from another list is over it: the primitive
-	 * gives it in `--sortable-list-shift`, so the last item does not slide past the edge.
+	 * gives it in `--sortable-list-shift`, so the last item does not slide past the edge. Each list
+	 * states its own room as none, so a list held in another one does not take its room.
 	 */
-	listRoom: 'in-data-[dragging=true]:transition-[padding] in-data-[dragging=true]:duration-150'
+	listRoom:
+		'[--sortable-list-shift:0px] in-data-[dragging=true]:transition-[padding] in-data-[dragging=true]:duration-150'
 } as const;
 
 /** The quint ease-out of the IVF tracker's row flip: what arrives slows hard into place. */
