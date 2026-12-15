@@ -1,6 +1,7 @@
 <script lang="ts" generics="T extends object">
 	import { transferListVariants } from './transfer-list-variants';
 	import { useLabels } from '@registry/lib/labels';
+	import { sameItemDoubleClick } from '@registry/lib/double-activation';
 	import { TransferList as TransferListPrimitive } from '@human-kit/ui/transfer-list';
 	import type { TransferListKey } from '@human-kit/ui/transfer-list';
 	import Check from '@lucide/svelte/icons/check';
@@ -144,70 +145,79 @@
 	bind:value
 	class={styles.root({ class: className })}
 	{...restProps}
+	{@attach sameItemDoubleClick('[role=option]')}
 >
-	<div class={styles.panel()}>
-		<div class={styles.header()}>
-			<span class={styles.title()}>{sourceLabel}</span>
-			<span class={styles.count()}>{items.length - targetCount}</span>
-		</div>
-		{#if searchable}
-			{@render search(sourceLabel, { get: () => sourceQuery, set: (next) => (sourceQuery = next) })}
-		{/if}
-		<TransferListPrimitive.Source
-			label={sourceLabel}
-			class={styles.list()}
-			filter={filterBy(sourceQuery)}
-			emptyPlaceholder={emptySource}
-			{virtualizer}
-		>
-			{#snippet children(item: T)}{@render rowContent(item)}{/snippet}
-		</TransferListPrimitive.Source>
-	</div>
-
-	<div class={styles.moves()}>
-		<TransferListPrimitive.MoveSelected to="target" class={moveButton}>
-			<ChevronRight class={styles.icon()} aria-hidden="true" />
-		</TransferListPrimitive.MoveSelected>
-		<TransferListPrimitive.MoveAll to="target" class={moveButton}>
-			<ChevronsRight class={styles.icon()} aria-hidden="true" />
-		</TransferListPrimitive.MoveAll>
-		<TransferListPrimitive.MoveAll to="source" class={moveButton}>
-			<ChevronsLeft class={styles.icon()} aria-hidden="true" />
-		</TransferListPrimitive.MoveAll>
-		<TransferListPrimitive.MoveSelected to="source" class={moveButton}>
-			<ChevronLeft class={styles.icon()} aria-hidden="true" />
-		</TransferListPrimitive.MoveSelected>
-	</div>
-
-	<div class={styles.panel()}>
-		<div class={styles.header()}>
-			<span class={styles.title()}>{targetLabel}</span>
-			<span class={styles.count()}>{targetCount}</span>
-			{#if reorder}
-				<!-- A panel's room from the card's side, not the header's 8px: in the corner, the
-				     buttons' curve runs parallel to the card's. -->
-				<span class="-me-1 flex shrink-0 items-center">
-					<TransferListPrimitive.MoveUp class={orderButton}>
-						<ArrowUp aria-hidden="true" />
-					</TransferListPrimitive.MoveUp>
-					<TransferListPrimitive.MoveDown class={orderButton}>
-						<ArrowDown aria-hidden="true" />
-					</TransferListPrimitive.MoveDown>
-				</span>
+	<div class={styles.layout()}>
+		<div class={styles.panel()}>
+			<div class={styles.header()}>
+				<span class={styles.title()}>{sourceLabel}</span>
+				<span class={styles.count()}>{items.length - targetCount}</span>
+			</div>
+			{#if searchable}
+				{@render search(sourceLabel, {
+					get: () => sourceQuery,
+					set: (next) => (sourceQuery = next)
+				})}
 			{/if}
+			<TransferListPrimitive.Source
+				label={sourceLabel}
+				class={styles.list()}
+				filter={filterBy(sourceQuery)}
+				emptyPlaceholder={emptySource}
+				{virtualizer}
+			>
+				{#snippet children(item: T)}{@render rowContent(item)}{/snippet}
+			</TransferListPrimitive.Source>
 		</div>
-		{#if searchable}
-			{@render search(targetLabel, { get: () => targetQuery, set: (next) => (targetQuery = next) })}
-		{/if}
-		<TransferListPrimitive.Target
-			label={targetLabel}
-			class={styles.list()}
-			filter={filterBy(targetQuery)}
-			emptyPlaceholder={emptyTarget}
-			{virtualizer}
-		>
-			{#snippet children(item: T)}{@render rowContent(item)}{/snippet}
-		</TransferListPrimitive.Target>
+
+		<div class={styles.moves()}>
+			<TransferListPrimitive.MoveSelected to="target" class={moveButton}>
+				<ChevronRight class={styles.icon()} aria-hidden="true" />
+			</TransferListPrimitive.MoveSelected>
+			<TransferListPrimitive.MoveAll to="target" class={moveButton}>
+				<ChevronsRight class={styles.icon()} aria-hidden="true" />
+			</TransferListPrimitive.MoveAll>
+			<TransferListPrimitive.MoveAll to="source" class={moveButton}>
+				<ChevronsLeft class={styles.icon()} aria-hidden="true" />
+			</TransferListPrimitive.MoveAll>
+			<TransferListPrimitive.MoveSelected to="source" class={moveButton}>
+				<ChevronLeft class={styles.icon()} aria-hidden="true" />
+			</TransferListPrimitive.MoveSelected>
+		</div>
+
+		<div class={styles.panel()}>
+			<div class={styles.header()}>
+				<span class={styles.title()}>{targetLabel}</span>
+				<span class={styles.count()}>{targetCount}</span>
+				{#if reorder}
+					<!-- A panel's room from the card's side, not the header's 8px: in the corner, the
+				     buttons' curve runs parallel to the card's. -->
+					<span class="-me-1 flex shrink-0 items-center">
+						<TransferListPrimitive.MoveUp class={orderButton}>
+							<ArrowUp aria-hidden="true" />
+						</TransferListPrimitive.MoveUp>
+						<TransferListPrimitive.MoveDown class={orderButton}>
+							<ArrowDown aria-hidden="true" />
+						</TransferListPrimitive.MoveDown>
+					</span>
+				{/if}
+			</div>
+			{#if searchable}
+				{@render search(targetLabel, {
+					get: () => targetQuery,
+					set: (next) => (targetQuery = next)
+				})}
+			{/if}
+			<TransferListPrimitive.Target
+				label={targetLabel}
+				class={styles.list()}
+				filter={filterBy(targetQuery)}
+				emptyPlaceholder={emptyTarget}
+				{virtualizer}
+			>
+				{#snippet children(item: T)}{@render rowContent(item)}{/snippet}
+			</TransferListPrimitive.Target>
+		</div>
 	</div>
 
 	<TransferListPrimitive.Status />

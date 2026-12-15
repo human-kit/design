@@ -13,7 +13,8 @@ export const toggleVariants = tv({
 		density.gap,
 		density.radius,
 		'text-ink-muted outline-hidden',
-		'transition-[box-shadow,color] duration-150 ease-out',
+		// Pressed it gives a little, as a button does (the theme's `press`); its fill is there at once.
+		'press',
 		'hovered:text-ink',
 		'data-pressed:bg-hover data-selected:bg-hover data-selected:text-ink',
 		'data-focus-visible:shadow-focus',

@@ -48,7 +48,8 @@ export const doc: ComponentDoc = {
 		'The focus ring shows for the keyboard only, not after a click.',
 		'A button with an icon and no text needs an `aria-label`.',
 		'While pending it stays in the tab order and announces "pending" to a screen reader; a submit button does not submit its form again.',
-		'`disabled` takes the button out of the tab order. To keep it reachable and say why it does nothing, use `aria-disabled` and a tooltip instead.'
+		'`disabled` takes the button out of the tab order. To keep it reachable and say why it does nothing, use `aria-disabled` and a tooltip instead.',
+		"Pressed, it shrinks a little and springs back when let go, on the theme's press tokens (see Theming). A disabled or pending button does not move, and none does when the system asks for reduced motion."
 	],
 	api: [
 		{

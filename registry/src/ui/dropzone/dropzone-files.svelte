@@ -9,6 +9,7 @@
 		chromium
 	} from './dropzone-files-variants';
 	import { useLabels } from '@registry/lib/labels';
+	import { middleTruncate, splitMiddle } from '@registry/lib/middle-truncate';
 	import X from '@lucide/svelte/icons/x';
 	import { cn } from '@registry/lib/utils';
 	import * as Button from '@registry/ui/button';
@@ -251,6 +252,22 @@
 	const drawn = $derived([...looks].filter(([, look]) => look.as !== 'none'));
 </script>
 
+<!--
+	A name cut in the middle, so its extension always shows. The drawn halves are hidden and cannot
+	be selected; the whole name beside them is what a screen reader reads and a copy takes. Under
+	the pointer the whole name is in a tooltip, unless the preview card is there to say it.
+-->
+{#snippet fileName(name: string, className: string, title?: string)}
+	{@const { head, tail } = splitMiddle(name)}
+	<span class={cn(middleTruncate.root, className)} {title}>
+		<span class="sr-only">{name}</span>
+		<span class={middleTruncate.visual} aria-hidden="true"
+			><span class={middleTruncate.head}>{head}</span><span class={middleTruncate.tail}>{tail}</span
+			></span
+		>
+	</span>
+{/snippet}
+
 <ul class={cn(styles.list(), className)} onpointerleave={leave}>
 	{#each files as file, index (file)}
 		<li
@@ -258,7 +275,7 @@
 			onpointerenter={(event) => enter(file, event)}
 			onpointermove={(event) => follow(event, file)}
 		>
-			<span class={styles.name()}>{file.name}</span>
+			{@render fileName(file.name, styles.name(), preview ? undefined : file.name)}
 			<span class={styles.size()}>{formatSize(file.size)}</span>
 			<Button.Root
 				variant="ghost"
@@ -325,7 +342,7 @@
 				<div class={styles.kind()}>{extension(shown)}</div>
 			{/if}
 			<div class={styles.caption()}>
-				<span class={styles.captionName()}>{shown.name}</span>
+				{@render fileName(shown.name, styles.captionName())}
 				<span class={styles.captionMeta()}>
 					{formatSize(shown.size)}{shown.type ? ` · ${shown.type}` : ''}
 				</span>

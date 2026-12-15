@@ -26,7 +26,6 @@ export const tabsVariants = tv({
 			density.gap,
 			density.text.label,
 			'font-medium text-ink-muted outline-hidden select-none',
-			'transition-[color,box-shadow] duration-150',
 			'hovered:text-ink data-selected:text-ink',
 			'data-focus-visible:shadow-focus',
 			'data-disabled:pointer-events-none data-disabled:cursor-not-allowed data-disabled:opacity-45',
@@ -54,7 +53,9 @@ export const tabsVariants = tv({
 					'w-full gap-2 border-b border-line data-indicator-ready:*:after:hidden',
 					'touch:overflow-x-auto touch:overscroll-x-contain touch:[scrollbar-width:none] touch:[&::-webkit-scrollbar]:hidden'
 				],
+				// A title, not a key: a press does not move it.
 				tab: [
+					'transition-[color,box-shadow] duration-150',
 					'h-9 rounded-lg px-1',
 					'after:absolute after:inset-x-1 after:bottom-0 after:h-0.5 after:rounded-full after:bg-primary',
 					'after:opacity-0 data-selected:after:opacity-100'
@@ -73,7 +74,9 @@ export const tabsVariants = tv({
 				list: ['w-fit', segment.rail, segment.handedOver],
 				// Before the indicator, the picked tab is the chip, lift and all, as the indicator will
 				// draw it: the server's paint does not change once the indicator takes over.
+				// An option on a rail gives a little when pressed, as a button does (the theme's `press`).
 				tab: [
+					'press',
 					density.inset.default,
 					density.px.default,
 					density.text.control,

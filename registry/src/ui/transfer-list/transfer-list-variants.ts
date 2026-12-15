@@ -10,9 +10,14 @@ import { optionCheck } from '@registry/lib/option-check';
  */
 export const transferListVariants = tv({
 	slots: {
-		// On a phone the two lists stand one over the other, the moves between them in a row: side by
-		// side, at a finger's type, neither had room for its words.
-		root: 'grid w-full grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-stretch gap-3 text-body text-ink touch:max-sm:grid-cols-1',
+		// A container, so the lists lay themselves out by the room they are given, not the screen's.
+		root: '@container/transfer w-full text-body text-ink',
+		// In a narrow container the two lists stand one over the other, the moves between them in a
+		// row: side by side, under 448px (512px at a finger's type), neither has room for its words.
+		layout: [
+			'grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-stretch gap-3',
+			'@max-md/transfer:grid-cols-1 touch:@max-lg/transfer:grid-cols-1'
+		],
 		// The keyboard's ring goes round the whole card while its list or a row in it has the focus:
 		// the list scrolls, so a ring on it or on a row would be cut.
 		panel: [
@@ -68,8 +73,15 @@ export const transferListVariants = tv({
 			'grid flex-1 place-items-center px-3 text-center text-ink-subtle',
 			density.text.caption
 		],
-		moves: 'flex flex-col items-center justify-center gap-1.5 touch:max-sm:flex-row',
+		moves: [
+			'flex flex-col items-center justify-center gap-1.5',
+			'@max-md/transfer:flex-row touch:@max-lg/transfer:flex-row'
+		],
 		// Stacked, the arrows point down to the second list and up to the first, in either direction.
-		icon: 'rtl:-scale-x-100 touch:max-sm:rotate-90 touch:max-sm:rtl:scale-x-100'
+		icon: [
+			'rtl:-scale-x-100',
+			'@max-md/transfer:rotate-90 @max-md/transfer:rtl:scale-x-100',
+			'touch:@max-lg/transfer:rotate-90 touch:@max-lg/transfer:rtl:scale-x-100'
+		]
 	}
 });
