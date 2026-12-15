@@ -17,10 +17,17 @@
 	import geistMono from '$lib/fonts/geist-mono-basic-wght-normal.woff2?inline';
 	import serifItalic from '$lib/fonts/dm-serif-display-basic-400-italic.woff2?inline';
 	import serifUpright from '$lib/fonts/dm-serif-display-basic-400-normal.woff2?inline';
+	import { onMount } from 'svelte';
 	import { page } from '$app/state';
 	import { ORIGIN } from '$lib/site';
 
 	let { children } = $props();
+
+	// Set once the whole page has hydrated: a page whose scripts threw on load never gets it, and
+	// the end-to-end tests of the production build wait for it.
+	onMount(() => {
+		document.documentElement.dataset.hydrated = '';
+	});
 
 	// The range and descriptors of @fontsource-variable/geist's latin face.
 	const GEIST_RANGE =
