@@ -1,6 +1,6 @@
 import { getContext } from 'svelte';
 import { segment } from '@registry/lib/segment';
-import { controlSize, type ControlSize } from '@registry/lib/control';
+import { controlSize, press, type ControlSize } from '@registry/lib/control';
 import { tv } from '@registry/lib/utils';
 import type { ToggleSize, ToggleVariant } from '@registry/ui/toggle';
 import { density } from '@registry/lib/density';
@@ -29,7 +29,8 @@ export function getToggleGroupLook(): () => Look {
  *
  * In `ghost` they stand 2px apart, each with its corners, as icons in a toolbar. In `outline`
  * they make one piece: no gap, the corners only at its two ends, each toggle with its own edge
- * laid over its neighbour's so one line parts them. The picked one sinks, the others stand.
+ * laid over its neighbour's so one line parts them. The picked one sinks, the others stand. Being
+ * one piece, they do not shrink when pressed; the ghost and segment toggles, apart, do.
  *
  * In `segment` it is the rail and chips of lib/segment, as the segmented tabs draw them: a
  * value picked, where tabs pick a view. For a choice of one on a grey panel, where the hover
@@ -44,7 +45,9 @@ export const toggleGroupVariants = tv({
 	variants: {
 		variant: {
 			ghost: { root: 'gap-0.5' },
-			outline: { item: 'rounded-none' },
+			// Joined, a toggle does not give under a press: it shares its edges with its
+			// neighbours, and shrinking would pull it away from the seams.
+			outline: { item: ['rounded-none', press.none] },
 			segment: {
 				// Once the chip is measured it slides under the picked toggle, which stops drawing
 				// its own look. Until then (and with several picked) each picked one draws it.

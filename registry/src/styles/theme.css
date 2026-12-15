@@ -1080,6 +1080,44 @@
 		1
 	);
 
+	/*
+	 * The press of a button: it gives a little under the finger and springs back. In fast on the
+	 * strong ease-out, back slower on a spring that runs about half a step past its rest, so the
+	 * release reads as a key let go rather than as a curve played back. Each size moves about as
+	 * many pixels: a large button gives less of its width, a small one and an icon more.
+	 */
+	--press-scale: 0.97;
+	--press-scale-sm: 0.96;
+	--press-scale-lg: 0.98;
+	--press-scale-icon: 0.95;
+	--press-in-duration: 110ms;
+	--press-release-duration: 300ms;
+	--ease-press-in: var(--ease-out-strong);
+	/* A damped spring (damping ratio 0.5): back at its rest by a quarter, 16% past it at 40%. */
+	--ease-press-release: linear(
+		0,
+		0.09 5%,
+		0.298 10%,
+		0.547 15%,
+		0.779 20%,
+		0.963 25%,
+		1.085 30%,
+		1.148 35%,
+		1.163 40%,
+		1.145 45%,
+		1.11 50%,
+		1.069 55%,
+		1.032 60%,
+		1.003 65%,
+		0.985 70%,
+		0.975 75%,
+		0.974 80%,
+		0.977 85%,
+		0.983 90%,
+		0.989 95%,
+		1
+	);
+
 	/* A bar with no known end: a stretch of it crosses the track, again and again. */
 	--animate-progress-slide: progress-slide 1.6s var(--ease-move) infinite;
 
@@ -1121,6 +1159,38 @@
 		transition-property: color, fill, stroke;
 		transition-duration: 150ms;
 		transition-timing-function: ease-out;
+	}
+}
+
+/*
+ * The press of a button-like part (Button, Toggle, a toggle of a group, a segmented tab, a drawer's
+ * action): one transition for its ink, fill, relief and fade, plus the scale of the press. `scale`
+ * and not `transform`, so it adds to whatever else moves the part. Pressed it goes in on the press
+ * curve; let go, the base rule's spring brings it back. At rest no scale is set, so the text is
+ * drawn on the pixel grid again, crisp.
+ *
+ * `:active` alone answers without script; `data-pressed` is the primitive's, which a key press and
+ * a touch on iOS (where `:active` needs a touch listener) set too. A disabled or pending part does
+ * not move, and none does under reduced motion.
+ *
+ * The part says how deep with `--press` (the control sizes set it) and how fast its fill follows
+ * with `--press-fill-duration`: at once by default, as a row's hover fill is.
+ */
+@utility press {
+	transition-property: color, background-color, box-shadow, opacity, scale;
+	transition-duration:
+		150ms, var(--press-fill-duration, 0s), 150ms, 150ms, var(--press-release-duration);
+	transition-timing-function: ease-out, ease-out, ease-out, ease-out, var(--ease-press-release);
+
+	@media (prefers-reduced-motion: no-preference) {
+		&:where(:active, [data-pressed]):where(
+				:not(:disabled, [data-disabled], [aria-disabled='true'], [data-pending])
+			) {
+			scale: var(--press, var(--press-scale));
+			transition-duration:
+				150ms, var(--press-fill-duration, 0s), 150ms, 150ms, var(--press-in-duration);
+			transition-timing-function: ease-out, ease-out, ease-out, ease-out, var(--ease-press-in);
+		}
 	}
 }
 

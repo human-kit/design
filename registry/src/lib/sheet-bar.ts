@@ -31,7 +31,8 @@ export const sheetActionVariants = tv({
 		density.radius,
 		density.text.row,
 		'px-[var(--control-px-sm,0.375rem)]',
-		'transition-[opacity,color,box-shadow] duration-150 ease-out',
+		// Pressed it gives a little, as a button does (the theme's `press`).
+		'press',
 		'hovered:bg-hover data-pressed:bg-hover data-focus-visible:shadow-focus',
 		'data-disabled:pointer-events-none data-disabled:cursor-not-allowed data-disabled:opacity-45'
 	],
