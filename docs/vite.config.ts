@@ -1,6 +1,6 @@
 import { sveltekit } from '@sveltejs/kit/vite';
 import tailwindcss from '@tailwindcss/vite';
-import { defineConfig, type Rollup } from 'vite';
+import { defineConfig, type Plugin, type Rollup } from 'vite';
 
 type GetManualChunk = Rollup.GetManualChunk;
 type ModuleInfo = Parameters<GetManualChunk>[1]['getModuleInfo'];
@@ -29,8 +29,11 @@ const CORE = [
 	'separator',
 	'spinner'
 ];
+// The playground panel seeds the chunk too, so every part it draws joins it whatever its name: a
+// part in a chunk of its own that the panel imported would import the kit back, and one of the
+// two chunks would read a binding of the other before it is set (SettingsList, 0.8.1).
 const CORE_SEED = new RegExp(
-	`/registry/src/(ui/(${CORE.join('|')})/index\\.ts|lib/[^/]+\\.ts)$|/@human-kit/ui/dist/tabs/index\\.js$`
+	`/registry/src/(ui/(${CORE.join('|')})/index\\.ts|lib/[^/]+\\.ts)$|/@human-kit/ui/dist/tabs/index\\.js$|/docs/src/lib/playground/[^/]+\\.(svelte|ts)$`
 );
 const SHARED_PRIMITIVES = new Set([
 	'hooks',
@@ -159,8 +162,38 @@ const manualChunks: GetManualChunk = (id, { getModuleIds, getModuleInfo }) => {
 	return built.chunkOf(id);
 };
 
+/**
+ * Fails the browser's build when two of its chunks import each other, directly or through
+ * others. The chunks are planned by hand, and a cycle between them breaks every page only in the
+ * production build: the dev server serves one file per module and never shows it.
+ */
+const noChunkCycles: Plugin = {
+	name: 'no-chunk-cycles',
+	applyToEnvironment: (environment) => environment.name === 'client',
+	generateBundle(_, bundle) {
+		const imports = new Map<string, string[]>();
+		for (const file of Object.values(bundle)) {
+			if (file.type === 'chunk') imports.set(file.fileName, file.imports);
+		}
+		const state = new Map<string, 'open' | 'done'>();
+		const walk = (name: string, trail: string[]) => {
+			state.set(name, 'open');
+			for (const next of imports.get(name) ?? []) {
+				if (state.get(next) === 'open') {
+					const cycle = [...trail.slice(trail.indexOf(next)), next];
+					const names = cycle.map((file) => (bundle[file] as Rollup.OutputChunk).name);
+					this.error(`Chunks import each other: ${names.join(' -> ')}`);
+				}
+				if (!state.has(next)) walk(next, [...trail, next]);
+			}
+			state.set(name, 'done');
+		};
+		for (const name of imports.keys()) if (!state.has(name)) walk(name, [name]);
+	}
+};
+
 export default defineConfig({
-	plugins: [tailwindcss(), sveltekit()],
+	plugins: [tailwindcss(), sveltekit(), noChunkCycles],
 	// The browser's build only: the server's chunks are not fetched by anyone.
 	environments: { client: { build: { rollupOptions: { output: { manualChunks } } } } },
 	server: {

@@ -87,6 +87,28 @@ jobs:
 
       - run: pnpm run test:e2e
 
+  # The same site as it ships: built, served by `vite preview`, every page loaded on a desktop
+  # and on a phone. The dev server serves one file per module, so a fault of the build (chunks
+  # that import each other, 0.8.1) breaks the live site and passes the job above.
+  e2e-production:
+    name: End-to-end (production build)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm --filter docs exec playwright install --with-deps chromium
+
+      - run: pnpm run test:e2e:prod
+
   build:
     name: Build
     runs-on: ubuntu-latest
