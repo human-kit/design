@@ -12,10 +12,17 @@
 import { tick } from 'svelte';
 
 export const drag = {
-	/** The items that make room along a column. */
-	shiftY: 'translate-y-(--sortable-shift)',
-	/** The items that make room along a row. */
-	shiftX: 'translate-x-(--sortable-shift)',
+	/**
+	 * The items that make room along a column. Each item states its own shift as none: the
+	 * primitive writes `--sortable-shift` only on an item that moves, and a custom property is
+	 * inherited, so a card left without one took its column's. Carried along a board, a column
+	 * made the cards of the columns it passed slide down by its width, out of their trays. The
+	 * value the primitive writes is in the item's `style`, thus above this one. Drop the reset once
+	 * the primitive writes `0px` on every item itself.
+	 */
+	shiftY: '[--sortable-shift:0px] translate-y-(--sortable-shift)',
+	/** The items that make room along a row, each with its own shift, as along a column. */
+	shiftX: '[--sortable-shift:0px] translate-x-(--sortable-shift)',
 	/**
 	 * The slide, only while a drag is open (the root and each list show `data-dragging`): at the
 	 * drop the shifts go away in the same frame as the order changes, and the slide on drop takes
@@ -52,9 +59,11 @@ export const drag = {
 	lift: 'data-lifted:transition-[box-shadow,rotate] data-lifted:duration-150 data-lifted:ease-out-strong motion-reduce:transition-none',
 	/**
 	 * The room a list grows by at its end while an item from another list is over it: the primitive
-	 * gives it in `--sortable-list-shift`, so the last item does not slide past the edge.
+	 * gives it in `--sortable-list-shift`, so the last item does not slide past the edge. Each list
+	 * states its own room as none, so a list held in another one does not take its room.
 	 */
-	listRoom: 'in-data-[dragging=true]:transition-[padding] in-data-[dragging=true]:duration-150'
+	listRoom:
+		'[--sortable-list-shift:0px] in-data-[dragging=true]:transition-[padding] in-data-[dragging=true]:duration-150'
 } as const;
 
 /** The quint ease-out of the IVF tracker's row flip: what arrives slows hard into place. */
@@ -170,94 +179,6 @@ export function copyOf(source: HTMLElement | null | undefined) {
 		copy.style.margin = '0';
 		node.append(copy);
 		return () => copy.remove();
-	};
-}
-
-/**
- * The item a press on `target` would pick up: the one whose grip it is on, or the nearest item
- * without a grip of its own. A press off the grip of a card that has one picks nothing up.
- */
-function pressedItem(target: EventTarget | null, root: HTMLElement) {
-	if (!(target instanceof Element) || !root.contains(target)) return null;
-	if (target.closest('input, textarea, select, [contenteditable=""], [contenteditable="true"]')) {
-		return null;
-	}
-	const handle = target.closest<HTMLElement>('[data-sortable-handle]');
-	if (handle && root.contains(handle)) return handle.closest<HTMLElement>('[data-sortable-item]');
-	for (
-		let item = target.closest<HTMLElement>('[data-sortable-item]');
-		item && root.contains(item);
-		item = item.parentElement?.closest<HTMLElement>('[data-sortable-item]') ?? null
-	) {
-		const ownHandle = [...item.querySelectorAll('[data-sortable-handle]')].some(
-			(node) => node.closest('[data-sortable-item]') === item
-		);
-		if (!ownHandle) return item;
-	}
-	return null;
-}
-
-/**
- * Aims a pointer drag in `root` with the centre of what is carried, not with the pointer.
- *
- * The primitive picks the list and the place under one point, the pointer's. A card grabbed by
- * its edge could then lie almost whole over the next column and still drop back where it came
- * from, as the pointer had not crossed yet. Kanban boards aim with the card instead: it goes to
- * the column its centre is over, and between the cards its centre falls between.
- *
- * The point the primitive reads moves with the pointer, a fixed distance from it: the distance
- * from where the item was grabbed to its centre. The press and each move of that pointer carry
- * the point shifted by it, so the copy under the pointer, drawn from the moves since the press,
- * stays under the finger, while the lists are hit with the centre. Where no item is found the
- * point stays the pointer's.
- *
- * The listeners on the window go in before the primitive's, which it adds on the press: thus
- * they run first and the primitive reads the shifted point. Remove once the primitive aims with
- * the item's box itself.
- */
-export function aimAtCentre(root: HTMLElement | null | undefined) {
-	if (!root) return;
-	const view = root.ownerDocument.defaultView;
-	if (!view) return;
-	let aim: { pointerId: number; x: number; y: number } | null = null;
-
-	const shift = (event: PointerEvent) => {
-		if (!aim || event.pointerId !== aim.pointerId) return;
-		Object.defineProperties(event, {
-			clientX: { value: event.clientX + aim.x, configurable: true },
-			clientY: { value: event.clientY + aim.y, configurable: true }
-		});
-	};
-	const stop = (event: PointerEvent) => {
-		if (aim && event.pointerId !== aim.pointerId) return;
-		shift(event);
-		aim = null;
-		view.removeEventListener('pointermove', shift, true);
-		view.removeEventListener('pointerup', stop, true);
-		view.removeEventListener('pointercancel', stop, true);
-	};
-	const press = (event: PointerEvent) => {
-		if (event.button !== 0 || !event.isPrimary || aim) return;
-		const item = pressedItem(event.target, root);
-		if (!item) return;
-		const rect = item.getBoundingClientRect();
-		aim = {
-			pointerId: event.pointerId,
-			x: rect.left + rect.width / 2 - event.clientX,
-			y: rect.top + rect.height / 2 - event.clientY
-		};
-		shift(event);
-		view.addEventListener('pointermove', shift, true);
-		view.addEventListener('pointerup', stop, true);
-		view.addEventListener('pointercancel', stop, true);
-	};
-
-	root.addEventListener('pointerdown', press, true);
-	return () => {
-		root.removeEventListener('pointerdown', press, true);
-		view.removeEventListener('pointermove', shift, true);
-		view.removeEventListener('pointerup', stop, true);
-		view.removeEventListener('pointercancel', stop, true);
 	};
 }
 

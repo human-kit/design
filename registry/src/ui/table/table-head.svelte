@@ -6,7 +6,6 @@
 	import ChevronsUpDown from '@lucide/svelte/icons/chevrons-up-down';
 	import type { Snippet } from 'svelte';
 	import { tableStyles as styles } from './styles';
-	import { sameItemDoubleClick } from '@registry/lib/double-activation';
 
 	type Props = Omit<TableColumnProps, 'children'> & {
 		/** The column's name, or your own header content. */
@@ -29,11 +28,7 @@
 
 <!-- The column's metadata and its header cell in one part. -->
 <TablePrimitive.Column {...columnProps}>
-	<!-- A double tap fits the column; a tap on one handle and a quick one on the next does not. -->
-	<TablePrimitive.ColumnHeaderCell
-		class={styles.head({ class: className })}
-		{@attach sameItemDoubleClick('[data-table-column-resizer]')}
-	>
+	<TablePrimitive.ColumnHeaderCell class={styles.head({ class: className })}>
 		{#if sortable}
 			<TablePrimitive.SortTrigger class={styles.sort()}>
 				{#snippet children({ sortDirection })}

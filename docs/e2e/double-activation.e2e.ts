@@ -28,24 +28,38 @@ const hidden = ['Date of birth', 'Doctor', 'Clinic', 'Insurer'];
 const shown = ['Patient name', 'Cycle day'];
 
 /**
- * What a phone fires for a tap on one row and a quick tap on another: a click on each, then a
- * `dblclick` on the second. Dispatched by hand, as the browser's own gesture detection in the
- * test's Chromium does not always pair two taps.
+ * What a device fires for a press on one row and a quick press on another: a press and a click on
+ * each, then a `dblclick` on the second. Dispatched by hand, as the browser's own gesture
+ * detection in the test's Chromium does not always pair two taps. The primitive pairs the presses
+ * by their `pointerdown`, so each click comes after one, of the device's pointer type.
  */
-async function phoneDoubleTap(first: Locator, second: Locator) {
+async function doubleTap(
+	first: Locator,
+	second: Locator,
+	pointerType: 'touch' | 'mouse' = 'touch'
+) {
 	const point = async (locator: Locator) => {
 		const box = (await locator.boundingBox())!;
 		return { clientX: box.x + box.width / 2, clientY: box.y + box.height / 2 };
 	};
 	const a = await point(first);
 	const b = await point(second);
-	await first.evaluate((node, at) => {
-		node.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1, ...at }));
-	}, a);
-	await second.evaluate((node, at) => {
-		node.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 2, ...at }));
-		node.dispatchEvent(new MouseEvent('dblclick', { bubbles: true, detail: 2, ...at }));
-	}, b);
+	const press = { bubbles: true, isPrimary: true, pointerId: 1, pointerType };
+	await first.evaluate(
+		(node, { at, press }) => {
+			node.dispatchEvent(new PointerEvent('pointerdown', { ...press, ...at }));
+			node.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1, ...at }));
+		},
+		{ at: a, press }
+	);
+	await second.evaluate(
+		(node, { at, press }) => {
+			node.dispatchEvent(new PointerEvent('pointerdown', { ...press, ...at }));
+			node.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 2, ...at }));
+			node.dispatchEvent(new MouseEvent('dblclick', { bubbles: true, detail: 2, ...at }));
+		},
+		{ at: b, press }
+	);
 }
 
 test.describe('on a phone', () => {
@@ -64,7 +78,7 @@ test.describe('on a phone', () => {
 
 	test('the same, with the dblclick a phone fires on the second tap', async ({ page }) => {
 		const transfer = await load(page);
-		await phoneDoubleTap(
+		await doubleTap(
 			transfer.getByRole('option', { name: 'Date of birth' }),
 			transfer.getByRole('option', { name: 'Doctor' })
 		);
@@ -75,7 +89,7 @@ test.describe('on a phone', () => {
 	test('a double tap on one row still sends it across', async ({ page }) => {
 		const transfer = await load(page);
 		const doctor = transfer.getByRole('option', { name: 'Doctor' });
-		await phoneDoubleTap(doctor, doctor);
+		await doubleTap(doctor, doctor);
 		await expect
 			.poll(() => rows(transfer))
 			.toEqual([hidden.filter((label) => label !== 'Doctor'), [...shown, 'Doctor']]);
@@ -112,9 +126,10 @@ test.describe('under a mouse', () => {
 
 	test('a dblclick whose first click fell on another row moves nothing', async ({ page }) => {
 		const transfer = await load(page);
-		await phoneDoubleTap(
+		await doubleTap(
 			transfer.getByRole('option', { name: 'Date of birth' }),
-			transfer.getByRole('option', { name: 'Doctor' })
+			transfer.getByRole('option', { name: 'Doctor' }),
+			'mouse'
 		);
 		await page.waitForTimeout(100);
 		expect(await rows(transfer)).toEqual([hidden, shown]);

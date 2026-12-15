@@ -58,22 +58,16 @@ export const kanbanVariants = tv({
 		],
 		// The cards, one inset apart and one inset under the header. The list grows at its end by
 		// the room a card from another column needs, so the last card does not slide out of the tray.
-		// A drag aims with the box of the list: it fills the rest of the tray, down to its foot, and
-		// out to half the gap on each side, so the lists of a board meet and a card whose centre
-		// leaves one column is over the next at once. The first and the last stop at the board's
-		// edge, so the board scrolls no further. The padding gives the room back to the cards.
+		// A drag goes to the list the card covers most: the list fills the rest of the tray, so the
+		// room under the last card of a short column is that column's, not the taller one's beside.
 		cards: [
-			'relative flex min-h-[calc(4rem+var(--panel-pad,0.25rem))] flex-1 flex-col gap-[var(--panel-pad,0.25rem)] pt-[var(--panel-pad,0.25rem)]',
-			'-mx-[calc(var(--panel-pad,0.25rem)+0.25rem)] px-[calc(var(--panel-pad,0.25rem)+0.25rem)]',
-			'group-first/column:-ms-[var(--panel-pad,0.25rem)] group-first/column:ps-[var(--panel-pad,0.25rem)]',
-			'group-last/column:-me-[var(--panel-pad,0.25rem)] group-last/column:pe-[var(--panel-pad,0.25rem)]',
-			'-mb-[var(--panel-pad,0.25rem)] pb-[var(--panel-pad,0.25rem)]',
-			'data-[dragging=true]:pb-[calc(var(--panel-pad,0.25rem)+max(0px,var(--sortable-list-shift,0px)))]',
+			'relative flex min-h-16 flex-1 flex-col gap-[var(--panel-pad,0.25rem)] pt-[var(--panel-pad,0.25rem)]',
+			'data-[dragging=true]:pb-[max(0px,var(--sortable-list-shift,0px))]',
 			drag.listRoom
 		],
 		// What an empty column says: a dashed place to drop, gone under a card about to land.
 		empty: [
-			'pointer-events-none absolute inset-x-[calc(var(--panel-pad,0.25rem)+0.25rem)] group-first/column:start-[var(--panel-pad,0.25rem)] group-last/column:end-[var(--panel-pad,0.25rem)] top-[var(--panel-pad,0.25rem)] h-[calc(4rem-var(--panel-pad,0.25rem))] grid place-items-center rounded-[var(--row-radius,0.5rem)] border border-dashed border-line-strong/70 px-3 text-center text-ink-subtle',
+			'pointer-events-none absolute inset-x-0 top-[var(--panel-pad,0.25rem)] h-[calc(4rem-var(--panel-pad,0.25rem))] grid place-items-center rounded-[var(--row-radius,0.5rem)] border border-dashed border-line-strong/70 px-3 text-center text-ink-subtle',
 			density.text.caption,
 			'[[data-drop-target=true]>&]:hidden [[data-sortable-list]:has(>[data-sortable-item])>&]:hidden'
 		],
