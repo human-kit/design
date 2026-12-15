@@ -43,6 +43,7 @@ export const doc: ComponentDoc = {
 	guidelines: [
 		'Use a board when work moves through stages and the stage is the point: patients through a treatment, tasks through a sprint. For an order with no stages, a `Sortable.List` is enough.',
 		'Keep a board to a few columns, about as many as fit on a laptop. It scrolls sideways when wider, and a drag near its edge scrolls it.',
+		'A card goes where its centre is, wherever it was grabbed: to the column its centre is over, and between the cards its centre falls between. The columns run as tall as the tallest, so the room under the last card of a short one takes a drop too.',
 		'Add `Kanban.MoveTargets` to each card: a menu of moves serves whoever cannot drag, and a phone, where a drag across columns is long.',
 		'Put a short title on a card, one or two lines, and the rest in its detail. A tall card makes a column hard to scan and to drag over.',
 		'Bind `columns` and let the component write the moves. To save a move first, pass `controlledColumns` and apply it from `onMove` with `applyKanbanMove`.'
