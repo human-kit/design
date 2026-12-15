@@ -49,7 +49,7 @@ export const doc: ComponentDoc = {
 		'A button with an icon and no text needs an `aria-label`.',
 		'While pending it stays in the tab order and announces "pending" to a screen reader; a submit button does not submit its form again.',
 		'`disabled` takes the button out of the tab order. To keep it reachable and say why it does nothing, use `aria-disabled` and a tooltip instead.',
-		"Pressed, it shrinks a little and springs back when let go, on the theme's press tokens (see Theming). A disabled or pending button does not move, and none does when the system asks for reduced motion."
+		"Pressed, it shrinks a little and springs back when let go, on the theme's press tokens (see Theming). A disabled or pending button does not move, a full-width one sinks its fill but keeps its width, and none moves when the system asks for reduced motion."
 	],
 	api: [
 		{

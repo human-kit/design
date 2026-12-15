@@ -39,11 +39,28 @@
 	import * as Input from '@registry/ui/input';
 	import * as Button from '@registry/ui/button';
 	import * as Menu from '@registry/ui/menu';
+	import * as SearchField from '@registry/ui/search-field';
+	import * as Select from '@registry/ui/select';
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 	import SlidersHorizontal from '@lucide/svelte/icons/sliders-horizontal';
 	import ResizableBasic from '$lib/demos/resizable/basic.svelte';
 
 	let sort = $state('available');
+
+	let query = $state('');
+	const provinces = [
+		{ id: 'ba', label: 'Buenos Aires' },
+		{ id: 'cba', label: 'Córdoba' },
+		{ id: 'sf', label: 'Santa Fe' },
+		{ id: 'mza', label: 'Mendoza' }
+	];
+	let province = $state<string | number | null>('cba');
+	const cities = [
+		{ id: 'ros', label: 'Rosario' },
+		{ id: 'mdp', label: 'Mar del Plata' },
+		{ id: 'sal', label: 'Salta' }
+	];
+	let city = $state<string | number | null>('ros');
 
 	// The tests wait for it: a tap before hydration opens nothing.
 	let hydrated = $state(false);
@@ -106,6 +123,49 @@
 		</div>
 	{/snippet}
 	{@render section('toolbar', toolbar)}
+
+	<!--
+		A filter form on a phone (almara's): a search field over a full-width filled select whose
+		options open in a sheet, and the same choice as a button. A field never gives under a press,
+		and nothing stays shrunk while its overlay is open.
+	-->
+	{#snippet sheetForm()}
+		<div data-sheet-form class="flex w-full flex-col gap-3">
+			<SearchField.Root
+				class="w-full"
+				aria-label="Buscar donantes"
+				placeholder="Nombre o DNI"
+				bind:value={query}
+			/>
+			<Select.Root bind:value={province} items={provinces} aria-label="Provincia" class="w-full">
+				<Select.Trigger variant="filled" class="w-full" />
+				<Select.Content sheet="touch">
+					{#each provinces as option (option.id)}
+						<Select.Item id={option.id}>{option.label}</Select.Item>
+					{/each}
+				</Select.Content>
+			</Select.Root>
+			<!-- The same select as a full-width filled button: it looks like the field above. -->
+			<Select.Root bind:value={city} items={cities} aria-label="Ciudad" class="w-full">
+				<Select.Trigger look="button" variant="filled" class="w-full" />
+				<Select.Content sheet="touch">
+					{#each cities as option (option.id)}
+						<Select.Item id={option.id}>{option.label}</Select.Item>
+					{/each}
+				</Select.Content>
+			</Select.Root>
+			<Select.Root bind:value={province} items={provinces} aria-label="Provincia (botón)">
+				<Select.Trigger look="button" size="sm" />
+				<Select.Content sheet="touch">
+					{#each provinces as option (option.id)}
+						<Select.Item id={option.id}>{option.label}</Select.Item>
+					{/each}
+				</Select.Content>
+			</Select.Root>
+			<Button.Root class="w-full">Aplicar filtros</Button.Root>
+		</div>
+	{/snippet}
+	{@render section('sheet-form', sheetForm)}
 
 	{#snippet buttons()}
 		<ButtonSizes />

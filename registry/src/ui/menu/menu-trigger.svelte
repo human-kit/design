@@ -19,7 +19,8 @@
 	}: Props = $props();
 </script>
 
-<!-- A button: while its menu is open it stays pressed, as the primitive marks it. -->
+<!-- A button: while its menu is open its fill stays pressed, as the primitive marks it; its size
+	does not (the theme's `press` gives the shrink to the finger alone). -->
 <MenuPrimitive.Trigger
 	bind:element
 	class={buttonVariants({ variant, size, class: className })}

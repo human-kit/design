@@ -37,7 +37,7 @@ export const doc: ComponentDoc = {
 		'Leave `placement` at `bottom-start` unless the trigger sits at an edge: the panel flips on its own when there is no room.'
 	],
 	accessibility: [
-		'The trigger is a `<button>` with `aria-haspopup="dialog"` and `aria-expanded`; it stays pressed while the panel is open.',
+		'The trigger is a `<button>` with `aria-haspopup="dialog"` and `aria-expanded`; its fill stays pressed while the panel is open, at its full size.',
 		'The panel is a `role="dialog"`, named by its `Popover.Title` and described by its `Popover.Description`, unless you give `aria-label` or `aria-labelledby`.',
 		'Modal, the focus moves into the panel and stays there until it closes; then it goes back to the trigger.',
 		'`Escape` and a press outside close it. Each can be turned off, with `shouldCloseOnEscape` and `shouldCloseOnInteractOutside`.',

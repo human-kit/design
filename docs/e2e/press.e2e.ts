@@ -129,3 +129,122 @@ test.describe('on a touch device', () => {
 		await expect.poll(() => scaleOf(button)).toBe('none');
 	});
 });
+
+// The fixture of the touch density holds the triggers: a form of filters (almara's) with a search
+// field over a full-width filled select whose options open in a sheet, the same select drawn as a
+// full-width button, a small button-look select and a full-width button; and above it the fields.
+async function loadFixture(page: Page) {
+	await load(page, '/lab/touch');
+	await page.locator('main[data-hydrated]').waitFor();
+}
+
+const sheetForm = (page: Page) => page.locator('[data-sheet-form]');
+
+/** The scale while the mouse holds the part, and once let go with its overlay open. */
+async function pressAndOpen(page: Page, trigger: Locator) {
+	await trigger.scrollIntoViewIfNeeded();
+	const held = await holding(page, trigger, () => scaleOf(trigger));
+	await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+	// The spring of the release has run out: what is left is the open state's own.
+	await page.waitForTimeout(400);
+	const open = await scaleOf(trigger);
+	await page.keyboard.press('Escape');
+	await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+	return { held, open };
+}
+
+test('a trigger drawn as a field does not give under a press, nor while open', async ({ page }) => {
+	await loadFixture(page);
+	const fields = page.locator('[data-family=fields]');
+	const triggers = [
+		sheetForm(page).locator('[aria-label="Provincia"]'),
+		fields.locator('[aria-label="Show options"]').first(),
+		fields.locator('[aria-label="Choose a date"]').first(),
+		fields.locator('[aria-label="Choose a time"]').first()
+	];
+	for (const trigger of triggers) {
+		expect(await pressAndOpen(page, trigger)).toEqual({ held: 'none', open: 'none' });
+	}
+});
+
+test('a button-look trigger gives under the press and is back at its size once open', async ({
+	page
+}) => {
+	await loadFixture(page);
+	const select = sheetForm(page).locator('[aria-label="Provincia (botón)"]');
+	expect(await pressAndOpen(page, select)).toEqual({ held: '0.96', open: 'none' });
+	// The primitive keeps it marked pressed while open: the fill holds, the size does not.
+	const menu = page.getByRole('button', { name: 'Disponibles primero' });
+	await menu.scrollIntoViewIfNeeded();
+	const held = await holding(page, menu, () => scaleOf(menu));
+	expect(held).toBe('0.96');
+	await expect(menu).toHaveAttribute('data-pressed', 'true');
+	await page.waitForTimeout(400);
+	expect(await scaleOf(menu)).toBe('none');
+	await page.keyboard.press('Escape');
+
+	await load(page, '/docs/components/popover');
+	const popover = page.locator('main button[aria-haspopup=dialog]').first();
+	expect(await pressAndOpen(page, popover)).toEqual({ held: '0.97', open: 'none' });
+});
+
+test('a full-width button sinks its fill but keeps its width', async ({ page }) => {
+	await loadFixture(page);
+	const apply = sheetForm(page).getByRole('button', { name: 'Aplicar filtros' });
+	await apply.scrollIntoViewIfNeeded();
+	const pressed = await holding(page, apply, () =>
+		apply.evaluate((node) => ({
+			scale: getComputedStyle(node).scale,
+			pressed: node.hasAttribute('data-pressed')
+		}))
+	);
+	expect(pressed).toEqual({ scale: 'none', pressed: true });
+	const city = sheetForm(page).locator('[aria-label="Ciudad"]');
+	expect(await pressAndOpen(page, city)).toEqual({ held: 'none', open: 'none' });
+});
+
+test.describe('a trigger with its sheet open on a phone', () => {
+	test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+	/** Taps the part with a finger and returns its scale while the finger is down. */
+	async function tap(page: Page, part: Locator) {
+		await part.scrollIntoViewIfNeeded();
+		const box = await part.boundingBox();
+		if (!box) throw new Error('The part is not on the page.');
+		const point = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+		const cdp = await page.context().newCDPSession(page);
+		await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] });
+		await page.waitForTimeout(250);
+		const held = await scaleOf(part);
+		await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+		return held;
+	}
+
+	test('is at its full size, as wide as the search field above it', async ({ page }) => {
+		await loadFixture(page);
+		const form = sheetForm(page);
+		// The search field's box, the first in the form.
+		const search = form.locator(':scope > *').first();
+		const searchWidth = () => search.evaluate((node) => node.getBoundingClientRect().width);
+		for (const name of ['Provincia', 'Ciudad']) {
+			const trigger = form.locator(`[aria-label="${name}"]`);
+			expect(await tap(page, trigger)).toBe('none');
+			await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+			await page.waitForTimeout(400);
+			expect(await scaleOf(trigger)).toBe('none');
+			const width = await trigger.evaluate((node) => node.getBoundingClientRect().width);
+			expect(Math.abs(width - (await searchWidth()))).toBeLessThan(1);
+			await page.getByRole('button', { name: 'Done' }).click();
+			await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+			// The sheet slides away before the page under it takes a touch again.
+			await expect(page.getByRole('dialog')).toHaveCount(0);
+			await page.waitForTimeout(400);
+		}
+
+		const small = form.locator('[aria-label="Provincia (botón)"]');
+		expect(await tap(page, small)).toBe('0.96');
+		await expect(small).toHaveAttribute('aria-expanded', 'true');
+		await page.waitForTimeout(400);
+		expect(await scaleOf(small)).toBe('none');
+	});
+});

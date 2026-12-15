@@ -124,6 +124,14 @@
 			<code>press</code> utility draws it with CSS alone, so it works before the page hydrates. Rows,
 			fields, checkboxes, switches, links and the toggles of a joined outline group do not move.
 		</p>
+		<p>
+			The shrink is the finger's alone. A trigger whose menu, popover or sheet is open keeps its
+			pressed fill at its full size, and a select drawn as a field never shrinks. A full-width
+			button (<code>w-full</code> or <code>block</code>), as a stacked button of a footer, sinks its
+			fill and its shadow but keeps its width, so its edges stay lined up with the fields around it.
+			Full width on a phone only, give it back its press where it is not with
+			<code>sm:[--press-full:initial]</code>.
+		</p>
 		<div class="mt-4 overflow-x-auto">
 			<table class="doc-stack">
 				<thead>

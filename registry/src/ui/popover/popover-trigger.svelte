@@ -19,7 +19,8 @@
 	}: Props = $props();
 </script>
 
-<!-- A button: while its panel is open it stays pressed, as the primitive marks it. -->
+<!-- A button: while its panel is open its fill stays pressed, as the primitive marks it; its size
+	does not (the theme's `press` gives the shrink to the finger alone). -->
 <PopoverPrimitive.Trigger
 	bind:element
 	class={buttonVariants({ variant, size, class: className })}

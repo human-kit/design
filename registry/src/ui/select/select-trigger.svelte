@@ -49,7 +49,8 @@
 		ghost: 'ghost',
 		underline: 'ghost'
 	} as const;
-	// Its list open, the button holds its pressed state, as a menu's trigger: the ring does not.
+	// Its list open, the button holds its pressed fill, as a menu's trigger: the ring does not, nor
+	// the shrink of the theme's `press`, which is the finger's alone.
 	const buttonOpen = {
 		outline:
 			'data-[state=open]:bg-surface-pressed data-[state=open]:shadow-control-pressed data-[state=open]:text-ink',
@@ -85,7 +86,8 @@
 						// taller than the button and pushes it down in a row. At the top it is as tall.
 						class: cn(buttonOpen[buttonVariant], 'gap-1 align-top [&_svg]:size-3.5', className)
 					})
-				: inputVariants({
+				: // A field, as an input: it has no `press`, a box to type in does not give under a finger.
+					inputVariants({
 						variant,
 						size,
 						class: cn(
