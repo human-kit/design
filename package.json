@@ -14,6 +14,7 @@
 		"contrast": "node registry/scripts/check-contrast.ts",
 		"test": "pnpm --filter @human-kit/design test",
 		"test:e2e": "pnpm run registry:build && pnpm --filter docs test:e2e",
+		"test:e2e:prod": "pnpm run registry:build && pnpm --filter docs test:e2e:prod",
 		"check": "pnpm -r run check",
 		"format": "prettier --write .",
 		"lint": "prettier --check . && eslint .",

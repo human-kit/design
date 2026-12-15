@@ -1,0 +1,97 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { expect, test, type Locator, type Page } from '@playwright/test';
+
+// The production build, on a desktop and on a phone: every page loads without an error and
+// hydrates, and a control on a few of them answers a tap or a click. A page whose scripts throw
+// on load still renders from the server, so it looks right and nothing in it works.
+
+const registryDir = join(import.meta.dirname, '..', 'static', 'r');
+const components = readdirSync(registryDir)
+	.filter((file) => file.endsWith('.json') && file !== 'index.json')
+	.map((file) => JSON.parse(readFileSync(join(registryDir, file), 'utf8')))
+	.filter((item) => item.type === 'registry:ui')
+	.map((item) => item.name as string)
+	.sort();
+
+const pages = [
+	'/',
+	'/docs/installation',
+	'/docs/theming',
+	'/docs/touch',
+	'/docs/labels',
+	...components.map((name) => `/docs/components/${name}`)
+];
+
+/** Opens a page and returns its errors: thrown, rejected or logged, until it has hydrated. */
+async function open(page: Page, path: string) {
+	const errors: string[] = [];
+	page.on('pageerror', (error) => errors.push(`pageerror: ${error.message}`));
+	page.on('console', (message) => {
+		if (message.type() === 'error') errors.push(`console: ${message.text()}`);
+	});
+	await page.goto(path);
+	await page
+		.locator('html[data-hydrated]')
+		.waitFor({ timeout: 15_000 })
+		.catch(() => {});
+	await page.waitForLoadState('networkidle');
+	return errors;
+}
+
+/**
+ * A tap where a touch device has one, a click elsewhere, at the middle of the control: on a
+ * phone a label stretches over its row, so the tap lands on whatever is drawn there, as a
+ * finger's would.
+ */
+async function press(page: Page, target: Locator) {
+	await target.scrollIntoViewIfNeeded();
+	const box = await target.boundingBox();
+	if (!box) throw new Error('The control is not drawn');
+	const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+	if (test.info().project.name === 'phone') await page.touchscreen.tap(x, y);
+	else await page.mouse.click(x, y);
+}
+
+test('the pages cover the guides and every component', async ({ request }) => {
+	const sitemap = await (await request.get('/sitemap.xml')).text();
+	const listed = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(
+		(match) => new URL(match[1]).pathname
+	);
+	expect(pages.toSorted()).toEqual(listed.toSorted());
+});
+
+for (const path of pages) {
+	test(`${path} loads without an error and hydrates`, async ({ page }) => {
+		const errors = await open(page, path);
+		expect(errors).toEqual([]);
+		await expect(page.locator('html')).toHaveAttribute('data-hydrated', '');
+	});
+}
+
+test('the package manager tabs of the installation switch', async ({ page }) => {
+	expect(await open(page, '/docs/installation')).toEqual([]);
+	const npm = page.locator('[data-pm-tab="npm"]').first();
+	await press(page, npm);
+	await expect(page.locator('html')).toHaveAttribute('data-pm', 'npm');
+	await expect(npm).toHaveAttribute('aria-selected', 'true');
+});
+
+test('a tab of the landing plate filters its table', async ({ page }) => {
+	expect(await open(page, '/')).toEqual([]);
+	const plate = page.locator('#plate');
+	const tab = plate.getByRole('tab', { name: /Pregnant/ });
+	await press(page, tab);
+	await expect(tab).toHaveAttribute('aria-selected', 'true');
+	// The first row is the head's.
+	const rows = plate.getByRole('grid', { name: 'Patients' }).getByRole('row');
+	await expect(rows.nth(1)).toContainText('Pregnant');
+});
+
+test('a switch of a component page turns on', async ({ page }) => {
+	expect(await open(page, '/docs/components/switch')).toEqual([]);
+	const control = page.locator('main').getByRole('switch').first();
+	const before = await control.getAttribute('aria-checked');
+	await press(page, control);
+	await expect(control).not.toHaveAttribute('aria-checked', before ?? 'false');
+});
