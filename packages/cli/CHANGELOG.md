@@ -1,5 +1,27 @@
 # @human-kit/design
 
+## 0.8.0
+
+### Minor Changes
+
+- [#32](https://github.com/human-kit/design/pull/32) [`34fe93a`](https://github.com/human-kit/design/commit/34fe93ad4c0b067ea555196e5ab83dedf954c628) Thanks [@Agustin-Delgado](https://github.com/Agustin-Delgado)! - Buttons give a little while pressed and spring back when let go. Button (every variant and size, and the triggers built on it), Toggle, the toggles of a ghost or segment Toggle Group (an outline group, joined into one piece, stays still), segmented Tabs, Drawer.Action and the close buttons of Alert and Toast shrink on the new `press` utility: in over 110ms on the strong ease-out, back over 300ms on a damped spring (`linear()`). The depth is a token per size (`--press-scale`, `-sm`, `-lg`, `-icon`), so each moves about as many pixels. CSS only: it works before hydration and on touch, and a disabled or pending part, or any part under reduced motion, does not move. Run `add theme` to bring the new tokens and utility into your theme file.
+
+- [#29](https://github.com/human-kit/design/pull/29) [`2617a0d`](https://github.com/human-kit/design/commit/2617a0ddb1729f393ac65757364de6fb6cf21447) Thanks [@Agustin-Delgado](https://github.com/Agustin-Delgado)! - The select's sheet is composable. Among the options of `Select.Content`, `Select.SheetBar` replaces the sheet's bar, with the API of `Drawer.Bar`: `start` and `end` snippets and the title as its children, the field's name when left out. `Select.SheetAction` takes `tone="cancel" | "confirm"`, as `Drawer.Action`, and both close the sheet: `confirm` keeps the choice, `cancel` puts back the value the select had when the sheet opened. Give the root `closeOnSelect={false}` so a choice waits for one of the two. `Select.SheetFooter` adds an optional footer under the list. In a popover the three draw nothing, and with no `Select.SheetBar` the sheet keeps its default bar, the title and Done.
+
+  The bar and its actions come from one source for the family: the new `sheet-bar` lib, which `Drawer.Bar` and `Drawer.Action` now draw from, and which the select's sheet reaches through them. The drawer's output is unchanged, and `drawerBarVariants`, `drawerActionVariants` and `DrawerActionTone` are still exported by the drawer.
+
+### Patch Changes
+
+- [#34](https://github.com/human-kit/design/pull/34) [`a27f5e1`](https://github.com/human-kit/design/commit/a27f5e1a500bf49cb66f7e4164ca70261cceb883) Thanks [@Agustin-Delgado](https://github.com/Agustin-Delgado)! - A drag aims with the centre of what it carries, not with the pointer. A card grabbed by its edge could lie almost whole over the next column and still drop back in its own, as the pointer had not crossed yet. Now a Kanban card goes to the column its centre is over, and between the cards its centre falls between, and a Sortable row, in a column or in a row, swaps once its centre passes the next one's middle. The copy still follows the pointer where it was grabbed, a finger's long press aims the same way, the keyboard and the menu of moves are unchanged, and full and locked columns still refuse a card.
+
+  A board's columns now run as tall as the tallest, and each tray takes drops from half the gap on either side down to its foot: the room under the last card of a short column, an empty column and the gap between two trays all take a card.
+
+- [#33](https://github.com/human-kit/design/pull/33) [`06f5be6`](https://github.com/human-kit/design/commit/06f5be68adab0089bd194a8eba7faebb2589e243) Thanks [@Agustin-Delgado](https://github.com/Agustin-Delgado)! - Transfer List stacks its two lists by the width of its container instead of the screen's (under 448px, 512px at the touch density), so it fits a narrow column on any device. Pagination narrows its places, down to three quarters of a square, where its row has less room than it wants, instead of pushing the page sideways on a phone. A double click on a Transfer List row, or on a table's column resizer, now acts only when both presses land on that same row or handle: a tap on one row and a quick tap on the next no longer sends the second row across.
+
+- [#31](https://github.com/human-kit/design/pull/31) [`a2ca044`](https://github.com/human-kit/design/commit/a2ca0442351041131c478675445790fb2258cf9d) Thanks [@Agustin-Delgado](https://github.com/Agustin-Delgado)! - Dropzone's file list cuts a long name in the middle, so its extension always shows, through a new `middle-truncate` lib (`splitMiddle()` and `middleTruncate`). Screen readers hear the whole name and a copy takes it whole.
+
+- [#30](https://github.com/human-kit/design/pull/30) [`085c8d2`](https://github.com/human-kit/design/commit/085c8d250342a9a15c9271fe40a0cd4e952b5c2b) Thanks [@Agustin-Delgado](https://github.com/Agustin-Delgado)! - A settings list's row sets its value on the line of its label: the control's slot takes the row's type, so a select's inline trigger, inside the block its root renders, no longer sat 1px under the label (more under a mouse). In an `outline` or `filled` table, a sortable column's name takes the corner of a row in a panel, so it runs parallel to the frame's corner when it ends near it, as the last column of a table that scrolls across on a phone.
+
 ## 0.7.0
 
 ### Minor Changes
