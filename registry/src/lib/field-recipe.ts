@@ -54,23 +54,23 @@ const box = {
 } as const;
 
 /**
- * The filled look on touch, where a field is the default one too: on a phone a white box with a
- * ring around every field reads as a stack of boxes, a soft grey as places to type. It keeps a
- * 1px edge in its own grey (`shadow-filled`), so a field measures what a button with an edge
- * does and the two line up. The edge steps aside for the focus and the error rings.
+ * The filled look's edge on touch: a 1px ring in its own grey (`shadow-filled`), so a filled field
+ * measures what a button with an edge does and the two line up. The edge steps aside for the focus
+ * and the error rings. Only the filled look takes it: every look keeps its own face on touch, the
+ * default one its white box and its ring.
  */
-const touchFilled = {
-	self: 'touch:bg-ink/4 touch:not-data-focused:not-data-invalid:shadow-filled',
-	within: 'touch:bg-ink/4 touch:not-focus-within:not-data-invalid:shadow-filled',
-	segments: 'touch:bg-ink/4 touch:not-data-focus-within:not-data-invalid:shadow-filled',
-	group: 'touch:bg-ink/4 touch:not-has-[>[role=group][data-focus-within]]:shadow-filled'
+const filledEdge = {
+	self: 'touch:not-data-focused:not-data-invalid:shadow-filled',
+	within: 'touch:not-focus-within:not-data-invalid:shadow-filled',
+	segments: 'touch:not-data-focus-within:not-data-invalid:shadow-filled',
+	group: 'touch:not-has-[>[role=group][data-focus-within]]:shadow-filled'
 } as const;
 
 /**
  * The four looks.
  *
  * - `default`: the white box, the field on a page and on a card alike. Its ring darkens under the
- *   pointer, as a button's edge does. On touch it takes the filled look.
+ *   pointer, as a button's edge does. On touch too: a field shows the look its `variant` asks for.
  * - `filled`: a soft grey with no edge, a shade deeper under the pointer, the ring on focus. For a
  *   form that should read lighter than a stack of boxes, or a field in a dense panel.
  * - `ghost`: no box until it is used, grey under the pointer, the ring on focus. For a value edited
@@ -82,13 +82,11 @@ const touchFilled = {
  */
 const looks = {
 	self: {
-		default: lines(
+		default:
 			'bg-surface hovered:not-data-focused:not-data-invalid:not-data-readonly:shadow-field-hover',
-			touchFilled.self
-		),
 		filled: lines(
 			'bg-ink/4 shadow-none data-readonly:bg-ink/4 hovered:not-data-focused:not-data-readonly:bg-ink/7',
-			touchFilled.self
+			filledEdge.self
 		),
 		ghost:
 			'bg-transparent shadow-none data-readonly:bg-transparent hovered:not-data-readonly:bg-hover',
@@ -100,13 +98,11 @@ const looks = {
 		)
 	},
 	within: {
-		default: lines(
+		default:
 			'bg-surface hover:not-focus-within:not-data-invalid:not-data-readonly:shadow-field-hover',
-			touchFilled.within
-		),
 		filled: lines(
 			'bg-ink/4 shadow-none data-readonly:bg-ink/4 hover:not-focus-within:not-data-readonly:bg-ink/7',
-			touchFilled.within
+			filledEdge.within
 		),
 		ghost:
 			'bg-transparent shadow-none data-readonly:bg-transparent hover:not-focus-within:not-data-readonly:bg-hover',
@@ -117,13 +113,10 @@ const looks = {
 		)
 	},
 	segments: {
-		default: lines(
-			'bg-surface hover:not-data-focus-within:not-data-readonly:shadow-field-hover',
-			touchFilled.segments
-		),
+		default: 'bg-surface hover:not-data-focus-within:not-data-readonly:shadow-field-hover',
 		filled: lines(
 			'bg-ink/4 shadow-none data-readonly:bg-ink/4 hover:not-data-focus-within:not-data-readonly:bg-ink/7',
-			touchFilled.segments
+			filledEdge.segments
 		),
 		ghost:
 			'bg-transparent shadow-none data-readonly:bg-transparent hover:not-data-focus-within:not-data-readonly:bg-hover',
@@ -134,13 +127,11 @@ const looks = {
 		)
 	},
 	group: {
-		default: lines(
+		default:
 			'bg-surface hover:not-has-[>[role=group][data-focus-within]]:not-has-[>[role=group][data-readonly]]:shadow-field-hover',
-			touchFilled.group
-		),
 		filled: lines(
 			'bg-ink/4 shadow-none has-[>[role=group][data-readonly]]:bg-ink/4 hover:not-has-[>[role=group][data-focus-within]]:not-has-[>[role=group][data-readonly]]:bg-ink/7',
-			touchFilled.group
+			filledEdge.group
 		),
 		ghost:
 			'bg-transparent shadow-none has-[>[role=group][data-readonly]]:bg-transparent hover:not-has-[>[role=group][data-focus-within]]:not-has-[>[role=group][data-readonly]]:bg-hover',
