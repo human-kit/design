@@ -1,7 +1,6 @@
 <script lang="ts" generics="T extends object">
 	import { transferListVariants } from './transfer-list-variants';
 	import { useLabels } from '@registry/lib/labels';
-	import { sameItemDoubleClick } from '@registry/lib/double-activation';
 	import { TransferList as TransferListPrimitive } from '@human-kit/ui/transfer-list';
 	import type { TransferListKey } from '@human-kit/ui/transfer-list';
 	import Check from '@lucide/svelte/icons/check';
@@ -145,7 +144,6 @@
 	bind:value
 	class={styles.root({ class: className })}
 	{...restProps}
-	{@attach sameItemDoubleClick('[role=option]')}
 >
 	<div class={styles.layout()}>
 		<div class={styles.panel()}>

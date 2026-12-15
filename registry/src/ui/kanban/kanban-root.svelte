@@ -4,7 +4,7 @@
 	import type { SortableRootContext } from '@human-kit/ui/sortable';
 	import type { ComponentProps, Snippet } from 'svelte';
 	import { Portal } from '@human-kit/ui/portal';
-	import { aimAtCentre, copyOf, findItem, overlayScope, slideOnDrop } from '@registry/lib/drag';
+	import { copyOf, findItem, overlayScope, slideOnDrop } from '@registry/lib/drag';
 	import { cn } from '@registry/lib/utils';
 	import { kanbanVariants } from './kanban-variants';
 
@@ -37,9 +37,6 @@
 	}
 
 	const pointerDrag = $derived((context as SortableRootContext | undefined)?.isPointerDrag);
-
-	// A drag aims with the centre of what it carries, not with the pointer: see `aimAtCentre`.
-	$effect(() => aimAtCentre(element));
 </script>
 
 <!--

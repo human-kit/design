@@ -1,8 +1,9 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
-// Where a drag lands is aimed with the centre of what is carried, not with the pointer. A card
-// grabbed by its edge and laid almost whole over the next column once still dropped back in its
-// own, as the pointer had not crossed yet. Each case grabs an item near its leading edge, so the
+// Where a drag lands is aimed with what is carried, not with the pointer: the primitive takes the
+// list the carried item covers most, and the place between the items its centre falls between. A
+// card grabbed by its edge and laid almost whole over the next column once still dropped back in
+// its own, as the pointer had not crossed yet. Each case grabs an item near its leading edge, so the
 // pointer lags far behind the centre, and checks the target while carried and the place after the
 // drop, with a mouse and with a finger.
 
@@ -24,6 +25,16 @@ async function box(locator: Locator): Promise<Box> {
 	const rect = await locator.boundingBox();
 	if (!rect) throw new Error('Not on the page');
 	return rect;
+}
+
+/**
+ * Where to hold the centre of an item `width` wide so that the part of it in the viewport is
+ * centred on `x`: a drag scrolls by that part, and on a phone a card held at the board's edge
+ * runs past the screen.
+ */
+function heldAt(page: Page, x: number, width: number) {
+	const viewport = page.viewportSize()?.width ?? Infinity;
+	return x + width / 2 <= viewport ? x : 2 * x - viewport + width / 2;
 }
 
 const centreOf = (rect: Box): Point => ({
@@ -119,9 +130,9 @@ for (const touch of [false, true]) {
 			const from = await box(referred);
 			const to = await box(tests);
 			const marta = await box(tests.locator('[data-drag-key="card:castro"]'));
-			// Just past the middle of the gap between the trays, a little above Marta Castro's middle.
-			const boundary = (from.x + from.width + to.x) / 2;
-			const pointer = await hand.centreAt({ x: boundary + 12, y: centreOf(marta).y - 6 });
+			// Most of the card over Tests, a little above Marta Castro's middle: the list it covers
+			// most takes it.
+			const pointer = await hand.centreAt({ x: to.x + to.width * 0.2, y: centreOf(marta).y - 6 });
 			expect(pointer.x).toBeLessThan(from.x + from.width);
 
 			await expect(tests).toHaveAttribute('data-drop-target', 'true');
@@ -145,8 +156,11 @@ for (const touch of [false, true]) {
 			// Near the board's edge, the board scrolls until the empty column is in sight, and the
 			// target follows the scroll.
 			const edge = await box(board);
-			const row = centreOf(await box(card)).y;
-			await hand.centreAt({ x: edge.x + edge.width - 12, y: row });
+			const carried = await box(card);
+			await hand.centreAt({
+				x: heldAt(page, edge.x + edge.width - 12, carried.width),
+				y: centreOf(carried).y
+			});
 			await expect
 				.poll(() => board.evaluate((node) => node.scrollWidth - node.clientWidth - node.scrollLeft))
 				.toBeLessThan(2);
@@ -198,7 +212,10 @@ for (const touch of [false, true]) {
 
 			// Over "Archive", locked, the board scrolled to it.
 			const edge = await box(board);
-			await hand.centreAt({ x: edge.x + edge.width - 12, y: centreOf(full).y });
+			await hand.centreAt({
+				x: heldAt(page, edge.x + edge.width - 12, (await box(card)).width),
+				y: centreOf(full).y
+			});
 			await expect
 				.poll(() => board.evaluate((node) => node.scrollWidth - node.clientWidth - node.scrollLeft))
 				.toBeLessThan(2);
@@ -254,11 +271,10 @@ test('a row by its grip goes to the list its centre is over', async ({ page }) =
 	await page.mouse.move(press.x, press.y);
 	await page.mouse.down();
 	await page.mouse.move(press.x + 6, press.y + 4, { steps: 3 });
-	// The row's centre just inside "In consultation", under Julián Peña; the grip still over
-	// "Waiting room".
+	// Most of the row over "In consultation", under Julián Peña; the grip still over "Waiting room".
 	const target = await box(consult);
 	const pena = await box(consult.getByRole('listitem').first());
-	const x = target.x + 12 - lag;
+	const x = target.x + row.width * 0.2 - lag;
 	await page.mouse.move(x, pena.y + pena.height + 4, { steps: 12 });
 	expect(x).toBeLessThan((await box(waiting)).x + (await box(waiting)).width);
 	await expect(consult).toHaveAttribute('data-receiving', 'true');

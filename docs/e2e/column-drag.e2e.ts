@@ -30,18 +30,24 @@ async function show(board: Locator, left: number | Locator = 0) {
 }
 
 /**
- * Picks `item` up by `grip`, at the grip's middle or at the part of it the board shows clear of
- * the edges that scroll it, with a
- * mouse or a finger (which rests past the long press first). It returns a hand that moves the
- * item's centre to a point in small steps, since a drag aims with the centre of what it carries,
- * and lets it go.
+ * Picks `item` up by `grip`, at `along` of the grip's width (clear of the board's edges, which
+ * scroll it), with a mouse or a finger (which rests past the long press first). It returns a hand
+ * that moves the item's centre to a point in small steps, since a drag aims with what it
+ * carries, and lets it go.
  */
-async function pickUp(page: Page, board: Locator, grip: Locator, item: Locator, touch: boolean) {
+async function pickUp(
+	page: Page,
+	board: Locator,
+	grip: Locator,
+	item: Locator,
+	touch: boolean,
+	along = 0.5
+) {
 	const start = await box(grip);
 	const frame = await box(board);
 	const right = Math.min(frame.x + frame.width, page.viewportSize()?.width ?? Infinity);
 	const press: Point = {
-		x: Math.max(frame.x + 56, Math.min(start.x + start.width / 2, right - 56)),
+		x: Math.max(frame.x + 56, Math.min(start.x + start.width * along, right - 56)),
 		y: start.y + start.height / 2
 	};
 	const carried = await box(item);
@@ -138,7 +144,7 @@ const columnOrder = (board: Locator) =>
 		.evaluateAll((nodes) => nodes.map((node) => node.getAttribute('data-column-id')));
 
 /**
- * Carries Tests by its header to the start of the board, its centre held at the board's leading
+ * Carries Tests by its header to the start of the board, its centre held past the board's leading
  * edge: on a phone the board scrolls back to Referred, which makes room with its cards. Mid-drag,
  * every other column keeps its cards.
  */
@@ -151,13 +157,20 @@ async function carryTestsFirst(page: Page, board: Locator, touch: boolean) {
 		board,
 		tests.locator('[data-kanban-column-header]'),
 		tests,
-		touch
+		touch,
+		// Near its end, so the finger stays on the screen while the column runs past its edge.
+		0.85
 	);
 	const frame = await box(board);
+	const carried = await box(tests);
 	const row = await box(referred);
-	await hand.centreAt({ x: frame.x + 40, y: row.y + row.height / 2 });
-	await expect(referred).toHaveAttribute('data-shifted', 'true');
+	// A drag scrolls by the part of what it carries that is in the viewport: that part's middle
+	// goes into the board's leading edge, which on a phone holds the column's centre off screen.
+	const edge = frame.x + 24;
+	const x = edge - carried.width / 2 >= 0 ? edge : 2 * edge - carried.width / 2;
+	await hand.centreAt({ x, y: row.y + row.height / 2 });
 	await expect.poll(() => board.evaluate((node) => node.scrollLeft)).toBe(0);
+	await expect(referred).toHaveAttribute('data-shifted', 'true');
 	await expect(tests).toHaveAttribute('data-placeholder', 'true');
 	expect(await cardsOutOfSight(board, 'tests')).toEqual([]);
 	await hand.drop();
