@@ -41,6 +41,8 @@
 	import * as Menu from '@registry/ui/menu';
 	import * as SearchField from '@registry/ui/search-field';
 	import * as Select from '@registry/ui/select';
+	import * as TimePicker from '@registry/ui/time-picker';
+	import { fieldVariants } from '@registry/lib/field-recipe';
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 	import SlidersHorizontal from '@lucide/svelte/icons/sliders-horizontal';
 	import ResizableBasic from '$lib/demos/resizable/basic.svelte';
@@ -61,6 +63,7 @@
 		{ id: 'sal', label: 'Salta' }
 	];
 	let city = $state<string | number | null>('ros');
+	let looks = $state<Record<string, string | number | null>>({});
 
 	// The tests wait for it: a tap before hydration opens nothing.
 	let hydrated = $state(false);
@@ -100,6 +103,45 @@
 		</div>
 	{/snippet}
 	{@render section('fields', fields)}
+
+	<!--
+		Every look of a field on touch: each keeps the one its variant asks for, the default one
+		white with an edge, as under a mouse. The tests read each box by its `data-look`, and a time
+		picker's by the `data-time-look` around it.
+	-->
+	{#snippet variants()}
+		<div class="flex w-full flex-col gap-3">
+			{#each fieldVariants as variant (variant)}
+				<div data-look-row={variant} class="flex flex-col gap-2">
+					<Input.Root
+						data-look={variant}
+						{variant}
+						aria-label="Nombre ({variant})"
+						placeholder="Lucía Fernández"
+						class="w-full"
+					/>
+					<Select.Root
+						bind:value={() => looks[variant] ?? 'cba', (next) => (looks[variant] = next)}
+						items={provinces}
+						aria-label="Provincia ({variant})"
+						class="w-full min-w-0"
+					>
+						<Select.Trigger data-look={variant} {variant} class="w-full" />
+						<Select.Content>
+							{#each provinces as option (option.id)}
+								<Select.Item id={option.id}>{option.label}</Select.Item>
+							{/each}
+						</Select.Content>
+					</Select.Root>
+					<!-- The root takes no data attribute: the test finds its box inside this wrapper. -->
+					<div data-time-look={variant}>
+						<TimePicker.Root {variant} aria-label="Turno ({variant})" class="w-full min-w-0" />
+					</div>
+				</div>
+			{/each}
+		</div>
+	{/snippet}
+	{@render section('variants', variants)}
 
 	<!--
 		The head of a list in an app (almara's donors): a filter button, a count and a sort menu, on

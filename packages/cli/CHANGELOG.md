@@ -1,5 +1,13 @@
 # @human-kit/design
 
+## 0.8.4
+
+### Patch Changes
+
+- [#44](https://github.com/human-kit/design/pull/44) [`3b5acfe`](https://github.com/human-kit/design/commit/3b5acfe4c73771698a4e6162a347eaeb64e698eb) Thanks [@Agustin-Delgado](https://github.com/Agustin-Delgado)! - A field keeps the look its `variant` asks for on touch too. Since 0.7.0 the touch density painted every field of the family filled (a soft grey with no ring) whatever its `variant`, so on a phone the default white box with an edge could not be had and `variant` changed nothing. Now Input, Textarea, Select's field trigger, Combobox, Search Field, Number Field, Date Picker, Date Range Picker, Time Picker, Pin Input and Color Picker show their own look on touch, `default`, `filled`, `ghost` or `underline`, at the touch sizes and type. The filled look keeps its 1px edge in its own grey on touch, so it still stands as tall as a primary button beside it.
+
+  If you liked the filled fields on a phone, set `variant="filled"` on them. Run `add` on the field parts (or on any one of them, which brings the shared `field-recipe` lib) to take the change.
+
 ## 0.8.3
 
 ### Patch Changes
@@ -52,7 +60,7 @@
 
 - [#26](https://github.com/human-kit/design/pull/26) [`f981779`](https://github.com/human-kit/design/commit/f981779955e766ed4c1a27a035b15f302b36e2cb) Thanks [@Agustin-Delgado](https://github.com/Agustin-Delgado)! - The touch density reads as a phone's own controls. A row inside a panel is 36px and what spans the screen on its own is 40: a field, a default button, a row of a settings list. The type is a phone's: 16px in a row and a field, 15 at weight 550 on a button, a 14 medium label in a grey under the ink, 13 for the quiet words and 17 semibold on a title, with a slightly tighter tracking. In light, the greys stand a step further apart and the primary is a step deeper, on touch only. The corners stay as they were, and nest: `--row-radius` is now derived, `calc(var(--panel-radius) - var(--panel-pad))`.
 
-  On touch there are fewer boxes: a field takes the filled look whatever its variant, the footer of a dialog and a drawer drops its grey ledge and sets its buttons side by side, half and half, and a filled button stands as tall as a primary one beside it. A labelled Checkbox, Radio or Switch with a description keeps its control on the first line of the label.
+  On touch there are fewer boxes: a field takes the filled look whatever its variant (undone in 0.8.4: a field now keeps the look its `variant` asks for on touch too), the footer of a dialog and a drawer drops its grey ledge and sets its buttons side by side, half and half, and a filled button stands as tall as a primary one beside it. A labelled Checkbox, Radio or Switch with a description keeps its control on the first line of the label.
 
   New: `SettingsList` (`Root`, `Section`, `Row`, `Value`), a grouped list of settings in four looks, `outline`, `separated`, `filled` and `ghost`. `Drawer.Bar` and `Drawer.Action` give a sheet a phone's top bar, Cancel, title and Save, instead of a footer. `Select.Content` takes `sheet="touch"` to open its options in a sheet from the bottom on a touch device, and `Select.Trigger` takes `look="inline"` for the end of a settings row.
 
