@@ -202,9 +202,11 @@
 		</div>
 
 		{#if shown.id === 'patients'}
+			<!-- The action of a dense screen's head and its toolbar are small: 24, and 32 on a phone. The
+			     default size is a form's, 40 on a phone, and reads oversized in a card this tight. -->
 			<div class="flex items-center justify-between gap-3 px-4 pt-4 pb-1">
 				<h3 class="text-title text-ink font-semibold tracking-[-0.015em]">Patients</h3>
-				<Button.Root icon={Plus} onclick={addPatient}>New patient</Button.Root>
+				<Button.Root icon={Plus} size="sm" onclick={addPatient}>New patient</Button.Root>
 			</div>
 
 			<Tabs.Root
@@ -232,6 +234,7 @@
 				<Tabs.Panel value={filter} tabindex={-1} class="flex min-h-0 flex-1 flex-col pt-0">
 					<div class="flex items-center gap-2 px-4 py-2.5">
 						<SearchField.Root
+							size="sm"
 							class="min-w-0 flex-1 sm:w-56 sm:flex-none"
 							aria-label="Search patients"
 							placeholder="Search by name"
@@ -254,7 +257,7 @@
 								}
 							}
 						>
-							<Select.Trigger class="w-32" />
+							<Select.Trigger size="sm" class="w-32" />
 							<Select.Content>
 								{#each doctorOptions as option (option.id)}
 									<Select.Item id={option.id}>{option.label}</Select.Item>
@@ -330,8 +333,8 @@
 			</div>
 		{:else}
 			<!-- Any other screen of the rail: empty, and it says so the kit's way. As tall as what it
-			     replaces (the title 48, the list 339 and the foot 44), so the frame keeps its height. -->
-			<EmptyState.Root title={shown.title} class="min-h-[431px] flex-1 py-16">
+			     replaces (the title 48, the list 337 and the foot 44), so the frame keeps its height. -->
+			<EmptyState.Root title={shown.title} class="min-h-[429px] flex-1 py-16">
 				{shown.text}
 				{#snippet icon()}{@const Mark = shown.icon}<Mark />{/snippet}
 				{#snippet actions()}
