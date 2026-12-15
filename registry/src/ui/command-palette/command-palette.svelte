@@ -33,7 +33,10 @@
 		label?: string;
 		placeholder?: string;
 		emptyText?: string;
-		/** The keys at the foot, with what each does: a palette is used from the keyboard. */
+		/**
+		 * The keys at the foot, with what each does: a palette is used from the keyboard. Never on
+		 * touch (a coarse pointer, or `data-density="touch"`), where there are no such keys.
+		 */
 		hints?: boolean;
 		/** The words beside the keys, for a page in another language. */
 		hintLabels?: { open: string; move: string; close: string };
@@ -239,10 +242,13 @@
 					{/if}
 				</Autocomplete.Root>
 				{#if hints}
-					<!-- The first key sits as far from the left edge as from the top and the bottom. -->
+					<!-- The first key sits as far from the left edge as from the top and the bottom. Gone on
+					     touch: a phone has no such keys, and the row would take height from the list
+					     above the on-screen keyboard. -->
 					<div
-						class="border-line bg-surface-muted text-small text-ink-muted flex shrink-0 items-center gap-4 border-t p-2"
+						class="border-line bg-surface-muted text-small text-ink-muted touch:hidden flex shrink-0 items-center gap-4 border-t p-2"
 						aria-hidden="true"
+						data-command-hints
 					>
 						<span class="flex items-center gap-1.5"><Kbd.Root keys={['↵']} />{hintText.open}</span>
 						<span class="flex items-center gap-1.5"><Kbd.Root keys={['↑↓']} />{hintText.move}</span>

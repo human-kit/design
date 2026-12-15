@@ -151,3 +151,24 @@ test('the panels go back to the full height when the keyboard goes down', async 
 	);
 	expect(keyboardVars).toBe('');
 });
+
+// The keys at the palette's foot mean nothing on a phone, and would take height from the list
+// above the keyboard: gone on touch, kept under a mouse.
+// A context made in the test takes the file's phone options unless told otherwise.
+test('the palette shows its key hints under a mouse only', async ({ browser }) => {
+	for (const [options, shown] of [
+		[phone, false],
+		[{ viewport: { width: 1280, height: 800 }, hasTouch: false, isMobile: false }, true]
+	] as const) {
+		const context = await browser.newContext(options);
+		const page = await context.newPage();
+		await load(page);
+		await page.getByRole('button', { name: 'Find a record' }).click();
+		const panel = page.getByRole('dialog', { name: 'Command palette' });
+		await expect(panel.getByRole('searchbox')).toBeFocused();
+		const hints = panel.locator('[data-command-hints]');
+		if (shown) await expect(hints).toBeVisible();
+		else await expect(hints).toBeHidden();
+		await context.close();
+	}
+});

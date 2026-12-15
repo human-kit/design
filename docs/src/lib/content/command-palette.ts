@@ -83,7 +83,8 @@ export const doc: ComponentDoc = {
 					name: 'hints',
 					type: 'boolean',
 					default: 'true',
-					description: 'The keys at the foot, with what each does.'
+					description:
+						'The keys at the foot, with what each does. Never shown on touch, where there are no such keys.'
 				},
 				{
 					name: 'hintLabels',

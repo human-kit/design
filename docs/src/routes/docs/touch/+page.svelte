@@ -326,7 +326,8 @@
 			fit the part of the screen it leaves, a sheet rides up on top of it, and a popover or a menu
 			turns up above its trigger. The panel keeps its rounded corners in view, and what it holds
 			scrolls inside it. This covers the dialog, the drawer and its sheets, the select's sheet, the
-			command palette, the popover and the menu.
+			command palette, the popover and the menu. The command palette also drops the key hints at its
+			foot on touch: a phone has no such keys, and the row would take height from the list.
 		</p>
 		<p>
 			A browser shows the keyboard one of two ways. Chrome on Android shrinks the page with it when
