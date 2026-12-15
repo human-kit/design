@@ -5,7 +5,10 @@ export const force = `<!-- src/app.html: the whole app, compact even on a tablet
 <!-- or one part of a page: a kiosk panel, touch even under a mouse -->
 <section data-density="touch">…</section>`;
 
-export const viewport = `<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />`;
+export const viewport = `<meta
+	name="viewport"
+	content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"
+/>`;
 
 export const step = `/* After the import of human-kit-theme.css: every list row 44px on touch. */
 @media (pointer: coarse) {
@@ -44,3 +47,21 @@ export const virtual = `<script lang="ts">
 </script>
 
 <Select.Content items={donors} virtualizer={{ rowHeight }}>…</Select.Content>`;
+
+export const keyboard = `<script lang="ts">
+	import { trackVisualViewport, viewportFit } from '$lib/visual-viewport';
+
+	let { open = false } = $props();
+
+	// While open, the visible height is written on <html>.
+	$effect(() => {
+		if (open) return trackVisualViewport();
+	});
+</script>
+
+{#if open}
+	<div class="fixed inset-0 grid place-items-center">
+		<!-- Centred above the keyboard, never taller than what it leaves -->
+		<div class="flex flex-col overflow-hidden {viewportFit.centred}">…</div>
+	</div>
+{/if}`;

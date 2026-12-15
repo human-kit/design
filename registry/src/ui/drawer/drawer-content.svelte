@@ -11,6 +11,7 @@
 	import { cn } from '@registry/lib/utils';
 	import { buttonVariants } from '@registry/ui/button';
 	import { drawerBarKey, type DrawerBarState } from './drawer-bar-context';
+	import { trackVisualViewport } from '@registry/lib/visual-viewport';
 
 	type Props = ComponentProps<typeof DrawerPrimitive.Content> & {
 		/** The edge it hangs on. Give the root the same `side`: the root owns the gesture. */
@@ -35,6 +36,9 @@
 	const labels = useLabels();
 	const bar = $state<DrawerBarState>({ present: false });
 	setContext(drawerBarKey, bar);
+
+	// Mounted only while open: a sheet rides up above a phone's keyboard.
+	$effect(() => trackVisualViewport());
 </script>
 
 <DrawerPrimitive.Portal>

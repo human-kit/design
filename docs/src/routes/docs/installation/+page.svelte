@@ -1,10 +1,19 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import Eyebrow from '$lib/shell/eyebrow.svelte';
 	import Heading from '$lib/shell/heading.svelte';
 	import DocToolbar from '$lib/shell/doc-toolbar.svelte';
 	import CliCommand from '$lib/components/cli-command.svelte';
 	import CodeBlock from '$lib/components/code-block.svelte';
-	import { config, ownFont, recipeUsage, subpathImports, subpathUsage, usage } from './snippets';
+	import {
+		config,
+		ownFont,
+		recipeUsage,
+		subpathImports,
+		subpathUsage,
+		usage,
+		viewport
+	} from './snippets';
 </script>
 
 <svelte:head>
@@ -47,6 +56,14 @@
 			No other line of your CSS file moves, and a second run changes nothing. A theme block that an
 			older version pasted into the file is taken out, and the command prints each change it makes.
 		</p>
+		<p>
+			<code>init</code> leaves <code>src/app.html</code> alone. For a phone, give its viewport tag
+			<code>viewport-fit=cover</code> and <code>interactive-widget=resizes-content</code>: the
+			drawer then clears the notch and the home bar, and on Android an overlay with a text field
+			fits above the keyboard before the page has hydrated.
+			<a href="{resolve('/docs/touch')}#on-screen-keyboard">Touch</a> tells why.
+		</p>
+		<CodeBlock code={viewport} label="src/app.html" lang="svelte" />
 	</section>
 
 	<section>
