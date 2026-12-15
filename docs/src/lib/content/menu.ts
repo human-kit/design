@@ -120,7 +120,8 @@ export const doc: ComponentDoc = {
 					name: 'variant',
 					type: buttonVariantType,
 					default: "'outline'",
-					description: 'The look of a button. It stays pressed while its menu is open.'
+					description:
+						'The look of a button. Its fill stays pressed while its menu is open, at its full size.'
 				},
 				{
 					name: 'size',

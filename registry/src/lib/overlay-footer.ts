@@ -19,9 +19,12 @@ export const overlayFooterVariants = tv({
 		'touch:gap-3 touch:border-t-0 touch:bg-transparent touch:px-[var(--overlay-px,0.75rem)] touch:pt-1 touch:pb-[var(--overlay-px,0.75rem)]'
 	],
 	variants: {
+		// Stacked, each button is as wide as the footer: it keeps its fill's press and not its
+		// shrink, as a full-width button does (the theme's `press`).
 		orientation: {
-			horizontal: 'flex-col-reverse sm:flex-row sm:justify-end touch:flex-row touch:*:flex-1',
-			vertical: 'flex-col-reverse'
+			horizontal:
+				'flex-col-reverse max-sm:*:[--press-full:none] sm:flex-row sm:justify-end touch:flex-row touch:*:flex-1 touch:*:[--press-full:initial]',
+			vertical: 'flex-col-reverse *:[--press-full:none]'
 		}
 	},
 	defaultVariants: { orientation: 'horizontal' }

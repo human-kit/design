@@ -1173,6 +1173,16 @@
  * a touch on iOS (where `:active` needs a touch listener) set too. A disabled or pending part does
  * not move, and none does under reduced motion.
  *
+ * The primitive also holds `data-pressed` on a trigger for as long as its overlay is open (a
+ * menu's, a popover's, a select's), so the open fill reads as pressed. The scale is the finger's
+ * alone: an open trigger is back at its size, or it would sit shrunk beside its neighbours until
+ * the overlay closes.
+ *
+ * A full-width button (`w-full`, `block`) does not shrink either: it shares the column's edges
+ * with the fields above and below it, and 3% of a phone's width is 11px pulling away from them.
+ * Its fill and its shadow still sink. One full width on a phone only takes its press back where
+ * it is not, with `sm:[--press-full:initial]`.
+ *
  * The part says how deep with `--press` (the control sizes set it) and how fast its fill follows
  * with `--press-fill-duration`: at once by default, as a row's hover fill is.
  */
@@ -1182,11 +1192,24 @@
 		150ms, var(--press-fill-duration, 0s), 150ms, 150ms, var(--press-release-duration);
 	transition-timing-function: ease-out, ease-out, ease-out, ease-out, var(--ease-press-release);
 
+	/* No specificity, so a class of the part (`sm:[--press-full:initial]`) wins over it. */
+	:where(&):where(.w-full, .block) {
+		--press-full: none;
+	}
+
 	@media (prefers-reduced-motion: no-preference) {
 		&:where(:active, [data-pressed]):where(
-				:not(:disabled, [data-disabled], [aria-disabled='true'], [data-pending])
+				:not(
+					:disabled,
+					[data-disabled],
+					[aria-disabled='true'],
+					[data-pending],
+					[aria-expanded='true'],
+					[data-state='open'],
+					[data-open]
+				)
 			) {
-			scale: var(--press, var(--press-scale));
+			scale: var(--press-full, var(--press, var(--press-scale)));
 			transition-duration:
 				150ms, var(--press-fill-duration, 0s), 150ms, 150ms, var(--press-in-duration);
 			transition-timing-function: ease-out, ease-out, ease-out, ease-out, var(--ease-press-in);
