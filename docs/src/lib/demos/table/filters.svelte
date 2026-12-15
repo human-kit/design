@@ -10,7 +10,13 @@
 		{ id: 'p4', name: 'Valentina Castro', doctor: 'Dr. Vega', stage: 'Stimulation' },
 		{ id: 'p5', name: 'Sofía Romero', doctor: 'Dr. Luna', stage: 'Transfer' }
 	];
-	const STAGES = ['All', 'Stimulation', 'Transfer', 'Beta pending'];
+	// Short names on the toggles, so the four fit a phone's column in one row.
+	const STAGES = [
+		{ value: 'All', label: 'All' },
+		{ value: 'Stimulation', label: 'Stimulation' },
+		{ value: 'Transfer', label: 'Transfer' },
+		{ value: 'Beta pending', label: 'Beta' }
+	];
 
 	let query = $state('');
 	let stage = $state(['All']);
@@ -39,8 +45,8 @@
 			bind:value={stage}
 			aria-label="Stage"
 		>
-			{#each STAGES as name (name)}
-				<ToggleGroup.Item value={name}>{name}</ToggleGroup.Item>
+			{#each STAGES as { value, label } (value)}
+				<ToggleGroup.Item {value}>{label}</ToggleGroup.Item>
 			{/each}
 		</ToggleGroup.Root>
 	</div>

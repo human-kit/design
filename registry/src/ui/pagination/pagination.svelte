@@ -68,7 +68,7 @@
 	</Button.Root>
 	<ul class={styles.list()}>
 		{#each places as place (place)}
-			<li>
+			<li class={styles.place()}>
 				{#if typeof place === 'number'}
 					<Button.Root
 						variant="ghost"
