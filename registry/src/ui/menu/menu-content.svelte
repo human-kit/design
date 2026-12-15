@@ -1,7 +1,8 @@
 <script lang="ts">
-	import { Menu as MenuPrimitive } from '@human-kit/ui/menu';
+	import { Menu as MenuPrimitive, getMenuContext } from '@human-kit/ui/menu';
 	import type { ComponentProps } from 'svelte';
 	import { floatingPanel } from '@registry/lib/floating';
+	import { trackVisualViewport } from '@registry/lib/visual-viewport';
 	import { cn } from '@registry/lib/utils';
 
 	type Props = ComponentProps<typeof MenuPrimitive.Content> & {
@@ -13,6 +14,12 @@
 	};
 
 	let { class: className, offset = 4, flush = false, children, ...restProps }: Props = $props();
+
+	// While open, a search in the menu keeps it clear of a phone's keyboard (`floatingPanel`).
+	const menu = getMenuContext();
+	$effect(() => {
+		if (menu?.isOpen) return trackVisualViewport();
+	});
 </script>
 
 <!--

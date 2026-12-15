@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { force, own, step, viewport, virtual } from './snippets';
+	import { force, keyboard, own, step, viewport, virtual } from './snippets';
 	import Eyebrow from '$lib/shell/eyebrow.svelte';
 	import Heading from '$lib/shell/heading.svelte';
 	import DocToolbar from '$lib/shell/doc-toolbar.svelte';
@@ -318,6 +318,37 @@
 			bars.
 		</p>
 		<CodeBlock code={viewport} label="src/app.html" lang="svelte" />
+	</section>
+
+	<section>
+		<Heading id="on-screen-keyboard" text="On-screen keyboard" />
+		<p>
+			An overlay that holds a text field ends above the keyboard: the dialog and the command palette
+			fit the part of the screen it leaves, a sheet rides up on top of it, and a popover or a menu
+			turns up above its trigger. The panel keeps its rounded corners in view, and what it holds
+			scrolls inside it. This covers the dialog, the drawer and its sheets, the select's sheet, the
+			command palette, the popover and the menu. The command palette also drops the key hints at its
+			foot on touch: a phone has no such keys, and the row would take height from the list.
+		</p>
+		<p>
+			A browser shows the keyboard one of two ways. Chrome on Android shrinks the page with it when
+			the viewport tag says <code>interactive-widget=resizes-content</code>, the tag above:
+			<code>dvh</code> then shrinks too, and the overlays fit with CSS alone, before the page has
+			hydrated. iOS Safari, and Chrome without the tag, keep the page's height and shrink only the
+			visual viewport, which no CSS unit reads. For those, an open overlay tracks
+			<code>window.visualViewport</code> with <code>trackVisualViewport()</code> from
+			<code>$lib/visual-viewport</code>, which writes the visible height on
+			<code>&lt;html&gt;</code> as <code>--visual-viewport-height</code>, with
+			<code>--visual-viewport-top</code> and <code>--keyboard-inset</code>. They are set only while
+			the keyboard covers something. Otherwise every overlay sizes itself in <code>dvh</code>, as
+			before.
+		</p>
+		<p>
+			An overlay of your own does the same: call <code>trackVisualViewport()</code> in an effect
+			while it is open, and give its panel a class of <code>viewportFit</code> from the same lib:
+			<code>centred</code>, <code>high</code> or <code>edges</code>.
+		</p>
+		<CodeBlock code={keyboard} label="Your overlay" lang="svelte" />
 	</section>
 
 	<section>

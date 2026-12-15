@@ -40,3 +40,6 @@ export const recipeUsage = `<script lang="ts">
 </script>
 
 <div class={styles.root()}>…</div>`;
+
+// The same tag as the touch guide's.
+export { viewport } from '../touch/snippets';

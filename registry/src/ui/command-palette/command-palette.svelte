@@ -19,6 +19,7 @@
 	import { Autocomplete as AutocompletePrimitive } from '@human-kit/ui/autocomplete';
 	import { Dialog as DialogPrimitive } from '@human-kit/ui/dialog';
 	import { cn } from '@registry/lib/utils';
+	import { trackVisualViewport, viewportFit } from '@registry/lib/visual-viewport';
 	import * as Autocomplete from '@registry/ui/autocomplete';
 	import * as Kbd from '@registry/ui/kbd';
 	import Search from '@lucide/svelte/icons/search';
@@ -32,7 +33,10 @@
 		label?: string;
 		placeholder?: string;
 		emptyText?: string;
-		/** The keys at the foot, with what each does: a palette is used from the keyboard. */
+		/**
+		 * The keys at the foot, with what each does: a palette is used from the keyboard. Never on
+		 * touch (a coarse pointer, or `data-density="touch"`), where there are no such keys.
+		 */
 		hints?: boolean;
 		/** The words beside the keys, for a page in another language. */
 		hintLabels?: { open: string; move: string; close: string };
@@ -126,6 +130,11 @@
 		};
 	});
 
+	// While open, the panel ends above a phone's keyboard.
+	$effect(() => {
+		if (open) return trackVisualViewport();
+	});
+
 	function onKeydown(event: KeyboardEvent) {
 		if (!hotkey || event.key.toLowerCase() !== 'k' || !(event.metaKey || event.ctrlKey)) return;
 		event.preventDefault();
@@ -171,10 +180,11 @@
 			)}
 		/>
 		<!-- High on the screen, not centred: the list grows down as it fills, and the search
-		     row stays where the eye found it. -->
+		     row stays where the eye found it. With a phone's keyboard up, it ends above it. -->
 		<DialogPrimitive.Content
 			class={cn(
-				'mt-[12dvh] flex max-h-[min(28rem,70dvh)] w-[calc(100vw-2rem)] max-w-136 flex-col self-start overflow-hidden',
+				'flex w-[calc(100vw-2rem)] max-w-136 flex-col self-start overflow-hidden',
+				viewportFit.high,
 				'bg-overlay text-body text-ink rounded-[var(--panel-radius,0.75rem)] shadow-xl outline-hidden',
 				'data-entering:animate-in data-entering:fade-in-0 data-entering:zoom-in-95 data-entering:animation-duration-[100ms]',
 				'data-exiting:animate-out data-exiting:fade-out-0 data-exiting:zoom-out-95 data-exiting:animation-duration-[100ms]',
@@ -232,10 +242,13 @@
 					{/if}
 				</Autocomplete.Root>
 				{#if hints}
-					<!-- The first key sits as far from the left edge as from the top and the bottom. -->
+					<!-- The first key sits as far from the left edge as from the top and the bottom. Gone on
+					     touch: a phone has no such keys, and the row would take height from the list
+					     above the on-screen keyboard. -->
 					<div
-						class="border-line bg-surface-muted text-small text-ink-muted flex shrink-0 items-center gap-4 border-t p-2"
+						class="border-line bg-surface-muted text-small text-ink-muted touch:hidden flex shrink-0 items-center gap-4 border-t p-2"
 						aria-hidden="true"
+						data-command-hints
 					>
 						<span class="flex items-center gap-1.5"><Kbd.Root keys={['↵']} />{hintText.open}</span>
 						<span class="flex items-center gap-1.5"><Kbd.Root keys={['↑↓']} />{hintText.move}</span>

@@ -1,7 +1,8 @@
 <script lang="ts">
-	import { Popover as PopoverPrimitive } from '@human-kit/ui/popover';
+	import { Popover as PopoverPrimitive, getPopoverContext } from '@human-kit/ui/popover';
 	import type { ComponentProps } from 'svelte';
 	import { floatingPanel } from '@registry/lib/floating';
+	import { trackVisualViewport } from '@registry/lib/visual-viewport';
 	import { cn } from '@registry/lib/utils';
 	import { setPopoverLabels } from './context';
 
@@ -33,6 +34,12 @@
 		hasDescription: false
 	});
 	setPopoverLabels(labels);
+
+	// While open, a field in the panel keeps it clear of a phone's keyboard (`floatingPanel`).
+	const popover = getPopoverContext();
+	$effect(() => {
+		if (popover?.isOpen) return trackVisualViewport();
+	});
 
 	// A panel is a dialog, and a dialog needs a name: its title gives it one unless it has its own.
 	const labelledby = $derived(

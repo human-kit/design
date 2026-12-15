@@ -6,6 +6,7 @@
 	import type { ComponentProps } from 'svelte';
 	import { cn } from '@registry/lib/utils';
 	import { buttonVariants } from '@registry/ui/button';
+	import { trackVisualViewport } from '@registry/lib/visual-viewport';
 
 	type Props = ComponentProps<typeof DialogPrimitive.Content> & {
 		size?: DialogSize;
@@ -25,6 +26,9 @@
 	}: Props = $props();
 
 	const labels = useLabels();
+
+	// Mounted only while open: the panel fits the part a phone's keyboard leaves.
+	$effect(() => trackVisualViewport());
 </script>
 
 <DialogPrimitive.Portal>

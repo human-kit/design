@@ -9,6 +9,11 @@
  * `!important` so they beat the inline style. Without a cap the panel keeps the room alone, as
  * before. To change a panel's cap, set the variable, not a `max-w-*` class:
  * `class="[--panel-max-width:24rem]"`.
+ *
+ * The height is also kept under the part a phone's keyboard leaves, less 0.5rem a side
+ * (`--visual-viewport-height`, from `lib/visual-viewport`). The positioning measures the room
+ * against that part as the panel opens; when the keyboard comes up after, for a field inside the
+ * panel, the cap shrinks it, and the positioning, which watches the panel's size, places it again.
  */
 export const floatingPanel =
-	'max-w-[min(var(--panel-max-width,100vw),var(--available-width,100vw))]! max-h-[min(var(--panel-max-height,100dvh),var(--available-height,100dvh))]!';
+	'max-w-[min(var(--panel-max-width,100vw),var(--available-width,100vw))]! max-h-[min(var(--panel-max-height,100dvh),var(--available-height,100dvh),calc(var(--visual-viewport-height,100dvh)-1rem))]!';

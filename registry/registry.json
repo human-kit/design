@@ -36,6 +36,11 @@
 			"title": "Floating",
 			"description": "The size caps of a floating panel, kept against the room the positioning leaves. Shared by Menu, Popover and Tooltip."
 		},
+		"visual-viewport": {
+			"type": "registry:lib",
+			"title": "Visual Viewport",
+			"description": "The part of the screen a phone's keyboard leaves, tracked while an overlay is open, and the classes that fit an overlay to it. Shared by Dialog, Drawer, the select's sheet, Command Palette, Popover and Menu."
+		},
 		"surface": {
 			"type": "registry:lib",
 			"title": "Surface",
