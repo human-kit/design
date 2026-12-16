@@ -124,3 +124,27 @@ test('the count of the plate stays on one line, on every page', async ({ page })
 		expect(box.x + box.width).toBeLessThanOrEqual(pages.x);
 	}
 });
+
+test('the plate keeps the page gutter and its table shows whole columns', async ({ page }) => {
+	await load(page);
+	const plate = page.locator('#plate > div').first();
+	const box = await rect(plate);
+	const width = page.viewportSize()?.width ?? 390;
+	expect(box.x).toBeGreaterThanOrEqual(12);
+	expect(width - (box.x + box.width)).toBeGreaterThanOrEqual(12);
+
+	// The patient and the state only: no column cut at the edge, no sideways scroll.
+	const table = page.getByRole('grid', { name: 'Patients' });
+	const frame = await table.evaluate((node) => {
+		const parent = node.parentElement!;
+		return { client: parent.clientWidth, scroll: parent.scrollWidth };
+	});
+	expect(frame.scroll).toBeLessThanOrEqual(frame.client);
+	const heads = table.getByRole('columnheader');
+	await expect(heads.filter({ visible: true })).toHaveText(['Patient', 'State']);
+	for (const head of await heads.filter({ visible: true }).all()) {
+		const { x, width: w } = await rect(head);
+		expect(x).toBeGreaterThanOrEqual(box.x - 0.5);
+		expect(x + w).toBeLessThanOrEqual(box.x + box.width + 0.5);
+	}
+});

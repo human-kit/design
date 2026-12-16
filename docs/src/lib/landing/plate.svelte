@@ -274,7 +274,10 @@
 						</Select.Root>
 					</div>
 
-					<!-- Seven rows, always: a filter never moves the foot of the pane. The head is 32 and a row 32,
+					<!-- Seven rows, always: a filter never moves the foot of the pane. A phone's column holds
+					     the patient and the state only: the next visit and the doctor go, rather than a column
+					     cut in half at the edge. Their cells and their <col> both: the primitive sets the cells'
+					     display and the columns' widths inline, thus the `!`. The head is 32 and a row 32,
 					     or a list row's height on touch, where a row that a press chooses grows to it. -->
 					<Table.Root
 						variant="ghost"
@@ -288,16 +291,22 @@
 						}}
 						bind:sortDescriptor={sort}
 						frameClass="h-64 touch:h-[calc(2rem+var(--row-height)*7)]"
-						class="min-w-[34rem]"
+						class="min-w-[34rem] max-sm:min-w-0 max-sm:[&_col:nth-child(n+3)]:hidden!"
 					>
 						<Table.Header>
 							<Table.Row>
 								<Table.Head id="name" rowHeader sortable class="ps-(--room-inset)"
 									>Patient</Table.Head
 								>
-								<Table.Head id="status" width={132}>State</Table.Head>
-								<Table.Head id="next" sortable width={116}>Next visit</Table.Head>
-								<Table.Head id="doctor" width={104} class="pe-(--room-inset)">Doctor</Table.Head>
+								<Table.Head id="status" width={132} class="max-sm:pe-(--room-inset)"
+									>State</Table.Head
+								>
+								<Table.Head id="next" sortable width={116} class="max-sm:hidden!"
+									>Next visit</Table.Head
+								>
+								<Table.Head id="doctor" width={104} class="pe-(--room-inset) max-sm:hidden!"
+									>Doctor</Table.Head
+								>
 							</Table.Row>
 						</Table.Header>
 						<Table.Body>
@@ -309,17 +318,17 @@
 											<span class="truncate">{patient.name}</span>
 										</span>
 									</Table.Cell>
-									<Table.Cell>
+									<Table.Cell class="max-sm:pe-(--room-inset)">
 										<Badge.Root tone={TONES[patient.status]}>{patient.status}</Badge.Root>
 									</Table.Cell>
-									<Table.Cell class="tabular-nums">
+									<Table.Cell class="tabular-nums max-sm:hidden!">
 										{#if patient.next}
 											<time datetime={patient.next}>{formatDay(patient.next)}</time>
 										{:else}
 											<span class="text-ink-subtle">Not set</span>
 										{/if}
 									</Table.Cell>
-									<Table.Cell class="text-ink-muted pe-(--room-inset)"
+									<Table.Cell class="text-ink-muted pe-(--room-inset) max-sm:hidden!"
 										>{doctorName(patient.doctor)}</Table.Cell
 									>
 								</Table.Row>
