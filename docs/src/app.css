@@ -31,6 +31,43 @@
 }
 
 /*
+ * The room around and between the parts of a composition (the landing's plate, its specimens),
+ * compact and touch. The kit's parts grow for a finger; the room they stand in has to grow with
+ * them, or a phone gets touch-sized parts packed at a desk's spacing. It grows a step, in
+ * proportion, not to a phone's airy 44px rows: the parts set the height, this only the air.
+ * Switched as the kit's density is, so a subtree forced to one density gets its room too.
+ *
+ *   variable        compact   touch   what reads it
+ *   --room-gap      8         12      between controls side by side, and between wrapped lines
+ *   --room-inset    16        20      the side room of a pane
+ *   --room-stack    16        24      between the stacked rows of a specimen
+ *   --room-bar      44        52      a pane's head, toolbar and foot: a small control and its air
+ */
+:root,
+[data-density='compact'] {
+	--room-gap: 0.5rem;
+	--room-inset: 1rem;
+	--room-stack: 1rem;
+	--room-bar: 2.75rem;
+}
+
+@media (pointer: coarse) {
+	:root:not([data-density='compact']) {
+		--room-gap: 0.75rem;
+		--room-inset: 1.25rem;
+		--room-stack: 1.5rem;
+		--room-bar: 3.25rem;
+	}
+}
+
+[data-density='touch'] {
+	--room-gap: 0.75rem;
+	--room-inset: 1.25rem;
+	--room-stack: 1.5rem;
+	--room-bar: 3.25rem;
+}
+
+/*
  * Stand-ins for the web faces until they land, sized to their metrics: a cold load paints with
  * these, and a line set in a stand-in that broke elsewhere would push the page when the face came
  * in. Every glyph of Geist Mono is 0.6em wide, thus each local mono is scaled to that advance (as

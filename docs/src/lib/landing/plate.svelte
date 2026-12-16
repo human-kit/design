@@ -27,7 +27,9 @@
 	/**
 	 * One screen of an app, built with the kit and nothing else: the list of a clinic's patients,
 	 * its navigation at one side and the chosen patient's visit at the other. Three panes on one
-	 * grid: each has a head and a foot 44px tall, so their rules run across the whole frame.
+	 * grid: each has a head and a foot `--room-bar` tall (44, 52 on touch), so their rules run across
+	 * the whole frame. Its gaps and side room are the docs' room tokens, which grow with the parts on
+	 * touch.
 	 * Everything in it works. A narrow window keeps the list alone.
 	 */
 	type Icon = Component<Record<string, unknown>>;
@@ -161,7 +163,9 @@
 >
 	<!-- The rail: where the app goes. -->
 	<div class="border-line bg-surface-muted hidden flex-col border-e lg:flex">
-		<div class="border-line flex h-11 shrink-0 items-center gap-2 border-b px-4">
+		<div
+			class="border-line flex h-(--room-bar) shrink-0 items-center gap-2 border-b px-(--room-inset)"
+		>
 			<span
 				class="bg-primary text-on-primary text-caption grid size-5 place-items-center rounded-md font-semibold"
 				aria-hidden="true">A</span
@@ -172,7 +176,9 @@
 			<NavList.Group>{@render rail(MAIN)}</NavList.Group>
 			<NavList.Group heading="Laboratory">{@render rail(LAB)}</NavList.Group>
 		</NavList.Root>
-		<div class="border-line flex h-11 shrink-0 items-center gap-2 border-t px-4">
+		<div
+			class="border-line flex h-(--room-bar) shrink-0 items-center gap-2 border-t px-(--room-inset)"
+		>
 			<Avatar.Root name="Elena Ruiz" size="sm" decorative />
 			<span class="text-ink truncate">Dr. Elena Ruiz</span>
 		</div>
@@ -180,7 +186,9 @@
 
 	<!-- The list: what the screen is for. -->
 	<div class="flex min-w-0 flex-col">
-		<div class="border-line flex h-11 shrink-0 items-center justify-between gap-3 border-b px-4">
+		<div
+			class="border-line flex h-(--room-bar) shrink-0 items-center justify-between gap-3 border-b px-(--room-inset)"
+		>
 			<Breadcrumbs.Root>
 				<Breadcrumbs.List class="flex-nowrap">
 					<Breadcrumbs.Item>
@@ -204,7 +212,7 @@
 		{#if shown.id === 'patients'}
 			<!-- The action of a dense screen's head and its toolbar are small: 24, and 32 on a phone. The
 			     default size is a form's, 40 on a phone, and reads oversized in a card this tight. -->
-			<div class="flex items-center justify-between gap-3 px-4 pt-4 pb-1">
+			<div class="flex items-center justify-between gap-3 px-(--room-inset) pt-(--room-inset) pb-1">
 				<h3 class="text-title text-ink font-semibold tracking-[-0.015em]">Patients</h3>
 				<Button.Root icon={Plus} size="sm" onclick={addPatient}>New patient</Button.Root>
 			</div>
@@ -220,7 +228,7 @@
 				class="min-h-0 flex-1"
 			>
 				<!-- The rule runs from edge to edge, and the first word starts on the pane's edge. -->
-				<Tabs.List aria-label="Patients by state" class="px-3">
+				<Tabs.List aria-label="Patients by state" class="px-[calc(var(--room-inset)-0.25rem)]">
 					{#each FILTERS as item (item.id)}
 						<Tabs.Tab
 							value={item.id}
@@ -232,7 +240,7 @@
 					{/each}
 				</Tabs.List>
 				<Tabs.Panel value={filter} tabindex={-1} class="flex min-h-0 flex-1 flex-col pt-0">
-					<div class="flex items-center gap-2 px-4 py-2.5">
+					<div class="flex h-(--room-bar) items-center gap-(--room-gap) px-(--room-inset)">
 						<SearchField.Root
 							size="sm"
 							class="min-w-0 flex-1 sm:w-56 sm:flex-none"
@@ -266,7 +274,8 @@
 						</Select.Root>
 					</div>
 
-					<!-- Seven rows, always: a filter never moves the foot of the pane. -->
+					<!-- Seven rows, always: a filter never moves the foot of the pane. The head is 32 and a row 32,
+					     or a list row's height on touch, where a row that a press chooses grows to it. -->
 					<Table.Root
 						variant="ghost"
 						aria-label="Patients"
@@ -278,21 +287,23 @@
 							if (first !== undefined) selectedId = String(first);
 						}}
 						bind:sortDescriptor={sort}
-						frameClass="h-64"
+						frameClass="h-64 touch:h-[calc(2rem+var(--row-height)*7)]"
 						class="min-w-[34rem]"
 					>
 						<Table.Header>
 							<Table.Row>
-								<Table.Head id="name" rowHeader sortable class="ps-4">Patient</Table.Head>
+								<Table.Head id="name" rowHeader sortable class="ps-(--room-inset)"
+									>Patient</Table.Head
+								>
 								<Table.Head id="status" width={132}>State</Table.Head>
 								<Table.Head id="next" sortable width={116}>Next visit</Table.Head>
-								<Table.Head id="doctor" width={104} class="pe-4">Doctor</Table.Head>
+								<Table.Head id="doctor" width={104} class="pe-(--room-inset)">Doctor</Table.Head>
 							</Table.Row>
 						</Table.Header>
 						<Table.Body>
 							{#each visible as patient (patient.id)}
 								<Table.Row id={patient.id} textValue={patient.name}>
-									<Table.Cell class="ps-4">
+									<Table.Cell class="ps-(--room-inset)">
 										<span class="flex min-w-0 items-center gap-2">
 											<Avatar.Root name={patient.name} size="sm" decorative />
 											<span class="truncate">{patient.name}</span>
@@ -308,7 +319,9 @@
 											<span class="text-ink-subtle">Not set</span>
 										{/if}
 									</Table.Cell>
-									<Table.Cell class="text-ink-muted pe-4">{doctorName(patient.doctor)}</Table.Cell>
+									<Table.Cell class="text-ink-muted pe-(--room-inset)"
+										>{doctorName(patient.doctor)}</Table.Cell
+									>
 								</Table.Row>
 							{/each}
 							<Table.Empty>No patient matches.</Table.Empty>
@@ -317,8 +330,12 @@
 				</Tabs.Panel>
 			</Tabs.Root>
 
-			<div class="border-line flex h-11 shrink-0 items-center justify-between gap-3 border-t px-4">
-				<p class="text-small text-ink-muted tabular-nums">
+			<!-- The count stays on one line. On a phone's touch column the pages do not fit beside it:
+			     the arrows stay and the numbers go, as the count already says where the list is. -->
+			<div
+				class="border-line flex h-(--room-bar) shrink-0 items-center justify-between gap-3 border-t px-(--room-inset)"
+			>
+				<p class="text-small text-ink-muted whitespace-nowrap tabular-nums">
 					{#if rows.length > 0}
 						{(at - 1) * PER_PAGE + 1}–{Math.min(at * PER_PAGE, rows.length)} of {rows.length}
 					{:else}
@@ -329,6 +346,7 @@
 					bind:page={() => at, (next) => (page = next)}
 					count={pageCount}
 					label="Pages of patients"
+					class="touch:max-sm:[&_ul]:hidden"
 				/>
 			</div>
 		{:else}
@@ -348,10 +366,10 @@
 
 	<!-- The visit of the chosen patient. Each field writes to the list as it changes. -->
 	<div class="border-line hidden flex-col border-s xl:flex">
-		<div class="border-line flex h-11 shrink-0 items-center border-b px-4">
+		<div class="border-line flex h-(--room-bar) shrink-0 items-center border-b px-(--room-inset)">
 			<span class="text-ink font-medium">Visit</span>
 		</div>
-		<div class="flex flex-1 flex-col gap-3.5 p-4">
+		<div class="flex flex-1 flex-col gap-3.5 p-(--room-inset)">
 			<div class="flex items-center gap-2.5 pb-0.5">
 				<Avatar.Root name={current.name} size="lg" decorative />
 				<div class="min-w-0">
@@ -423,7 +441,7 @@
 				class="pt-0.5"
 			/>
 		</div>
-		<div class="border-line flex h-11 shrink-0 items-center border-t px-4">
+		<div class="border-line flex h-(--room-bar) shrink-0 items-center border-t px-(--room-inset)">
 			<p class="text-small text-ink-muted">Each change is saved as you make it.</p>
 		</div>
 	</div>
