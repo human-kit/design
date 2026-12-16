@@ -76,7 +76,7 @@
 				Styled, accessible components that you copy into your project. From then on the code is
 				yours.
 			</p>
-			<div class="mt-8 flex flex-wrap items-center gap-2">
+			<div class="mt-8 flex flex-wrap items-center gap-(--room-gap)">
 				<Button.Root href={resolve('/docs/installation')} size="lg">Get started</Button.Root>
 				<CommandLine args="init" />
 			</div>
@@ -99,8 +99,8 @@
 			{#snippet title()}One <i>measure</i>{/snippet}
 			{#snippet text()}
 				<p>
-					A button and the field beside it share one height. It is 24, 26 or 30 pixels, and no part
-					has a size of its own.
+					A button and the field beside it share one height. It is 24, 26 or 30 pixels under a
+					mouse, 32, 40 or 44 under a finger, and no part has a size of its own.
 				</p>
 				<p>
 					Rows keep the same rule, 24 in a menu and 32 in a table. Every field comes in the same
@@ -139,7 +139,7 @@
 			<div class="flex h-11 items-center px-5">
 				<Repaint bind:hue />
 			</div>
-			<div class="flex flex-wrap items-center gap-x-5 gap-y-3 p-5">
+			<div class="flex flex-wrap items-center gap-x-5 gap-y-(--room-stack) p-5">
 				<Button.Root>Save changes</Button.Root>
 				<Checkbox.Root checked aria-label="Signed" />
 				<Switch.Root checked aria-label="Reminders" />
