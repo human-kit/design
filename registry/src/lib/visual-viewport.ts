@@ -98,5 +98,14 @@ export const viewportFit = {
 		'mt-[calc(var(--visual-viewport-top,0px)+max(0.75rem,env(safe-area-inset-top)))]',
 		'mb-[max(max(0.75rem,env(safe-area-inset-bottom)),calc(var(--keyboard-inset,0px)+0.75rem))]',
 		'max-h-[calc(var(--visual-viewport-height,100dvh)-max(0.75rem,env(safe-area-inset-top))-max(0.75rem,env(safe-area-inset-bottom)))]'
+	].join(' '),
+	/**
+	 * The same, for a floating panel shown as a sheet (`lib/presentation`): its positioning writes
+	 * an inline `max-height`, which only a class marked `!important` beats. The panel is pinned to
+	 * the bottom, thus only the bottom margin and the height count.
+	 */
+	floatingEdges: [
+		'mb-[max(max(0.75rem,env(safe-area-inset-bottom)),calc(var(--keyboard-inset,0px)+0.75rem))]',
+		'max-h-[calc(var(--visual-viewport-height,100dvh)-max(0.75rem,env(safe-area-inset-top))-max(0.75rem,env(safe-area-inset-bottom)))]!'
 	].join(' ')
 } as const;

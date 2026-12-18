@@ -29,6 +29,6 @@
 	{#if Icon}<Icon />{/if}
 	<span class={styles.label()}>{@render children?.()}</span>
 	{#if shortcut}
-		<span class={styles.shortcut()}>{shortcut}</span>
+		<span class={styles.shortcut()} data-menu-shortcut>{shortcut}</span>
 	{/if}
 </MenuPrimitive.Item>

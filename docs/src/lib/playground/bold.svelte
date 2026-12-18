@@ -278,7 +278,7 @@
 									}
 								>
 									<Select.Trigger id={control.id} look="inline" />
-									<Select.Content sheet="touch" placement="bottom-end" class="min-w-40">
+									<Select.Content placement="bottom-end" class="min-w-40">
 										{#each c.options as o (o)}
 											<Select.Item id={o}>{optionLabel(c, o)}</Select.Item>
 										{/each}

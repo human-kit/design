@@ -32,6 +32,7 @@ const pages = [
 	'/lab/lists',
 	'/lab/menu',
 	'/lab/overlays',
+	'/lab/adaptive',
 	'/lab/drag',
 	'/lab/settings'
 ];

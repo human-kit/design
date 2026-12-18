@@ -78,7 +78,7 @@
 		<Select.Root bind:value={formCurrency} items={currencies} bind:open={selectOpen}>
 			<Select.Label>Currency</Select.Label>
 			<Select.Trigger />
-			<Select.Content sheet="touch">
+			<Select.Content>
 				{#each currencies as option (option.id)}
 					<Select.Item id={option.id}>{option.label}</Select.Item>
 				{/each}
@@ -99,7 +99,7 @@
 		>
 			<Select.Label>Payment currency</Select.Label>
 			<Select.Trigger />
-			<Select.Content sheet="touch">
+			<Select.Content>
 				<Select.SheetBar>
 					{#snippet start()}<Select.SheetAction>Cancel</Select.SheetAction>{/snippet}
 					Currency
@@ -131,7 +131,7 @@
 								aria-labelledby={control['aria-labelledby']}
 							>
 								<Select.Trigger look="inline" />
-								<Select.Content sheet="touch" placement="bottom-end" class="w-56">
+								<Select.Content placement="bottom-end" class="w-56">
 									{#each currencies as option (option.id)}
 										<Select.Item id={option.id}>{option.label}</Select.Item>
 									{/each}

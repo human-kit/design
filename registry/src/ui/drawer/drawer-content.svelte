@@ -12,6 +12,7 @@
 	import { buttonVariants } from '@registry/ui/button';
 	import { drawerBarKey, type DrawerBarState } from './drawer-bar-context';
 	import { trackVisualViewport } from '@registry/lib/visual-viewport';
+	import { sheetFrame } from '@registry/lib/presentation';
 
 	type Props = ComponentProps<typeof DrawerPrimitive.Content> & {
 		/** The edge it hangs on. Give the root the same `side`: the root owns the gesture. */
@@ -47,7 +48,9 @@
 	     panel, and the curtain of a drawer opened over another stands down. -->
 	<DrawerPrimitive.Overlay
 		class={cn(
-			'fixed inset-0 bg-(--fall) transition-opacity duration-260 ease-(--ease-out-cubic)',
+			'fixed inset-0',
+			sheetFrame.curtain,
+			'transition-opacity duration-260 ease-(--ease-out-cubic)',
 			'data-exiting:opacity-0 data-exiting:duration-180 data-starting-style:opacity-0',
 			'data-nested:bg-transparent data-swiping:transition-none',
 			// In step with a sheet, which takes longer to travel the whole way.
