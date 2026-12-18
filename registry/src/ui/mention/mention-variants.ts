@@ -186,12 +186,14 @@ export const mentionPopupVariants = tv({
 		// The avatar or the icon before the label, centred in a square of the row's icon size, or
 		// of a small avatar's 20px: a row of people and a row of commands start their text alike.
 		icon: 'flex size-5 shrink-0 items-center justify-center text-ink-subtle',
-		// The name keeps its length while the description has some to give.
-		label: 'min-w-0 truncate',
+		// The label and the description, in the room the icon leaves.
+		text: 'flex min-w-0 flex-1 items-center',
+		// The name keeps its whole length; only a name longer than the row is cut.
+		label: 'max-w-full shrink-0 truncate',
 		// The handle, the email or what a command does: quiet, at the far end, and the one cut when
 		// the row runs short.
 		description:
-			'ms-auto min-w-0 shrink-[100] truncate ps-2 text-ink-subtle [font-size:var(--meta-text,0.75rem)]',
+			'ms-auto min-w-0 truncate ps-2 text-ink-subtle [font-size:var(--meta-text,0.75rem)]',
 		// The empty and the loading line, where the rows would be, their text at the rows' edge.
 		status: [
 			density.row,

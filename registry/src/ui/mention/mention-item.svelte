@@ -22,8 +22,10 @@
 	{#if icon}
 		<span class={styles.icon()} aria-hidden="true">{@render icon()}</span>
 	{/if}
-	<span class={styles.label()}>{@render children?.()}</span>
-	{#if description}
-		<span class={styles.description()}>{description}</span>
-	{/if}
+	<span class={styles.text()}>
+		<span class={styles.label()}>{@render children?.()}</span>
+		{#if description}
+			<span class={styles.description()}>{description}</span>
+		{/if}
+	</span>
 </MentionPrimitive.Item>
