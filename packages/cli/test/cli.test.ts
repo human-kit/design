@@ -256,6 +256,24 @@ describe('add', () => {
 		expect(line).not.toMatch(/tailwindcss@/);
 	});
 
+	it('copies the Composer with Mention, and gets ProseMirror through @human-kit/ui only', async () => {
+		await init();
+		logs = [];
+		await add('composer');
+
+		// Its sub-entries (`/composer`, `/composer/html`) are the one package, kept as written.
+		const prose = await read('src/lib/components/ui/composer/composer-prose.svelte');
+		expect(prose).toContain("from '@human-kit/ui/composer/html'");
+		expect(prose).not.toContain('@registry/');
+		expect(existsSync(join(cwd, 'src/lib/components/ui/mention/index.ts'))).toBe(true);
+		const line = logs.find((message) => message.startsWith('Install the dependencies:')) ?? '';
+		expect(line).toMatch(/@human-kit\/ui@\^\d/);
+		expect(line).not.toMatch(/prosemirror/);
+		const item = items.find(({ name }) => name === 'composer')!;
+		expect(item.registryDependencies).toEqual(expect.arrayContaining(['mention', 'theme']));
+		expect(item.dependencies.map(packageOf).sort()).toEqual(['@human-kit/ui', '@lucide/svelte']);
+	});
+
 	it('installs the packages only the CSS imports as dev dependencies', async () => {
 		// The lockfile picks npm: without one, the runner of the tests (pnpm in CI) would.
 		await writeFile(join(cwd, 'package-lock.json'), '{}');

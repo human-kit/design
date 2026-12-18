@@ -1,0 +1,16 @@
+---
+'@human-kit/design': minor
+---
+
+Composer: a rich-text box for a message or a comment, on `@human-kit/ui/composer` (ProseMirror). Bold, italic, strikethrough, inline code, links, bulleted and numbered lists, quotes, code blocks, images and mentions, from the toolbar, the keys or Markdown typed as you go.
+
+- The frame is the field family's: the four looks, the three sizes and the touch density. It grows with its text up to `maxRows`, then scrolls.
+- The toolbar is one tab stop with the toggle's look, above the text for a comment or in `Composer.Bar` beside the send button for a chat. It never wraps: past its width it scrolls.
+- Every box inside the frame (a button, a code block, an image, a file) sits 2px in with the frame's corner less 2px, so its corners run parallel to the frame's.
+- Mention chips are the Mention's own token, written by the schema, so the server draws them as the editor does.
+- Images upload through `upload` and show as tiles with their progress, a retry and a cross; long names are cut in the middle.
+- `Composer.Send` waits while there is nothing to send or a file is on its way. `docked` lifts a chat composer above a phone's keyboard.
+- `Composer.Prose` draws a value read-only, on the server, with no editor.
+- New labels for the toolbar, the link editor, the files and the send button.
+
+Needs `@human-kit/ui` 1.21.0.

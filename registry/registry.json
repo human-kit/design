@@ -169,6 +169,12 @@
 			"title": "Command Palette",
 			"description": "Every page and action a search away, opened with Ctrl K."
 		},
+		"composer": {
+			"type": "registry:ui",
+			"title": "Composer",
+			"description": "A rich-text box for a message or a comment: bold, italic, lists, quotes, code, links, images and mentions, with a toolbar, files and a send button.",
+			"registryDependencies": ["mention", "theme"]
+		},
 		"date-picker": {
 			"type": "registry:ui",
 			"title": "Date Picker",
