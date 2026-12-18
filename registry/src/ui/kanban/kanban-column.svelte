@@ -61,8 +61,11 @@
 			<KanbanPrimitive.ColumnHeader class={styles.header()}>
 				{#if state.locked}<Lock class={styles.lock()} aria-hidden="true" />{/if}
 				<span class={styles.title()}>{title ?? label}</span>
+				<!-- The limit is a part of its own, so a limit set or lifted grows in beside the number. -->
 				<span class={styles.count()}
-					>{state.count}{state.maxCards === undefined ? '' : ` / ${state.maxCards}`}</span
+					><span>{state.count}</span>{#if state.maxCards !== undefined}<span
+							>/ {state.maxCards}</span
+						>{/if}</span
 				>
 			</KanbanPrimitive.ColumnHeader>
 			{@render actions?.(state)}

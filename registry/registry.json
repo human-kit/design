@@ -61,6 +61,11 @@
 			"title": "Option Check",
 			"description": "The check of a chosen row, at its far end so it never pushes the text. Shared by the menu's checkable rows, Select, Combobox, Listbox, Autocomplete and Transfer List."
 		},
+		"count-chip": {
+			"type": "registry:lib",
+			"title": "Count Chip",
+			"description": "The count in a pill at the end of a header, its parts in a row that never wraps, so a limit set beside the number grows in. Shared by Transfer List and Kanban."
+		},
 		"drag": {
 			"type": "registry:lib",
 			"title": "Drag",
