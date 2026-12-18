@@ -12,5 +12,5 @@
 	class="w-56 justify-start"
 >
 	<span class="flex-1 text-start">Find a patient</span>
-	<Kbd.Root variant="ghost" keys={['Ctrl', 'K']} />
+	<Kbd.Root variant="filled" keys={['Ctrl', 'K']} />
 </Button.Root>
