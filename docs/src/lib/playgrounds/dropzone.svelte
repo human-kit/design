@@ -8,7 +8,7 @@
 		{
 			type: 'choice',
 			name: 'variant',
-			options: ['outline', 'ghost', 'inline'],
+			options: ['outline', 'filled', 'inline'],
 			default: 'outline'
 		},
 		{ type: 'text', name: 'title', default: 'Drop files here' },

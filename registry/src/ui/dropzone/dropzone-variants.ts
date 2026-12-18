@@ -1,5 +1,13 @@
 import { tv, type VariantProps } from '@registry/lib/utils';
 
+// A sunken grey panel with no edge of its own; one shade deeper under the pointer. Named as the
+// filled field is: a grey fill, no edge.
+const filled = {
+	root: 'flex-col items-center gap-2 border-transparent bg-ink/3 px-4 py-5 text-center hovered:bg-ink/4',
+	// On the grey panel the tile goes the other way, to the surface, or it would vanish.
+	tile: 'bg-surface'
+};
+
 /**
  * A place to drop files. It is a button, so Tab reaches it and Enter or Space opens the
  * picker; a paste while it has the focus also counts. The three variants say the same thing
@@ -29,12 +37,12 @@ export const dropzoneVariants = tv({
 			outline: {
 				root: 'flex-col items-center gap-2 border-dashed border-ink/20 px-4 py-5 text-center hovered:bg-ink/2'
 			},
-			// A sunken grey panel with no edge of its own; one shade deeper under the pointer.
-			ghost: {
-				root: 'flex-col items-center gap-2 border-transparent bg-ink/3 px-4 py-5 text-center hovered:bg-ink/4',
-				// On the grey panel the tile goes the other way, to the surface, or it would vanish.
-				tile: 'bg-surface'
-			},
+			filled,
+			/**
+			 * @deprecated Renamed `filled`: it draws a grey panel at rest, and a ghost in the kit
+			 * has no box at rest. Kept for one release with the same look; use `filled`.
+			 */
+			ghost: filled,
 			// The same, on one line and left-aligned: for the foot of a card or a list of files.
 			inline: {
 				root: 'items-center gap-2.5 border-dashed border-ink/15 px-3 py-2.5 text-start hovered:bg-ink/2',
