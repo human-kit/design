@@ -7,8 +7,9 @@
 	type Props = Omit<HTMLAttributes<HTMLSpanElement>, 'class' | 'children'> & {
 		class?: string;
 		/**
-		 * The mark: a dot that breathes at the pace of the sweep, or the kit's turning circle for a
-		 * wait on a tool rather than a thought. Both rest as the still dot once the work settles.
+		 * The mark while the work runs: a dot that breathes at the pace of the sweep, or the kit's
+		 * turning circle for a wait on a tool rather than a thought. When the work stops it comes to
+		 * rest, then fades and shrinks away, its room closing behind it.
 		 */
 		variant?: ShimmerIndicatorVariant;
 	};
@@ -16,7 +17,7 @@
 	let { variant = 'dot', class: className, ...restProps }: Props = $props();
 
 	const shimmer = useShimmerContext('Shimmer.Indicator');
-	const styles = shimmerVariants();
+	const styles = $derived(shimmerVariants({ variant }));
 	const settled = $derived(shimmer.settled || undefined);
 	const reduced = $derived(shimmer.reducedMotion || undefined);
 </script>
@@ -26,11 +27,12 @@
 	aria-hidden="true"
 	class={styles.indicator({ class: className })}
 	data-shimmer-indicator={variant}
+	data-active={shimmer.active || undefined}
 	data-settled={settled}
 	{...restProps}
 >
-	{#if variant === 'spinner' && !settled}
-		<LoaderCircle class={styles.spinner()} data-reduced-motion={reduced} />
+	{#if variant === 'spinner'}
+		<LoaderCircle class={styles.spinner()} data-settled={settled} data-reduced-motion={reduced} />
 	{:else}
 		<span class={styles.dot()} data-settled={settled} data-reduced-motion={reduced}></span>
 	{/if}

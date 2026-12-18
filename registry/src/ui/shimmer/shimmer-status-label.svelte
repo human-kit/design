@@ -36,6 +36,7 @@
 		bind:this={element}
 		class={styles.label()}
 		data-text={label}
+		data-active={shimmer.active || undefined}
 		data-settled={shimmer.settled || undefined}
 		data-reduced-motion={shimmer.reducedMotion || undefined}>{label}</span
 	>

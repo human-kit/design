@@ -79,6 +79,70 @@ test('the sweep stops and the words settle into the ink when the work ends', asy
 	await expect.poll(async () => (await sweepOf(text)).state).toBe('running');
 });
 
+test('the stop is composed: the ink eases, the width glides and it all settles in 600ms', async ({
+	page
+}) => {
+	const { root } = thinking(page);
+	await expect(root.locator('[data-shimmer-text]')).toHaveAttribute('data-text', 'Thinking');
+	// Every frame from the click on, read in the page so no frame is missed.
+	const frames = await root.evaluate(async (element) => {
+		const text = element.querySelector('[data-shimmer-text]')!;
+		const button = [...document.querySelectorAll('button')].find(
+			(candidate) => candidate.textContent?.trim() === 'Finish'
+		)!;
+		const read = (t: number) => ({
+			t,
+			color: getComputedStyle(text).color,
+			width: element.getBoundingClientRect().width,
+			band: getComputedStyle(text, '::after').opacity,
+			settled: element.hasAttribute('data-settled')
+		});
+		const out = [read(0)];
+		await new Promise<void>((done) => {
+			requestAnimationFrame((start) => {
+				button.click();
+				const tick = (now: number) => {
+					out.push(read(now - start));
+					if (now - start < 900) requestAnimationFrame(tick);
+					else done();
+				};
+				requestAnimationFrame(tick);
+			});
+		});
+		return out;
+	});
+
+	const muted = frames[0].color;
+	const last = frames[frames.length - 1];
+	const ink = last.color;
+	const sameColor = (a: string, b: string) =>
+		a.replace(/oklch|oklab/, '') === b.replace(/oklch|oklab/, '');
+	expect(sameColor(muted, ink)).toBe(false);
+	// The ink passes through at least one shade between the muted ink and the ink.
+	const between = frames.filter(
+		(frame) => !sameColor(frame.color, muted) && !sameColor(frame.color, ink)
+	);
+	expect(between.length).toBeGreaterThan(0);
+	// The width glides: no frame moves it more than a few pixels.
+	for (let i = 1; i < frames.length; i++) {
+		expect(Math.abs(frames[i].width - frames[i - 1].width)).toBeLessThanOrEqual(6);
+	}
+	// And all of it is at rest within 600ms: settled, the band gone, the ink and the width final.
+	const rest = frames.findIndex((frame, index) =>
+		frames
+			.slice(index)
+			.every(
+				(later) =>
+					later.settled &&
+					later.band === '0' &&
+					sameColor(later.color, ink) &&
+					Math.abs(later.width - last.width) < 0.5
+			)
+	);
+	expect(rest).toBeGreaterThan(0);
+	expect(frames[rest].t).toBeLessThanOrEqual(600);
+});
+
 test('the copy of the words is not read: each label is announced once', async ({ page }) => {
 	const { root } = thinking(page);
 	// The seconds are hidden while they count, thus the line reads its words alone.

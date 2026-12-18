@@ -18,7 +18,7 @@ export const doc: ComponentDoc = {
 		thinking: {
 			title: 'An agent thinking',
 			description:
-				'A breathing dot, the words and the seconds while the answer is on its way. `active={false}` ends the pass in progress, then the line settles into the plain ink and reads "Thought for 12s". The answer is the region marked `aria-busy`, not the line.'
+				'A breathing dot, the words and the seconds while the answer is on its way. `active={false}` is a composed stop, under half a second: the band runs out its pass quickly and fades, "Thinking" blurs out as "Thought for" rises in, the ink eases from muted to full, the line glides to its new width and the dot comes to rest and fades away. Turned back on halfway, it all goes back from where it stands. The answer is the region marked `aria-busy`, not the line.'
 		},
 		search: {
 			title: 'Labels that follow each other',
@@ -36,14 +36,14 @@ export const doc: ComponentDoc = {
 		'Name the work as a verb in its present form ("Thinking", "Searching the records"), and its end in the past with the time it took ("Thought for 12s").',
 		'Keep it to one line. Under a message or above a result, `default` reads as body text; `sm` goes beside small text; `lg` stands alone over an empty area.',
 		'Use `Shimmer.Status` when the work goes through steps you can name. Give it three or four short labels: a label on screen for less than its interval is not read.',
-		'`Shimmer.Indicator` is optional. The dot is the default: it breathes at the pace of the sweep and stays as a still dot once the work ends. Take the `spinner` for a wait on a tool or a network, where the turning circle is what the user already knows.'
+		'`Shimmer.Indicator` is optional. The dot is the default: it breathes at the pace of the sweep, and when the work ends it comes to rest and fades away, its room closing, since "Thought for 12s" already says it is done. Take the `spinner` for a wait on a tool or a network, where the turning circle is what the user already knows.'
 	],
 	accessibility: [
 		'`Shimmer.Root` is a `role="status"` live region, polite and atomic: a change of its words is read once, and the focus stays where it is.',
 		'The root carries no `aria-busy`, on purpose: a screen reader can hold back the changes of a busy live region, and the labels would not be read. Put `aria-busy` on the region the work fills, such as the answer.',
 		'The sweep is a copy of the words in `::after`, written as `content: attr(data-text) / ""`: the empty alternative keeps the copy away from a screen reader, so the words are read once.',
 		'`Shimmer.Status` announces each label once. `Shimmer.Elapsed` is hidden while it counts and read once with its last value, so the line is not read every second.',
-		'With reduced motion there is no sweep: the words stay in the muted ink, the dot holds still, and `Shimmer.Status` stays on its current label.',
+		'With reduced motion there is no sweep: the words stay in the muted ink, the dot holds still, and `Shimmer.Status` stays on its current label. The stop is a short crossfade, with no blur, rise or glide.',
 		'The muted ink holds 4.5:1 on the page in light and dark, the same as every quiet text of the kit. The band is the full ink, so the words are never less legible under it.'
 	],
 	api: [
@@ -145,7 +145,7 @@ export const doc: ComponentDoc = {
 					type: "'dot' | 'spinner'",
 					default: "'dot'",
 					description:
-						'A dot that breathes at the pace of the sweep, or the turning circle. Both rest as a still dot once the line settles.'
+						'A dot that breathes at the pace of the sweep, or the turning circle. When the work ends, either comes to rest, then fades and shrinks away.'
 				}
 			]
 		}
