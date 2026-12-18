@@ -312,6 +312,17 @@ export const GET = async () => {
 			});
 		}
 
+		if (doc.keyboard?.length) {
+			records.push({
+				id: `section:${entry.name}:keyboard`,
+				kind: 'section',
+				parent: entry.title,
+				title: 'Keyboard',
+				href: `${href}#keyboard`,
+				body: clean(doc.keyboard.map((row) => `${row.keys} ${row.description}`).join(' '))
+			});
+		}
+
 		if (doc.api?.length) {
 			records.push({
 				id: `section:${entry.name}:api`,

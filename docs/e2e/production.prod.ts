@@ -95,3 +95,47 @@ test('a switch of a component page turns on', async ({ page }) => {
 	await press(page, control);
 	await expect(control).not.toHaveAttribute('aria-checked', before ?? 'false');
 });
+
+/** The scripts a page loads, by URL, that hold ProseMirror's model (a name only it uses). */
+async function proseMirrorScripts(page: Page, path: string) {
+	const found: string[] = [];
+	const reads: Promise<void>[] = [];
+	page.on('response', (response) => {
+		if (response.request().resourceType() !== 'script') return;
+		reads.push(
+			response
+				.text()
+				.then((body) => {
+					if (body.includes('contentMatchAt')) found.push(new URL(response.url()).pathname);
+				})
+				.catch(() => {})
+		);
+	});
+	expect(await open(page, path)).toEqual([]);
+	await Promise.all(reads);
+	return found;
+}
+
+test('ProseMirror loads on the composer page only', async ({ page }) => {
+	test.setTimeout(120_000);
+	for (const path of ['/', '/docs/components/textarea', '/docs/components/mention']) {
+		expect(await proseMirrorScripts(page, path), path).toEqual([]);
+	}
+	expect(await proseMirrorScripts(page, '/docs/components/composer')).not.toEqual([]);
+});
+
+test('the composer of the docs takes a message and sends it', async ({ page }) => {
+	expect(await open(page, '/docs/components/composer')).toEqual([]);
+	const field = page.getByRole('textbox', { name: 'Comment', exact: true });
+	// The demo loads as it scrolls in; the server's copy takes no typing until the editor mounts.
+	await field.scrollIntoViewIfNeeded();
+	await expect(field).toHaveAttribute('contenteditable', 'true');
+	await press(page, field);
+	await page.keyboard.type('Listo para revisar');
+	await expect(field).toContainText('Listo para revisar');
+	const post = page.getByRole('button', { name: 'Comment', exact: true });
+	await expect(post).toBeEnabled();
+	await press(page, post);
+	await expect(page.getByRole('status').filter({ hasText: 'Posted' })).toBeVisible();
+	await expect(field).toHaveAttribute('data-empty', 'true');
+});

@@ -88,6 +88,30 @@
 		</section>
 	{/if}
 
+	{#if doc.keyboard}
+		<section>
+			<Heading id="keyboard" text="Keyboard" />
+			<div class="mt-4 overflow-x-auto">
+				<table class="doc-stack">
+					<thead>
+						<tr>
+							<th scope="col">Keys</th>
+							<th scope="col">Action</th>
+						</tr>
+					</thead>
+					<tbody>
+						{#each doc.keyboard as row (row.keys)}
+							<tr>
+								<td class="align-top whitespace-nowrap"><Inline text={row.keys} /></td>
+								<td class="align-top" data-label="Action"><Inline text={row.description} /></td>
+							</tr>
+						{/each}
+					</tbody>
+				</table>
+			</div>
+		</section>
+	{/if}
+
 	{#if doc.accessibility}
 		<section>
 			<Heading id="accessibility" text="Accessibility" />

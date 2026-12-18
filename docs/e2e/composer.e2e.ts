@@ -1,0 +1,369 @@
+import { expect, test, type Locator, type Page } from '@playwright/test';
+
+// Composer: the toolbar and the Markdown shortcuts format the text, a mention puts a chip that
+// the value keeps, a paste keeps only what the schema knows, an image uploads into a tile that
+// can be removed, the configured key sends, undo and redo walk the history, and an IME's Enter
+// never sends. Each test runs under a mouse at a desktop's width and on a touch phone.
+
+const configs = [
+	{ name: 'mouse at 1280', use: { viewport: { width: 1280, height: 900 } } },
+	{
+		name: 'touch at 390',
+		use: { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }
+	}
+] as const;
+
+const PNG = Buffer.from(
+	'iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAEklEQVR4nGP4z8CAFWEXHbQKADY/D/H+LsLdAAAAAElFTkSuQmCC',
+	'base64'
+);
+
+async function load(page: Page, query = '') {
+	await page.goto(`/lab/composer${query}`);
+	await page.locator('main[data-hydrated]').waitFor();
+}
+
+/** The editable text of a composer, by its name. */
+const textbox = (page: Page, name: string) => page.getByRole('textbox', { name, exact: true });
+
+/** The toolbar of the composer that holds the text. */
+const toolbarOf = (field: Locator) =>
+	field.locator('xpath=ancestor::*[@data-composer-root][1]').getByRole('toolbar');
+
+async function focusEnd(page: Page, field: Locator) {
+	await field.click();
+	await page.keyboard.press('ControlOrMeta+End');
+}
+
+for (const config of configs) {
+	test.describe(config.name, () => {
+		test.use(config.use);
+
+		test('the toolbar makes bold, italic and a list, and says which are on', async ({ page }) => {
+			await load(page);
+			const field = textbox(page, 'Comment');
+			const toolbar = toolbarOf(field);
+			await focusEnd(page, field);
+			await page.keyboard.type('Turnos del lunes');
+			await page.keyboard.press('ControlOrMeta+a');
+			const bold = toolbar.getByRole('button', { name: 'Bold' });
+			const italic = toolbar.getByRole('button', { name: 'Italic' });
+			await bold.click();
+			await italic.click();
+			await expect(bold).toHaveAttribute('aria-pressed', 'true');
+			await expect(italic).toHaveAttribute('aria-pressed', 'true');
+			await expect(field.locator('strong em, em strong')).toHaveText('Turnos del lunes');
+			// A list wraps the block at the caret.
+			await page.keyboard.press('End');
+			await toolbar.getByRole('button', { name: 'Bulleted list' }).click();
+			await expect(toolbar.getByRole('button', { name: 'Bulleted list' })).toHaveAttribute(
+				'aria-pressed',
+				'true'
+			);
+			await expect(page.getByTestId('comment-markdown')).toHaveText('- ***Turnos del lunes***');
+		});
+
+		test('the Markdown shortcuts make marks, lists, quotes and code', async ({ page }) => {
+			await load(page);
+			const field = textbox(page, 'Comment');
+			await focusEnd(page, field);
+			await page.keyboard.type('**negrita** y *cursiva*');
+			await expect(field.locator('strong')).toHaveText('negrita');
+			await expect(field.locator('em')).toHaveText('cursiva');
+			await page.keyboard.press('Enter');
+			await page.keyboard.type('- uno');
+			await expect(field.locator('ul > li')).toHaveText('uno');
+			await page.keyboard.press('Enter');
+			await page.keyboard.press('Enter');
+			await page.keyboard.type('1. primero');
+			await expect(field.locator('ol > li')).toHaveText('primero');
+			await page.keyboard.press('Enter');
+			await page.keyboard.press('Enter');
+			await page.keyboard.type('> una cita');
+			await expect(field.locator('blockquote')).toHaveText('una cita');
+			await page.keyboard.press('Enter');
+			await page.keyboard.press('Enter');
+			await page.keyboard.type('```');
+			await page.keyboard.type('pnpm build');
+			await expect(field.locator('pre')).toHaveText('pnpm build');
+			await expect(page.getByTestId('comment-markdown')).toContainText('**negrita** y *cursiva*');
+			await expect(page.getByTestId('comment-markdown')).toContainText('1. primero');
+		});
+
+		test('a mention puts a chip with the Mention token look, and the value keeps it', async ({
+			page
+		}) => {
+			await load(page);
+			const field = textbox(page, 'Message');
+			await field.click();
+			await page.keyboard.type('Hola @Luc');
+			const popup = page.locator('[data-mention-popup][data-state=open]');
+			await expect(popup).toBeVisible();
+			await page.keyboard.press('Enter');
+			const chip = field.locator('[data-mention-token][data-id=lfernandez]');
+			await expect(chip).toHaveText('@Lucía Fernández');
+			await expect(chip).toHaveAttribute('contenteditable', 'false');
+			// The Mention's own token: the primary tint, masked to the line less 2px a side.
+			const look = await chip.evaluate((element) => {
+				const css = getComputedStyle(element);
+				return { bg: css.backgroundColor, mask: css.maskImage || css.webkitMaskImage };
+			});
+			expect(look.bg).not.toBe('rgba(0, 0, 0, 0)');
+			expect(look.mask).toContain('radial-gradient');
+			await expect(page.getByTestId('chat-markdown')).toHaveText(
+				'Hola @[Lucía Fernández](lfernandez)'
+			);
+			// A tag takes its trigger's tone, a colour of its own.
+			await page.keyboard.type('#rel');
+			await page.keyboard.press('Enter');
+			const tag = field.locator('[data-mention-token][data-trigger="#"]');
+			await expect(tag).toHaveClass(/bg-tone-green-line/);
+			await expect(chip).toHaveClass(/bg-primary-line/);
+		});
+
+		test('a paste of HTML keeps only what the schema knows', async ({ page }) => {
+			await load(page);
+			const field = textbox(page, 'Comment');
+			await focusEnd(page, field);
+			await field.evaluate((element) => {
+				const data = new DataTransfer();
+				data.setData(
+					'text/html',
+					'<p class="x" style="color:red">Hola <b>fuerte</b> <span style="font-style:italic">suave</span>' +
+						'<script>window.pwned = 1</script><a href="javascript:window.pwned=2">mal</a> ' +
+						'<a href="https://human-kit.com" onclick="window.pwned=3">bien</a>' +
+						'<img src="x" onerror="window.pwned=4"></p><table><tr><td>celda</td></tr></table>'
+				);
+				data.setData('text/plain', 'Hola fuerte');
+				element.dispatchEvent(
+					new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true })
+				);
+			});
+			await expect(field.locator('strong')).toHaveText('fuerte');
+			await expect(field.locator('em')).toHaveText('suave');
+			await expect(field.locator('a')).toHaveCount(1);
+			await expect(field.locator('a')).toHaveAttribute('href', 'https://human-kit.com');
+			await expect(
+				field.locator('script, table, [style*="color"], [onclick], [onerror]')
+			).toHaveCount(0);
+			await expect(field).toContainText('celda');
+			expect(await page.evaluate(() => (window as { pwned?: number }).pwned)).toBeUndefined();
+		});
+
+		test('an image shows as a tile while it uploads, and its cross removes it', async ({
+			page
+		}) => {
+			await load(page, '?upload=hold');
+			const field = textbox(page, 'Message');
+			const root = field.locator('xpath=ancestor::*[@data-composer-root][1]');
+			const chooser = page.waitForEvent('filechooser');
+			await root.getByRole('button', { name: 'Attach images' }).click();
+			await (
+				await chooser
+			).setFiles([
+				{ name: 'estudio-ecografia-2026-semana-12.png', mimeType: 'image/png', buffer: PNG },
+				{ name: 'receta.png', mimeType: 'image/png', buffer: PNG }
+			]);
+			const list = root.getByRole('list', { name: 'Attachments' });
+			const tiles = list.getByRole('listitem');
+			await expect(tiles).toHaveCount(2);
+			const first = tiles.first();
+			await expect(first.locator('img')).toBeVisible();
+			await expect(first.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '42');
+			// The name is cut in the middle: its end and extension stay in sight.
+			await expect(first.locator('span[title] > [aria-hidden=true]')).toContainText('12.png');
+			// Waiting on a file, the send button waits too.
+			await expect(root.getByRole('button', { name: 'Send' })).toHaveAttribute(
+				'aria-disabled',
+				'true'
+			);
+			await first.getByRole('button', { name: /^Remove estudio/ }).click();
+			await expect(tiles).toHaveCount(1);
+			await page.evaluate(() =>
+				(window as unknown as { finishUploads: () => void }).finishUploads()
+			);
+			await expect(tiles.first().getByRole('progressbar')).toHaveCount(0);
+			await expect(tiles.first()).toContainText(/\d+ B/);
+			await expect(root.getByRole('button', { name: 'Send' })).not.toHaveAttribute(
+				'aria-disabled',
+				'true'
+			);
+		});
+
+		test('Enter sends the chat, Shift+Enter breaks the line, and the box empties', async ({
+			page
+		}) => {
+			await load(page);
+			const field = textbox(page, 'Message');
+			await field.click();
+			await page.keyboard.type('Primera línea');
+			await page.keyboard.press('Shift+Enter');
+			await page.keyboard.type('segunda');
+			await expect(page.getByTestId('submits')).toHaveText('0');
+			await page.keyboard.press('Enter');
+			await expect(page.getByTestId('submits')).toHaveText('1');
+			await expect(page.getByTestId('sent')).toContainText('Primera línea');
+			await expect(page.getByTestId('sent')).toContainText('segunda');
+			await expect(field).toHaveAttribute('data-empty', 'true');
+		});
+
+		test('mod+Enter sends the comment, and Enter starts a new line', async ({ page }) => {
+			await load(page);
+			const field = textbox(page, 'Comment');
+			await focusEnd(page, field);
+			await page.keyboard.type('Uno');
+			await page.keyboard.press('Enter');
+			await page.keyboard.type('Dos');
+			await expect(field.locator('p')).toHaveCount(2);
+			await expect(page.getByTestId('comment-submits')).toHaveText('0');
+			await page.keyboard.press('ControlOrMeta+Enter');
+			await expect(page.getByTestId('comment-submits')).toHaveText('1');
+		});
+
+		test('undo and redo walk the history, by key and by the toolbar', async ({ page }) => {
+			await load(page);
+			const field = textbox(page, 'Comment');
+			const toolbar = toolbarOf(field);
+			await focusEnd(page, field);
+			await page.keyboard.type('Borrador');
+			await expect(field).toHaveText('Borrador');
+			await page.keyboard.press('ControlOrMeta+z');
+			await expect(field).toHaveText('');
+			await page.keyboard.press('ControlOrMeta+Shift+z');
+			await expect(field).toHaveText('Borrador');
+			await toolbar.getByRole('button', { name: 'Undo' }).click();
+			await expect(field).toHaveText('');
+			await toolbar.getByRole('button', { name: 'Redo' }).click();
+			await expect(field).toHaveText('Borrador');
+		});
+
+		test('an IME composition lands whole, and its Enter does not send', async ({ page }) => {
+			await load(page);
+			const field = textbox(page, 'Message');
+			await field.click();
+			const cdp = await page.context().newCDPSession(page);
+			await cdp.send('Input.imeSetComposition', {
+				text: 'にほん',
+				selectionStart: 3,
+				selectionEnd: 3
+			});
+			// The Enter that picks the candidate belongs to the IME.
+			await field.dispatchEvent('keydown', { key: 'Enter', keyCode: 229, isComposing: true });
+			await cdp.send('Input.insertText', { text: '日本' });
+			await expect(field).toHaveText('日本');
+			await expect(page.getByTestId('submits')).toHaveText('0');
+			await page.keyboard.press('Enter');
+			await expect(page.getByTestId('submits')).toHaveText('1');
+			await expect(page.getByTestId('sent')).toHaveText('日本');
+		});
+
+		test('the toolbar is one tab stop, the arrows move in it, and it never wraps', async ({
+			page
+		}) => {
+			await load(page);
+			const field = textbox(page, 'Comment');
+			const toolbar = toolbarOf(field);
+			const buttons = toolbar.locator('button');
+			await expect(buttons.first()).toHaveAttribute('tabindex', '0');
+			await expect(buttons.nth(1)).toHaveAttribute('tabindex', '-1');
+			await buttons.first().focus();
+			await page.keyboard.press('ArrowRight');
+			await expect(buttons.nth(1)).toBeFocused();
+			await page.keyboard.press('End');
+			await expect(buttons.last()).toBeFocused();
+			// One row, as tall as a button and its inset: past its width, it scrolls.
+			const heights = await toolbar.evaluate((element) => ({
+				row: element.getBoundingClientRect().height,
+				button: element.querySelector('button')!.getBoundingClientRect().height
+			}));
+			expect(heights.row).toBeLessThanOrEqual(heights.button + 4.5);
+		});
+	});
+}
+
+test.describe('on a phone with the keyboard up', () => {
+	test.use(configs[1].use);
+
+	test('the docked chat rides up above the keyboard', async ({ page }) => {
+		await load(page, '?docked');
+		const field = textbox(page, 'Message');
+		const root = field.locator('xpath=ancestor::*[@data-composer-root][1]');
+		const VISIBLE = 430;
+		await field.tap();
+		await page.evaluate((visible) => {
+			const viewport = window.visualViewport!;
+			Object.defineProperty(viewport, 'height', { configurable: true, get: () => visible });
+			Object.defineProperty(viewport, 'offsetTop', { configurable: true, get: () => 0 });
+			viewport.dispatchEvent(new Event('resize'));
+		}, VISIBLE);
+		await expect
+			.poll(async () => {
+				const box = (await root.boundingBox())!;
+				return box.y >= 0 && box.y + box.height <= VISIBLE;
+			})
+			.toBe(true);
+		// The thread gives up its room: its last message stays in view, above the composer.
+		const last = (await page.getByText('they are in the deck').boundingBox())!;
+		expect(last.y + last.height).toBeLessThanOrEqual((await root.boundingBox())!.y);
+		expect(last.y).toBeGreaterThanOrEqual(0);
+		// A long message scrolls inside the box rather than climbing behind the top of the screen.
+		for (let line = 0; line < 14; line++) {
+			await page.keyboard.type(`Línea ${line + 1}`);
+			await page.keyboard.press('Shift+Enter');
+		}
+		const box = (await root.boundingBox())!;
+		expect(box.y).toBeGreaterThanOrEqual(0);
+		expect(box.y + box.height).toBeLessThanOrEqual(VISIBLE + 1);
+		// The keyboard down, the composer is back at the foot of the screen.
+		await page.evaluate(() => {
+			const viewport = window.visualViewport!;
+			Object.defineProperty(viewport, 'height', { configurable: true, get: () => 844 });
+			viewport.dispatchEvent(new Event('resize'));
+		});
+		await expect
+			.poll(async () =>
+				Math.round((await root.boundingBox())!.y + (await root.boundingBox())!.height)
+			)
+			.toBeGreaterThan(780);
+	});
+});
+
+test.describe('server rendering', () => {
+	test('the value is drawn on the server and the editor takes it over without a shift', async ({
+		browser
+	}) => {
+		const off = await browser.newContext({ javaScriptEnabled: false });
+		const still = await off.newPage();
+		await still.goto('/lab/composer');
+		const serverField = still.getByRole('textbox', { name: 'Rich comment' });
+		await expect(serverField.locator('strong').first()).toHaveText('release');
+		const serverChip = serverField.locator('[data-mention-token][data-id=lfernandez]');
+		await expect(serverChip).toHaveClass(/bg-primary-line/);
+		const before = (await serverField.boundingBox())!;
+		const chipBefore = (await serverChip.boundingBox())!;
+		await off.close();
+
+		const on = await browser.newContext();
+		const page = await on.newPage();
+		const errors: string[] = [];
+		page.on('console', (message) => {
+			if (message.type() === 'error' || /hydration/i.test(message.text())) {
+				errors.push(message.text());
+			}
+		});
+		page.on('pageerror', (error) => errors.push(error.message));
+		await load(page);
+		const field = textbox(page, 'Rich comment');
+		await expect(field).toHaveAttribute('contenteditable', 'true');
+		const after = (await field.boundingBox())!;
+		const chipAfter = (await field
+			.locator('[data-mention-token][data-id=lfernandez]')
+			.boundingBox())!;
+		for (const side of ['x', 'y', 'width', 'height'] as const) {
+			expect(Math.abs(after[side] - before[side]), `box ${side}`).toBeLessThanOrEqual(1);
+			expect(Math.abs(chipAfter[side] - chipBefore[side]), `chip ${side}`).toBeLessThanOrEqual(1);
+		}
+		expect(errors).toEqual([]);
+		await on.close();
+	});
+});
