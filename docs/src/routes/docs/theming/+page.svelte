@@ -1,9 +1,12 @@
 <script lang="ts">
-	import { override } from './snippets';
+	import { resolve } from '$app/paths';
+	import { flagsCss, flagsHtml, flagsSubtree, override } from './snippets';
 	import Eyebrow from '$lib/shell/eyebrow.svelte';
 	import Heading from '$lib/shell/heading.svelte';
 	import DocToolbar from '$lib/shell/doc-toolbar.svelte';
 	import CodeBlock from '$lib/components/code-block.svelte';
+	import ThemeFlags from '$lib/components/theme-flags.svelte';
+	import ThemeFlagsCompare from '$lib/components/theme-flags-compare.svelte';
 
 	const tokens = [
 		['canvas', 'The page.'],
@@ -29,6 +32,21 @@
 			'The palette for tags and charts, with the same four roles, plus -fill for an avatar and -tint, -tint-ink and -tint-dot for a badge.'
 		],
 		['ring', 'The focus ring.']
+	];
+
+	const flags = [
+		[
+			'data-shape="pill"',
+			'Buttons, fields, toggles, segmented and toggle groups, badges, kbd, the select trigger, the search and the number field: fully round. What sits inside a pill is a pill too. Panels, cards and dialogs grow their corner to half a row and its room (16px, 22px on touch), so the rows inside them are pills, concentric with the panel.'
+		],
+		[
+			'data-corners="squircle"',
+			'Every rounded box takes a superellipse corner, `corner-shape: superellipse(1.7)`, scaled to cut as deep as the round one it replaces. A pill stays a true pill. Browsers without `corner-shape` keep round corners.'
+		],
+		[
+			'data-material="glass"',
+			'Menus, popovers, select and combobox lists, dialogs, drawers, tooltips, toasts and the command palette turn to frosted glass: 82% of their surface (88% in dark) and a 16px blur. Pages, cards, scrollers and rows never do.'
+		]
 	];
 
 	const pressTokens = [
@@ -95,6 +113,116 @@
 			<code>add theme</code> can bring it up to date.
 		</p>
 		<CodeBlock code={override} label="Token override" />
+	</section>
+
+	<section>
+		<Heading id="theme-flags" text="Theme flags" />
+		<p>
+			Three switches change the whole kit at once: the shape of the controls, the shape of every
+			corner and the material of what floats. They are attributes, set on <code>html</code> or on any
+			element, and CSS does the rest: no script, nothing to render, and the server's HTML already carries
+			them, so a page never shows the default shape first. Off, a flag costs nothing.
+		</p>
+		<div class="mt-4 overflow-x-auto">
+			<table class="doc-stack">
+				<thead>
+					<tr>
+						<th scope="col">Flag</th>
+						<th scope="col">What changes</th>
+					</tr>
+				</thead>
+				<tbody>
+					{#each flags as [name, use] (name)}
+						<tr>
+							<td><code>{name}</code></td>
+							<td>{use}</td>
+						</tr>
+					{/each}
+				</tbody>
+			</table>
+		</div>
+		<div class="doc-block mt-4 rounded-xl p-4 shadow-xs">
+			<ThemeFlagsCompare />
+		</div>
+		<p>
+			Try them on this site: the switches below, also in the header, set the flags on the whole page
+			and keep them for the next visit.
+		</p>
+		<div class="doc-block mt-4 max-w-96 rounded-xl p-4 shadow-xs">
+			<ThemeFlags panel />
+		</div>
+	</section>
+
+	<section>
+		<Heading id="flag-scope" text="Touch or desktop only" />
+		<p>
+			Each flag can hold on one density only, written as a Tailwind variant:
+			<code>touch:pill</code> is pill on a phone and a tablet, <code>desktop:pill</code> under a
+			mouse. The density is the kit's own (<a href={resolve('/docs/touch')}>Touch</a>): a coarse
+			pointer, or
+			<code>data-density</code> on an ancestor. No width breakpoint is involved, thus a phone held sideways
+			stays on touch.
+		</p>
+		<CodeBlock code={flagsHtml} label="src/app.html" lang="svelte" />
+		<p>
+			Each flag is two switches underneath, one per density. A project that keeps its HTML as it is
+			sets them in CSS, after the import of the theme:
+		</p>
+		<CodeBlock code={flagsCss} label="src/app.css" lang="css" />
+		<p>
+			The nearest flag wins, so a subtree can take one of its own, or step back to the default with <code
+				>default</code
+			>. A floating part opens in a portal at the end of the page, thus it follows the flags of
+			<code>html</code>, not of the subtree that opened it.
+		</p>
+		<CodeBlock code={flagsSubtree} label="Opt out" lang="svelte" />
+	</section>
+
+	<section>
+		<Heading id="corners-math" text="Squircle corners" />
+		<p>
+			A superellipse corner of the same radius as a round one cuts less of its box: along the
+			diagonal it stays <code>1 − 2^(−1/n)</code> of its radius in, against
+			<code>1 − 2^(−1/2)</code> for a circle. The theme scales every radius by the ratio,
+			<code>--corner-scale</code> (1.52 for <code>superellipse(1.7)</code>), so the flag changes how
+			a corner reads, not how big it is. 1.7 matches the span of Apple's continuous corner; the full
+			<code>squircle</code> needs a scale of 1.84 and turns most controls into lozenges.
+		</p>
+		<p>
+			Nested corners stay concentric with the scale in the rule: inner = outer − scale × inset. The
+			theme's derived radii and the recipes' inner corners apply it, and the end-to-end test that
+			checks every nested corner of the docs takes each corner back to the round radius it stands
+			for before it measures. Set <code>--squircle-k</code> for another superellipse: the scale follows.
+		</p>
+	</section>
+
+	<section>
+		<Heading id="glass" text="Glass" />
+		<p>
+			Glass is for what floats over the page, and only that: a blur repaints all it covers, so it
+			never goes on a page, a card, a scroller or a row. The rest is kept cheap too:
+		</p>
+		<ul>
+			<li>
+				One layer at a time. A surface that opens while another is open, as a submenu or a list in a
+				dialog, and a toast stacked behind the front one are solid.
+			</li>
+			<li>
+				The enter animations fade and scale, which the compositor runs on the blurred layer as it
+				is; a tooltip that glides between controls, and changes its size every frame, stays solid.
+			</li>
+			<li>
+				The dialog's curtain keeps its light 4px blur, as without the flag: the panel's own blur
+				adds one pass over the panel's area, not the screen's.
+			</li>
+		</ul>
+		<p>
+			Glass falls back to the solid surface in a browser without <code>backdrop-filter</code>, when
+			the system asks for reduced transparency, and in forced colours (Windows high contrast). On
+			the glass the muted words are a step darker, so the text holds 4.5:1 over any backdrop, an
+			image included. The dark theme keeps more of its surface (88%) and saturates less, as a light
+			backdrop shows through a dark glass far more.
+		</p>
 	</section>
 
 	<section>
