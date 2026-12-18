@@ -1,5 +1,27 @@
 # @human-kit/design
 
+## 0.9.0
+
+### Minor Changes
+
+- [#49](https://github.com/human-kit/design/pull/49) [`69b238e`](https://github.com/human-kit/design/commit/69b238eb8f39c8e59b34e62c9a018a19d048a2aa) Thanks [@Agustin-Delgado](https://github.com/Agustin-Delgado)! - Number Field takes `layout="split"`: the minus at the start, the number centred and the plus at the end, as a quantity is picked in a cart or an order. Each button is a square as tall as the field, flush with its edge, and its fill sits 2px inside with a concentric corner. It works with every `variant` (`default`, `filled`, `ghost`, `underline`), every `size` and the touch density, and with the disabled, read-only and invalid states. The default, `layout="start"`, is the layout it had: both buttons at the start and the number at the end.
+
+  The shared `field-recipe` lib also exports `fieldSize.addonFace`, the corner and the icon of a button inside a field without its size. Run `add number-field` to take the change.
+
+### Patch Changes
+
+- [#52](https://github.com/human-kit/design/pull/52) [`e05dc7b`](https://github.com/human-kit/design/commit/e05dc7b9a50351936d7b06bbbc77ad631fe9cd5a) Thanks [@Agustin-Delgado](https://github.com/Agustin-Delgado)! - A selected day under the mouse keeps its primary fill. The hover grey of the day cell outranked the selected fill in the stylesheet, so in light mode a chosen day turned into its white number on a pale grey, with only the fill's indigo edge left around it, and read as an empty cell. The hover and press grey now only fall on a day that is free and not taken, and the selected fill deepens to `--primary-hover` under the pointer as it was meant to. A selected day and a day inside a range now show the focus halo when reached from the keyboard, and a day of the month around it uses the muted text grey, which keeps 4.5:1 on the surface and under the hover grey. The fix lives in the shared day recipe, so the Calendar, the Range Calendar and the Date Picker and Date Range Picker popovers all get it. Run `add calendar --overwrite` to bring the updated file into your project.
+
+- [#50](https://github.com/human-kit/design/pull/50) [`5647256`](https://github.com/human-kit/design/commit/5647256b88e49b286dab30ef1ad715d8d1ce405d) Thanks [@Agustin-Delgado](https://github.com/Agustin-Delgado)! - The count of a Kanban column no longer jumps when a limit is set or lifted under a Morph (the docs playground's "Limit on Tests"). The text changed whole while the pill was held at its old width, so "1 / 2" broke onto a second line, the number rose by half a line, and the "2" sprang in at the end. The limit is now a part of its own in a row that never wraps: it grows in beside the number and the pill widens with it, frame by frame, the title in place.
+
+  The pill is a new shared `count-chip` lib, used by Kanban and Transfer List, which drew the same chip twice. Run `add kanban` and `add transfer-list` to bring it in.
+
+- [#50](https://github.com/human-kit/design/pull/50) [`5647256`](https://github.com/human-kit/design/commit/5647256b88e49b286dab30ef1ad715d8d1ce405d) Thanks [@Agustin-Delgado](https://github.com/Agustin-Delgado)! - A dropped item of Sortable and Kanban settles into its place instead of snapping. Its lift (the tilt and the floating shadow) was drawn on the copy under the pointer, which goes at the drop, so the item lay flat at once and only slid. It now settles from the copy, in one place for every part of the drag family (the `drag` lib): it travels from where it was let go to its slot, and its tilt and shadow come down on the same spring, the kit's `--ease-spring` played in 320ms. A shadow with nothing to rest at keeps its layers and turns clear, so it never shrinks into a hard edge. Picked up again mid-settle, the copy goes on from the pose the item had on the screen. With reduced motion the item is in its place at once and only its shadow fades, in 150ms.
+
+  Run `add kanban` and `add sortable` to bring the updated `drag` lib into your project.
+
+- [#51](https://github.com/human-kit/design/pull/51) [`8fbeb14`](https://github.com/human-kit/design/commit/8fbeb14ccb97c46d20318e45caa0e32d30e90d8e) Thanks [@Agustin-Delgado](https://github.com/Agustin-Delgado)! - The Kbd variant `ghost` is now called `filled`, and so is the Dropzone's. Both draw a grey fill at rest with no edge (the Kbd's hover-grey chip, the Dropzone's sunken grey panel), which is what `filled` means in the field family; a `ghost` in the kit has no box at rest and only fills under the pointer. The look does not change. `ghost` still works on both as a deprecated alias with the same classes, marked `@deprecated` and kept for one release: switch `variant="ghost"` to `variant="filled"` on `Kbd.Root` and `Dropzone.Root`. The Command Palette's key hints use `filled`. Run `add kbd dropzone command-palette --overwrite` to bring the updated files into your project.
+
 ## 0.8.5
 
 ### Patch Changes
