@@ -13,6 +13,7 @@
 			default: 'default'
 		},
 		{ type: 'choice', name: 'size', options: fieldSizes, default: 'default' },
+		{ type: 'choice', name: 'layout', options: ['start', 'split'], default: 'start' },
 		{ type: 'boolean', name: 'steppers', default: true },
 		{ type: 'boolean', name: 'invalid', default: false },
 		{ type: 'boolean', name: 'readonly', default: false },
@@ -22,7 +23,11 @@
 
 <script lang="ts">
 	import * as NumberField from '@registry/ui/number-field';
-	import { type NumberFieldSize, type NumberFieldVariant } from '@registry/ui/number-field';
+	import {
+		type NumberFieldLayout,
+		type NumberFieldSize,
+		type NumberFieldVariant
+	} from '@registry/ui/number-field';
 	import Playground from '$lib/playground/playground.svelte';
 	import { props, type Values } from '$lib/playground/types';
 
@@ -50,6 +55,7 @@
 				max={12}
 				variant={values.variant as NumberFieldVariant}
 				size={values.size as NumberFieldSize}
+				layout={values.layout as NumberFieldLayout}
 				steppers={values.steppers as boolean}
 				invalid={values.invalid as boolean}
 				readonly={values.readonly as boolean}

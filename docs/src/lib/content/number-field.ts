@@ -18,6 +18,11 @@ export const doc: ComponentDoc = {
 			description:
 				"Spread a `Field.Root`'s `control` on it, as on an input: the label names it, the hint is read with it, and `min` and `max` keep it in range."
 		},
+		quantity: {
+			title: 'Quantity',
+			description:
+				'`layout="split"` puts the minus at the start, the plus at the end and the number centred between them, as a quantity is picked in a cart or an order. Every variant and size takes it.'
+		},
 		format: {
 			title: 'Currency and percent',
 			description:
@@ -28,6 +33,7 @@ export const doc: ComponentDoc = {
 		'Use it for a count or a quantity that is stepped: embryos, cycles, doses. For a code that only looks like a number, a document or a phone, use an `Input.Root`.',
 		'Set `min` and `max` whenever the number has a range. A value typed past them is brought back to the edge when the field is left.',
 		'Turn off `steppers` where the number is mostly typed and large, a price or an amount, and the buttons would only step it by one.',
+		'Use `layout="split"` for a small quantity picked by pressing, in a cart, an order or a booking. Keep `start` in a form or a column of numbers, where the units line up at the end.',
 		'Use the same variant and size as the inputs beside it: the two families share their boxes, so a form lines up.',
 		"Write the unit in `formatOptions` (`style: 'percent'`, `style: 'unit'`) rather than in the label, so it stays next to the number."
 	],
@@ -54,6 +60,13 @@ export const doc: ComponentDoc = {
 					type: fieldSizeType,
 					default: "'default'",
 					description: 'The height. The number keeps the body size at `lg`.'
+				},
+				{
+					name: 'layout',
+					type: "'start' | 'split'",
+					default: "'start'",
+					description:
+						'Where the minus and the plus go: both at the start with the number at the end, or the minus at the start, the number centred and the plus at the end.'
 				},
 				{
 					name: 'value',
