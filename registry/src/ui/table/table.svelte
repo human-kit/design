@@ -12,17 +12,11 @@
 	let {
 		variant = 'outline',
 		frameClass,
-		defaultSortDescriptor,
-		// The wrapper holds the sort itself, starting from `defaultSortDescriptor`: left to the
-		// primitive, a starting sort is dropped once the columns register.
 		sortDescriptor = $bindable(),
 		onSortChange,
 		class: className,
 		...restProps
 	}: Props = $props();
-
-	// svelte-ignore state_referenced_locally
-	if (sortDescriptor === undefined) sortDescriptor = defaultSortDescriptor;
 
 	const styles = $derived(tableVariants({ variant }));
 

@@ -33,7 +33,7 @@
 
 	// The page changes after this call: the places are read now, and the items slide from them.
 	function handleDragEnd(details: SortableDragEndDetails) {
-		slideOnDrop(element, String(details.itemId));
+		slideOnDrop(element, String(details.itemId), details.dropRect);
 		onDragEnd?.(details);
 	}
 
@@ -63,7 +63,6 @@
 			<SortablePrimitive.Overlay
 				class={cn(styles.overlay(), scope.dark && 'dark')}
 				data-density={scope.density}
-				data-drag-overlay={element?.id}
 			>
 				{#snippet children(state: SortableOverlayRenderState)}
 					{#if overlay}

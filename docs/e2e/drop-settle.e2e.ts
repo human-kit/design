@@ -66,10 +66,14 @@ async function record(page: Page, key: string) {
 			);
 			if (node) {
 				const style = getComputedStyle(node);
+				// The settle moves and tilts the item in its `transform` only.
+				const matrix = new DOMMatrixReadOnly(
+					style.transform === 'none' ? undefined : style.transform
+				);
 				frames.push({
 					t: Math.round(performance.now() - start),
-					moved: style.transform !== 'none' && style.transform !== 'matrix(1, 0, 0, 1, 0, 0)',
-					tilted: style.rotate !== 'none' && style.rotate !== '0deg',
+					moved: Math.abs(matrix.e) > 0.01 || Math.abs(matrix.f) > 0.01,
+					tilted: Math.abs(matrix.b) > 1e-4 || (style.rotate !== 'none' && style.rotate !== '0deg'),
 					settling: node.getAnimations().filter((animation) => animation.id === 'drag-settle')
 						.length,
 					shadow: style.boxShadow
@@ -202,34 +206,67 @@ test('a card picked up again while it settles goes on from where it stood', asyn
 		false
 	);
 	await release();
-	await page.waitForTimeout(60);
+	await page.waitForTimeout(40);
+
+	// From now on, every frame: the rect of what is drawn for the card (the item, or the copy
+	// once there is one), and whether the item's settle still runs.
+	type Pick = {
+		left: number;
+		top: number;
+		copy: boolean;
+		settling: boolean;
+		copySettling: boolean;
+	};
+	await page.evaluate(() => {
+		const picks: Pick[] = [];
+		(window as unknown as { picks: Pick[] }).picks = picks;
+		const start = performance.now();
+		const sample = () => {
+			const item = document.querySelector<HTMLElement>(
+				'[data-testid="kanban"] [data-drag-key="card:rojas"]'
+			)!;
+			const copy = document.querySelector<HTMLElement>('[data-sortable-overlay] [data-lifted]');
+			const rect = (copy ?? item).getBoundingClientRect();
+			picks.push({
+				left: rect.left + rect.width / 2,
+				top: rect.top + rect.height / 2,
+				copy: !!copy,
+				settling: item.getAnimations().some((animation) => animation.id === 'drag-settle'),
+				copySettling: !!copy?.getAnimations().some((animation) => animation.id === 'drag-settle')
+			});
+			if (performance.now() - start < 400) requestAnimationFrame(sample);
+		};
+		requestAnimationFrame(sample);
+	});
 	const midway = await card.evaluate((node) => {
 		const animation = node.getAnimations().find((animation) => animation.id === 'drag-settle');
 		return { running: animation?.playState === 'running', rect: node.getBoundingClientRect() };
 	});
 	expect(midway.running).toBe(true);
 
-	// Pressed where the card is drawn now, mid-way, and moved past the threshold.
+	// Pressed where the card is drawn now, mid-way, and carried past the threshold in one move,
+	// then held still.
 	const at = {
 		x: midway.rect.x + midway.rect.width / 2,
 		y: midway.rect.y + midway.rect.height / 2
 	};
+	const step = { x: 8, y: 0 };
 	await page.mouse.move(at.x, at.y);
 	await page.mouse.down();
-	await page.mouse.move(at.x + 6, at.y + 6, { steps: 3 });
+	await page.mouse.move(at.x + step.x, at.y + step.y);
 	await expect(page.locator('[data-sortable-overlay]')).toHaveCount(1);
-	const picked = await page.evaluate(() => {
-		const item = document.querySelector<HTMLElement>(
-			'[data-testid="kanban"] [data-drag-key="card:rojas"]'
-		)!;
-		const copy = document.querySelector<HTMLElement>('[data-sortable-overlay] [data-lifted]')!;
-		return {
-			itemSettling: item.getAnimations().some((animation) => animation.id === 'drag-settle'),
-			copySettling: copy.getAnimations().some((animation) => animation.id === 'drag-settle')
-		};
-	});
-	// The item went to its place for the drag to measure, and the copy took the motion over.
-	expect(picked.itemSettling).toBe(false);
-	expect(picked.copySettling).toBe(true);
+	await page.waitForTimeout(450);
+	const picks = await page.evaluate(() => (window as unknown as { picks: Pick[] }).picks);
 	await page.mouse.up();
+
+	const pickup = picks.findIndex((pick) => pick.copy);
+	expect(pickup, 'no copy under the pointer').toBeGreaterThan(0);
+	const [before, after] = [picks[pickup - 1], picks[pickup]];
+	// The item kept settling while pressed: it was not stopped at the press.
+	expect(before.settling).toBe(true);
+	// The copy appears where the card was drawn a frame before, moved by the pointer only.
+	expect(Math.abs(after.left - step.x - before.left)).toBeLessThanOrEqual(2);
+	expect(Math.abs(after.top - step.y - before.top)).toBeLessThanOrEqual(2);
+	// The copy takes the tilt and the shadow over on the spring.
+	expect(after.copySettling).toBe(true);
 });
