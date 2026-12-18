@@ -7,8 +7,9 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 //
 // The chips are checked against an independent mirror: a box the test builds with every computed
 // style of the field, at the field's place and scroll, whose text ranges give where the field
-// draws each character. A chip reaches 2px past its characters on each side and 1px above and
-// below them, so it is compared with that room taken off.
+// draws each character. A chip's box reaches its padding past its characters on each side, so it
+// is compared with that room taken off. What it paints is cut by a mask to the line less 2px above
+// and below, so two lines' chips never touch: that is checked on the painted rectangles.
 
 const configs = [
 	{ name: 'mouse at 1280', use: { viewport: { width: 1280, height: 900 } } },
@@ -92,11 +93,12 @@ async function chipsAgainstMirror(field: Locator) {
 			const text = chip.textContent ?? '';
 			const start = element.value.indexOf(text, from);
 			from = start + text.length;
+			const pad = parseFloat(getComputedStyle(chip).paddingLeft);
 			const chipRects = [...chip.getClientRects()].map((r) => ({
-				left: r.left + 2,
-				right: r.right - 2,
-				top: r.top + 1,
-				bottom: r.bottom - 1
+				left: r.left + pad,
+				right: r.right - pad,
+				top: r.top,
+				bottom: r.bottom
 			}));
 			// Only the chips whole inside the field's box: the layer cuts the rest, as the field does.
 			const inside = chipRects.every((r) => r.top >= box.top && r.bottom <= box.bottom);
@@ -105,6 +107,132 @@ async function chipsAgainstMirror(field: Locator) {
 		}
 		return out;
 	}, mirrorRects.toString());
+}
+
+/**
+ * The rectangles a field's chips paint, one per line a token spans: the box's width, and its
+ * height cut by the mask to the line less 2px above and below, centred on the box.
+ */
+async function paintedChips(field: Locator) {
+	return field.evaluate((element) => {
+		const layer = element.parentElement!.querySelector('[data-mention-highlight]')!;
+		const out: { text: string; left: number; right: number; top: number; bottom: number }[] = [];
+		for (const chip of layer.querySelectorAll<HTMLElement>('[data-mention-token]')) {
+			const css = getComputedStyle(chip);
+			const mask = css.maskImage || css.getPropertyValue('-webkit-mask-image');
+			if (!mask || mask === 'none') throw new Error('a chip without its mask');
+			const line = parseFloat(css.lineHeight);
+			for (const r of chip.getClientRects()) {
+				const height = Math.min(r.height, line - 4);
+				const top = r.top + (r.height - height) / 2;
+				out.push({
+					text: chip.textContent ?? '',
+					left: r.left,
+					right: r.right,
+					top,
+					bottom: top + height
+				});
+			}
+		}
+		return out;
+	});
+}
+
+/**
+ * Checks the painted rectangles against the pixels: with the field's own text hidden, a column
+ * down the middle of each chip is tinted from its top to its bottom and nowhere else near it.
+ */
+async function expectPainted(
+	page: Page,
+	field: Locator,
+	chips: Awaited<ReturnType<typeof paintedChips>>
+) {
+	await field.evaluate((element) => {
+		element.style.color = 'transparent';
+		element.style.caretColor = 'transparent';
+	});
+	const box = (await field.boundingBox())!;
+	const shot = await page.screenshot({ clip: box });
+	await field.evaluate((element) => {
+		element.style.color = '';
+		element.style.caretColor = '';
+	});
+	const runs = await page.evaluate(
+		async ({ png, box, chips }) => {
+			const image = new Image();
+			image.src = `data:image/png;base64,${png}`;
+			await image.decode();
+			const canvas = document.createElement('canvas');
+			canvas.width = image.width;
+			canvas.height = image.height;
+			const context = canvas.getContext('2d')!;
+			context.drawImage(image, 0, 0);
+			const scale = image.width / box.width;
+			const pixel = (x: number, y: number) => context.getImageData(x, y, 1, 1).data;
+			const out = [];
+			for (const chip of chips) {
+				const x = Math.round(((chip.left + chip.right) / 2 - box.x) * scale);
+				// The field's own fill, just left of the field's text.
+				const ground = pixel(
+					Math.round(2 * scale),
+					Math.round(((chip.top + chip.bottom) / 2 - box.y) * scale)
+				);
+				const tinted = (y: number) => {
+					const p = pixel(x, y);
+					return (
+						Math.abs(p[0] - ground[0]) + Math.abs(p[1] - ground[1]) + Math.abs(p[2] - ground[2]) >
+						12
+					);
+				};
+				// The tinted run through the chip's middle, grown up and down until the field's fill.
+				const middle = Math.round(((chip.top + chip.bottom) / 2 - box.y) * scale);
+				if (middle < 0 || middle >= image.height || !tinted(middle)) continue;
+				let top = middle;
+				let bottom = middle + 1;
+				while (top > 0 && tinted(top - 1)) top--;
+				while (bottom < image.height && tinted(bottom)) bottom++;
+				out.push({
+					text: chip.text,
+					top: top / scale + box.y,
+					bottom: bottom / scale + box.y,
+					expected: [chip.top, chip.bottom]
+				});
+			}
+			return out;
+		},
+		{ png: shot.toString('base64'), box, chips }
+	);
+	const inside = chips.filter((chip) => chip.top >= box.y && chip.bottom <= box.y + box.height);
+	expect(runs.length, 'chips read off the pixels').toBeGreaterThanOrEqual(inside.length);
+	for (const run of runs) {
+		expect(Math.abs(run.top - run.expected[0]), `"${run.text}" painted top`).toBeLessThanOrEqual(1);
+		expect(
+			Math.abs(run.bottom - run.expected[1]),
+			`"${run.text}" painted bottom`
+		).toBeLessThanOrEqual(1);
+	}
+}
+
+function expectApart(chips: Awaited<ReturnType<typeof paintedChips>>, where: string) {
+	let stacked = 0;
+	let side = 0;
+	for (const [i, a] of chips.entries()) {
+		for (const b of chips.slice(i + 1)) {
+			const sameLine = Math.abs(a.top + a.bottom - b.top - b.bottom) / 2 < 1;
+			if (sameLine) {
+				side++;
+				const gap = Math.max(b.left - a.right, a.left - b.right);
+				expect(gap, `${where}: "${a.text}" and "${b.text}" side by side`).toBeGreaterThan(0.5);
+				continue;
+			}
+			if (a.left >= b.right || b.left >= a.right) continue;
+			stacked++;
+			const gap = Math.max(b.top - a.bottom, a.top - b.bottom);
+			expect(gap, `${where}: "${a.text}" over "${b.text}"`).toBeGreaterThanOrEqual(2);
+		}
+	}
+	expect(stacked, `${where}: chips on adjacent lines`).toBeGreaterThan(0);
+	expect(side, `${where}: chips on one line`).toBeGreaterThan(0);
 }
 
 function expectAligned(
@@ -349,6 +477,20 @@ for (const config of configs) {
 			await field.evaluate((element) => (element.scrollTop = element.scrollHeight / 3));
 			await page.evaluate(() => new Promise(requestAnimationFrame));
 			expectAligned(await chipsAgainstMirror(field), 'scrolled a third');
+		});
+
+		test('the chips of two lines keep a gap, and so do two on one line', async ({ page }) => {
+			for (const size of ['sm', 'default', 'lg']) {
+				await load(page, `?size=${size}`);
+				const field = page.getByRole('textbox', { name: 'Dense comment' });
+				await expect(field.locator('xpath=..').locator('[data-mention-token]')).toHaveCount(18);
+				await field.evaluate((element) => element.scrollIntoView({ block: 'center' }));
+				await page.evaluate(() => new Promise(requestAnimationFrame));
+				const painted = await paintedChips(field);
+				expectApart(painted, size);
+				await expectPainted(page, field, painted);
+				expectAligned(await chipsAgainstMirror(field), `${size}, dense`);
+			}
 		});
 
 		test('the chips sit on their characters in every look', async ({ page }) => {

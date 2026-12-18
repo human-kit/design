@@ -119,34 +119,50 @@ export type MentionTone =
  * A token's tint, at rest and while it is selected (the first Backspace selects a token, the
  * next deletes it). The tone's line step, the one a soft notice draws its border with, at 60%
  * rather than a badge's opaque tint: the token sits on the field's own fill, white, grey or
- * clear, and has to read on each of them, in light and dark. The selected token takes the full
- * step and a hairline of its tone, as a chip that is picked.
+ * clear, and has to read on each of them. Dark takes it at 45%, as a tint on a dark field reads
+ * louder than the same step on white. The selected token takes the step whole, a fifth of the
+ * way to its solid, as a chip that is picked.
  *
  * Written out whole, as Tailwind finds a class only as it reads in the source.
  */
 const TONES: Record<MentionTone, string> = {
 	primary:
-		'bg-primary-line/60 data-selected:bg-primary-line data-selected:shadow-[inset_0_0_0_1px_var(--primary)]',
-	gray: 'bg-tone-gray-line/60 data-selected:bg-tone-gray-line data-selected:shadow-[inset_0_0_0_1px_var(--tone-gray-solid)]',
-	blue: 'bg-tone-blue-line/60 data-selected:bg-tone-blue-line data-selected:shadow-[inset_0_0_0_1px_var(--tone-blue-solid)]',
-	cyan: 'bg-tone-cyan-line/60 data-selected:bg-tone-cyan-line data-selected:shadow-[inset_0_0_0_1px_var(--tone-cyan-solid)]',
-	teal: 'bg-tone-teal-line/60 data-selected:bg-tone-teal-line data-selected:shadow-[inset_0_0_0_1px_var(--tone-teal-solid)]',
+		'bg-primary-line/60 dark:bg-primary-line/45 data-selected:bg-[color-mix(in_oklab,var(--primary-line),var(--primary)_22%)]',
+	gray: 'bg-tone-gray-line/60 dark:bg-tone-gray-line/45 data-selected:bg-[color-mix(in_oklab,var(--tone-gray-line),var(--tone-gray-solid)_22%)]',
+	blue: 'bg-tone-blue-line/60 dark:bg-tone-blue-line/45 data-selected:bg-[color-mix(in_oklab,var(--tone-blue-line),var(--tone-blue-solid)_22%)]',
+	cyan: 'bg-tone-cyan-line/60 dark:bg-tone-cyan-line/45 data-selected:bg-[color-mix(in_oklab,var(--tone-cyan-line),var(--tone-cyan-solid)_22%)]',
+	teal: 'bg-tone-teal-line/60 dark:bg-tone-teal-line/45 data-selected:bg-[color-mix(in_oklab,var(--tone-teal-line),var(--tone-teal-solid)_22%)]',
 	green:
-		'bg-tone-green-line/60 data-selected:bg-tone-green-line data-selected:shadow-[inset_0_0_0_1px_var(--tone-green-solid)]',
+		'bg-tone-green-line/60 dark:bg-tone-green-line/45 data-selected:bg-[color-mix(in_oklab,var(--tone-green-line),var(--tone-green-solid)_22%)]',
 	amber:
-		'bg-tone-amber-line/60 data-selected:bg-tone-amber-line data-selected:shadow-[inset_0_0_0_1px_var(--tone-amber-solid)]',
+		'bg-tone-amber-line/60 dark:bg-tone-amber-line/45 data-selected:bg-[color-mix(in_oklab,var(--tone-amber-line),var(--tone-amber-solid)_22%)]',
 	orange:
-		'bg-tone-orange-line/60 data-selected:bg-tone-orange-line data-selected:shadow-[inset_0_0_0_1px_var(--tone-orange-solid)]',
-	red: 'bg-tone-red-line/60 data-selected:bg-tone-red-line data-selected:shadow-[inset_0_0_0_1px_var(--tone-red-solid)]',
-	pink: 'bg-tone-pink-line/60 data-selected:bg-tone-pink-line data-selected:shadow-[inset_0_0_0_1px_var(--tone-pink-solid)]',
+		'bg-tone-orange-line/60 dark:bg-tone-orange-line/45 data-selected:bg-[color-mix(in_oklab,var(--tone-orange-line),var(--tone-orange-solid)_22%)]',
+	red: 'bg-tone-red-line/60 dark:bg-tone-red-line/45 data-selected:bg-[color-mix(in_oklab,var(--tone-red-line),var(--tone-red-solid)_22%)]',
+	pink: 'bg-tone-pink-line/60 dark:bg-tone-pink-line/45 data-selected:bg-[color-mix(in_oklab,var(--tone-pink-line),var(--tone-pink-solid)_22%)]',
 	violet:
-		'bg-tone-violet-line/60 data-selected:bg-tone-violet-line data-selected:shadow-[inset_0_0_0_1px_var(--tone-violet-solid)]'
+		'bg-tone-violet-line/60 dark:bg-tone-violet-line/45 data-selected:bg-[color-mix(in_oklab,var(--tone-violet-line),var(--tone-violet-solid)_22%)]'
 };
 
 /**
- * A token's chip. Its padding and its negative margin cancel out, so the chip reaches 2px past
+ * Paints the chip as a 2px-round rectangle no taller than the line less 2px above and below,
+ * centred on the token's box. An inline box is as tall as its font's ascent and descent, which in
+ * a tight leading (16px text on a 20px line, the textarea on a phone) runs past the line box: a
+ * background there touches the chip on the next line. The mask cuts it to the line instead, and
+ * with `box-decoration-break: clone` it cuts each piece of a token that wraps on its own.
+ *
+ * Six layers, all the size of the painted rectangle: a circle in each corner and two bands that
+ * fill the cross between them.
+ */
+const TOKEN_MASK = [
+	'[mask-image:radial-gradient(circle_2px_at_2px_2px,#000_1.5px,#0000_2px),radial-gradient(circle_2px_at_calc(100%-2px)_2px,#000_1.5px,#0000_2px),radial-gradient(circle_2px_at_2px_calc(100%-2px),#000_1.5px,#0000_2px),radial-gradient(circle_2px_at_calc(100%-2px)_calc(100%-2px),#000_1.5px,#0000_2px),linear-gradient(#0000_2px,#000_0_calc(100%-2px),#0000_0),linear-gradient(90deg,#0000_2px,#000_0_calc(100%-2px),#0000_0)]',
+	'[mask-size:100%_min(100%,calc(1lh-4px))] [mask-position:center] [mask-repeat:no-repeat]'
+].join(' ');
+
+/**
+ * A token's chip. Its padding and its negative margin cancel out, so the chip reaches 0.08em past
  * its characters on each side without moving a single one: the layer's text stays where the
- * control's is. The padding above and below does not move an inline box's line either. A token
+ * control's is. That is less than half a space, so two tokens a space apart never touch. A token
  * that wraps keeps its corners on both lines.
  *
  * Its corner is 2px: a token that opens the text sits some 6px inside the field's 8px corner (8px
@@ -154,7 +170,7 @@ const TONES: Record<MentionTone, string> = {
  * less that room.
  */
 export function mentionTokenClass(tone: MentionTone) {
-	return `-mx-[2px] rounded-[2px] px-[2px] py-px box-decoration-clone transition-[background-color,box-shadow] duration-100 ${TONES[tone]}`;
+	return `-mx-[0.08em] rounded-[2px] px-[0.08em] py-0 box-decoration-clone ${TOKEN_MASK} transition-[background-color] duration-100 ${TONES[tone]}`;
 }
 
 export const mentionTones = Object.keys(TONES) as MentionTone[];
