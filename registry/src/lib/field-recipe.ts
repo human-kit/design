@@ -190,6 +190,18 @@ const face = {
 	lg: 'rounded-[var(--control-radius,0.5rem)] text-heading tracking-[var(--row-tracking,normal)]'
 } as const;
 
+/**
+ * The face of a square button inside the box: its corner, the box's less the 2px it sits in by,
+ * and its icon, a step with the type: on touch the 18px of every other icon, a select's chevron
+ * too. Apart from its size, for a button whose fill is drawn on a part of its own.
+ */
+const addonFace = {
+	sm: 'rounded-[calc(var(--control-radius-sm,0.375rem)-2px)] [&_svg]:size-3 touch:[&_svg]:size-4',
+	default:
+		'rounded-[calc(var(--control-radius,0.5rem)-2px)] [&_svg]:size-3.5 touch:[&_svg]:size-[var(--icon-size,1rem)]',
+	lg: 'rounded-[calc(var(--control-radius,0.5rem)-2px)] [&_svg]:size-4 touch:[&_svg]:size-[var(--icon-size,1rem)]'
+} as const;
+
 export const fieldSize = {
 	/** The box: its height, its corner and its type. */
 	box: {
@@ -217,24 +229,16 @@ export const fieldSize = {
 		default: 'ps-1.5 touch:ps-2',
 		lg: 'ps-2 touch:ps-2.5'
 	},
+	/** The corner and the icon of a square button inside the box, without its size. */
+	addonFace,
 	/**
 	 * A square button inside the box (a clear, a chevron, a stepper, a calendar): 2px in from the
-	 * edge, its corner the box's less those 2px, its icon a step with the type: on touch the 18px of
-	 * every other icon, a select's chevron too.
+	 * edge, with its face.
 	 */
 	addon: {
-		sm: lines(
-			density.insetSquare.sm,
-			'rounded-[calc(var(--control-radius-sm,0.375rem)-2px)] [&_svg]:size-3 touch:[&_svg]:size-4'
-		),
-		default: lines(
-			density.insetSquare.default,
-			'rounded-[calc(var(--control-radius,0.5rem)-2px)] [&_svg]:size-3.5 touch:[&_svg]:size-[var(--icon-size,1rem)]'
-		),
-		lg: lines(
-			density.insetSquare.lg,
-			'rounded-[calc(var(--control-radius,0.5rem)-2px)] [&_svg]:size-4 touch:[&_svg]:size-[var(--icon-size,1rem)]'
-		)
+		sm: lines(density.insetSquare.sm, addonFace.sm),
+		default: lines(density.insetSquare.default, addonFace.default),
+		lg: lines(density.insetSquare.lg, addonFace.lg)
 	},
 	/** An icon that leads the text, as the search's glass. */
 	icon: { sm: 'size-3 touch:size-3.5', default: 'size-3.5 touch:size-4', lg: 'size-4' }
