@@ -42,7 +42,7 @@ export const drag = {
 	 */
 	handle: [
 		'hit-area relative z-1 before:end-0! grid w-[calc(var(--icon-size-sm,0.875rem)+4px)] shrink-0 cursor-grab place-items-center self-stretch',
-		'rounded-[calc(var(--row-radius,0.5rem)-2px)] text-ink-subtle transition-ink outline-hidden',
+		'rounded-[calc(var(--row-radius,0.5rem)-2px*var(--corner-scale,1))] text-ink-subtle transition-ink outline-hidden',
 		'hover:text-ink data-focus-visible:text-ink data-focus-visible:shadow-focus',
 		'data-disabled:cursor-default data-disabled:opacity-45 data-disabled:hover:text-ink-subtle',
 		'[&_svg]:size-[var(--icon-size-sm,0.875rem)]'

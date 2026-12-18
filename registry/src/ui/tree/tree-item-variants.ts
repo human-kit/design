@@ -19,7 +19,7 @@ export const treeItemVariants = tv({
 		],
 		// The chevron, and on a row with nothing under it an empty slot as wide, so labels line up.
 		trigger: [
-			'hit-area relative ms-[calc(var(--row-px,0.375rem)-2px)] grid size-[calc(var(--icon-size-sm,0.875rem)+2px)] shrink-0 cursor-pointer place-items-center rounded-sm text-ink-subtle outline-hidden',
+			'hit-area relative ms-[calc(var(--row-px,0.375rem)-2px)] grid size-[calc(var(--icon-size-sm,0.875rem)+2px)] shrink-0 cursor-pointer place-items-center rounded-[max(calc(0.25rem*var(--corner-scale,1)),var(--pill-radius,0px))] text-ink-subtle outline-hidden',
 			'hover:text-ink'
 		],
 		chevron: [

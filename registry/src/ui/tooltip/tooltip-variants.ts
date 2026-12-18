@@ -17,7 +17,16 @@ const fade = [
 export const tooltipVariants = tv({
 	slots: {
 		// As wide as its words up to 256px, then it wraps: not squeezed by the edge it floats near.
-		content: ['z-50 w-max [--panel-max-width:16rem]', floatingPanel, layout, type, paint, fade],
+		content: [
+			'z-50 w-max [--panel-max-width:16rem]',
+			floatingPanel,
+			layout,
+			type,
+			paint,
+			// Glass on the label alone: the one a group moves changes size every frame.
+			'glass [--glass-base:var(--ink)]',
+			fade
+		],
 		// The keys that do the same, quieter than the text.
 		shortcut: 'shrink-0 font-normal text-canvas/65 tabular-nums',
 		// The label of a group: the box sits where the label lands, and the paint and the words

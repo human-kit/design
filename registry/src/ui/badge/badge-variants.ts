@@ -66,7 +66,7 @@ export const badgeTones = Object.keys(TONES) as BadgeTone[];
 export const badgeVariants = tv({
 	// Aligned on the baseline, so the badge sits on the line of the sentence around it; the
 	// dot centres itself.
-	base: 'inline-flex w-fit shrink-0 items-baseline rounded-lg font-medium whitespace-nowrap',
+	base: 'inline-flex w-fit shrink-0 items-baseline rounded-[max(calc(0.5rem*var(--corner-scale,1)),var(--pill-radius,0px))] font-medium whitespace-nowrap',
 	variants: {
 		variant: {
 			// The tone as a muted tint, Avatar's hue at a light step, with no edge and no shadow. The

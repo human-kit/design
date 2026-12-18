@@ -65,7 +65,7 @@ export const kanbanVariants = tv({
 		],
 		// What an empty column says: a dashed place to drop, gone under a card about to land.
 		empty: [
-			'pointer-events-none absolute inset-x-0 top-[var(--panel-pad,0.25rem)] h-[calc(4rem-var(--panel-pad,0.25rem))] grid place-items-center rounded-[var(--row-radius,0.5rem)] border border-dashed border-line-strong/70 px-3 text-center text-ink-subtle',
+			'pointer-events-none absolute inset-x-0 top-[var(--panel-pad,0.25rem)] h-[calc(4rem-var(--panel-pad,0.25rem)*var(--corner-scale,1))] grid place-items-center rounded-[var(--row-radius,0.5rem)] border border-dashed border-line-strong/70 px-3 text-center text-ink-subtle',
 			density.text.caption,
 			'[[data-drop-target=true]>&]:hidden [[data-sortable-list]:has(>[data-sortable-item])>&]:hidden'
 		],
@@ -87,7 +87,7 @@ export const kanbanVariants = tv({
 			// parallel. It still covers the first line.
 			'[&_[data-sortable-move-targets]]:absolute [&_[data-sortable-move-targets]]:end-[var(--panel-pad,0.25rem)]',
 			'[&_[data-sortable-move-targets]]:top-[var(--panel-pad,0.25rem)]',
-			'[&_[data-sortable-move-targets]]:rounded-[calc(var(--row-radius,0.5rem)-var(--panel-pad,0.25rem))]',
+			'[&_[data-sortable-move-targets]]:rounded-[calc(var(--row-radius,0.5rem)-var(--panel-pad,0.25rem)*var(--corner-scale,1))]',
 			'has-[[data-sortable-move-targets]]:pe-8',
 			drag.shiftY,
 			drag.carried,
@@ -99,7 +99,10 @@ export const kanbanVariants = tv({
 		],
 		// A card's grip stands a panel's room in from its side, not a row's 2px: its corner is the
 		// card's less that room.
-		handle: [drag.handle, 'rounded-[calc(var(--row-radius,0.5rem)-var(--panel-pad,0.25rem))]'],
+		handle: [
+			drag.handle,
+			'rounded-[calc(var(--row-radius,0.5rem)-var(--panel-pad,0.25rem)*var(--corner-scale,1))]'
+		],
 		overlay: 'z-50'
 	}
 });
