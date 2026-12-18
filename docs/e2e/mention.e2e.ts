@@ -1,0 +1,404 @@
+import { expect, test, type Locator, type Page } from '@playwright/test';
+
+// Mention: a trigger opens the suggestions at the caret, a pick inserts a token and the value
+// keeps it in the markup, and the tokens' chips are drawn on a layer behind the field's text, at
+// the exact place of their characters. Each test runs under a mouse at a desktop's width and on a
+// touch phone, where the field and the rows grow.
+//
+// The chips are checked against an independent mirror: a box the test builds with every computed
+// style of the field, at the field's place and scroll, whose text ranges give where the field
+// draws each character. A chip reaches 2px past its characters on each side and 1px above and
+// below them, so it is compared with that room taken off.
+
+const configs = [
+	{ name: 'mouse at 1280', use: { viewport: { width: 1280, height: 900 } } },
+	{
+		name: 'touch at 390',
+		use: { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }
+	}
+] as const;
+
+async function load(page: Page, query = '') {
+	await page.goto(`/lab/mention${query}`);
+	await page.locator('main[data-hydrated]').waitFor();
+}
+
+/** The rects of the text `[start, end)` of a field, read off a mirror of it. */
+function mirrorRects(field: HTMLTextAreaElement | HTMLInputElement, start: number, end: number) {
+	const css = getComputedStyle(field);
+	const mirror = document.createElement('div');
+	for (const property of css) mirror.style.setProperty(property, css.getPropertyValue(property));
+	const rect = field.getBoundingClientRect();
+	Object.assign(mirror.style, {
+		position: 'fixed',
+		left: `${rect.left}px`,
+		top: `${rect.top}px`,
+		margin: '0',
+		width: `${rect.width}px`,
+		height: `${rect.height}px`,
+		overflow: 'hidden',
+		visibility: 'hidden',
+		whiteSpace: field instanceof HTMLInputElement ? 'pre' : 'pre-wrap',
+		overflowWrap: field instanceof HTMLInputElement ? 'normal' : 'break-word'
+	});
+	// An input centres its one line in its box, whatever its line height: a line as tall as the
+	// box, in a plain box, lands where the input draws it.
+	if (field instanceof HTMLInputElement) {
+		const inner = field.clientHeight - parseFloat(css.paddingTop) - parseFloat(css.paddingBottom);
+		mirror.style.lineHeight = `${inner}px`;
+	}
+	// A textarea's scrollbar takes its room from the text.
+	const scrollbar = field.offsetWidth - field.clientWidth - parseFloat(css.borderLeftWidth) * 2;
+	if (scrollbar > 0) {
+		mirror.style.paddingRight = `${parseFloat(css.paddingRight) + scrollbar}px`;
+	}
+	const text = document.createTextNode(field.value);
+	mirror.append(text);
+	document.body.append(mirror);
+	mirror.scrollTop = field.scrollTop;
+	mirror.scrollLeft = field.scrollLeft;
+	const range = document.createRange();
+	range.setStart(text, start);
+	range.setEnd(text, end);
+	// One rect a line, as the chip's inline box has. A range gives a rect per run of text, thus
+	// the runs of a line are joined, and the space a wrap leaves hanging at a line's end is left
+	// out, as the chip's box ends at the last character too.
+	const lines: { left: number; right: number; top: number; bottom: number }[] = [];
+	for (const r of range.getClientRects()) {
+		if (r.width < 0.5) continue;
+		const line = lines.find((l) => Math.abs(l.top - r.top) < 2);
+		if (line) {
+			line.left = Math.min(line.left, r.left);
+			line.right = Math.max(line.right, r.right);
+		} else lines.push({ left: r.left, right: r.right, top: r.top, bottom: r.bottom });
+	}
+	mirror.remove();
+	return lines;
+}
+
+/** Every chip of a field and its characters' rects in the mirror, for the chips in sight. */
+async function chipsAgainstMirror(field: Locator) {
+	return field.evaluate((element: HTMLTextAreaElement | HTMLInputElement, mirrorSource) => {
+		const mirrorOf = new Function(`return (${mirrorSource})`)() as (
+			field: HTMLTextAreaElement | HTMLInputElement,
+			start: number,
+			end: number
+		) => { left: number; right: number; top: number; bottom: number }[];
+		const layer = element.parentElement!.querySelector('[data-mention-highlight]')!;
+		const box = element.getBoundingClientRect();
+		const out = [];
+		let from = 0;
+		for (const chip of layer.querySelectorAll<HTMLElement>('[data-mention-token]')) {
+			const text = chip.textContent ?? '';
+			const start = element.value.indexOf(text, from);
+			from = start + text.length;
+			const chipRects = [...chip.getClientRects()].map((r) => ({
+				left: r.left + 2,
+				right: r.right - 2,
+				top: r.top + 1,
+				bottom: r.bottom - 1
+			}));
+			// Only the chips whole inside the field's box: the layer cuts the rest, as the field does.
+			const inside = chipRects.every((r) => r.top >= box.top && r.bottom <= box.bottom);
+			if (!inside) continue;
+			out.push({ text, chip: chipRects, mirror: mirrorOf(element, start, start + text.length) });
+		}
+		return out;
+	}, mirrorRects.toString());
+}
+
+function expectAligned(
+	chips: Awaited<ReturnType<typeof chipsAgainstMirror>>,
+	where: string,
+	tolerance = 1
+) {
+	for (const { text, chip, mirror } of chips) {
+		expect(chip.length, `${where}: "${text}" lines`).toBe(mirror.length);
+		chip.forEach((rect, line) => {
+			for (const side of ['left', 'right', 'top', 'bottom'] as const) {
+				const off = Math.abs(rect[side] - mirror[line][side]);
+				expect(
+					off,
+					`${where}: "${text}" line ${line + 1}, ${side} is ${off}px off`
+				).toBeLessThanOrEqual(tolerance);
+			}
+		});
+	}
+}
+
+for (const config of configs) {
+	test.describe(config.name, () => {
+		test.use(config.use);
+
+		test('typing @ opens the suggestions at the caret', async ({ page }) => {
+			await load(page);
+			const field = page.getByRole('textbox', { name: 'Empty comment' });
+			await field.click();
+			await page.keyboard.type('Hola ');
+			await expect(page.locator('[data-mention-popup]')).toHaveCount(0);
+			await page.keyboard.type('@');
+			const popup = page.locator('[data-mention-popup][data-state=open]');
+			await expect(popup).toBeVisible();
+			await expect(field).toHaveAttribute('aria-controls', /.+/);
+			await expect(page.getByRole('option')).toHaveCount(4);
+
+			// The panel stands under the line, its edge at the trigger character.
+			const at = (await field.evaluate(
+				(element: HTMLTextAreaElement, source) =>
+					(new Function(`return (${source})`)() as typeof mirrorRects)(element, 5, 6)[0],
+				mirrorRects.toString()
+			))!;
+			await expect.poll(async () => (await popup.boundingBox())!.y).toBeGreaterThan(at.top);
+			const box = (await popup.boundingBox())!;
+			expect(box.y).toBeLessThan(at.bottom + 16);
+			expect(Math.abs(box.x - at.left), 'the panel starts at the @').toBeLessThanOrEqual(2);
+			// Whole on the screen, a phone's included.
+			const width = page.viewportSize()!.width;
+			expect(box.x).toBeGreaterThanOrEqual(0);
+			expect(box.x + box.width).toBeLessThanOrEqual(width);
+		});
+
+		test('the arrows and Enter insert a token, and the value keeps it in the markup', async ({
+			page
+		}) => {
+			await load(page);
+			const field = page.getByRole('textbox', { name: 'Empty comment' });
+			await field.click();
+			await page.keyboard.type('Hola @');
+			const options = page.getByRole('option');
+			await expect(options.first()).toHaveAttribute('data-focused', /.*/);
+			await page.keyboard.press('ArrowDown');
+			await expect(options.nth(1)).toHaveAttribute('data-focused', /.*/);
+			await expect(field).toHaveAttribute(
+				'aria-activedescendant',
+				(await options.nth(1).getAttribute('id'))!
+			);
+			await page.keyboard.press('Enter');
+			await expect(page.locator('[data-mention-popup]')).toHaveCount(0);
+			await expect(field).toHaveValue('Hola @Martín Giménez ');
+			await expect(page.getByTestId('empty-value')).toHaveText('Hola @[Martín Giménez](mgimenez) ');
+			await expect(field.locator('xpath=..').locator('[data-mention-token]')).toHaveText([
+				'@Martín Giménez'
+			]);
+
+			// The query filters, and a second trigger draws its own suggestions.
+			await page.keyboard.type('#rel');
+			await expect(options).toHaveText(['release']);
+			await page.keyboard.press('Enter');
+			await expect(page.getByTestId('empty-value')).toHaveText(
+				'Hola @[Martín Giménez](mgimenez) #[release](release) '
+			);
+		});
+
+		test('a press on a row inserts it and keeps the focus in the field', async ({ page }) => {
+			await load(page);
+			const field = page.getByRole('textbox', { name: 'Single line' });
+			await field.click();
+			await page.keyboard.type('@so');
+			const option = page.getByRole('option', { name: /Sofía Pereyra/ });
+			if (config.use.viewport.width < 768) await option.tap();
+			else await option.click();
+			await expect(page.getByTestId('single-value')).toHaveText('@[Sofía Pereyra](spereyra) ');
+			await expect(field).toBeFocused();
+		});
+
+		test('an async search shows its loading line, then its rows, under the caret', async ({
+			page
+		}) => {
+			await page.goto('/docs/components/mention');
+			const field = page.locator('[data-mention-field][aria-label="Share with"]');
+			// Hydrated, then in the middle of the screen, with room under it.
+			await expect(page.locator('[data-mention-token]').first()).toBeAttached({ timeout: 30_000 });
+			await field.evaluate((element) => element.scrollIntoView({ block: 'center' }));
+			await field.click();
+			await page.keyboard.type('@ca');
+			const popup = page.locator('[data-mention-popup][data-state=open]');
+			await expect(popup.locator('[data-mention-loading]')).toBeVisible();
+			const below = async () => {
+				const box = (await popup.boundingBox())!;
+				const input = (await field.boundingBox())!;
+				// Under the line of text: the panel's top past the middle of the one-line box.
+				return (
+					box.y > input.y + input.height / 2 &&
+					(await popup.getAttribute('data-placement')) === 'bottom'
+				);
+			};
+			await expect
+				.poll(below, { message: 'the loading line opens under the line', timeout: 500 })
+				.toBe(true);
+			await expect(page.getByRole('option')).toHaveCount(2);
+			await expect(popup.locator('[data-mention-loading]')).toHaveCount(0);
+			expect(await below(), 'the rows stay under it').toBe(true);
+			await page.keyboard.type('zz');
+			await expect(popup.locator('[data-mention-empty]')).toHaveText(/Nobody called/);
+		});
+
+		test('Escape closes the suggestions and keeps the text', async ({ page }) => {
+			await load(page);
+			const field = page.getByRole('textbox', { name: 'Empty comment' });
+			await field.click();
+			await page.keyboard.type('@ma');
+			await expect(page.locator('[data-mention-popup]')).toBeVisible();
+			await page.keyboard.press('Escape');
+			await expect(page.locator('[data-mention-popup]')).toHaveCount(0);
+			await expect(field).toHaveValue('@ma');
+			await expect(field).toBeFocused();
+			// Closed for this mention: typing on does not open it again.
+			await page.keyboard.type('r');
+			await expect(page.locator('[data-mention-popup]')).toHaveCount(0);
+		});
+
+		test('Backspace selects a token whole, then deletes it', async ({ page }) => {
+			await load(page);
+			const field = page.getByRole('textbox', { name: 'Empty comment' });
+			await field.click();
+			await page.keyboard.type('Hola @');
+			await page.keyboard.press('Enter');
+			await expect(field).toHaveValue('Hola @Lucía Fernández ');
+			const chip = field.locator('xpath=..').locator('[data-mention-token]');
+
+			// The space after the token goes first, as any character.
+			await page.keyboard.press('Backspace');
+			await expect(field).toHaveValue('Hola @Lucía Fernández');
+			await expect(chip).not.toHaveAttribute('data-selected');
+
+			// Then the token is selected whole and drawn as picked, the native selection clear.
+			await page.keyboard.press('Backspace');
+			await expect(field).toHaveValue('Hola @Lucía Fernández');
+			await expect(chip).toHaveAttribute('data-selected');
+			expect(
+				await field.evaluate((el: HTMLTextAreaElement) => [el.selectionStart, el.selectionEnd])
+			).toEqual([5, 21]);
+			const selection = await field.evaluate(
+				(el) => getComputedStyle(el, '::selection').backgroundColor
+			);
+			expect(selection).toBe('rgba(0, 0, 0, 0)');
+
+			// And the next Backspace deletes it, with its markup.
+			await page.keyboard.press('Backspace');
+			await expect(field).toHaveValue('Hola ');
+			await expect(page.getByTestId('empty-value')).toHaveText('Hola ');
+			await expect(chip).toHaveCount(0);
+		});
+
+		test('an IME composition reads no trigger until it ends', async ({ page }) => {
+			await load(page);
+			const field = page.getByRole('textbox', { name: 'Empty comment' });
+			await field.click();
+			await field.dispatchEvent('compositionstart', { data: '' });
+			// The composed text lands while composing: an IME's input events say so.
+			await field.evaluate((el: HTMLTextAreaElement) => {
+				el.value = '＠';
+				el.setSelectionRange(1, 1);
+				el.dispatchEvent(
+					new InputEvent('input', {
+						bubbles: true,
+						isComposing: true,
+						data: '＠',
+						inputType: 'insertCompositionText'
+					})
+				);
+				el.value = '@';
+				el.setSelectionRange(1, 1);
+				el.dispatchEvent(
+					new InputEvent('input', {
+						bubbles: true,
+						isComposing: true,
+						data: '@',
+						inputType: 'insertCompositionText'
+					})
+				);
+			});
+			await expect(page.locator('[data-mention-popup]')).toHaveCount(0);
+			// A key during the composition belongs to the IME: it moves no row and inserts nothing.
+			await page.keyboard.press('ArrowDown');
+			await expect(field).toHaveValue('@');
+			await field.dispatchEvent('compositionend', { data: '@' });
+			await expect(page.locator('[data-mention-popup][data-state=open]')).toBeVisible();
+			await page.keyboard.press('Enter');
+			await expect(page.getByTestId('empty-value')).toHaveText('@[Lucía Fernández](lfernandez) ');
+		});
+
+		test('the chips sit on their characters, through wrapping and scrolling', async ({ page }) => {
+			await load(page);
+			const field = page.getByRole('textbox', { name: 'Filled comment' });
+			const box = field.locator('xpath=..');
+			await expect(box.locator('[data-mention-token]')).toHaveCount(5);
+
+			// At several widths, so tokens wrap at different places: at least one breaks a line.
+			let wrapped = 0;
+			for (const width of [384, 331, 297, 266, 243, 222]) {
+				await box.evaluate((element, w) => (element.style.width = `${w}px`), width);
+				await page.evaluate(() => new Promise(requestAnimationFrame));
+				await page.evaluate(() => new Promise(requestAnimationFrame));
+				const chips = await chipsAgainstMirror(field);
+				expect(chips.length).toBeGreaterThan(0);
+				wrapped += chips.filter((chip) => chip.chip.length > 1).length;
+				expectAligned(chips, `${width}px wide`);
+			}
+			expect(wrapped, 'a token that wraps was checked').toBeGreaterThan(0);
+
+			// Scrolled to the end: the last token comes into sight and its chip with it.
+			await field.evaluate((element) => (element.scrollTop = element.scrollHeight));
+			await page.evaluate(() => new Promise(requestAnimationFrame));
+			const chips = await chipsAgainstMirror(field);
+			expect(chips.map((chip) => chip.text)).toContain('@Tomás Acosta');
+			expectAligned(chips, 'scrolled to the end');
+
+			// And halfway, where a line is cut at the top.
+			await field.evaluate((element) => (element.scrollTop = element.scrollHeight / 3));
+			await page.evaluate(() => new Promise(requestAnimationFrame));
+			expectAligned(await chipsAgainstMirror(field), 'scrolled a third');
+		});
+
+		test('the chips sit on their characters in every look', async ({ page }) => {
+			for (const variant of ['default', 'filled', 'ghost', 'underline']) {
+				await load(page, `?variant=${variant}`);
+				const field = page.getByRole('textbox', { name: 'Filled comment' });
+				await expect(field.locator('xpath=..').locator('[data-mention-token]')).toHaveCount(5);
+				await page.evaluate(() => new Promise(requestAnimationFrame));
+				expectAligned(await chipsAgainstMirror(field), variant);
+
+				// A one-line field, scrolled sideways to its end.
+				const single = page.getByRole('textbox', { name: 'Single line' });
+				await single.click();
+				await page.keyboard.type('A long line that runs past the end of the box, then @');
+				await page.keyboard.press('Enter');
+				await page.evaluate(() => new Promise(requestAnimationFrame));
+				expectAligned(await chipsAgainstMirror(single), `${variant}, one line`);
+			}
+		});
+	});
+}
+
+test.describe('on a phone with the keyboard up', () => {
+	test.use(configs[1].use);
+
+	test('the suggestions open above the caret, clear of the keyboard', async ({ page }) => {
+		await load(page);
+		const field = page.getByRole('textbox', { name: 'Empty comment' });
+		// The field low on the screen, just above where the keyboard will stand.
+		await field.evaluate((element) => {
+			const block = element.closest('main > div') as HTMLElement;
+			block.style.marginTop = `${340 - element.getBoundingClientRect().top}px`;
+		});
+		const VISIBLE = 430;
+		await page.evaluate((visible) => {
+			const viewport = window.visualViewport!;
+			Object.defineProperty(viewport, 'height', { configurable: true, get: () => visible });
+			Object.defineProperty(viewport, 'offsetTop', { configurable: true, get: () => 0 });
+		}, VISIBLE);
+		await field.tap();
+		await page.evaluate(() => window.visualViewport!.dispatchEvent(new Event('resize')));
+		await page.keyboard.type('@');
+		const popup = page.locator('[data-mention-popup][data-state=open]');
+		await expect(popup).toBeVisible();
+		await expect
+			.poll(async () => {
+				const box = (await popup.boundingBox())!;
+				return box.y >= 0 && box.y + box.height <= VISIBLE;
+			})
+			.toBe(true);
+		await expect(popup).toHaveAttribute('data-placement', 'top');
+	});
+});

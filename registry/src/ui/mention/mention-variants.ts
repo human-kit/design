@@ -1,0 +1,205 @@
+import { tv, type VariantProps } from '@registry/lib/utils';
+import { field, fieldSize } from '@registry/lib/field-recipe';
+import { density } from '@registry/lib/density';
+
+/**
+ * A text field that suggests people, tags or commands after a trigger character, and keeps each
+ * pick as a token in its text.
+ *
+ * The field's look is drawn on a box around the native control, read with `:focus-within` as the
+ * combobox reads it, because the control itself has to stay clear: the tokens are drawn on a
+ * layer behind its text, at the exact place of their characters, and an opaque control would
+ * hide them. The layer copies the control's type, padding and size, and follows its scroll.
+ */
+export const mentionVariants = tv({
+	slots: {
+		root: [
+			'relative isolate w-full min-w-0',
+			field.box.within,
+			// The box takes no attribute of its own for the error, thus it is read off the control.
+			'has-aria-invalid:shadow-invalid has-aria-invalid:focus-within:shadow-invalid-focus'
+		],
+		control: [
+			'relative block w-full min-w-0 bg-transparent text-ink outline-hidden placeholder:text-ink-subtle',
+			'disabled:cursor-not-allowed read-only:cursor-default'
+		],
+		// Behind the control's text: only the tokens' tint shows, the words are the control's.
+		layer: 'pointer-events-none absolute start-0 top-0 -z-10 text-transparent select-none'
+	},
+	variants: {
+		variant: {
+			default: { root: field.looks.within.default },
+			filled: { root: field.looks.within.filled },
+			ghost: { root: field.looks.within.ghost },
+			underline: {
+				root: [
+					field.looks.within.underline,
+					'has-aria-invalid:border-danger-solid has-aria-invalid:shadow-none has-aria-invalid:focus-within:shadow-invalid-focus-line'
+				]
+			}
+		},
+		size: { sm: {}, default: {}, lg: {} },
+		multiline: {
+			// One line: the box has the field's height, and the line scrolls sideways in it. No
+			// ellipsis: the layer cannot draw one, and a chip would reach past it.
+			false: { control: 'h-full' },
+			// Paragraphs: the box grows with its lines; no handle, which would only fight it.
+			true: { control: 'resize-none' }
+		}
+	},
+	compoundVariants: [
+		// One line's height is the box's: the input centres its line, the layer, a plain box, sets
+		// it at the top, and the two meet only when the line fills the box.
+		{
+			multiline: false,
+			size: 'sm',
+			class: {
+				root: fieldSize.box.sm,
+				control: [fieldSize.inline.sm, 'leading-[var(--control-height-sm,1.5rem)]']
+			}
+		},
+		{
+			multiline: false,
+			size: 'default',
+			class: {
+				root: fieldSize.box.default,
+				control: [fieldSize.inline.default, 'leading-[var(--control-height,1.625rem)]']
+			}
+		},
+		{
+			multiline: false,
+			size: 'lg',
+			class: {
+				root: fieldSize.box.lg,
+				control: [fieldSize.inline.lg, 'leading-[var(--control-height-lg,1.875rem)]']
+			}
+		},
+		{
+			multiline: true,
+			size: 'sm',
+			class: { root: fieldSize.face.sm, control: [fieldSize.inline.sm, fieldSize.block.sm] }
+		},
+		{
+			multiline: true,
+			size: 'default',
+			class: {
+				root: fieldSize.face.default,
+				control: [fieldSize.inline.default, fieldSize.block.default]
+			}
+		},
+		{
+			multiline: true,
+			size: 'lg',
+			class: { root: fieldSize.face.lg, control: [fieldSize.inline.lg, fieldSize.block.lg] }
+		},
+		// The text of a line starts where the line does.
+		{ variant: 'underline', class: { control: 'px-0' } }
+	],
+	defaultVariants: { variant: 'default', size: 'default', multiline: false }
+});
+
+export type MentionVariant = NonNullable<VariantProps<typeof mentionVariants>['variant']>;
+export type MentionSize = NonNullable<VariantProps<typeof mentionVariants>['size']>;
+
+/** The colour of a token: the primary, or one of the tones the badges and the avatars use. */
+export type MentionTone =
+	| 'primary'
+	| 'gray'
+	| 'blue'
+	| 'cyan'
+	| 'teal'
+	| 'green'
+	| 'amber'
+	| 'orange'
+	| 'red'
+	| 'pink'
+	| 'violet';
+
+/**
+ * A token's tint, at rest and while it is selected (the first Backspace selects a token, the
+ * next deletes it). The tone's line step, the one a soft notice draws its border with, at 60%
+ * rather than a badge's opaque tint: the token sits on the field's own fill, white, grey or
+ * clear, and has to read on each of them, in light and dark. The selected token takes the full
+ * step and a hairline of its tone, as a chip that is picked.
+ *
+ * Written out whole, as Tailwind finds a class only as it reads in the source.
+ */
+const TONES: Record<MentionTone, string> = {
+	primary:
+		'bg-primary-line/60 data-selected:bg-primary-line data-selected:shadow-[inset_0_0_0_1px_var(--primary)]',
+	gray: 'bg-tone-gray-line/60 data-selected:bg-tone-gray-line data-selected:shadow-[inset_0_0_0_1px_var(--tone-gray-solid)]',
+	blue: 'bg-tone-blue-line/60 data-selected:bg-tone-blue-line data-selected:shadow-[inset_0_0_0_1px_var(--tone-blue-solid)]',
+	cyan: 'bg-tone-cyan-line/60 data-selected:bg-tone-cyan-line data-selected:shadow-[inset_0_0_0_1px_var(--tone-cyan-solid)]',
+	teal: 'bg-tone-teal-line/60 data-selected:bg-tone-teal-line data-selected:shadow-[inset_0_0_0_1px_var(--tone-teal-solid)]',
+	green:
+		'bg-tone-green-line/60 data-selected:bg-tone-green-line data-selected:shadow-[inset_0_0_0_1px_var(--tone-green-solid)]',
+	amber:
+		'bg-tone-amber-line/60 data-selected:bg-tone-amber-line data-selected:shadow-[inset_0_0_0_1px_var(--tone-amber-solid)]',
+	orange:
+		'bg-tone-orange-line/60 data-selected:bg-tone-orange-line data-selected:shadow-[inset_0_0_0_1px_var(--tone-orange-solid)]',
+	red: 'bg-tone-red-line/60 data-selected:bg-tone-red-line data-selected:shadow-[inset_0_0_0_1px_var(--tone-red-solid)]',
+	pink: 'bg-tone-pink-line/60 data-selected:bg-tone-pink-line data-selected:shadow-[inset_0_0_0_1px_var(--tone-pink-solid)]',
+	violet:
+		'bg-tone-violet-line/60 data-selected:bg-tone-violet-line data-selected:shadow-[inset_0_0_0_1px_var(--tone-violet-solid)]'
+};
+
+/**
+ * A token's chip. Its padding and its negative margin cancel out, so the chip reaches 2px past
+ * its characters on each side without moving a single one: the layer's text stays where the
+ * control's is. The padding above and below does not move an inline box's line either. A token
+ * that wraps keeps its corners on both lines.
+ *
+ * Its corner is 2px: a token that opens the text sits some 6px inside the field's 8px corner (8px
+ * inside at `lg`), and the two curves run parallel only when the chip takes the field's corner
+ * less that room.
+ */
+export function mentionTokenClass(tone: MentionTone) {
+	return `-mx-[2px] rounded-[2px] px-[2px] py-px box-decoration-clone transition-[background-color,box-shadow] duration-100 ${TONES[tone]}`;
+}
+
+export const mentionTones = Object.keys(TONES) as MentionTone[];
+
+/**
+ * The panel of suggestions: the menu's surface, its 4px inset and its rows, so a row's corner is
+ * the panel's less the inset. The focus stays in the field, thus the active row is the grey
+ * alone, with no ring.
+ */
+export const mentionPopupVariants = tv({
+	slots: {
+		popup: [
+			'z-50 flex w-64 flex-col overflow-hidden rounded-[var(--panel-radius,0.75rem)] bg-overlay p-[var(--panel-pad,0.25rem)] text-body text-ink shadow-lg outline-hidden',
+			'[--panel-max-height:16rem] [--panel-max-width:calc(100vw-1rem)] touch:w-72',
+			'data-entering:animate-in data-entering:fade-in-0 data-entering:zoom-in-98 data-entering:animation-duration-[100ms]',
+			'data-exiting:animate-out data-exiting:fade-out-0 data-exiting:zoom-out-98 data-exiting:animation-duration-[100ms]',
+			'data-[placement=bottom]:origin-top-left data-[placement=top]:origin-bottom-left'
+		],
+		list: 'flex min-h-0 flex-col gap-0.5 overflow-y-auto overscroll-contain outline-hidden',
+		item: [
+			density.row,
+			density.text.row,
+			'relative flex shrink-0 cursor-default items-center gap-[var(--row-gap,0.5rem)] rounded-[var(--row-radius,0.5rem)] px-[var(--row-px,0.375rem)]',
+			'text-ink-muted transition-ink outline-hidden select-none',
+			'data-focused:bg-hover data-focused:text-ink',
+			'data-disabled:pointer-events-none data-disabled:opacity-45',
+			'[&_svg]:pointer-events-none [&_svg]:size-[var(--icon-size-sm,0.875rem)] [&_svg]:shrink-0'
+		],
+		// The avatar or the icon before the label, centred in a square of the row's icon size, or
+		// of a small avatar's 20px: a row of people and a row of commands start their text alike.
+		icon: 'flex size-5 shrink-0 items-center justify-center text-ink-subtle',
+		// The name keeps its length while the description has some to give.
+		label: 'min-w-0 truncate',
+		// The handle, the email or what a command does: quiet, at the far end, and the one cut when
+		// the row runs short.
+		description:
+			'ms-auto min-w-0 shrink-[100] truncate ps-2 text-ink-subtle [font-size:var(--meta-text,0.75rem)]',
+		// The empty and the loading line, where the rows would be, their text at the rows' edge.
+		status: [
+			density.row,
+			density.text.row,
+			'flex shrink-0 items-center gap-[var(--row-gap,0.5rem)] px-[var(--row-px,0.375rem)] text-ink-subtle select-none',
+			'[&_svg]:size-[var(--icon-size-sm,0.875rem)] [&_svg]:shrink-0'
+		]
+	}
+});
+
+export const mentionPopupStyles = mentionPopupVariants();
