@@ -28,6 +28,7 @@ const components = readdirSync(registryDir)
 const pages = [
 	...components.map((name) => `/docs/components/${name}`),
 	'/lab/touch',
+	'/lab/number-split',
 	'/lab/lists',
 	'/lab/menu',
 	'/lab/overlays',

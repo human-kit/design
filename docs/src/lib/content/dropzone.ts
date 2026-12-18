@@ -25,7 +25,7 @@ export const doc: ComponentDoc = {
 	},
 	guidelines: [
 		'Use `outline` where the zone sits on the page or in an empty form: the dashed edge says it takes something.',
-		'Use `ghost` on a card, where a dashed edge would be one frame too many.',
+		'Use `filled` on a card, where a dashed edge would be one frame too many.',
 		'Use `inline` at the foot of a card or under a list of files already added, where a tall zone would push the content down.',
 		'Say in `hint` what it takes and how much: "PDF or images, up to 10 MB". Give the same rule in `accept`, so a dropped file of another kind is filtered out.',
 		'Handle `onFilesRejected` when the kinds are strict: a file filtered out without a word reads as a zone that did not work.'
@@ -45,7 +45,7 @@ export const doc: ComponentDoc = {
 			props: [
 				{
 					name: 'variant',
-					type: "'outline' | 'ghost' | 'inline'",
+					type: "'outline' | 'filled' | 'inline'",
 					default: "'outline'",
 					description: 'The box around the content. `inline` lays it out on one line.'
 				},

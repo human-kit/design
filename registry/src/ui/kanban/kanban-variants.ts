@@ -1,6 +1,7 @@
 import { tv } from '@registry/lib/utils';
 import { density } from '@registry/lib/density';
 import { drag } from '@registry/lib/drag';
+import { countChip } from '@registry/lib/count-chip';
 
 /**
  * A board of columns, each a tray of cards. A card moves in its column or to another one, and a
@@ -47,13 +48,10 @@ export const kanbanVariants = tv({
 		],
 		lock: ['shrink-0 text-ink-subtle', density.icon.sm],
 		title: ['min-w-0 flex-1 truncate font-medium', density.text.row],
-		// The transfer list's count chip, so a number holds the same room on both sides of it. A pill:
-		// it sits a few pixels inside a rounded row, and a round end follows any corner. Full,
-		// it takes the warning tone: the column takes no more cards until one leaves.
+		// The shared count chip. Full, it takes the warning tone: the column takes no more cards
+		// until one leaves.
 		count: [
-			'grid shrink-0 place-items-center rounded-full bg-ink/5 px-1.5 text-ink-muted tabular-nums',
-			density.text.caption,
-			'h-[calc(var(--caption-leading,1rem)+0.25rem)] min-w-[calc(var(--caption-leading,1rem)+0.25rem)]',
+			countChip,
 			'group-data-full/column:bg-warning-soft group-data-full/column:text-warning-ink'
 		],
 		// The cards, one inset apart and one inset under the header. The list grows at its end by

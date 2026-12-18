@@ -1,4 +1,5 @@
 import { field, fieldSize } from '@registry/lib/field-recipe';
+import { countChip } from '@registry/lib/count-chip';
 import { tv } from '@registry/lib/utils';
 import { density } from '@registry/lib/density';
 import { optionCheck } from '@registry/lib/option-check';
@@ -30,12 +31,7 @@ export const transferListVariants = tv({
 		// from its top, 8px, so it rests in the corner; a pill, as a round end follows any corner.
 		header: 'flex h-8 shrink-0 items-center gap-2 px-2 pt-1',
 		title: ['min-w-0 flex-1 truncate font-medium text-ink-muted', density.text.meta],
-		// A chip, so the number holds the same room on both sides of it.
-		count: [
-			'grid h-5 min-w-5 shrink-0 place-items-center rounded-full bg-ink/5 px-1.5 text-ink-muted tabular-nums',
-			density.text.caption,
-			'h-[calc(var(--caption-leading,1rem)+0.25rem)] min-w-[calc(var(--caption-leading,1rem)+0.25rem)]'
-		],
+		count: countChip,
 		// The autocomplete's search, filled. Its end holds the clear button, 2px in, as a search
 		// field's does.
 		search: [field.listSearch, 'pe-0.5'],
