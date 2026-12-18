@@ -5,7 +5,7 @@
 	export const covers = ['basic'];
 
 	const controls: Control[] = [
-		{ type: 'choice', name: 'variant', options: ['outline', 'ghost'], default: 'outline' },
+		{ type: 'choice', name: 'variant', options: ['outline', 'filled'], default: 'outline' },
 		// The keys apart by spaces: one key is written as children, several as `keys`.
 		{ type: 'text', name: 'keys', default: 'Ctrl K' }
 	];

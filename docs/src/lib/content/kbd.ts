@@ -13,12 +13,12 @@ export const doc: ComponentDoc = {
 		shortcut: {
 			title: 'Beside an action',
 			description:
-				'The `ghost` keys sit quietly at the end of a button that has the same shortcut. Put the shortcut in `aria-keyshortcuts` too: the chips are only drawn.'
+				'The `filled` keys sit quietly at the end of a button that has the same shortcut. Put the shortcut in `aria-keyshortcuts` too: the chips are only drawn.'
 		}
 	},
 	guidelines: [
 		'Use `outline` in a line of text, where the edge makes the key read as something on the keyboard.',
-		'Use `ghost` beside other words or on a surface that has edges of its own: a button, a menu row, a tooltip.',
+		'Use `filled` beside other words or on a surface that has edges of its own: a button, a menu row, a tooltip.',
 		'Write a combination with `keys`, one chip per key. Give a single key as children.',
 		'Write the keys as the keyboard prints them: "Ctrl", "Shift", "Esc", "⌘". On a site used on Mac and Windows, show the one of the platform.',
 		'Show a shortcut where it is learned, beside the action or in its tooltip, not in a list nobody reads.'
@@ -35,9 +35,9 @@ export const doc: ComponentDoc = {
 			props: [
 				{
 					name: 'variant',
-					type: "'outline' | 'ghost'",
+					type: "'outline' | 'filled'",
 					default: "'outline'",
-					description: 'A chip with an edge, or the quieter hover grey.'
+					description: 'A chip with an edge, or the quieter hover grey with no edge.'
 				},
 				{
 					name: 'keys',
