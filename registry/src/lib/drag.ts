@@ -4,8 +4,10 @@
  * styled parts turn that into motion here, so a list and a board drag alike.
  *
  * The motion is the IVF tracker's: the items that make room slide in 150ms while a drag is open,
- * the item lands on its new place in 200ms on a quint ease-out, and the copy under the pointer
- * lifts in 150ms. With reduced motion everything jumps.
+ * the copy under the pointer lifts in 150ms, and at the drop the neighbours land on their new
+ * places in 200ms on a quint ease-out while the dropped item settles from where it was let go on
+ * the kit's spring, its tilt and shadow coming down with it. With reduced motion everything
+ * jumps, and only the lifted shadow fades.
  *
  * Written out whole, as Tailwind finds a class only as it reads in the source.
  */
@@ -60,9 +62,22 @@ export const drag = {
 /** The quint ease-out of the IVF tracker's row flip: what arrives slows hard into place. */
 const LAND_EASING = 'cubic-bezier(0.22, 1, 0.36, 1)';
 const LAND_MS = 200;
+/**
+ * The dropped item settles on the kit's spring (`--ease-spring`, the IVF tracker's soft spring),
+ * played short: most of its travel is over by half, and it runs a hair past its place and back.
+ * With reduced motion only its shadow fades, on the quick ease-out.
+ */
+const SETTLE_MS = 320;
+const FADE_MS = 150;
+const SETTLE_ID = 'drag-settle';
 
 const reducedMotion = () =>
 	typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/** The kit's spring, read off the theme; the quint ease-out where the theme does not carry it. */
+function springOf(node: Element) {
+	return getComputedStyle(node).getPropertyValue('--ease-spring').trim() || LAND_EASING;
+}
 
 /**
  * The copy under the pointer of the root `container`. It is drawn under the body, out of the root,
@@ -74,6 +89,100 @@ function overlayOf(container: HTMLElement) {
 	return container.ownerDocument.querySelector<HTMLElement>(selector);
 }
 
+/** How a drawn item stands: its offset by a transform, its tilt and its shadow. */
+type Pose = { x: number; y: number; rotate: string; shadow: string };
+
+function poseOf(node: Element): Pose {
+	const style = getComputedStyle(node);
+	const matrix = new DOMMatrixReadOnly(style.transform === 'none' ? undefined : style.transform);
+	return { x: matrix.e, y: matrix.f, rotate: style.rotate, shadow: style.boxShadow };
+}
+
+/**
+ * The look of the copy under the pointer as it is let go: the copy the kit draws (`data-lifted`),
+ * or the first thing in an overlay drawn by the app. Read mid-lift too, so a quick drop settles
+ * from what was on the screen.
+ */
+function liftedPose(overlay: HTMLElement) {
+	const copy = overlay.querySelector<HTMLElement>('[data-lifted]') ?? overlay.firstElementChild;
+	return copy ? poseOf(copy) : null;
+}
+
+/**
+ * The shadow to settle into. A shadow eased into `none` shrinks its blur and offset to nothing on
+ * the way and draws a crisp edge for a few frames (the IVF tracker's lesson): an item at rest
+ * without one keeps the lifted layers, only clear.
+ */
+function restingShadow(rest: string, lifted: string) {
+	if (rest !== 'none') return rest;
+	return lifted.replace(/(?:rgba?|hsla?|oklch|oklab|lab|lch|color)\([^)]*\)/g, 'transparent');
+}
+
+/**
+ * Runs `keyframes` on `node` with its own CSS transitions held off: a transition sits above an
+ * animation in the cascade, and the drop flips the states that ease the shadow (`data-dragging`,
+ * the hover), which would take the shadow from the settle halfway.
+ */
+function settleWith(node: HTMLElement, keyframes: Keyframe[], options: KeyframeAnimationOptions) {
+	node.getAnimations().forEach((running) => running.id === SETTLE_ID && running.cancel());
+	const transition = node.style.transition;
+	node.style.transition = 'none';
+	const animation = node.animate(keyframes, { ...options, id: SETTLE_ID });
+	const restore = () => {
+		node.style.transition = transition;
+		node.removeEventListener('pointerdown', interrupt, true);
+	};
+	// Picked up again mid-settle: the pose on the screen is kept for the copy, and the item goes to
+	// its place at once, as the drag measures it there.
+	const interrupt = () => {
+		if (animation.playState !== 'running') return;
+		const pose = poseOf(node);
+		animation.cancel();
+		interrupted.set(node, pose);
+		const forget = () => interrupted.delete(node);
+		const win = node.ownerDocument.defaultView ?? window;
+		win.addEventListener('pointerup', forget, { capture: true, once: true });
+		win.addEventListener('pointercancel', forget, { capture: true, once: true });
+	};
+	node.addEventListener('pointerdown', interrupt, true);
+	animation.addEventListener('finish', restore);
+	animation.addEventListener('cancel', restore);
+	return animation;
+}
+
+/** Items picked up again while they settled, with the pose they had then. */
+const interrupted = new WeakMap<HTMLElement, Pose>();
+
+/**
+ * The dropped item settles from the copy under the pointer into its place: it travels from where
+ * it was let go, and its tilt and its shadow come down to rest on the same spring. With reduced
+ * motion it is in its place at once, and only the lifted shadow fades.
+ */
+function settle(node: HTMLElement, dx: number, dy: number, lifted: Pose | null, reduced: boolean) {
+	// Read with the transitions off: the drop has just flipped the states that ease them.
+	const inline = node.style.transition;
+	node.style.transition = 'none';
+	const { rotate: restRotate, boxShadow: restShadow } = getComputedStyle(node);
+	node.style.transition = inline;
+	if (reduced) {
+		if (!lifted || lifted.shadow === restShadow) return;
+		settleWith(
+			node,
+			[{ boxShadow: lifted.shadow }, { boxShadow: restingShadow(restShadow, lifted.shadow) }],
+			{ duration: FADE_MS, easing: 'ease-out' }
+		);
+		return;
+	}
+	if (!lifted && Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
+	// It passes over its neighbours on its way, not under them.
+	const from: Keyframe = { transform: `translate(${dx}px, ${dy}px)`, zIndex: '10' };
+	const to: Keyframe = { transform: 'none', zIndex: '10' };
+	if (lifted) {
+		Object.assign(from, { rotate: lifted.rotate, boxShadow: lifted.shadow });
+		Object.assign(to, { rotate: restRotate, boxShadow: restingShadow(restShadow, lifted.shadow) });
+	}
+	settleWith(node, [from, to], { duration: SETTLE_MS, easing: springOf(node) });
+}
 /**
  * Where the copy under the pointer takes its look from, now that it is drawn under the body: the
  * density and the dark theme that an ancestor of the root forces on what it holds. Variables an
@@ -100,18 +209,32 @@ function keyed(container: HTMLElement, prefix: string) {
 /**
  * Slides each item of `container` from where it is on the screen now to where the move puts it.
  * Call it from `onDragEnd`, which comes before the page changes: it reads the places at once, and
- * after the next tick slides each item that moved from there. The dropped item starts at the copy
- * under the pointer, so it lands from where it was let go; a cancel slides it back the same way.
+ * after the next tick slides each item that moved from there. The dropped item settles from the
+ * copy under the pointer, so it lands from where it was let go, its lift coming down on the way;
+ * a cancel takes it back the same way.
  *
  * `prefix` keeps a board to one kind: a column that moves carries its cards, and a card moved
  * with it would slide twice.
  */
 export function slideOnDrop(container: HTMLElement | null, draggedKey: string, prefix = '') {
-	if (!container || reducedMotion()) return;
-	const before = new Map<string, DOMRect>();
-	for (const [key, node] of keyed(container, prefix)) before.set(key, node.getBoundingClientRect());
+	if (!container) return;
+	const reduced = reducedMotion();
 	const overlay = overlayOf(container);
-	if (overlay) before.set(draggedKey, overlay.getBoundingClientRect());
+	const lifted = overlay ? liftedPose(overlay) : null;
+	const before = new Map<string, DOMRect>();
+	if (!reduced) {
+		for (const [key, node] of keyed(container, prefix))
+			before.set(key, node.getBoundingClientRect());
+	}
+	if (overlay) {
+		// The copy's own offset counts: picked up mid-settle, it is still on its way to the pointer.
+		const rect = overlay.getBoundingClientRect();
+		const shift = lifted ?? { x: 0, y: 0 };
+		before.set(
+			draggedKey,
+			new DOMRect(rect.x + shift.x, rect.y + shift.y, rect.width, rect.height)
+		);
+	}
 
 	void tick().then(() => {
 		for (const [key, node] of keyed(container, prefix)) {
@@ -120,16 +243,15 @@ export function slideOnDrop(container: HTMLElement | null, draggedKey: string, p
 			const to = node.getBoundingClientRect();
 			const dx = from.left - to.left;
 			const dy = from.top - to.top;
+			if (key === draggedKey) {
+				settle(node, dx, dy, lifted, reduced);
+				continue;
+			}
 			if (Math.abs(dx) < 1 && Math.abs(dy) < 1) continue;
-			// The dropped item passes over its neighbours on its way, not under them.
-			const raised = key === draggedKey ? { zIndex: '10' } : {};
-			node.animate(
-				[
-					{ transform: `translate(${dx}px, ${dy}px)`, ...raised },
-					{ transform: 'none', ...raised }
-				],
-				{ duration: LAND_MS, easing: LAND_EASING }
-			);
+			node.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], {
+				duration: LAND_MS,
+				easing: LAND_EASING
+			});
 		}
 	});
 }
@@ -169,8 +291,40 @@ export function copyOf(source: HTMLElement | null | undefined) {
 		copy.style.height = '100%';
 		copy.style.margin = '0';
 		node.append(copy);
+		const pose = interrupted.get(source);
+		if (pose) {
+			interrupted.delete(source);
+			pickUpMidSettle(source, copy, pose);
+		}
 		return () => copy.remove();
 	};
+}
+
+/**
+ * A copy of an item picked up again while it settled: it starts from the pose the item had on the
+ * screen, offset, tilt and shadow, and goes on to the lift under the pointer on the same spring,
+ * so the motion turns instead of starting over. Its own lift transition is held off, as it would
+ * take the tilt and the shadow from the animation. Placed after the overlay is: the tick waits
+ * for the primitive to paint it.
+ */
+function pickUpMidSettle(source: HTMLElement, copy: HTMLElement, pose: Pose) {
+	if (reducedMotion()) return;
+	copy.style.transition = 'none';
+	void tick().then(() => {
+		const overlay = copy.closest<HTMLElement>('[data-sortable-overlay]');
+		if (!overlay || !copy.isConnected) return;
+		const slot = source.getBoundingClientRect();
+		const at = overlay.getBoundingClientRect();
+		const x = slot.left + pose.x - at.left;
+		const y = slot.top + pose.y - at.top;
+		copy.animate(
+			[
+				{ transform: `translate(${x}px, ${y}px)`, rotate: pose.rotate, boxShadow: pose.shadow },
+				{ transform: 'none' }
+			],
+			{ duration: SETTLE_MS, easing: springOf(copy), id: SETTLE_ID }
+		);
+	});
 }
 
 /** The item element with this key in `container`, outside the overlay. */
