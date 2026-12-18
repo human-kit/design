@@ -237,6 +237,11 @@
 			"title": "Listbox",
 			"description": "A list on the page to pick one row or several, with the keyboard or the pointer."
 		},
+		"mention": {
+			"type": "registry:ui",
+			"title": "Mention",
+			"description": "A text field that suggests people, tags or commands after a character such as @, # or /, and keeps each pick as a token in its text."
+		},
 		"menu": {
 			"type": "registry:ui",
 			"title": "Menu",
