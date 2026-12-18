@@ -35,20 +35,31 @@ export const calendarVariants = tv({
 			// The days sit 2px further in than a panel's rows, so their corner is a row's less 2px:
 			// the first and last of the month run parallel to the calendar's corner.
 			'relative grid cursor-default place-items-center rounded-[calc(var(--row-radius,0.5rem)-2px)] tabular-nums outline-hidden transition-ink',
-			'hovered:bg-hover data-pressed:bg-hover data-focus-visible:shadow-focus',
+			// A rule here wins by its number of states, not by its place: `hovered` lands after every
+			// `data-*` variant in the sheet, so a one-state hover grey once beat the chosen day's fill
+			// and left its white number on grey. Every rule that could meet another names enough states
+			// to win, or to never match the same day.
+			// The grey of a hover or a press: only on a day that is free and not taken.
+			'not-data-selected:not-data-disabled:hovered:bg-hover not-data-selected:not-data-disabled:data-pressed:bg-hover data-focus-visible:shadow-focus',
 			// Today: a dot under the number.
 			"data-today:after:pointer-events-none data-today:after:absolute data-today:after:bottom-0.5 data-today:after:size-1 data-today:after:rounded-full data-today:after:bg-primary data-today:after:content-['']",
-			// The hover deepens the fill through the variable, so the edge, drawn in the fill, deepens with it.
+			// The hover deepens the fill through the variable, so the edge, drawn in the fill, deepens
+			// with it. Focused, the halo of a primary button joins the edge.
 			'data-selected:bg-primary data-selected:text-on-primary data-selected:shadow-primary-pressed data-selected:hovered:[--primary:var(--primary-hover)]',
+			'data-selected:data-focus-visible:shadow-primary-focus',
 			'data-today:data-selected:after:bg-on-primary',
-			// Between the two ends: the band, square where it meets its neighbours.
+			// Between the two ends: the band, square where it meets its neighbours, in the ink of a row.
+			// Focused, it takes the ring of a free day.
 			'data-in-range:not-data-range-start:not-data-range-end:rounded-none data-in-range:not-data-range-start:not-data-range-end:bg-hover',
-			'data-in-range:not-data-range-start:not-data-range-end:text-ink data-in-range:not-data-range-start:not-data-range-end:shadow-none',
+			'data-in-range:not-data-range-start:not-data-range-end:text-ink data-in-range:not-data-range-start:not-data-range-end:not-data-focus-visible:shadow-none',
+			'data-in-range:not-data-range-start:not-data-range-end:data-focus-visible:shadow-focus',
 			'data-range-start:not-data-range-end:rounded-e-none data-range-end:not-data-range-start:rounded-s-none',
 			// A day of the month around it, and a day that cannot be taken: quiet, no strike
-			// through, as a month that is mostly taken reads as an error with one.
-			'data-outside-month:text-ink-subtle',
-			'data-disabled:cursor-not-allowed data-disabled:text-ink-subtle data-disabled:opacity-45 data-disabled:hovered:bg-transparent'
+			// through, as a month that is mostly taken reads as an error with one. The day around it
+			// can still be taken, so it keeps a text grey (4.5:1); the one that cannot goes paler.
+			// Both only off the selection, which keeps the ink of its fill.
+			'not-data-selected:data-outside-month:text-ink-muted',
+			'data-disabled:cursor-not-allowed not-data-selected:data-disabled:text-ink-subtle data-disabled:opacity-45'
 		]
 	},
 	variants: {
