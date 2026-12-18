@@ -1,0 +1,235 @@
+import { expect, test, type Locator, type Page } from '@playwright/test';
+
+// A dropped item settled with a jump: its lift (the tilt and the floating shadow) was on the copy
+// under the pointer, which went at the drop, so the item lay flat at once and only slid. It
+// now settles from the copy: it travels from where it was let go, and its tilt and shadow come
+// down on the same spring. Each case records every frame from the release, and reads that the
+// item was still on its way right after the drop and at rest within 500ms. With reduced motion
+// it is in its place at once, and only its shadow fades.
+
+const phone = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true };
+
+type Point = { x: number; y: number };
+type Frame = { t: number; moved: boolean; tilted: boolean; settling: number; shadow: string };
+
+async function load(page: Page) {
+	await page.goto('/lab/drag');
+	await page.locator('main[data-hydrated]').waitFor();
+}
+
+async function centre(locator: Locator): Promise<Point> {
+	const box = await locator.boundingBox();
+	if (!box) throw new Error('Not on the page');
+	return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+}
+
+/** Presses on `grip` with a mouse or a finger and carries it to `to`. It returns the release. */
+async function carry(page: Page, grip: Locator, to: Point, touch: boolean) {
+	const from = await centre(grip);
+	let send: (point: Point) => Promise<unknown>;
+	let release: () => Promise<unknown>;
+	if (touch) {
+		const cdp = await page.context().newCDPSession(page);
+		const touchEvent = (type: 'touchStart' | 'touchMove' | 'touchEnd', point?: Point) =>
+			cdp.send('Input.dispatchTouchEvent', { type, touchPoints: point ? [point] : [] });
+		await touchEvent('touchStart', from);
+		await page.waitForTimeout(400);
+		send = (point) => touchEvent('touchMove', point);
+		release = () => touchEvent('touchEnd');
+	} else {
+		await page.mouse.move(from.x, from.y);
+		await page.mouse.down();
+		send = (point) => page.mouse.move(point.x, point.y);
+		release = () => page.mouse.up();
+	}
+	for (let step = 1; step <= 12; step++) {
+		await send({
+			x: from.x + ((to.x - from.x) * step) / 12,
+			y: from.y + ((to.y - from.y) * step) / 12
+		});
+	}
+	await expect(page.locator('[data-sortable-overlay]')).toHaveCount(1);
+	// Past the 150ms of the lift and of the room the others make.
+	await page.waitForTimeout(300);
+	return release;
+}
+
+/** Records the item with `key` on every frame for 700ms, from now. */
+async function record(page: Page, key: string) {
+	await page.evaluate((key) => {
+		const frames: Frame[] = [];
+		(window as unknown as { settleFrames: Frame[] }).settleFrames = frames;
+		const start = performance.now();
+		const sample = () => {
+			const node = [...document.querySelectorAll<HTMLElement>(`[data-drag-key="${key}"]`)].find(
+				(node) => !node.closest('[data-sortable-overlay]')
+			);
+			if (node) {
+				const style = getComputedStyle(node);
+				frames.push({
+					t: Math.round(performance.now() - start),
+					moved: style.transform !== 'none' && style.transform !== 'matrix(1, 0, 0, 1, 0, 0)',
+					tilted: style.rotate !== 'none' && style.rotate !== '0deg',
+					settling: node.getAnimations().filter((animation) => animation.id === 'drag-settle')
+						.length,
+					shadow: style.boxShadow
+				});
+			}
+			if (performance.now() - start < 700) requestAnimationFrame(sample);
+		};
+		requestAnimationFrame(sample);
+	}, key);
+}
+
+async function frames(page: Page) {
+	await page.waitForTimeout(800);
+	return page.evaluate(() => (window as unknown as { settleFrames: Frame[] }).settleFrames);
+}
+
+/** The first frame the item was at rest for good: flat, in its place, and no settle running. */
+function restsAt(all: Frame[]) {
+	const last = all.findLastIndex((frame) => frame.moved || frame.tilted || frame.settling > 0);
+	return all[last + 1]?.t ?? Infinity;
+}
+
+for (const touch of [false, true]) {
+	test.describe(touch ? 'a drop by a finger' : 'a drop by a mouse', () => {
+		if (touch) test.use(phone);
+
+		test('a Kanban card settles from where it was let go', async ({ page }) => {
+			await load(page);
+			const board = page.getByTestId('kanban').locator('[data-kanban-board]');
+			await board.evaluate((node) => (node.scrollLeft = 140));
+			const card = board.locator('[data-drag-key="card:rojas"]');
+			const tests = await board.locator('[data-column-id="tests"]').boundingBox();
+			if (!tests) throw new Error('No column');
+			const release = await carry(
+				page,
+				card,
+				{ x: tests.x + 70, y: tests.y + tests.height - 24 },
+				touch
+			);
+			await record(page, 'card:rojas');
+			await release();
+			const all = await frames(page);
+
+			// Right after the drop the card is on its way, still tilted from the lift.
+			const first = all.find((frame) => frame.settling > 0);
+			expect(first, 'no settle after the drop').toBeTruthy();
+			expect(first!.t).toBeLessThan(100);
+			expect(first!.moved).toBe(true);
+			expect(first!.tilted).toBe(true);
+			expect(restsAt(all)).toBeLessThanOrEqual(500);
+			await expect(page.getByTestId('board-order')).toHaveText(
+				'referred:gomez tests:diaz,rojas treatment: archive:vega'
+			);
+		});
+
+		test('a Kanban column settles from where it was let go', async ({ page }) => {
+			await load(page);
+			const board = page.getByTestId('kanban').locator('[data-kanban-board]');
+			const header = board.locator('[data-column-id="tests"] [data-kanban-column-header]');
+			// In sight on a phone too, which shows little more than a column.
+			await header.evaluate((node) => node.scrollIntoView({ block: 'center', inline: 'center' }));
+			const grip = await centre(header);
+			// Over the middle of Referred, before it.
+			const release = await carry(page, header, { x: grip.x - 140, y: grip.y }, touch);
+			await record(page, 'column:tests');
+			await release();
+			const all = await frames(page);
+
+			const first = all.find((frame) => frame.settling > 0);
+			expect(first, 'no settle after the drop').toBeTruthy();
+			expect(first!.moved || first!.tilted).toBe(true);
+			expect(restsAt(all)).toBeLessThanOrEqual(500);
+		});
+
+		test('a Sortable row settles from where it was let go', async ({ page }) => {
+			await load(page);
+			const sortable = page.getByTestId('sortable');
+			const row = sortable.locator('[data-drag-key="ramirez"]');
+			const seen = await centre(sortable.locator('[data-sortable-list]').nth(2));
+			const release = await carry(page, row.locator('[data-sortable-handle]'), seen, touch);
+			await record(page, 'ramirez');
+			await release();
+			const all = await frames(page);
+
+			const first = all.find((frame) => frame.settling > 0);
+			expect(first, 'no settle after the drop').toBeTruthy();
+			expect(first!.moved).toBe(true);
+			expect(restsAt(all)).toBeLessThanOrEqual(500);
+		});
+	});
+}
+
+test.describe('with reduced motion', () => {
+	test('a dropped card is in its place at once and only its shadow fades', async ({ page }) => {
+		await page.emulateMedia({ reducedMotion: 'reduce' });
+		await load(page);
+		const board = page.getByTestId('kanban').locator('[data-kanban-board]');
+		const card = board.locator('[data-drag-key="card:rojas"]');
+		const tests = await board.locator('[data-column-id="tests"]').boundingBox();
+		if (!tests) throw new Error('No column');
+		const release = await carry(
+			page,
+			card,
+			{ x: tests.x + 70, y: tests.y + tests.height - 24 },
+			false
+		);
+		await record(page, 'card:rojas');
+		await release();
+		const all = await frames(page);
+
+		expect(all.some((frame) => frame.moved || frame.tilted)).toBe(false);
+		const fading = all.filter((frame) => frame.settling > 0);
+		expect(fading.length).toBeGreaterThan(0);
+		// The shadow eases down: the first frames differ from the resting one.
+		expect(fading[0].shadow).not.toBe(all.at(-1)!.shadow);
+		expect(restsAt(all)).toBeLessThanOrEqual(300);
+	});
+});
+
+test('a card picked up again while it settles goes on from where it stood', async ({ page }) => {
+	await load(page);
+	const board = page.getByTestId('kanban').locator('[data-kanban-board]');
+	const card = board.locator('[data-drag-key="card:rojas"]');
+	const tests = await board.locator('[data-column-id="tests"]').boundingBox();
+	if (!tests) throw new Error('No column');
+	const release = await carry(
+		page,
+		card,
+		{ x: tests.x + 70, y: tests.y + tests.height - 24 },
+		false
+	);
+	await release();
+	await page.waitForTimeout(60);
+	const midway = await card.evaluate((node) => {
+		const animation = node.getAnimations().find((animation) => animation.id === 'drag-settle');
+		return { running: animation?.playState === 'running', rect: node.getBoundingClientRect() };
+	});
+	expect(midway.running).toBe(true);
+
+	// Pressed where the card is drawn now, mid-way, and moved past the threshold.
+	const at = {
+		x: midway.rect.x + midway.rect.width / 2,
+		y: midway.rect.y + midway.rect.height / 2
+	};
+	await page.mouse.move(at.x, at.y);
+	await page.mouse.down();
+	await page.mouse.move(at.x + 6, at.y + 6, { steps: 3 });
+	await expect(page.locator('[data-sortable-overlay]')).toHaveCount(1);
+	const picked = await page.evaluate(() => {
+		const item = document.querySelector<HTMLElement>(
+			'[data-testid="kanban"] [data-drag-key="card:rojas"]'
+		)!;
+		const copy = document.querySelector<HTMLElement>('[data-sortable-overlay] [data-lifted]')!;
+		return {
+			itemSettling: item.getAnimations().some((animation) => animation.id === 'drag-settle'),
+			copySettling: copy.getAnimations().some((animation) => animation.id === 'drag-settle')
+		};
+	});
+	// The item went to its place for the drag to measure, and the copy took the motion over.
+	expect(picked.itemSettling).toBe(false);
+	expect(picked.copySettling).toBe(true);
+	await page.mouse.up();
+});

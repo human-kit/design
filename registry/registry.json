@@ -64,7 +64,7 @@
 		"drag": {
 			"type": "registry:lib",
 			"title": "Drag",
-			"description": "How a drag looks and moves: the room the items open, the item carried by the keyboard, the copy that lifts under the pointer, the grip, and the slide of each item to its new place on a drop. Shared by Sortable and Kanban."
+			"description": "How a drag looks and moves: the room the items open, the item carried by the keyboard, the copy that lifts under the pointer, the grip, the slide of each item to its new place on a drop, and the settle of the dropped item from where it was let go. Shared by Sortable and Kanban."
 		},
 		"middle-truncate": {
 			"type": "registry:lib",
