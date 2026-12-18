@@ -163,7 +163,7 @@
 		{#if item.icon}<item.icon aria-hidden="true" />{/if}
 		<span class="min-w-0 flex-1 truncate">{item.label}</span>
 		{#if item.shortcut}
-			<Kbd.Root variant="ghost" keys={item.shortcut} aria-hidden="true" />
+			<Kbd.Root variant="filled" keys={item.shortcut} aria-hidden="true" />
 		{/if}
 	</AutocompletePrimitive.Item>
 {/snippet}
