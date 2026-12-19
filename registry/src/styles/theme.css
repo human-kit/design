@@ -249,21 +249,21 @@
 	--avatar-count-ink: oklch(0.45 0 0);
 
 	/*
-	 * Glass (`data-material="glass"`): the tint of ink in the surface, how much of it stays, the
-	 * blur and the saturation behind it, the light its rim catches, and the quiet words a step
-	 * darker on it.
+	 * Glass (`data-material="glass"`): how much of the surface stays, what the backdrop goes
+	 * through behind it, the light its rim catches, and the quiet words a step darker on it.
 	 *
-	 * The tint is what shows on a plain page: white glass over a white page is white, whatever
-	 * its opacity, so the pane is a step greyer than the page (0.95 against 1, as a system menu
-	 * is) and its rim a step lighter than the pane. The muted words hold 4.5:1 and the subtle
-	 * ones 3:1 over any backdrop, a black one included: a quarter of it shows through at most.
+	 * The pane keeps the surface's own tone, with no tint: over a plain white page it is white,
+	 * held by its edge and its shadow, and over anything else a third of the backdrop comes
+	 * through, saturated and blurred by 8px: enough to take the words behind out of reading, and
+	 * little enough that a line of text still shows as a soft band, where a wide blur would spread
+	 * it to nothing. The muted words hold 4.5:1 and the subtle ones 3:1 over any backdrop, a black
+	 * one included.
 	 */
-	--glass-tint: 6%;
-	--glass-opacity: 75%;
-	--glass-filter: blur(16px) saturate(180%);
+	--glass-opacity: 68%;
+	--glass-filter: blur(8px) saturate(200%);
 	--glass-rim: oklch(1 0 0 / 0.7);
-	--glass-ink-muted: oklch(0.39 0 0);
-	--glass-ink-subtle: oklch(0.48 0 0);
+	--glass-ink-muted: oklch(0.37 0 0);
+	--glass-ink-subtle: oklch(0.47 0 0);
 }
 
 .dark {
@@ -424,14 +424,12 @@
 	--avatar-count-ink: oklch(0.8 0 0);
 
 	/* A light backdrop shows through a dark glass far more than a dark one through a light glass:
-	   the dark glass keeps more of its surface, and saturates less. Its tint is a step of light,
-	   and its rim a faint one. */
-	--glass-tint: 8%;
-	--glass-opacity: 84%;
-	--glass-filter: blur(16px) saturate(140%);
+	   the dark glass keeps more of its surface, saturates less, and its rim is a faint light. */
+	--glass-opacity: 78%;
+	--glass-filter: blur(8px) saturate(160%);
 	--glass-rim: oklch(1 0 0 / 0.1);
-	--glass-ink-muted: oklch(0.8 0 0);
-	--glass-ink-subtle: oklch(0.69 0 0);
+	--glass-ink-muted: oklch(0.81 0 0);
+	--glass-ink-subtle: oklch(0.7 0 0);
 }
 
 /*
@@ -1526,13 +1524,10 @@
 /*
  * The glass of a floating surface: a menu, a popover, a select's or a combobox's list, a dialog, a
  * drawer, a tooltip, a toast, the command palette. Nothing happens until `--glass` is 1 (the
- * material flag, see above): the surface then takes a tint of ink (`--glass-tint`), keeps
- * `--glass-opacity` of that fill, blurs and saturates what is behind it, and catches a line of
- * light along its rim (`--glass-rim`), drawn inside its own shadow. The fill it thins is
- * `--glass-base`, the overlay's unless the part says another (a tooltip's ink, a toast's surface).
- *
- * The tint and the rim are what a plain page shows of it: with nothing behind to blur, a glass
- * that only thinned its fill would read as the solid surface.
+ * material flag, see above): the surface then keeps `--glass-opacity` of its own fill, in its
+ * own tone, blurs and saturates what is behind it, and catches a line of light along its rim
+ * (`--glass-rim`), drawn inside its own shadow. The fill it thins is `--glass-base`, the
+ * overlay's unless the part says another (a tooltip's ink, a toast's surface).
  *
  * The query reads the flag on the surface's parent, where it is inherited, and the property is
  * only set while the flag is on: off, the surface has no `backdrop-filter` at all, thus no layer
@@ -1542,21 +1537,19 @@
 	/* Twice the class: it has to win over the part's own `bg-*`, whatever their order. */
 	@container style(--glass: 1) {
 		&:is(.glass) {
-			--glass-fill: color-mix(
+			background-color: color-mix(
 				in oklab,
-				var(--glass-base, var(--overlay)),
-				var(--ink) var(--glass-tint)
+				var(--glass-base, var(--overlay)) var(--glass-opacity),
+				transparent
 			);
-			background-color: color-mix(in oklab, var(--glass-fill) var(--glass-opacity), transparent);
 			-webkit-backdrop-filter: var(--glass-filter);
 			backdrop-filter: var(--glass-filter);
 			/* Tailwind's inset ring: it composes with the part's own shadow. */
 			--tw-inset-ring-shadow: inset 0 0 0 1px var(--glass-rim);
 			--ink-muted: var(--glass-ink-muted);
 			--ink-subtle: var(--glass-ink-subtle);
-			/* What is drawn on the pane is a tint of ink too, not a grey picked for the solid
-			   surface: a separator would vanish on the tinted fill, and a sunken head would stand
-			   opaque in it. */
+			/* What is drawn on the pane is a tint of ink, not a grey picked for the solid surface: a
+			   separator holds over any backdrop, and a sunken head does not stand opaque in it. */
 			--line: color-mix(in oklab, var(--ink) 10%, transparent);
 			--line-strong: color-mix(in oklab, var(--ink) 16%, transparent);
 			--surface-muted: var(--surface-sunken);
@@ -1566,14 +1559,14 @@
 
 /*
  * One layer of glass at a time. A surface that opens while another is open (a submenu beside its
- * menu, a select's list in a dialog) and a toast stacked behind the front one are drawn solid, in
- * the same tinted fill: a blur over a blur costs a second pass of all it covers and frosts nothing
- * more. Each overlay comes in a portal of its own at the end of <body>, in the order they opened.
+ * menu, a select's list in a dialog) and a toast stacked behind the front one are drawn solid: a
+ * blur over a blur costs a second pass of all it covers and frosts nothing more. Each overlay
+ * comes in a portal of its own at the end of <body>, in the order they opened.
  */
 @layer utilities {
 	:where([data-hk-portal]:has(.glass)) ~ [data-hk-portal] .glass.glass,
 	.glass ~ .glass.glass {
-		background-color: var(--glass-fill, var(--glass-base, var(--overlay)));
+		background-color: var(--glass-base, var(--overlay));
 		-webkit-backdrop-filter: none;
 		backdrop-filter: none;
 	}

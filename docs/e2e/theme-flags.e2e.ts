@@ -4,9 +4,9 @@ import { applyFlags, flagSets, type FlagSet } from './theme-flags';
 // The theme flags (`data-shape`, `data-corners`, `data-material`), on the fixture that shows the
 // parts each one changes: what they turn on, where they hold (always, touch only, desktop only),
 // what glass touches and what it never does, its fallbacks, and the contrast of its words over the
-// landing's plate, over a busy image and over the worst backdrop there is. Then on the docs' own
-// pages: the header's switches reach the live demos, a glass pane reads as glass on a plain page,
-// and the theming guide scrolls without rastering again. The concentric and phone-width guards
+// landing's plate, over a busy image and over the worst backdrop there is, and that a backdrop
+// does come through it. Then on the docs' own pages: the header's switches reach the live demos,
+// the pane keeps the surface's own tone, and the theming guide scrolls without rastering again. The concentric and phone-width guards
 // run under every set of flags too.
 
 const PATH = '/lab/theme-flags';
@@ -182,7 +182,7 @@ test.describe('glass', () => {
 		await expect(menu).toBeVisible();
 		await expect
 			.poll(() => page.evaluate(backdrops))
-			.toEqual([{ glass: true, menu: true, filter: 'blur(16px) saturate(1.8)' }]);
+			.toEqual([{ glass: true, menu: true, filter: 'blur(8px) saturate(2)' }]);
 	});
 
 	test('a submenu over a glass menu is solid: one layer of blur at a time', async ({ page }) => {
@@ -201,10 +201,7 @@ test.describe('glass', () => {
 				])
 			);
 		expect(panels[0][0]).not.toBe('none');
-		// Solid, in the glass's own tinted fill: the menu beside it is not a whiter pane.
-		expect(panels[1][0]).toBe('none');
-		expect(panels[1][1]).not.toMatch(/\/ 0?\.\d+\)$/);
-		expect(panels[1][1]).not.toBe('oklch(1 0 0)');
+		expect(panels[1]).toEqual(['none', 'oklch(1 0 0)']);
 	});
 
 	test('the dialog is frosted, over its curtain', async ({ page }) => {
@@ -215,7 +212,7 @@ test.describe('glass', () => {
 		await expect(dialog).toBeVisible();
 		await expect
 			.poll(() => dialog.evaluate((element) => getComputedStyle(element).backdropFilter))
-			.toBe('blur(16px) saturate(1.8)');
+			.toBe('blur(8px) saturate(2)');
 	});
 
 	for (const [name, emulate] of [
@@ -423,17 +420,12 @@ async function switchFlagsOn(page: Page) {
 	await expect(switches).toBeHidden();
 }
 
-/** The mean colour of a stretch of the open menu with no words in it: the end of a row. */
-async function paneColour(page: Page) {
-	const box = (await page.getByRole('menuitem', { name: 'Spreadsheet' }).boundingBox())!;
-	const png = await page.screenshot({
-		clip: {
-			x: box.x + box.width * 0.75,
-			y: box.y + 4,
-			width: box.width * 0.25 - 10,
-			height: box.height - 8
-		}
-	});
+/**
+ * How far apart the lightest and the darkest pixel of a stretch of the page are, per channel, at
+ * most: 0 over a flat fill, and more where a backdrop comes through.
+ */
+async function spread(page: Page, clip: { x: number; y: number; width: number; height: number }) {
+	const png = await page.screenshot({ clip });
 	return page.evaluate(async (data) => {
 		const image = new Image();
 		image.src = `data:image/png;base64,${data}`;
@@ -444,13 +436,47 @@ async function paneColour(page: Page) {
 		const context = canvas.getContext('2d', { willReadFrequently: true })!;
 		context.drawImage(image, 0, 0);
 		const { data: pixels } = context.getImageData(0, 0, canvas.width, canvas.height);
-		const sum = [0, 0, 0];
-		for (let i = 0; i < pixels.length; i += 4) {
-			for (let c = 0; c < 3; c++) sum[c] += pixels[i + c];
+		let widest = 0;
+		for (let c = 0; c < 3; c++) {
+			let low = 255;
+			let high = 0;
+			for (let i = c; i < pixels.length; i += 4) {
+				low = Math.min(low, pixels[i]);
+				high = Math.max(high, pixels[i]);
+			}
+			widest = Math.max(widest, high - low);
 		}
-		return sum.map((total) => total / (pixels.length / 4));
+		return widest;
 	}, png.toString('base64'));
 }
+
+test.describe('over content', () => {
+	test.use({ deviceScaleFactor: 1 });
+	for (const theme of ['light', 'dark'] as const) {
+		test(`the backdrop comes through the pane, and not through the solid one, ${theme}`, async ({
+			page
+		}) => {
+			await page.addInitScript((value) => localStorage.setItem('theme', value), theme);
+			await open(page);
+			await page.locator('[data-showcase=image]').scrollIntoViewIfNeeded();
+			await page.locator('[data-showcase-trigger=popover]').click();
+			const panel = page.locator('[data-hk-portal] .glass').first();
+			await expect(panel).toBeVisible();
+			await page.waitForTimeout(400);
+			// The room above the title, clear of the words and of the rim.
+			const box = (await panel.boundingBox())!;
+			const clip = { x: box.x + 16, y: box.y + 3, width: box.width - 32, height: 7 };
+			expect(await spread(page, clip)).toBeLessThanOrEqual(1);
+
+			await applyFlags(page, 'glass');
+			await expect
+				.poll(() => panel.evaluate((el) => getComputedStyle(el).backdropFilter))
+				.not.toBe('none');
+			await page.waitForTimeout(200);
+			expect(await spread(page, clip)).toBeGreaterThanOrEqual(12);
+		});
+	}
+});
 
 test.describe('on a component page', () => {
 	test.use({ deviceScaleFactor: 1 });
@@ -464,11 +490,9 @@ test.describe('on a component page', () => {
 			const trigger = page.getByRole('button', { name: 'Export' }).first();
 			const menu = page.locator('[data-menu-content]').first();
 
-			// The solid menu first, over the demo's plain ground.
+			// Solid first.
 			await trigger.click();
 			await expect(menu).toBeVisible();
-			await page.waitForTimeout(300);
-			const solid = await paneColour(page);
 			expect(await menu.evaluate((el) => getComputedStyle(el).backdropFilter)).toBe('none');
 			await page.keyboard.press('Escape');
 			await expect(menu).toBeHidden();
@@ -499,16 +523,17 @@ test.describe('on a component page', () => {
 					shape: css.cornerTopLeftShape ?? ''
 				};
 			});
-			expect(paint.filter).toContain('blur(16px)');
+			expect(paint.filter).toContain('blur(8px)');
 			expect(paint.fill).toMatch(/\/ 0\.\d+\)$/);
 			expect(paint.shadow).toContain('inset');
 			if (corner.squircle) expect(paint.shape).toContain('superellipse');
 
-			// And it shows on a plain page, where there is nothing to blur: the pane is a step apart
-			// from the solid one, not the same white (or the same grey) a hair thinner.
-			const glass = await paneColour(page);
-			const apart = Math.max(...glass.map((value, i) => Math.abs(value - solid[i])));
-			expect(apart).toBeGreaterThanOrEqual(6);
+			// The fill is the overlay's own colour, thinned and not tinted: no grey cast on a plain
+			// page. At most 70% of it stays in light and 80% in dark, so a backdrop does come through.
+			const fill = paint.fill.match(/^oklab\(([\d.]+) 0 0 \/ ([\d.]+)\)$/);
+			expect(fill, paint.fill).not.toBeNull();
+			expect(Number(fill![1])).toBe(theme === 'light' ? 1 : 0.23);
+			expect(Number(fill![2])).toBeLessThanOrEqual(theme === 'light' ? 0.7 : 0.8);
 
 			// The flags are kept for the next page.
 			await page.keyboard.press('Escape');
@@ -537,7 +562,7 @@ test.describe('on a component page', () => {
 				await expect(surface).toBeVisible();
 				await expect
 					.poll(() => surface.evaluate((el) => getComputedStyle(el).backdropFilter))
-					.toContain('blur(16px)');
+					.toContain('blur(8px)');
 				expect(await surface.evaluate((el) => getComputedStyle(el).backgroundColor)).toMatch(
 					/\/ 0\.\d+\)$/
 				);

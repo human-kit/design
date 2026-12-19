@@ -45,7 +45,7 @@
 		],
 		[
 			'data-material="glass"',
-			'Menus, popovers, select and combobox lists, dialogs, drawers, tooltips, toasts and the command palette turn to frosted glass: a tint of ink, 75% of their surface (84% in dark), a 16px blur and a line of light along the rim. Pages, cards, scrollers and rows never do.'
+			'Menus, popovers, select and combobox lists, dialogs, drawers, tooltips, toasts and the command palette turn to frosted glass: 68% of their surface in its own tone (78% in dark), an 8px blur of what is behind and a line of light along the rim. Pages, cards, scrollers and rows never do.'
 		]
 	];
 
@@ -224,20 +224,19 @@
 			</li>
 		</ul>
 		<p>
-			A blur shows what is behind it, and a plain page has nothing to show: white glass over a white
-			page is white. So the pane does not rely on the blur alone. It takes a tint of ink (<code
-				>--glass-tint</code
-			>, 6%, 8% in dark), which sets it a step apart from the page as a system menu is, and a line
-			of light along its rim (<code>--glass-rim</code>). Over a photo, a chart or a coloured header
-			the backdrop comes through as well, blurred and saturated. The separators and the sunken heads
-			drawn on a pane become tints of ink too, so they hold on any backdrop.
+			The pane keeps the surface's own tone, thinned and not tinted. A blur shows what is behind it,
+			and a plain page has nothing to show: over a white page the pane is white, held by its edge,
+			its shadow and a line of light along its rim (<code>--glass-rim</code>). Over text, a photo, a
+			chart or a coloured header a third of the backdrop comes through, saturated and blurred by
+			8px: a line of text behind reads as a soft band, no longer as words. The separators and the
+			sunken heads drawn on a pane are tints of ink, so they hold on any backdrop.
 		</p>
 		<p>
 			Glass falls back to the solid surface in a browser without <code>backdrop-filter</code>, when
 			the system asks for reduced transparency, and in forced colours (Windows high contrast). On
 			the glass the muted words are a step darker, so the text holds 4.5:1 over any backdrop, a
 			black one or an image included, and the subtle marks 3:1. The dark theme keeps more of its
-			surface (84%) and saturates less, as a light backdrop shows through a dark glass far more.
+			surface (78%) and saturates less, as a light backdrop shows through a dark glass far more.
 		</p>
 	</section>
 
