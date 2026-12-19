@@ -439,6 +439,12 @@ function hasDrawnBefore(part: Element) {
 
 type Flow = { gap: number; axis: 'x' | 'y' };
 
+/** The room the parts growing and closing inside an element add to it, along each axis. */
+type Carried = Map<Element, { x: number; y: number }>;
+
+/** How far a box may stand from where its growing parts put it and still be left to them. */
+const CARRIED_SLACK = 2;
+
 /** The CSS name of a style property: `marginInlineStart` is `margin-inline-start`. */
 const cssName = (key: string) => key.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
 
@@ -572,6 +578,7 @@ function slide(
 	afterParentBoxes: Map<Element, Element | null>,
 	grownAncestors: Map<Element, Set<'x' | 'y'>>,
 	grownParents: Map<Element, Set<'x' | 'y'>>,
+	carried: Carried,
 	skipElements: Set<Element>
 ) {
 	// The shapes inside an icon scale with it: they are not parts of their own.
@@ -598,14 +605,22 @@ function slide(
 		const style = afterStyles.get(element)!;
 		const look = afterLooks.get(element)!;
 
+		// A part growing or closing inside a box carries the box's size with it, frame by frame, and
+		// the box is left to the layout. Only when that accounts for the whole change: a box whose
+		// words changed too (a button turning "Save changes" into a tick and "Saved") stood at
+		// another width than the part's room explains, and the layout took it there in one frame
+		// before the part began. That box eases from where it stood, and the part plays inside it.
 		const blocked = grownAncestors.get(element);
+		const room = carried.get(element);
+		const carriedBy = (axis: 'x' | 'y', was: number, now: number) =>
+			blocked?.has(axis) === true && Math.abs(now - (room?.[axis] ?? 0) - was) < CARRIED_SLACK;
 		const grewX =
 			Math.abs(place.width - size.width) >= 0.5 &&
-			!blocked?.has('x') &&
+			!carriedBy('x', place.width, size.width) &&
 			!hasCssTransition(style, 'width');
 		const grewY =
 			Math.abs(place.height - size.height) >= 0.5 &&
-			!blocked?.has('y') &&
+			!carriedBy('y', place.height, size.height) &&
 			!hasCssTransition(style, 'height');
 		const canBox = place.boxed || boxed(element, style) || element instanceof SVGSVGElement;
 
@@ -936,13 +951,19 @@ export function play(container: HTMLElement, before: MorphSnapshot, options?: Mo
 
 	const grownAncestors = new Map<Element, Set<'x' | 'y'>>();
 	const grownParents = new Map<Element, Set<'x' | 'y'>>();
+	const carried: Carried = new Map();
 	const skipElements = new Set<Element>();
 
-	const markGrown = (parent: Element, axis: 'x' | 'y') => {
+	// `room` is what the part adds to its line as it plays: its size and the gap beside it, less
+	// than nothing for a part on its way out.
+	const markGrown = (parent: Element, axis: 'x' | 'y', room: number) => {
 		addAxis(grownParents, parent, axis);
 		const piece = pieceOf(parent);
 		for (let node: Element | null = parent; node && node !== container; node = node.parentElement) {
 			addAxis(grownAncestors, node, axis);
+			const sum = carried.get(node) ?? { x: 0, y: 0 };
+			sum[axis] += room;
+			carried.set(node, sum);
 			if (node === piece) break;
 		}
 	};
@@ -998,8 +1019,9 @@ export function play(container: HTMLElement, before: MorphSnapshot, options?: Mo
 			fade(runner, element, false);
 		} else {
 			const rect = afterRects.get(element)!;
-			grow(runner, element, flow.axis === 'x' ? rect.width : rect.height, flow, false);
-			markGrown(parent, flow.axis);
+			const size = flow.axis === 'x' ? rect.width : rect.height;
+			grow(runner, element, size, flow, false);
+			markGrown(parent, flow.axis, size + flow.gap);
 		}
 	}
 
@@ -1018,7 +1040,13 @@ export function play(container: HTMLElement, before: MorphSnapshot, options?: Mo
 		const next = place.after.find((node) => node.parentNode === place.parent);
 		place.parent.insertBefore(ghost, next ?? null);
 		const floating = floats(ghost);
-		if (!floating) markGrown(place.parent, flow.axis);
+		if (!floating) {
+			markGrown(
+				place.parent,
+				flow.axis,
+				-((flow.axis === 'x' ? place.width : place.height) + flow.gap)
+			);
+		}
 		(floating
 			? fade(runner, ghost, true)
 			: grow(runner, ghost, flow.axis === 'x' ? place.width : place.height, flow, true, place.seen)
@@ -1058,6 +1086,7 @@ export function play(container: HTMLElement, before: MorphSnapshot, options?: Mo
 			afterParentBoxes,
 			grownAncestors,
 			grownParents,
+			carried,
 			skipElements
 		);
 	}
