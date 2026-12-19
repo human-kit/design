@@ -30,6 +30,10 @@ export const reasoningVariants = tv({
 	slots: {
 		root: [
 			'flex min-w-0 flex-col',
+			// The two halves of the Shimmer's crossfade, as its own root sets them, for the line and
+			// every step's label: the old words fade out, then the new ones fade in finished.
+			'[--shimmer-out:120ms] [--shimmer-in:180ms] [--shimmer-gap:calc(var(--shimmer-out)*0.85)]',
+			'motion-reduce:[--shimmer-out:60ms] motion-reduce:[--shimmer-in:90ms]',
 			// The primitive wraps the line's button in its status span: it is the row.
 			'[&>[data-reasoning-status]]:flex [&>[data-reasoning-status]]:min-w-0'
 		],
@@ -37,7 +41,7 @@ export const reasoningVariants = tv({
 			'group/reasoning-trigger',
 			disclosure.trigger,
 			// The ink is the Shimmer's: muted while it works, the plain ink once it settles.
-			'justify-start gap-1.5 font-normal text-inherit',
+			'relative justify-start gap-1.5 font-normal text-inherit',
 			// A long running label ends in an ellipsis rather than running under the time.
 			'[&_[data-shimmer-text]]:truncate'
 		],

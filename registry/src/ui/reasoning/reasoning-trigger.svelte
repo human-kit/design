@@ -9,14 +9,11 @@
 	import * as Shimmer from '@registry/ui/shimmer';
 	import { SHIMMER_DURATION } from '@registry/ui/shimmer';
 	import {
-		SETTLE_DURATION,
-		SETTLE_EASING,
-		captureTexts,
-		crossfadeTexts,
-		finishPasses,
-		type TextPlace
+		captureParts,
+		crossfadeParts,
+		runOutPasses,
+		type Part
 	} from '@registry/ui/shimmer/shimmer-settle';
-	import { play, snapshot, type MorphSnapshot } from '@registry/ui/morph';
 	import { getReasoningLook, reasoningVariants } from './reasoning-variants';
 
 	type Props = Omit<ComponentProps<typeof ReasoningPrimitive.Trigger>, 'children'> & {
@@ -51,18 +48,17 @@
 	const look = getReasoningLook();
 	const styles = $derived(reasoningVariants(look()));
 
-	// The line's turn is composed, as a Shimmer's: measured before the change, then its width eases
-	// through the Morph, the words crossfade and the passes in progress run out. A running step's
-	// new label takes the same crossfade.
+	// The line's turn is a Shimmer's: read before the change, the old words fade out as they were
+	// and the new ones fade in finished, and the passes run out once faded. A running step's new
+	// label takes the same crossfade.
 	let was = { streaming: reasoning.streaming, label: reasoning.label };
-	let before: MorphSnapshot | null = null;
-	let texts: TextPlace[] = [];
+	let parts: Part[] = [];
+	let runOut: Animation | undefined;
 
 	$effect.pre(() => {
 		const now = { streaming: reasoning.streaming, label: reasoning.label };
 		if ((now.streaming === was.streaming && now.label === was.label) || !element) return;
-		before = snapshot(element);
-		texts = captureTexts(element);
+		parts = captureParts(element);
 	});
 
 	$effect(() => {
@@ -71,13 +67,14 @@
 		const turned = now.streaming !== was.streaming;
 		was = now;
 		if (!element) return;
-		if (before) play(element, before, { duration: SETTLE_DURATION, easing: SETTLE_EASING });
-		crossfadeTexts(element, texts);
-		const status = element.closest<HTMLElement>('[data-reasoning-status]');
-		if (turned && status) finishPasses(status, now.streaming);
-		before = null;
-		texts = [];
+		crossfadeParts(element, parts);
+		parts = [];
+		if (!turned) return;
+		runOut?.cancel();
+		runOut = runOutPasses(element, now.streaming);
 	});
+
+	$effect(() => () => runOut?.cancel());
 </script>
 
 <!-- The primitive wraps the button in the Shimmer's live region: the line is read once a change. -->
