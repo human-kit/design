@@ -45,7 +45,7 @@
 		],
 		[
 			'data-material="glass"',
-			'Menus, popovers, select and combobox lists, dialogs, drawers, tooltips, toasts and the command palette turn to frosted glass: 82% of their surface (88% in dark) and a 16px blur. Pages, cards, scrollers and rows never do.'
+			'Menus, popovers, select and combobox lists, dialogs, drawers, tooltips, toasts and the command palette turn to frosted glass: a tint of ink, 75% of their surface (84% in dark), a 16px blur and a line of light along the rim. Pages, cards, scrollers and rows never do.'
 		]
 	];
 
@@ -194,6 +194,13 @@
 			checks every nested corner of the docs takes each corner back to the round radius it stands
 			for before it measures. Set <code>--squircle-k</code> for another superellipse: the scale follows.
 		</p>
+		<p>
+			A superellipse is drawn as a path, where a round corner is a primitive: it costs more to
+			raster. That is paid once, when a part first comes into view, unless the page scrolls in a box
+			with no background of its own: at 1x the browser does not composite such a scroller, and draws
+			all it shows again on every frame of a scroll. Give the scroller an opaque background, and it
+			scrolls as a layer.
+		</p>
 	</section>
 
 	<section>
@@ -217,11 +224,20 @@
 			</li>
 		</ul>
 		<p>
+			A blur shows what is behind it, and a plain page has nothing to show: white glass over a white
+			page is white. So the pane does not rely on the blur alone. It takes a tint of ink (<code
+				>--glass-tint</code
+			>, 6%, 8% in dark), which sets it a step apart from the page as a system menu is, and a line
+			of light along its rim (<code>--glass-rim</code>). Over a photo, a chart or a coloured header
+			the backdrop comes through as well, blurred and saturated. The separators and the sunken heads
+			drawn on a pane become tints of ink too, so they hold on any backdrop.
+		</p>
+		<p>
 			Glass falls back to the solid surface in a browser without <code>backdrop-filter</code>, when
 			the system asks for reduced transparency, and in forced colours (Windows high contrast). On
-			the glass the muted words are a step darker, so the text holds 4.5:1 over any backdrop, an
-			image included. The dark theme keeps more of its surface (88%) and saturates less, as a light
-			backdrop shows through a dark glass far more.
+			the glass the muted words are a step darker, so the text holds 4.5:1 over any backdrop, a
+			black one or an image included, and the subtle marks 3:1. The dark theme keeps more of its
+			surface (84%) and saturates less, as a light backdrop shows through a dark glass far more.
 		</p>
 	</section>
 

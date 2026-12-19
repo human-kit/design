@@ -24,7 +24,7 @@ export const tooltipVariants = tv({
 			type,
 			paint,
 			// Glass on the label alone: the one a group moves changes size every frame.
-			'glass [--glass-base:var(--ink)]',
+			'glass [--glass-base:var(--ink)] [--glass-rim:transparent]',
 			fade
 		],
 		// The keys that do the same, quieter than the text.

@@ -4,8 +4,10 @@ import { applyFlags, flagSets, type FlagSet } from './theme-flags';
 // The theme flags (`data-shape`, `data-corners`, `data-material`), on the fixture that shows the
 // parts each one changes: what they turn on, where they hold (always, touch only, desktop only),
 // what glass touches and what it never does, its fallbacks, and the contrast of its words over the
-// landing's plate and over a busy image. The concentric and phone-width guards run under every
-// set of flags too.
+// landing's plate, over a busy image and over the worst backdrop there is. Then on the docs' own
+// pages: the header's switches reach the live demos, a glass pane reads as glass on a plain page,
+// and the theming guide scrolls without rastering again. The concentric and phone-width guards
+// run under every set of flags too.
 
 const PATH = '/lab/theme-flags';
 const phone = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true };
@@ -199,7 +201,10 @@ test.describe('glass', () => {
 				])
 			);
 		expect(panels[0][0]).not.toBe('none');
-		expect(panels[1]).toEqual(['none', 'oklch(1 0 0)']);
+		// Solid, in the glass's own tinted fill: the menu beside it is not a whiter pane.
+		expect(panels[1][0]).toBe('none');
+		expect(panels[1][1]).not.toMatch(/\/ 0?\.\d+\)$/);
+		expect(panels[1][1]).not.toBe('oklch(1 0 0)');
 	});
 
 	test('the dialog is frosted, over its curtain', async ({ page }) => {
@@ -334,4 +339,269 @@ test.describe('no layout shift', () => {
 			await context.close();
 		});
 	}
+});
+
+/**
+ * Runs in the page: the contrast of a pane's words against its own fill laid over a flat backdrop,
+ * composited as the browser does it. The blur changes nothing over a flat colour, thus this is
+ * the pane over the worst backdrop there is: black under a light glass, white under a dark one.
+ */
+function contrastOverBackdrop({ selector, backdrop }: { selector: string; backdrop: string }) {
+	const panel = document.querySelector<HTMLElement>(selector)!;
+	const css = getComputedStyle(panel);
+	const context = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
+	const pixel = (...paints: string[]) => {
+		context.clearRect(0, 0, 1, 1);
+		for (const paint of paints) {
+			context.fillStyle = paint;
+			context.fillRect(0, 0, 1, 1);
+		}
+		return context.getImageData(0, 0, 1, 1).data;
+	};
+	const luminance = ([r, g, b]: Uint8ClampedArray) => {
+		const channel = (value: number) => {
+			const c = value / 255;
+			return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+		};
+		return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
+	};
+	const ground = luminance(pixel(backdrop, css.backgroundColor));
+	const against = (ink: string) => {
+		const text = luminance(pixel(ink));
+		return (Math.max(ground, text) + 0.05) / (Math.min(ground, text) + 0.05);
+	};
+	return {
+		ink: against(css.color),
+		muted: against(css.getPropertyValue('--ink-muted')),
+		subtle: against(css.getPropertyValue('--ink-subtle'))
+	};
+}
+
+test.describe('contrast over the worst backdrop', () => {
+	for (const [theme, backdrop] of [
+		['light', '#000'],
+		['dark', '#fff']
+	] as const) {
+		test(`the words hold over ${backdrop}, ${theme}`, async ({ page }) => {
+			await page.addInitScript((value) => localStorage.setItem('theme', value), theme);
+			await open(page);
+			await applyFlags(page, 'glass');
+			await page.locator('[data-showcase-trigger=menu]').click();
+			const menu = page.locator('[data-menu-content]').first();
+			await expect(menu).toBeVisible();
+			await expect
+				.poll(() => menu.evaluate((element) => getComputedStyle(element).backdropFilter))
+				.not.toBe('none');
+			const ratios = await page.evaluate(contrastOverBackdrop, {
+				selector: '[data-menu-content]',
+				backdrop
+			});
+			expect(ratios.ink).toBeGreaterThanOrEqual(4.5);
+			expect(ratios.muted).toBeGreaterThanOrEqual(4.5);
+			// Icons, shortcuts and group labels: held to the non-text bar, as on a solid surface.
+			expect(ratios.subtle).toBeGreaterThanOrEqual(3);
+		});
+	}
+});
+
+/** A docs page, hydrated and settled. */
+async function openDocs(page: Page, path: string) {
+	await page.goto(path);
+	await page.locator('html[data-hydrated]').waitFor({ state: 'attached' });
+	await page.evaluate(() => document.fonts.ready);
+}
+
+/** Turns the three flags on with the switches in the docs' header, as a reader does. */
+async function switchFlagsOn(page: Page) {
+	await page.getByRole('button', { name: 'Theme flags' }).click();
+	const switches = page.locator('[data-hk-portal] [data-theme-flags]');
+	await expect(switches).toBeVisible();
+	for (const flag of ['shape', 'corners', 'material']) {
+		await switches.locator(`[data-flag=${flag}]`).getByText('Always', { exact: true }).click();
+	}
+	await page.keyboard.press('Escape');
+	await expect(switches).toBeHidden();
+}
+
+/** The mean colour of a stretch of the open menu with no words in it: the end of a row. */
+async function paneColour(page: Page) {
+	const box = (await page.getByRole('menuitem', { name: 'Spreadsheet' }).boundingBox())!;
+	const png = await page.screenshot({
+		clip: {
+			x: box.x + box.width * 0.75,
+			y: box.y + 4,
+			width: box.width * 0.25 - 10,
+			height: box.height - 8
+		}
+	});
+	return page.evaluate(async (data) => {
+		const image = new Image();
+		image.src = `data:image/png;base64,${data}`;
+		await image.decode();
+		const canvas = document.createElement('canvas');
+		canvas.width = image.width;
+		canvas.height = image.height;
+		const context = canvas.getContext('2d', { willReadFrequently: true })!;
+		context.drawImage(image, 0, 0);
+		const { data: pixels } = context.getImageData(0, 0, canvas.width, canvas.height);
+		const sum = [0, 0, 0];
+		for (let i = 0; i < pixels.length; i += 4) {
+			for (let c = 0; c < 3; c++) sum[c] += pixels[i + c];
+		}
+		return sum.map((total) => total / (pixels.length / 4));
+	}, png.toString('base64'));
+}
+
+test.describe('on a component page', () => {
+	test.use({ deviceScaleFactor: 1 });
+
+	for (const theme of ['light', 'dark'] as const) {
+		test(`the header's switches reach the live demo, and its menu reads as glass, ${theme}`, async ({
+			page
+		}) => {
+			await page.addInitScript((value) => localStorage.setItem('theme', value), theme);
+			await openDocs(page, '/docs/components/menu');
+			const trigger = page.getByRole('button', { name: 'Export' }).first();
+			const menu = page.locator('[data-menu-content]').first();
+
+			// The solid menu first, over the demo's plain ground.
+			await trigger.click();
+			await expect(menu).toBeVisible();
+			await page.waitForTimeout(300);
+			const solid = await paneColour(page);
+			expect(await menu.evaluate((el) => getComputedStyle(el).backdropFilter)).toBe('none');
+			await page.keyboard.press('Escape');
+			await expect(menu).toBeHidden();
+
+			await switchFlagsOn(page);
+			const html = page.locator('html');
+			await expect(html).toHaveAttribute('data-shape', 'pill');
+			await expect(html).toHaveAttribute('data-corners', 'squircle');
+			await expect(html).toHaveAttribute('data-material', 'glass');
+
+			// Pill and squircle reach the demo's own parts.
+			const corner = await trigger.evaluate((el) => {
+				const css = getComputedStyle(el) as unknown as Record<string, string>;
+				return { radius: css.borderTopLeftRadius, squircle: CSS.supports('corner-shape', 'round') };
+			});
+			expect(corner.radius).toBe('9999px');
+
+			// Glass reaches its menu: a thinned fill, a blur behind it, a line of light on its rim.
+			await trigger.click();
+			await expect(menu).toBeVisible();
+			await page.waitForTimeout(300);
+			const paint = await menu.evaluate((el) => {
+				const css = getComputedStyle(el) as unknown as Record<string, string>;
+				return {
+					filter: css.backdropFilter,
+					fill: css.backgroundColor,
+					shadow: css.boxShadow,
+					shape: css.cornerTopLeftShape ?? ''
+				};
+			});
+			expect(paint.filter).toContain('blur(16px)');
+			expect(paint.fill).toMatch(/\/ 0\.\d+\)$/);
+			expect(paint.shadow).toContain('inset');
+			if (corner.squircle) expect(paint.shape).toContain('superellipse');
+
+			// And it shows on a plain page, where there is nothing to blur: the pane is a step apart
+			// from the solid one, not the same white (or the same grey) a hair thinner.
+			const glass = await paneColour(page);
+			const apart = Math.max(...glass.map((value, i) => Math.abs(value - solid[i])));
+			expect(apart).toBeGreaterThanOrEqual(6);
+
+			// The flags are kept for the next page.
+			await page.keyboard.press('Escape');
+			await openDocs(page, '/docs/components/popover');
+			await expect(html).toHaveAttribute('data-material', 'glass');
+		});
+	}
+
+	// The first demo of each page: its trigger is the first control that opens something, and a
+	// tooltip's is hovered.
+	for (const part of ['popover', 'select', 'dialog', 'drawer', 'tooltip'] as const) {
+		for (const theme of ['light', 'dark'] as const) {
+			test(`the ${part} of its page is frosted with the flag on <html>, ${theme}`, async ({
+				page
+			}) => {
+				await page.addInitScript((value) => {
+					localStorage.setItem('theme', value);
+					localStorage.setItem('theme-flags', JSON.stringify({ material: 'glass' }));
+				}, theme);
+				await openDocs(page, `/docs/components/${part}`);
+				await expect(page.locator('html')).toHaveAttribute('data-material', 'glass');
+				const demo = page.locator('#main-scroll .doc-block').first();
+				if (part === 'tooltip') await demo.getByRole('button', { name: 'Print' }).hover();
+				else await demo.locator('[aria-haspopup]').first().click();
+				const surface = page.locator('[data-hk-portal] .glass').first();
+				await expect(surface).toBeVisible();
+				await expect
+					.poll(() => surface.evaluate((el) => getComputedStyle(el).backdropFilter))
+					.toContain('blur(16px)');
+				expect(await surface.evaluate((el) => getComputedStyle(el).backgroundColor)).toMatch(
+					/\/ 0\.\d+\)$/
+				);
+			});
+		}
+	}
+});
+
+// Scrolling the theming guide. Its reading pane is a scroller inside the page: with no opaque
+// ground of its own the browser does not composite it at 1x, and each frame of a scroll rasters
+// everything in view again, the flags' comparison (shadows, superellipses) included. These are
+// counts, not timings: they hold on a slow machine.
+test.describe('the theming guide scrolls light', () => {
+	test.use({ deviceScaleFactor: 1, viewport: { width: 1440, height: 900 } });
+
+	test('only the comparison carries a blur, and nothing does with the flags off elsewhere', async ({
+		page
+	}) => {
+		await openDocs(page, '/docs/theming');
+		const filtered = await page.evaluate(() =>
+			[...document.querySelectorAll('body *')]
+				.filter((element) => getComputedStyle(element).backdropFilter !== 'none')
+				.map((element) => Boolean(element.closest('[data-flags-compare] [data-material=glass]')))
+		);
+		// The Glass column and the All three column: one small panel each.
+		expect(filtered).toEqual([true, true]);
+	});
+
+	test('the reading pane is composited: a scroll does not raster its tiles again', async ({
+		page
+	}) => {
+		await openDocs(page, '/docs/theming');
+		const pane = page.locator('#main-scroll');
+		// An opaque ground is what lets the browser composite the scroller and keep its text crisp.
+		const ground = await pane.evaluate((el) => getComputedStyle(el).backgroundColor);
+		expect(ground).not.toBe('rgba(0, 0, 0, 0)');
+		expect(ground).not.toMatch(/\/ 0?\.\d+\)$|rgba\(.*, 0?\.\d+\)$/);
+
+		await page
+			.locator('[data-flags-compare]')
+			.evaluate((el) => el.scrollIntoView({ block: 'end' }));
+		await page.waitForTimeout(300);
+
+		const session = await page.context().newCDPSession(page);
+		const events: { name: string; ph: string }[] = [];
+		session.on('Tracing.dataCollected', (chunk) => events.push(...(chunk.value as typeof events)));
+		await session.send('Tracing.start', {
+			transferMode: 'ReportEvents',
+			traceConfig: { includedCategories: ['cc', 'disabled-by-default-devtools.timeline'] }
+		});
+		const frames = 60;
+		await pane.evaluate(async (el, count) => {
+			for (let i = 0; i < count; i++) {
+				el.scrollBy(0, i < count / 2 ? 8 : -8);
+				await new Promise((resolve) => requestAnimationFrame(resolve));
+			}
+		}, frames);
+		const done = new Promise((resolve) => session.once('Tracing.tracingComplete', resolve));
+		await session.send('Tracing.end');
+		await done;
+
+		// Rastered again on every frame, the pane costs a few tiles a frame (some 240 here). Composited,
+		// only the tiles that come into view are drawn, once.
+		const rasters = events.filter((event) => event.name === 'RasterTask' && event.ph === 'X');
+		expect(rasters.length).toBeLessThan(frames);
+	});
 });
