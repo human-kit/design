@@ -78,3 +78,37 @@ test('with reduced motion the sidebar folds at once', async ({ page }) => {
 	const rows = new Set(frames.map((frame) => Math.round(frame.row)));
 	expect(rows.size).toBe(2);
 });
+
+// The rail holds the icons in its middle and nothing to scroll sideways: the names and counts,
+// faded but still laid out, are cut at each row's edge. On a phone a row keeps more room at its
+// sides than the rail has, and its icon stood 9px off the middle.
+for (const phone of [false, true]) {
+	test.describe(phone ? 'phone' : 'desktop', () => {
+		if (phone) test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+		test('the folded rail centres its icons and does not scroll sideways', async ({ page }) => {
+			await fold(page);
+			const rail = await page
+				.locator('article .doc-block aside')
+				.first()
+				.evaluate((aside) => {
+					const inner = aside.getBoundingClientRect();
+					const middle =
+						inner.x + (inner.width - parseFloat(getComputedStyle(aside).borderRightWidth)) / 2;
+					const scroller = aside.children[1];
+					return {
+						off: [...aside.querySelectorAll('a svg')].map((icon) => {
+							const box = icon.getBoundingClientRect();
+							return Math.abs(box.x + box.width / 2 - middle);
+						}),
+						sideways: scroller.scrollWidth - scroller.clientWidth,
+						stop: scroller.hasAttribute('tabindex')
+					};
+				});
+			expect(rail.off.length).toBeGreaterThan(3);
+			expect(Math.max(...rail.off)).toBeLessThan(1);
+			expect(rail.sideways).toBeLessThanOrEqual(0);
+			expect(rail.stop).toBe(false);
+		});
+	});
+}

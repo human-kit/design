@@ -26,8 +26,12 @@ export const navListVariants = tv({
 			density.radius,
 			density.px.default,
 			'flex w-full min-w-0 cursor-pointer items-center text-start text-ink-muted outline-hidden',
-			// The rail is as wide as the icon and its room: the count, faded, is cut there.
-			'group-data-[collapsed=true]/sidebar:overflow-hidden',
+			// In the rail the icon sits in the middle of its row and the faded count is cut at the
+			// row's edge. The side room eases there with the ink: a touch row keeps more room than
+			// the rail has. The rail is the sidebar's 3rem, less its 0.5rem of room on each side and
+			// its 1px rule; a length and not a share of the row, which is still wide as it folds.
+			'[transition-property:color,fill,stroke,padding] motion-reduce:transition-none',
+			'group-data-[collapsed=true]/sidebar:overflow-hidden group-data-[collapsed=true]/sidebar:ps-[calc((2rem-1px-var(--icon-size,1rem))/2)]',
 			'transition-ink hover:bg-hover hover:text-ink focus-visible:shadow-focus',
 			'aria-[current=page]:bg-hover aria-[current=page]:font-medium aria-[current=page]:text-ink',
 			density.icons.default,
