@@ -45,8 +45,17 @@ async function open(page: Page, path: string) {
  * finger's would.
  */
 async function press(page: Page, target: Locator) {
-	await target.scrollIntoViewIfNeeded();
-	const box = await target.boundingBox();
+	// A block far from view is skipped by the browser until it scrolls in (`deferOffscreen`), so
+	// the page may still settle under the control: bring it in again until it stops moving.
+	let box: Awaited<ReturnType<Locator['boundingBox']>> = null;
+	for (let tries = 0; tries < 20; tries++) {
+		await target.scrollIntoViewIfNeeded();
+		const next = await target.boundingBox();
+		const still = box && next && box.x === next.x && box.y === next.y;
+		box = next;
+		if (still) break;
+		await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => done(null))));
+	}
 	if (!box) throw new Error('The control is not drawn');
 	const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
 	if (test.info().project.name === 'phone') await page.touchscreen.tap(x, y);
@@ -128,6 +137,7 @@ test('the composer of the docs takes a message and sends it', async ({ page }) =
 	expect(await open(page, '/docs/components/composer')).toEqual([]);
 	const field = page.getByRole('textbox', { name: 'Comment', exact: true });
 	await press(page, field);
+	await expect(field).toBeFocused();
 	await page.keyboard.type('Listo para revisar');
 	await expect(field).toContainText('Listo para revisar');
 	const post = page.getByRole('button', { name: 'Comment', exact: true });
