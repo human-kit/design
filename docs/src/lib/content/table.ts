@@ -78,12 +78,12 @@ export const doc: ComponentDoc = {
 		grouping: {
 			title: 'Groups',
 			description:
-				'A `Table.SectionRow` heads each group with its count and its total. Its `onAction` runs on a press, `Enter` or `Space`, to fold the group; say so with `aria-expanded`. The rows of a folded group are left out of the body.'
+				'A `Table.SectionRow` heads each group with its count and its total. Its `onAction` runs on a press, `Enter` or `Space`, to fold the group; say so with `aria-expanded`. The rows of a folded group are left out of the body; mark them `fold` and the table eases as they come and go.'
 		},
 		expandable: {
 			title: 'Expandable rows',
 			description:
-				'A chevron button in a `Table.InteractiveCell` opens a row, and its detail follows as rows of their own in the same columns, a step in and a step smaller: the embryos of a cycle under it. The button carries `aria-expanded`.'
+				'A chevron button in a `Table.InteractiveCell` opens a row, and its detail follows as rows of their own in the same columns, a step in and a step smaller: the embryos of a cycle under it. The button carries `aria-expanded`, and the detail rows carry `fold`, so the table eases open and shut.'
 		},
 		sections: {
 			title: 'Sections, footer and totals',
@@ -298,6 +298,13 @@ export const doc: ComponentDoc = {
 					name: 'textValue',
 					type: 'string',
 					description: 'The text that names the row.'
+				},
+				{
+					name: 'fold',
+					type: 'boolean',
+					default: 'false',
+					description:
+						'A row that comes and goes under another that opens. The rows below slide to their place and the frame eases its height, instead of the table jumping.'
 				}
 			]
 		},
