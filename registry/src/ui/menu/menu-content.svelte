@@ -168,6 +168,7 @@
 		class={cn(
 			sheetFrame.surface,
 			'min-h-0 shrink',
+			isSubmenu && 'h-full',
 			'[--row-height:var(--control-height,1.625rem)] [&_[data-menu-shortcut]]:hidden',
 			// No pointer rests on a row of a sheet, thus no row waits quiet for one: each is in full
 			// ink, its icon a step lighter, as a lit row. A danger row keeps its own.
@@ -251,7 +252,9 @@
 					'transition-[height] duration-150 ease-out motion-reduce:transition-none',
 					sheetFrame.stay,
 					// Covered by a submenu, whose card slides over the rows: the Cancel, which the
-					// submenu does not have, fades away under it.
+					// submenu does not have, fades away under it, and the rows under the submenu take
+					// no pointer, which would light one and take the focus from the submenu.
+					'data-covered:[&>*]:pointer-events-none',
 					'[&>[data-menu-cancel-card]]:transition-opacity [&>[data-menu-cancel-card]]:duration-260 data-covered:[&>[data-menu-cancel-card]]:opacity-0',
 					className
 				)}
@@ -288,8 +291,9 @@
 		data-presentation="sheet"
 		aria-label={title || undefined}
 		class={cn(
-			// At the foot of the sheet, as tall as its rows: the sheet comes to its height.
-			'absolute inset-x-0 bottom-0 z-10 flex max-h-full flex-col outline-hidden',
+			// Over the whole sheet, which comes to the submenu's height: the card resizes with it.
+			// The pointer is back on, under a covered menu that has it off.
+			'pointer-events-auto absolute inset-0 z-10 flex flex-col outline-hidden',
 			'ease-(--ease-drawer)',
 			leavesDown
 				? sheetFrame.stay
