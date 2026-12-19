@@ -13,15 +13,20 @@
 	const start = $derived(calendar.months[0]?.monthStart.getTime() ?? 0);
 	const timing = { duration: 220, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' };
 	let last: number | undefined;
-	// Taken right before the new month renders, so a prior variant or layout change never leaves a
-	// stale height behind.
-	let fromHeight: number | null = null;
+	// The height the month stood at before it changed: kept as the root resizes, since by the
+	// time an effect of this component runs the calendar has already drawn the new month. It
+	// follows a height still easing too, so a second step starts from where the first one was.
+	let known: number | null = null;
 
-	$effect.pre(() => {
-		const now = start;
+	$effect(() => {
 		const root = mark?.parentElement;
-		fromHeight =
-			last !== undefined && last !== now && root ? root.getBoundingClientRect().height : null;
+		if (!root || typeof ResizeObserver === 'undefined') return;
+		known = root.getBoundingClientRect().height;
+		const observer = new ResizeObserver(() => {
+			known = root.getBoundingClientRect().height;
+		});
+		observer.observe(root);
+		return () => observer.disconnect();
 	});
 
 	$effect(() => {
@@ -31,8 +36,12 @@
 		const root = mark?.parentElement;
 		if (!root || previous === undefined || previous === now) return;
 		if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-		const from = fromHeight;
-		fromHeight = null;
+		// The observer reports after the layout, later than this effect: `known` is still the
+		// height before the change. A height still easing is stopped first, to read where it lands.
+		const from = known;
+		for (const animation of root.getAnimations()) {
+			if (animation.id === 'calendar-height') animation.cancel();
+		}
 		const next = root.getBoundingClientRect().height;
 		const dir = getComputedStyle(root).direction === 'rtl' ? -1 : 1;
 		const side = (now > previous ? 1 : -1) * dir;
@@ -51,7 +60,7 @@
 					{ height: `${from}px`, overflow: 'clip' },
 					{ height: `${next}px`, overflow: 'clip' }
 				],
-				timing
+				{ ...timing, id: 'calendar-height' }
 			);
 		}
 	});
