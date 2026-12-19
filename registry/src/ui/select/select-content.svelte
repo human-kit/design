@@ -6,6 +6,7 @@
 	} from '@human-kit/ui/select';
 	import { Drawer as DrawerPrimitive } from '@human-kit/ui/drawer';
 	import { untrack, type ComponentProps, type Snippet } from 'svelte';
+	import { overlayMotion } from '@registry/lib/overlay-motion';
 	import { cn } from '@registry/lib/utils';
 	import { isTouchDensity } from '@registry/lib/density';
 	import { useLabels } from '@registry/lib/labels';
@@ -193,15 +194,13 @@
 {:else}
 	<!--
 		The panel grows from the edge that faces the field, read from the side it opened on: from the
-		centre, a tall panel's near edge slid toward the field while it faded in. The durations are
-		set as `animation-duration`: a `duration-*` utility also sets the transition's, and the panel
-		then slid each time its position was corrected.
+		centre, a tall panel's near edge slid toward the field while it faded in. Its way in and
+		out is the kit's overlay motion: only opacity and scale move.
 	-->
 	<SelectPrimitive.Popover
 		class={cn(
 			'bg-overlay text-body text-ink w-(--trigger-width) min-w-32 overflow-hidden rounded-[var(--panel-radius,0.75rem)] shadow-lg',
-			'data-entering:animate-in data-entering:fade-in-0 data-entering:zoom-in-98 data-entering:animation-duration-[100ms]',
-			'data-exiting:animate-out data-exiting:fade-out-0 data-exiting:zoom-out-98 data-exiting:animation-duration-[100ms]',
+			overlayMotion.panel,
 			'data-[placement=bottom]:origin-top data-[placement=top]:origin-bottom',
 			className
 		)}

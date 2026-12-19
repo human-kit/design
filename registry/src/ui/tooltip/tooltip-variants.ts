@@ -1,3 +1,4 @@
+import { overlayMotion } from '@registry/lib/overlay-motion';
 import { floatingPanel } from '@registry/lib/floating';
 import { tv } from '@registry/lib/utils';
 
@@ -5,10 +6,7 @@ import { tv } from '@registry/lib/utils';
 const paint = 'rounded-lg bg-ink shadow-lg inset-shadow-[0_1px_0_oklch(1_0_0/0.14)]';
 const type = 'text-caption leading-4 font-medium text-canvas';
 const layout = 'inline-flex items-baseline gap-1.5 px-2 py-1';
-const fade = [
-	'data-entering:animate-in data-entering:fade-in-0 data-entering:animation-duration-[100ms]',
-	'data-exiting:animate-out data-exiting:fade-out-0 data-exiting:animation-duration-[80ms]'
-];
+const fade = [overlayMotion.tooltip];
 
 /**
  * A dark label beside what it describes, lit along its top: short, never anything to press.

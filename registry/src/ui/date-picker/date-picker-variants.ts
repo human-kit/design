@@ -1,3 +1,4 @@
+import { overlayMotion } from '@registry/lib/overlay-motion';
 import { tv, type VariantProps } from '@registry/lib/utils';
 import { field, fieldSize } from '@registry/lib/field-recipe';
 
@@ -28,8 +29,7 @@ export const datePickerVariants = tv({
 		// The panel grows from the corner that faces the box.
 		popover: [
 			'z-50 overflow-hidden rounded-[var(--panel-radius,0.75rem)] bg-overlay text-body p-[calc(var(--panel-pad,0.25rem)+2px)] text-ink shadow-lg outline-hidden',
-			'data-entering:animate-in data-entering:fade-in-0 data-entering:zoom-in-98 data-entering:animation-duration-[100ms]',
-			'data-exiting:animate-out data-exiting:fade-out-0 data-exiting:zoom-out-98 data-exiting:animation-duration-[100ms]',
+			overlayMotion.panel,
 			'data-[placement=bottom-start]:origin-top-left data-[placement=bottom-end]:origin-top-right',
 			'data-[placement=top-start]:origin-bottom-left data-[placement=top-end]:origin-bottom-right',
 			'data-[placement=bottom]:origin-top data-[placement=top]:origin-bottom'
