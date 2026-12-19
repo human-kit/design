@@ -79,18 +79,41 @@ for (const panel of panels.filter((panel) => !['dialog', 'command palette'].incl
 		await page.waitForFunction(() => 'hydrated' in document.documentElement.dataset);
 		const trigger = page.locator(`article .doc-block ${panel.trigger}`).first();
 		await trigger.scrollIntoViewIfNeeded();
-		await trigger.click();
-		await page.waitForTimeout(400);
 		await slow(page, 0.1);
-		await record(page);
-		await page.keyboard.press('Escape');
-		await page.waitForFunction(() => {
-			const seen = (window as unknown as { overlayFrames: number[] }).overlayFrames;
-			return seen.length > 0 && seen[seen.length - 1] < 0.95;
-		});
-		await trigger.click();
-		await page.waitForTimeout(300);
-		const seen = await frames(page);
+		// The primitive gives a slowed exit only its own time on the wall clock, so on a busy
+		// machine the panel can be gone before the second press lands. That run says nothing:
+		// it is taken again, and one where the press found the panel still there is read.
+		let seen: number[] = [];
+		for (let attempt = 0; attempt < 5; attempt++) {
+			if ((await trigger.getAttribute('aria-expanded')) !== 'true') await trigger.click();
+			await page.waitForTimeout(1300);
+			await record(page);
+			await page.keyboard.press('Escape');
+			await page.waitForFunction(() => {
+				const seen = (window as unknown as { overlayFrames: number[] }).overlayFrames;
+				return seen.length > 0 && seen[seen.length - 1] < 0.95;
+			});
+			const gone = await page.evaluate(() => {
+				(window as unknown as { overlayGone: boolean }).overlayGone = false;
+				const panel = [...document.querySelectorAll('.bg-overlay')].pop();
+				const watch = () => {
+					if (!panel?.isConnected)
+						(window as unknown as { overlayGone: boolean }).overlayGone = true;
+					else requestAnimationFrame(watch);
+				};
+				watch();
+				return !panel;
+			});
+			await trigger.click();
+			const late =
+				gone ||
+				(await page.evaluate(() => (window as unknown as { overlayGone: boolean }).overlayGone));
+			await page.waitForTimeout(300);
+			seen = await frames(page);
+			if (!late) break;
+			seen = [];
+		}
+		expect(seen.length, 'a run where the press found the panel on its way out').toBeGreaterThan(3);
 		// Barely on its way out when it was called back: it is never near gone.
 		expect(Math.min(...seen)).toBeGreaterThan(0.5);
 	});
