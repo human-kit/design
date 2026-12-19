@@ -35,8 +35,8 @@
 
 <!--
 	A value drawn read-only, with no editor: a message in a thread, a comment once posted. The same
-	type and chips as the composer, on the server too. The code blocks and images reach 2px past
-	the text on each side, as they do in the box: give it the room of the composer's inset.
+	type and chips as the composer, on the server too. The code blocks and images reach past the
+	text on each side, as they do in the box: give it the room of the composer's inset.
 -->
 <div
 	class={styles.prose({ class: className })}

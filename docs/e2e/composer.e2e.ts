@@ -35,6 +35,17 @@ async function focusEnd(page: Page, field: Locator) {
 	await page.keyboard.press('ControlOrMeta+End');
 }
 
+/** The room the frame leaves around the boxes inside it, in pixels, as the theme resolves it. */
+const insetOf = (root: Locator) =>
+	root.evaluate((element) => {
+		const probe = document.createElement('div');
+		probe.style.width = 'var(--composer-inset)';
+		element.append(probe);
+		const width = probe.getBoundingClientRect().width;
+		probe.remove();
+		return width;
+	});
+
 for (const config of configs) {
 	test.describe(config.name, () => {
 		test.use(config.use);
@@ -169,6 +180,9 @@ for (const config of configs) {
 			await expect(tiles).toHaveCount(2);
 			const first = tiles.first();
 			await expect(first.locator('img')).toBeVisible();
+			// A file sits the frame's inset from its edge, as the buttons do.
+			const rootBox = (await root.boundingBox())!;
+			expect((await first.boundingBox())!.x - rootBox.x).toBe(await insetOf(root));
 			await expect(first.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '42');
 			// The name is cut in the middle: its end and extension stay in sight.
 			await expect(first.locator('span[title] > [aria-hidden=true]')).toContainText('12.png');
@@ -307,7 +321,8 @@ for (const config of configs) {
 				row: element.getBoundingClientRect().height,
 				button: element.querySelector('button')!.getBoundingClientRect().height
 			}));
-			expect(heights.row).toBeLessThanOrEqual(heights.button + 4.5);
+			const inset = await insetOf(field.locator('xpath=ancestor::*[@data-composer-root][1]'));
+			expect(heights.row).toBeLessThanOrEqual(heights.button + 2 * inset + 0.5);
 		});
 	});
 }
@@ -431,11 +446,11 @@ test.describe('the send button against the toolbar buttons', () => {
 							expect(a.outside).toEqual([]);
 						}
 
-						// It sits the 2px inset from the frame's inside, as the toolbar's buttons do.
+						// It sits the frame's inset from the frame, as the toolbar's buttons do.
 						const bar = root.locator('[data-composer-bar]');
 						const barBox = (await bar.boundingBox())!;
 						const sendBox = (await send.boundingBox())!;
-						expect(barBox.height - sendBox.height).toBe(4);
+						expect(barBox.height - sendBox.height).toBe(2 * (await insetOf(root)));
 					});
 				}
 			}
@@ -444,6 +459,66 @@ test.describe('the send button against the toolbar buttons', () => {
 });
 
 test.describe('server rendering', () => {
+	// The bar is balanced: the send button, filled, shows the room it sits in, so that room has to be
+	// the same on every side. Its gap to the frame is the same at the right as at the bottom, the first
+	// button of the toolbar starts that far from the left edge and, in a toolbar above the text, from
+	// the top, and the buttons' corners run parallel to the frame's (its radius less that room). The
+	// first icon starts about where the text does. An underline has no frame: the buttons start where
+	// its line does, and the send button stands on the line, that room above it.
+	test.describe('the bar is balanced around the send button', () => {
+		for (const config of configs) {
+			test.describe(config.name, () => {
+				test.use(config.use);
+				for (const variant of ['default', 'filled', 'ghost', 'underline'] as const) {
+					for (const toolbar of ['bottom', 'top'] as const) {
+						for (const size of ['sm', 'default', 'lg'] as const) {
+							test(`${variant}, toolbar ${toolbar}, ${size}`, async ({ page }) => {
+								await load(page, `?variant=${variant}&size=${size}&toolbar=${toolbar}`);
+								const field = textbox(page, 'Message');
+								const root = field.locator('xpath=ancestor::*[@data-composer-root][1]');
+								const inset = await insetOf(root);
+								expect(inset).toBe(4);
+								const m = await root.evaluate((element) => {
+									const box = element.getBoundingClientRect();
+									const rect = (target: Element | null) => target!.getBoundingClientRect();
+									const send = [...element.querySelectorAll('button')].find(
+										(button) => button.getAttribute('aria-label') === 'Send'
+									)!;
+									const first = element.querySelector('[role=toolbar] button')!;
+									const content = element.querySelector('[contenteditable]')!;
+									const text =
+										rect(content).left + parseFloat(getComputedStyle(content).paddingLeft);
+									const sendBox = rect(send);
+									return {
+										right: box.right - sendBox.right,
+										bottom: box.bottom - sendBox.bottom,
+										left: rect(first).left - box.left,
+										top: rect(first).top - box.top,
+										icon: rect(first.querySelector('svg')).left - text,
+										radius: parseFloat(getComputedStyle(send).borderTopLeftRadius),
+										frame: parseFloat(getComputedStyle(element).borderTopLeftRadius)
+									};
+								});
+								const underline = variant === 'underline';
+								// The line takes 1px under the bar.
+								expect(m.bottom).toBe(inset + (underline ? 1 : 0));
+								expect(m.right).toBe(underline ? 0 : inset);
+								expect(m.left).toBe(underline ? 0 : inset);
+								if (toolbar === 'top') expect(m.top).toBe(inset);
+								if (!underline) {
+									expect(m.right).toBe(m.bottom);
+									expect(Math.abs(m.radius - (m.frame - inset))).toBeLessThanOrEqual(0.5);
+									// The first icon starts within 3px of the text, whichever the size.
+									expect(Math.abs(m.icon)).toBeLessThanOrEqual(3);
+								}
+							});
+						}
+					}
+				}
+			});
+		}
+	});
+
 	test('the value is drawn on the server and the editor takes it over without a shift', async ({
 		browser
 	}) => {

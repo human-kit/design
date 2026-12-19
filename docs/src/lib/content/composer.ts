@@ -313,7 +313,7 @@ export const doc: ComponentDoc = {
 		},
 		{
 			part: 'Composer.Prose',
-			note: 'Inside a `Mention.Root`, its chips take the triggers’ tones. Its code blocks and images reach 2px past the text, as in the box: give it that room.',
+			note: 'Inside a `Mention.Root`, its chips take the triggers’ tones. Its code blocks and images reach past the text, as in the box: give it that room.',
 			props: [
 				{
 					name: 'value',
