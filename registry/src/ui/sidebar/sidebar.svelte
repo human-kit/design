@@ -56,7 +56,7 @@
 		<Button.Root
 			variant="ghost"
 			size="icon-sm"
-			class="ms-auto shrink-0 group-data-[collapsed=true]/sidebar:mx-auto"
+			class="ms-auto shrink-0"
 			aria-label={collapsed
 				? (expandLabel ?? labels.expandSidebar)
 				: (collapseLabel ?? labels.collapseSidebar)}

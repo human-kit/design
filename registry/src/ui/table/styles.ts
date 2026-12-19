@@ -37,6 +37,9 @@ const touchRows = [
 const rowFill = [
 	'[--row-fill:transparent]',
 	'[&_tbody_tr[data-selected]]:[--row-fill:var(--color-hover)]',
+	// A row sliding to its place as rows fold above it is opaque for that long: the frame's
+	// surface under its own fill, as a pinned cell is, so the rows it passes over do not show through.
+	'[&_tbody_tr[data-folding]]:[background:linear-gradient(var(--row-fill),var(--row-fill)),var(--table-surface)]',
 	'[@media(hover:hover)]:[&_tbody_tr[data-actionable]:not([data-disabled]):hover]:[--row-fill:var(--color-hover)]',
 	'[@media(hover:hover)]:[&[data-selection-mode=single]_tbody_tr:not([data-disabled]):hover]:[--row-fill:var(--color-hover)]',
 	'[@media(hover:hover)]:[&[data-selection-mode=multiple]_tbody_tr:not([data-disabled]):hover]:[--row-fill:var(--color-hover)]'

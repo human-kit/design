@@ -18,6 +18,7 @@
 	import { useLabels } from '@registry/lib/labels';
 	import { Autocomplete as AutocompletePrimitive } from '@human-kit/ui/autocomplete';
 	import { Dialog as DialogPrimitive } from '@human-kit/ui/dialog';
+	import { overlayMotion } from '@registry/lib/overlay-motion';
 	import { cn } from '@registry/lib/utils';
 	import { trackVisualViewport, viewportFit } from '@registry/lib/visual-viewport';
 	import * as Autocomplete from '@registry/ui/autocomplete';
@@ -173,11 +174,7 @@
 <DialogPrimitive.Root bind:open>
 	<DialogPrimitive.Portal>
 		<DialogPrimitive.Overlay
-			class={cn(
-				'fixed inset-0 bg-black/20 backdrop-blur-sm',
-				'data-entering:animate-in data-entering:fade-in-0 data-entering:animation-duration-[100ms]',
-				'data-exiting:animate-out data-exiting:fade-out-0 data-exiting:animation-duration-[100ms]'
-			)}
+			class={cn('fixed inset-0 bg-black/20 backdrop-blur-sm', overlayMotion.fade)}
 		/>
 		<!-- High on the screen, not centred: the list grows down as it fills, and the search
 		     row stays where the eye found it. With a phone's keyboard up, it ends above it. -->
@@ -186,8 +183,7 @@
 				'flex w-[calc(100vw-2rem)] max-w-136 flex-col self-start overflow-hidden',
 				viewportFit.high,
 				'bg-overlay text-body text-ink rounded-[var(--panel-radius,0.75rem)] shadow-xl outline-hidden',
-				'data-entering:animate-in data-entering:fade-in-0 data-entering:zoom-in-95 data-entering:animation-duration-[100ms]',
-				'data-exiting:animate-out data-exiting:fade-out-0 data-exiting:zoom-out-95 data-exiting:animation-duration-[100ms]',
+				overlayMotion.dialog,
 				className
 			)}
 		>

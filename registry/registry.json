@@ -31,6 +31,11 @@
 			"title": "Disclosure",
 			"description": "The row that opens on what it holds, its chevron at the end, and its boxed looks. Shared by Collapsible and Accordion."
 		},
+		"overlay-motion": {
+			"type": "registry:lib",
+			"title": "Overlay Motion",
+			"description": "How a floating surface comes and goes: a fade and a small scale on transitions, so one closed while it opens leaves from where it is. Shared by Dialog, Popover, Menu, Select, Combobox, Command Palette, the pickers and Tooltip."
+		},
 		"floating": {
 			"type": "registry:lib",
 			"title": "Floating",
