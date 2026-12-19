@@ -324,6 +324,12 @@
 			"title": "Settings List",
 			"description": "Settings in groups, as a phone draws them: a title, a box of rows each with its label and its value or control, and a line of help."
 		},
+		"shimmer": {
+			"type": "registry:ui",
+			"title": "Shimmer",
+			"description": "The status of an agent at work (\"Thinking\", \"Searching…\"): its words crossed by a sweep of light while it runs, labels that follow each other, and the time it took.",
+			"registryDependencies": ["theme"]
+		},
 		"sidebar": {
 			"type": "registry:ui",
 			"title": "Sidebar",

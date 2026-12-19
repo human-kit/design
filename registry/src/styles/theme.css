@@ -1131,6 +1131,32 @@
 	}
 
 	/*
+	 * A band of light crossing quiet text, left to right, while an agent works: the Shimmer's
+	 * sweep. The band is `--shimmer-band` wide, the same on a word and on a sentence, and starts
+	 * and ends just out of the text. The pace is the Shimmer root's `--shimmer-duration`.
+	 */
+	--animate-shimmer-sweep: shimmer-sweep var(--shimmer-duration, 2200ms) linear
+		var(--shimmer-offset, 0ms) infinite;
+
+	@keyframes shimmer-sweep {
+		from {
+			background-position: calc(var(--shimmer-band, 4em) * -1) 0;
+		}
+		to {
+			background-position: calc(100% + var(--shimmer-band, 4em)) 0;
+		}
+	}
+
+	/* The Shimmer's dot, breathing at the pace of the sweep. */
+	--animate-shimmer-pulse: shimmer-pulse var(--shimmer-duration, 2200ms) ease-in-out infinite;
+
+	@keyframes shimmer-pulse {
+		50% {
+			opacity: 0.35;
+		}
+	}
+
+	/*
 	 * A toast comes up 6px from 95% as it fades in. A keyframe, not a transition: the primitive
 	 * holds data-entering for the whole enter, so a transition from it would wait that long first.
 	 */
