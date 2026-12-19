@@ -25,9 +25,9 @@
 import { viewportFit } from '@registry/lib/visual-viewport';
 
 /**
- * The frame of every sheet of the kit, one source: the drawer at the bottom draws it, and so do
- * the select's sheet, the popover's and the dialog's (through the drawer) and the menu's action
- * sheet (on its own panel, below). A fix here reaches every sheet.
+ * The frame of every sheet of the kit, one source: the drawer at the bottom draws it, and every
+ * sheet is that drawer: the select's, the popover's, the dialog's and the menu's action sheet. A
+ * fix here reaches every sheet.
  */
 export const sheetFrame = {
 	/**
@@ -47,32 +47,11 @@ export const sheetFrame = {
 	/** The curtain behind it: the shade of a shadow, lighter than a dialog's. */
 	curtain: 'bg-(--fall)',
 	/**
-	 * A floating panel (a menu) pinned to the bottom as a sheet. Its positioning writes the place
-	 * and the size caps inline; these beat them (`!important`). It keeps the margins, the safe
-	 * areas and the keyboard fit of `edges`, and from `sm` up stands centred at most 28rem wide.
+	 * For a part with a presence of its own held in a sheet (a menu, a popover in place): it
+	 * stays, unchanged, while the sheet slides away. An exit that moves nothing, as long as the
+	 * sheet's slowest.
 	 */
-	floating: [
-		'top-auto! right-0! bottom-0! left-0! w-auto! max-w-none! sm:max-w-md!',
-		'mr-[max(0.75rem,env(safe-area-inset-right))] ml-[max(0.75rem,env(safe-area-inset-left))] sm:mx-auto',
-		viewportFit.floatingEdges
-	].join(' '),
-	/**
-	 * The drawer's travel, for a panel that comes and goes by keyframes (`data-entering`,
-	 * `data-exiting`) rather than by the drawer's transitions: the whole way up from below the
-	 * edge on the drawer's curve, in 360ms, and back down in 260ms. Reduced motion keeps a fade.
-	 */
-	motion: [
-		'ease-(--ease-drawer)',
-		'data-entering:animate-in data-entering:animation-duration-[360ms] data-entering:[--tw-enter-translate-y:calc(100%+0.75rem)]',
-		'data-exiting:animate-out data-exiting:animation-duration-[260ms] data-exiting:[--tw-exit-translate-y:calc(100%+0.75rem)]',
-		'motion-reduce:data-entering:fade-in-0 motion-reduce:data-entering:[--tw-enter-translate-y:0px]',
-		'motion-reduce:data-exiting:fade-out-0 motion-reduce:data-exiting:[--tw-exit-translate-y:0px]'
-	].join(' '),
-	/** The curtain's fade, in step with `motion`. */
-	curtainMotion: [
-		'data-entering:animate-in data-entering:fade-in-0 data-entering:animation-duration-[360ms]',
-		'data-exiting:animate-out data-exiting:fade-out-0 data-exiting:animation-duration-[260ms]'
-	].join(' ')
+	stay: 'data-exiting:animate-out data-exiting:animation-duration-[260ms]'
 } as const;
 
 /** The forms an overlay takes. The desktop form is named by each part: `popover`, `dialog`. */

@@ -21,12 +21,13 @@ const open = (page: Page, form: string) =>
 async function rect(locator: Locator) {
 	await expect(locator).not.toHaveAttribute('data-entering');
 	await expect(locator).not.toHaveAttribute('data-starting-style');
+	// The page's, not the element's: a sheet's content rides on the drawer's transition.
 	await expect
 		.poll(() =>
 			locator.evaluate(
 				(node) =>
-					node
-						.getAnimations({ subtree: true })
+					node.ownerDocument
+						.getAnimations()
 						.filter((animation) => animation.playState === 'running').length
 			)
 		)
@@ -143,6 +144,8 @@ test.describe('on a phone, at 390', () => {
 		await trigger.tap();
 		const menu = page.getByRole('menu');
 		await expect(menu).toHaveAttribute('data-presentation', 'sheet');
+		// Opened by a tap, no row is lit: a lit first row reads as pressed under the finger.
+		await expect(menu.locator('[data-highlighted]')).toHaveCount(0);
 		// It spans the phone, 12px off its edges.
 		const box = await rect(menu);
 		expect(box.left).toBe(12);
@@ -241,6 +244,8 @@ test.describe('on a phone, at 390', () => {
 		await dialog.getByRole('button', { name: 'Save patient' }).tap();
 		await expect(dialog).toHaveCount(0);
 		await expect(action(page)).toHaveText('Last action: save');
+		// Closed by its owner (`open = false`), the sheet gives the focus back to the trigger.
+		await expect(trigger).toBeFocused();
 		// Escape closes the sheet as it closes the dialog, and the focus goes back to the trigger.
 		await trigger.tap();
 		await expect(page.getByRole('textbox', { name: 'Full name' })).toBeFocused();

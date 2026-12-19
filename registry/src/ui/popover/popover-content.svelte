@@ -4,7 +4,7 @@
 	import type { ComponentProps } from 'svelte';
 	import { floatingPanel } from '@registry/lib/floating';
 	import { useLabels } from '@registry/lib/labels';
-	import { presentationLatch, type Presentation } from '@registry/lib/presentation';
+	import { presentationLatch, sheetFrame, type Presentation } from '@registry/lib/presentation';
 	import * as Drawer from '@registry/ui/drawer';
 	import { trackVisualViewport } from '@registry/lib/visual-viewport';
 	import { cn } from '@registry/lib/utils';
@@ -74,8 +74,10 @@
 
 {#if form === 'sheet' && popover}
 	<!--
-		The sheet: the kit's drawer, opened and closed by the popover, so it holds the same content
-		in every sheet's frame, with the drag that closes it. A press outside, a swipe down and
+		The sheet: the kit's drawer, opened and closed with the popover, and the popover in it in
+		place (`positioning={false}`), so it holds the same content in every sheet's frame, with the
+		drag that closes it. The drawer is the dialog: it holds the name, the focus and the curtain,
+		and the panel in it is a plain box (`role="none"`). A press on the curtain, a swipe down and
 		Escape close the popover. Its close button is for a screen reader and the keyboard only: a
 		finger has the swipe and the curtain, and a cross in the corner would sit on the content.
 	-->
@@ -98,9 +100,16 @@
 			aria-describedby={describedby}
 			class={sheetClass}
 		>
-			<Drawer.Body class={cn('pt-3', flush && 'gap-0 px-0 pt-0 pb-0')}>
-				{@render children?.()}
-			</Drawer.Body>
+			<PopoverPrimitive.Content
+				positioning={false}
+				role="none"
+				aria-modal={undefined}
+				class={cn('flex min-h-0 flex-col outline-hidden', sheetFrame.stay)}
+			>
+				<Drawer.Body class={cn('pt-3', flush && 'gap-0 px-0 pt-0 pb-0')}>
+					{@render children?.()}
+				</Drawer.Body>
+			</PopoverPrimitive.Content>
 			<DrawerPrimitive.Close class="sr-only">{text.close}</DrawerPrimitive.Close>
 		</Drawer.Content>
 	</DrawerPrimitive.Root>

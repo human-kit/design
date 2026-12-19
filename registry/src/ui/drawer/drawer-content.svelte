@@ -22,6 +22,11 @@
 		showCloseButton?: boolean;
 		/** The accessible name of the close button. */
 		closeLabel?: string;
+		/**
+		 * The grab bar of a sheet at the bottom. A sheet made of cards of its own, as the menu's
+		 * action sheet, has none: it is dragged by its cards.
+		 */
+		grabBar?: boolean;
 	};
 
 	let {
@@ -31,6 +36,7 @@
 		children,
 		showCloseButton = true,
 		closeLabel,
+		grabBar = true,
 		...restProps
 	}: Props = $props();
 
@@ -61,7 +67,7 @@
 		class={drawerContentVariants({ side, size, class: cn(className) })}
 		{...restProps}
 	>
-		{#if side === 'bottom'}
+		{#if side === 'bottom' && grabBar}
 			<!-- The grab bar. A mouse drags the panel by it: a drag in the body selects text. -->
 			<div
 				aria-hidden="true"
