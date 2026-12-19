@@ -82,8 +82,8 @@ pnpm build
 	let sent = $state<Message[]>([]);
 	let submits = $state(0);
 	let chat = $state<ComposerContext>();
-	let chatValue = $state.raw<ComposerValue>();
-	let comment = $state.raw<ComposerValue>();
+	let chatValue = $state<ComposerValue>();
+	let comment = $state<ComposerValue>();
 	let commentSubmits = $state(0);
 
 	function send(detail: ComposerSubmitDetail) {

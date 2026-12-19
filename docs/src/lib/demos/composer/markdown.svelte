@@ -9,8 +9,7 @@
 		'The **turnos** for *Monday*:\n\n- Mendoza, at 9\n- Rosario, at 11\n\n> Confirm by `noon`.';
 
 	let composer = $state<ComposerContext>();
-	// Raw: the editor hands over a new document on each change and compares it by identity.
-	let value = $state.raw<ComposerValue>(fromMarkdown(START));
+	let value = $state<ComposerValue>(fromMarkdown(START));
 	let source = $state('1. Call [the lab](https://human-kit.com)\n2. ~~Send~~ Print the forms');
 
 	// What you store: the value as Markdown. Mentions write their markup, `@[Ana](ana)`.

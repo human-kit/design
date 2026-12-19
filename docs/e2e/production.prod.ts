@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page, type Route } from '@playwright/test';
 
 // The production build, on a desktop and on a phone: every page loads without an error and
 // hydrates, and a control on a few of them answers a tap or a click. A page whose scripts throw
@@ -127,14 +127,43 @@ test('ProseMirror loads on the composer page only', async ({ page }) => {
 test('the composer of the docs takes a message and sends it', async ({ page }) => {
 	expect(await open(page, '/docs/components/composer')).toEqual([]);
 	const field = page.getByRole('textbox', { name: 'Comment', exact: true });
-	// The demo loads as it scrolls in; the server's copy takes no typing until the editor mounts.
-	await field.scrollIntoViewIfNeeded();
-	await expect(field).toHaveAttribute('contenteditable', 'true');
 	await press(page, field);
 	await page.keyboard.type('Listo para revisar');
 	await expect(field).toContainText('Listo para revisar');
 	const post = page.getByRole('button', { name: 'Comment', exact: true });
 	await expect(post).toBeEnabled();
+	await press(page, post);
+	await expect(page.getByRole('status').filter({ hasText: 'Posted' })).toBeVisible();
+	await expect(field).toHaveAttribute('data-empty', 'true');
+});
+
+test('the composer of the docs keeps what is typed before its scripts load', async ({ page }) => {
+	// The page is prerendered with its composers in it, editable. Its scripts wait until the text
+	// is in, as on a slow connection.
+	let released = false;
+	const held: Route[] = [];
+	await page.route('**/*', (route) => {
+		if (released || route.request().resourceType() !== 'script') return route.continue();
+		held.push(route);
+	});
+	await page.goto('/docs/components/composer', { waitUntil: 'commit' });
+	const field = page.getByRole('textbox', { name: 'Comment', exact: true });
+	await expect(field).toHaveAttribute('contenteditable', 'true');
+	await press(page, field);
+	await page.keyboard.type('Confirmo el turno del lunes');
+	await expect(field).toHaveText('Confirmo el turno del lunes');
+	await expect(page.locator('html[data-hydrated]')).toHaveCount(0);
+
+	released = true;
+	await Promise.all(held.map((route) => route.continue()));
+	await page.locator('html[data-hydrated]').waitFor({ state: 'attached' });
+	const post = page.getByRole('button', { name: 'Comment', exact: true });
+	// The editor took the text as its value: the button that waits on an empty box is on.
+	await expect(post).toBeEnabled();
+	await expect(field).toHaveText('Confirmo el turno del lunes');
+	await expect(field).toBeFocused();
+	await page.keyboard.type(', a las 9');
+	await expect(field).toHaveText('Confirmo el turno del lunes, a las 9');
 	await press(page, post);
 	await expect(page.getByRole('status').filter({ hasText: 'Posted' })).toBeVisible();
 	await expect(field).toHaveAttribute('data-empty', 'true');

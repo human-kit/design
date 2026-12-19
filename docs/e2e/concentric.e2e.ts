@@ -33,7 +33,8 @@ const pages = [
 	'/lab/menu',
 	'/lab/overlays',
 	'/lab/drag',
-	'/lab/settings'
+	'/lab/settings',
+	'/lab/composer'
 ];
 
 type Violation = {

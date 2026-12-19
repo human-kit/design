@@ -56,6 +56,7 @@ export const doc: ComponentDoc = {
 		'In a chat, put the toolbar in `Composer.Bar` beside the send button and use `submitOn="enter"`. In a comment box or a longer note, put it above the text and use `"mod+enter"`, so Enter keeps starting paragraphs.',
 		'Keep the toolbar short. `Composer.Formats` gives the kit’s set; for fewer, write the `Composer.Toggle`s you need, and leave a format out of the schema with `exclude` so a paste cannot bring it back either.',
 		'Clear the composer yourself in `onSubmit`, with `clear()` on the context, once the message is accepted: a failed send keeps the text.',
+		'Render the composer on the server, with the page. Its text is editable from the first paint, and what is typed before the editor mounts is kept: it becomes the value, undo takes it back and the caret stays at its end. A composer imported later on the client has no server copy, so those keys are lost.',
 		'Store the value as it is (ProseMirror JSON) or as Markdown. Show a sent message with `Composer.Prose`, not with a read-only composer: it needs no editor.',
 		'On a phone, give the chat’s composer `docked` when it sits at the foot of a full-height column: it rides up above the keyboard by a margin, so the thread above gives up the room and its last message stays in view. Its text never grows past 40% of what the keyboard leaves.',
 		'Every part takes the field family’s four looks and three sizes from `variant` and `size` on the root.'
@@ -114,8 +115,7 @@ export const doc: ComponentDoc = {
 				{
 					name: 'value',
 					type: 'ComposerValue',
-					description:
-						'The document as ProseMirror JSON. Bindable: bind it to a `$state.raw`, as each edit hands over a new document.'
+					description: 'The document as ProseMirror JSON. Bindable.'
 				},
 				{
 					name: 'defaultValue',

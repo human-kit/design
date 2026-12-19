@@ -1,4 +1,4 @@
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page, type Route } from '@playwright/test';
 
 // Composer: the toolbar and the Markdown shortcuts format the text, a mention puts a chip that
 // the value keeps, a paste keeps only what the schema knows, an image uploads into a tile that
@@ -257,6 +257,37 @@ for (const config of configs) {
 			await expect(page.getByTestId('sent')).toHaveText('日本');
 		});
 
+		test('with everything selected, the link button links the text and nothing else', async ({
+			page
+		}) => {
+			await load(page);
+			const field = textbox(page, 'Rich comment');
+			const toolbar = toolbarOf(field);
+			await field.click();
+			await page.keyboard.press('ControlOrMeta+a');
+			const link = toolbar.getByRole('button', { name: 'Link' });
+			await expect(link).not.toHaveAttribute('aria-disabled', 'true');
+			await link.click();
+			await page
+				.getByRole('textbox', { name: 'Link address' })
+				.fill('https://human-kit.com/turnos');
+			await page.keyboard.press('Enter');
+			const linked = field.locator('a[href="https://human-kit.com/turnos"]');
+			await expect(linked.filter({ hasText: 'release' })).toHaveCount(1);
+			await expect(field.locator('li a').first()).toHaveAttribute(
+				'href',
+				'https://human-kit.com/turnos'
+			);
+			// The image, the chips, the inline code and the code block stay as they were.
+			await expect(field.locator('img:not(.ProseMirror-separator)')).toHaveCount(1);
+			await expect(field.locator('[data-mention-token]')).toHaveCount(3);
+			await expect(
+				field.locator(
+					'a img, a [data-mention-token], [data-mention-token] a, a code, code a, pre a'
+				)
+			).toHaveCount(0);
+		});
+
 		test('the toolbar is one tab stop, the arrows move in it, and it never wraps', async ({
 			page
 		}) => {
@@ -336,6 +367,11 @@ test.describe('server rendering', () => {
 		const still = await off.newPage();
 		await still.goto('/lab/composer');
 		const serverField = still.getByRole('textbox', { name: 'Rich comment' });
+		// Editable from the server; a disabled one is not.
+		await expect(serverField).toHaveAttribute('contenteditable', 'true');
+		await expect(still.getByRole('textbox', { name: 'Disabled comment' })).not.toHaveAttribute(
+			'contenteditable'
+		);
 		await expect(serverField.locator('strong').first()).toHaveText('release');
 		const serverChip = serverField.locator('[data-mention-token][data-id=lfernandez]');
 		await expect(serverChip).toHaveClass(/bg-primary-line/);
@@ -354,7 +390,6 @@ test.describe('server rendering', () => {
 		page.on('pageerror', (error) => errors.push(error.message));
 		await load(page);
 		const field = textbox(page, 'Rich comment');
-		await expect(field).toHaveAttribute('contenteditable', 'true');
 		const after = (await field.boundingBox())!;
 		const chipAfter = (await field
 			.locator('[data-mention-token][data-id=lfernandez]')
@@ -366,4 +401,65 @@ test.describe('server rendering', () => {
 		expect(errors).toEqual([]);
 		await on.close();
 	});
+
+	test('the text typed before the editor mounts is kept, as a change that undo takes back', async ({
+		page
+	}) => {
+		// Every script waits: the page is the server's markup alone until they are let through.
+		let released = false;
+		const held: Route[] = [];
+		await page.route('**/*', (route) => {
+			if (released || route.request().resourceType() !== 'script') return route.continue();
+			held.push(route);
+		});
+		await page.goto('/lab/composer', { waitUntil: 'commit' });
+		const field = textbox(page, 'Comment');
+		await expect(field).toHaveAttribute('contenteditable', 'true');
+		await field.click();
+		await page.keyboard.type('Llego a las nueve');
+		await expect(field).toHaveText('Llego a las nueve');
+		await expect(page.locator('main[data-hydrated]')).toHaveCount(0);
+
+		released = true;
+		await Promise.all(held.map((route) => route.continue()));
+		await page.locator('main[data-hydrated]').waitFor();
+		await expect(field).toHaveText('Llego a las nueve');
+		// It reached the bound value through `onValueChange`, and the focus never left.
+		await expect(page.getByTestId('comment-markdown')).toHaveText('Llego a las nueve');
+		await expect(field).toBeFocused();
+		await page.keyboard.press('ControlOrMeta+z');
+		await expect(field).toHaveText('');
+		await page.keyboard.press('ControlOrMeta+Shift+z');
+		await expect(field).toHaveText('Llego a las nueve');
+		// The caret is at its end.
+		await page.keyboard.type(', en punto');
+		await expect(field).toHaveText('Llego a las nueve, en punto');
+		await expect(page.getByTestId('comment-markdown')).toHaveText('Llego a las nueve, en punto');
+	});
+});
+
+test.describe('a value bound to a plain $state', () => {
+	// Svelte warns in the console when a proxy is compared with what it wraps: the editor's own
+	// document against the bound copy. The warning only exists in the dev server.
+	for (const path of ['/lab/composer', '/docs/components/composer']) {
+		test(`${path} edits without a proxy equality warning`, async ({ page }) => {
+			const warnings: string[] = [];
+			page.on('console', (message) => {
+				if (/state_proxy_equality_mismatch/.test(message.text())) warnings.push(message.text());
+			});
+			await page.goto(path);
+			await page.locator('[data-hydrated]').first().waitFor({ state: 'attached' });
+			// The lab binds its comment box, the docs their Markdown demo.
+			const name = path.startsWith('/lab') ? 'Comment' : 'Rich text';
+			const field = textbox(page, name);
+			await focusEnd(page, field);
+			await page.keyboard.type(' **Turnos** de Rosario');
+			await expect(field.locator('strong').last()).toHaveText('Turnos');
+			await page.keyboard.press('ControlOrMeta+a');
+			await toolbarOf(field).getByRole('button', { name: 'Strikethrough' }).click();
+			await expect(field.locator('s').first()).toBeVisible();
+			await page.keyboard.press('ControlOrMeta+z');
+			expect(warnings).toEqual([]);
+		});
+	}
 });
