@@ -47,14 +47,24 @@ async function closeBranch(page: Page) {
 	const from = heights[0];
 	const to = heights[heights.length - 1];
 	expect(from - to).toBeGreaterThan(20);
-	return heights.filter((height) => to + 2 < height && height < from - 2).length;
+	const steps = heights.slice(1).map((height, index) => heights[index] - height);
+	return {
+		between: heights.filter((height) => to + 2 < height && height < from - 2).length,
+		// The last frame that moved: how much height went in it.
+		lastStep: steps.filter((step) => Math.abs(step) > 0.01).pop() ?? 0
+	};
 }
 
 test('a branch of a tree slides shut', async ({ page }) => {
-	expect(await closeBranch(page)).toBeGreaterThanOrEqual(3);
+	const closing = await closeBranch(page);
+	expect(closing.between).toBeGreaterThanOrEqual(3);
+	// The 2px between rows was the tree's gap: it stayed whole while the rows slid shut and went at
+	// once with them, 4px in the last frame for a branch of two. It is each row's margin now, and
+	// slides with the row: the close ends on the tail of its ease, well under a pixel.
+	expect(Math.abs(closing.lastStep)).toBeLessThan(1.5);
 });
 
 test('with reduced motion a branch of a tree shuts at once', async ({ page }) => {
 	await page.emulateMedia({ reducedMotion: 'reduce' });
-	expect(await closeBranch(page)).toBe(0);
+	expect((await closeBranch(page)).between).toBe(0);
 });
