@@ -80,3 +80,45 @@ test('with reduced motion the calendar takes its new height at once', async ({ p
 		}
 	}
 });
+
+// A second step while the days of the first still fade in started them over from nothing: the grid
+// blinked (0.99, 0, 0.56 on three frames). It carries on from the opacity it had reached. The
+// motion is slowed tenfold so the second press lands inside the first fade on any machine.
+test('a month step taken during the fade carries on from where the days are', async ({ page }) => {
+	await page.goto('/docs/components/calendar');
+	await page.waitForFunction(() => 'hydrated' in document.documentElement.dataset);
+	const next = page
+		.locator('article .doc-block')
+		.first()
+		.getByRole('button', { name: 'Next month' });
+	await next.scrollIntoViewIfNeeded();
+	const session = await page.context().newCDPSession(page);
+	await session.send('Animation.enable');
+	await session.send('Animation.setPlaybackRate', { playbackRate: 0.1 });
+	await next.evaluate((button) => {
+		const body = button.closest('[role="group"]')!.querySelector('tbody')!;
+		const frames: number[] = [];
+		(window as unknown as { dayFrames: number[] }).dayFrames = frames;
+		const sample = () => {
+			frames.push(Number(getComputedStyle(body).opacity));
+			requestAnimationFrame(sample);
+		};
+		sample();
+	});
+	await next.click();
+	await page.waitForFunction(() => {
+		const seen = (window as unknown as { dayFrames: number[] }).dayFrames;
+		const last = seen[seen.length - 1];
+		return seen.some((value) => value < 0.3) && last > 0.5 && last < 0.95;
+	});
+	const before = await page.evaluate(
+		() => (window as unknown as { dayFrames: number[] }).dayFrames.length
+	);
+	await next.click();
+	await page.waitForTimeout(300);
+	const after = (
+		await page.evaluate(() => (window as unknown as { dayFrames: number[] }).dayFrames)
+	).slice(before);
+	expect(after.length).toBeGreaterThan(3);
+	expect(Math.min(...after)).toBeGreaterThan(0.45);
+});

@@ -46,12 +46,18 @@
 		const dir = getComputedStyle(root).direction === 'rtl' ? -1 : 1;
 		const side = (now > previous ? 1 : -1) * dir;
 		for (const body of root.querySelectorAll('tbody')) {
+			// A step taken while the last one still fades in carries on from there: the days keep
+			// the opacity they had reached, and come the part of the way that is left. Started over
+			// from nothing, an arrow pressed twice made the grid blink.
+			const running = body.getAnimations().find((animation) => animation.id === 'calendar-days');
+			const reached = running ? Number(getComputedStyle(body).opacity) : 0;
+			running?.cancel();
 			body.animate(
 				[
-					{ opacity: 0, transform: `translateX(${side * 12}px)` },
+					{ opacity: reached, transform: `translateX(${side * 12 * (1 - reached)}px)` },
 					{ opacity: 1, transform: 'none' }
 				],
-				timing
+				{ ...timing, id: 'calendar-days' }
 			);
 		}
 		if (from !== null && Math.abs(next - from) > 0.5) {
