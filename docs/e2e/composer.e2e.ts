@@ -359,6 +359,90 @@ test.describe('on a phone with the keyboard up', () => {
 	});
 });
 
+// The send button stands where the toolbar's buttons do: the same box and the same corner, at every
+// size, with the toolbar in the bar or above the text, under a mouse and on touch. The primary
+// button paints an edge outside its box and a fall under it, which here made it two pixels taller
+// and wider than its neighbours and left it a pixel from the frame: at rest it paints only inside.
+test.describe('the send button against the toolbar buttons', () => {
+	for (const config of configs) {
+		test.describe(config.name, () => {
+			test.use(config.use);
+			for (const toolbar of ['bottom', 'top'] as const) {
+				for (const size of ['sm', 'default', 'lg'] as const) {
+					test(`toolbar ${toolbar}, ${size}: same box and corner, painted inside`, async ({
+						page
+					}) => {
+						await load(page, `?size=${size}&toolbar=${toolbar}`);
+						const field = textbox(page, 'Message');
+						const root = field.locator('xpath=ancestor::*[@data-composer-root][1]');
+						const send = root.getByRole('button', { name: 'Send' });
+						const attach = root.getByRole('button', { name: 'Attach images' });
+						const bold = root.getByRole('button', { name: 'Bold', exact: true });
+
+						const measure = (button: Locator) =>
+							button.evaluate((element) => {
+								const box = element.getBoundingClientRect();
+								const style = getComputedStyle(element);
+								// The layers of the shadow, split at the commas outside a parenthesis.
+								const layers: string[] = [];
+								let depth = 0;
+								let from = 0;
+								const text = style.boxShadow === 'none' ? '' : style.boxShadow;
+								for (let i = 0; i <= text.length; i++) {
+									const char = text[i];
+									if (char === '(') depth++;
+									else if (char === ')') depth--;
+									else if ((char === ',' && depth === 0) || i === text.length) {
+										layers.push(text.slice(from, i).trim());
+										from = i + 1;
+									}
+								}
+								// A layer outside the box that reaches past it and whose colour shows.
+								const outside = layers.filter((layer) => {
+									if (!layer || layer.includes('inset')) return false;
+									const lengths = [...layer.matchAll(/-?[\d.]+px/g)].map((part) =>
+										parseFloat(part[0])
+									);
+									const [x, y, blur, spread] = lengths;
+									const clear =
+										/^rgba\(0, 0, 0, 0\)|\/ 0\)/.test(layer) || layer.startsWith('transparent');
+									return !clear && (x || y || blur || spread);
+								});
+								return {
+									width: box.width,
+									height: box.height,
+									radius: style.borderTopLeftRadius,
+									outside
+								};
+							});
+
+						// Empty, the button waits; with text it is live. Neither paints outside its box.
+						for (const text of ['', 'Hola']) {
+							if (text) {
+								await focusEnd(page, field);
+								await page.keyboard.type(text);
+							}
+							const [a, b, c] = [await measure(send), await measure(attach), await measure(bold)];
+							expect(a.width).toBe(b.width);
+							expect(a.height).toBe(b.height);
+							expect(a.radius).toBe(b.radius);
+							expect(a.width).toBe(c.width);
+							expect(a.height).toBe(c.height);
+							expect(a.outside).toEqual([]);
+						}
+
+						// It sits the 2px inset from the frame's inside, as the toolbar's buttons do.
+						const bar = root.locator('[data-composer-bar]');
+						const barBox = (await bar.boundingBox())!;
+						const sendBox = (await send.boundingBox())!;
+						expect(barBox.height - sendBox.height).toBe(4);
+					});
+				}
+			}
+		});
+	}
+});
+
 test.describe('server rendering', () => {
 	test('the value is drawn on the server and the editor takes it over without a shift', async ({
 		browser

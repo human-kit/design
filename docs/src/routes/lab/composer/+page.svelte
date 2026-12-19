@@ -1,6 +1,6 @@
 <!--
 	A fixture for the end-to-end tests, not a page of the docs: a chat composer with mentions and
-	images, a comment box with its toolbar above, a filled one with every format, a disabled one
+	images (its toolbar below the text, or above it with `?toolbar=top`), a comment box with its toolbar above, a filled one with every format, a disabled one
 	and, with `?docked`, a chat that fills the screen with its composer at the foot.
 -->
 <script lang="ts">
@@ -100,6 +100,8 @@ pnpm build
 	let size = $state<ComposerSize>('default');
 	let submitOn = $state<ComposerSubmitOn>('enter');
 	let docked = $state(false);
+	// `?toolbar=top` puts the chat's toolbar above its text, with only the buttons in the bar.
+	let toolbarTop = $state(false);
 	let hydrated = $state(false);
 	onMount(() => {
 		const params = new URLSearchParams(location.search);
@@ -107,6 +109,7 @@ pnpm build
 		size = (params.get('size') as ComposerSize) ?? size;
 		submitOn = (params.get('submitOn') as ComposerSubmitOn) ?? submitOn;
 		docked = params.has('docked');
+		toolbarTop = params.get('toolbar') === 'top';
 		hold = params.get('upload') === 'hold';
 		Object.assign(window, {
 			finishUploads: () => {
@@ -148,13 +151,20 @@ pnpm build
 			placeholder="Message #general"
 			onSubmit={send}
 		>
+			{#if toolbarTop}
+				<Composer.Toolbar>
+					<Composer.Formats />
+				</Composer.Toolbar>
+			{/if}
 			<Composer.Content aria-label="Message" maxRows={8} />
 			<Composer.Mention />
 			<Composer.Attachments />
 			<Composer.Bar>
-				<Composer.Toolbar>
-					<Composer.Formats />
-				</Composer.Toolbar>
+				{#if !toolbarTop}
+					<Composer.Toolbar>
+						<Composer.Formats />
+					</Composer.Toolbar>
+				{/if}
 				<Composer.Actions>
 					<Composer.UploadTrigger />
 					<Composer.Send />

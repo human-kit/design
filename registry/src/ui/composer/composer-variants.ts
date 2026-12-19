@@ -189,7 +189,18 @@ export function composerControlClass(size: ComposerSize, className?: string) {
 	);
 }
 
-/** The send button: the primary, filled, on a field's button. */
+/**
+ * The send button: the primary, filled, on a field's button. The primary button paints a 1px edge
+ * in its own fill outside its box and a fall under it, so that it stands as large as an outline
+ * button beside it. Here the neighbours are the toolbar's ghost buttons, which paint nothing
+ * outside theirs: the edge and the fall would make it 2px taller and wider than they are and
+ * leave it 1px from the frame, so only the light along its top stays and what shows is the box.
+ */
 export function composerSendClass(size: ComposerSize, className?: string) {
-	return cn(buttonVariants({ variant: 'default', size: 'icon' }), fieldSize.addon[size], className);
+	return cn(
+		buttonVariants({ variant: 'default', size: 'icon' }),
+		fieldSize.addon[size],
+		'shadow-[inset_0_1px_0_transparent] hovered:not-data-pressed:shadow-[inset_0_1px_0_var(--primary-light)] data-pressed:shadow-[inset_0_1px_0_transparent]',
+		className
+	);
 }
