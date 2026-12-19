@@ -68,3 +68,79 @@ test('with reduced motion a branch of a tree shuts at once', async ({ page }) =>
 	await page.emulateMedia({ reducedMotion: 'reduce' });
 	expect((await closeBranch(page)).between).toBe(0);
 });
+
+// With one row open at a time, the row that closes and the row that opens used to start two
+// frames apart: the list sank by the difference (17px in the docs) and came back. They start in
+// the same frame now, so the list goes straight from one height to the other.
+test('switching rows of a single accordion keeps the list at its height', async ({ page }) => {
+	await page.goto('/docs/components/accordion');
+	await page.waitForFunction(() => 'hydrated' in document.documentElement.dataset);
+	const block = page.locator('article .doc-block').first();
+	const triggers = block.locator('[data-accordion-trigger]');
+	await expect(triggers.and(block.locator('[aria-expanded="true"]'))).toHaveCount(1);
+	await triggers.first().evaluate((button) => {
+		const list = button.closest('[data-accordion-root]')!;
+		const heights: number[] = [];
+		(window as unknown as { listHeights: number[] }).listHeights = heights;
+		const start = performance.now();
+		const sample = () => {
+			heights.push(list.getBoundingClientRect().height);
+			if (performance.now() - start < 500) requestAnimationFrame(sample);
+		};
+		sample();
+	});
+	// One row is open: this press shuts it as it opens another.
+	await triggers.and(block.locator('[aria-expanded="false"]')).last().click();
+	await page.waitForTimeout(600);
+	await expect(triggers.and(block.locator('[aria-expanded="true"]'))).toHaveCount(1);
+	const heights = await page.evaluate(
+		() => (window as unknown as { listHeights: number[] }).listHeights
+	);
+	const from = heights[0];
+	const to = heights[heights.length - 1];
+	expect(from).toBeGreaterThan(60);
+	// Never under the lower of its two heights, nor over the higher: no sinking on the way.
+	expect(Math.min(...heights)).toBeGreaterThan(Math.min(from, to) - 3);
+	expect(Math.max(...heights)).toBeLessThan(Math.max(from, to) + 3);
+});
+
+// A branch pressed again while it shut used to finish shutting and only then open. It turns
+// round where it is.
+test('a branch of a tree pressed again mid-way turns round where it is', async ({ page }) => {
+	await page.goto('/docs/components/tree');
+	await page.waitForFunction(() => 'hydrated' in document.documentElement.dataset);
+	const tree = page.locator('article .doc-block [role="tree"]').first();
+	const toggle = tree.locator('[role="treeitem"][aria-expanded="true"] button').first();
+	const open = await tree.evaluate((node) => node.scrollHeight);
+	await toggle.click();
+	await page.waitForTimeout(500);
+	const shut = await tree.evaluate((node) => node.scrollHeight);
+	expect(open - shut).toBeGreaterThan(20);
+	await tree.locator('[role="treeitem"][aria-expanded="false"] button').first().click();
+	await page.waitForTimeout(500);
+
+	await tree.evaluate((node) => {
+		const heights: number[] = [];
+		(window as unknown as { treeHeights: number[] }).treeHeights = heights;
+		const start = performance.now();
+		const sample = () => {
+			heights.push(node.scrollHeight);
+			if (performance.now() - start < 700) requestAnimationFrame(sample);
+		};
+		sample();
+	});
+	// Two presses in one go, 40ms apart: the second lands early on the way down.
+	await toggle.evaluate((button) => {
+		(button as HTMLElement).click();
+		setTimeout(() => (button as HTMLElement).click(), 40);
+	});
+	await page.waitForTimeout(800);
+	const heights = await page.evaluate(
+		() => (window as unknown as { treeHeights: number[] }).treeHeights
+	);
+	expect(heights[heights.length - 1]).toBe(open);
+	// It began to shut, and came back long before the bottom: waiting, it went all the way down.
+	const lowest = Math.min(...heights);
+	expect(lowest).toBeLessThan(open - 3);
+	expect(lowest).toBeGreaterThanOrEqual(shut + 3);
+});
