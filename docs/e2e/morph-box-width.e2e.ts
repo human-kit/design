@@ -21,8 +21,12 @@ test('a morphing button eases straight to its new width as its label and icon ch
 		const widths: number[] = [];
 		(window as unknown as { morphWidths: number[] }).morphWidths = widths;
 		const start = performance.now();
+		const cuts = new Set<string>();
+		(window as unknown as { morphCuts: Set<string> }).morphCuts = cuts;
 		const sample = () => {
 			widths.push(node.getBoundingClientRect().width);
+			const style = getComputedStyle(node);
+			if (style.overflow === 'clip') cuts.add(style.overflowClipMargin);
 			// Saving for 900ms, saved for 1800ms, then idle again and its morph.
 			if (performance.now() - start < 3400) requestAnimationFrame(sample);
 		};
@@ -33,6 +37,13 @@ test('a morphing button eases straight to its new width as its label and icon ch
 	const widths = await page.evaluate(
 		() => (window as unknown as { morphWidths: number[] }).morphWidths
 	);
+
+	// While the box grows under words wider than it, they are cut at its content edge, so its own
+	// room stays beside them: cut at the border, "Save changes" ran into the button's edge.
+	const cuts = await page.evaluate(() => [
+		...(window as unknown as { morphCuts: Set<string> }).morphCuts
+	]);
+	expect(cuts).toEqual(['content-box']);
 
 	const saved = Math.min(...widths.slice(Math.floor(widths.length / 2)));
 	expect(idle - saved, 'the two labels are of one width').toBeGreaterThan(10);
