@@ -188,10 +188,38 @@ test.describe('on a phone, at 390', () => {
 		const box = await rect(submenu);
 		expect(box.left).toBe(12);
 		expect(844 - box.bottom).toBe(12);
+		// The sheet comes to the submenu's height: its bar, its rows and the list's padding, no
+		// empty room under the rows.
+		const needed = await submenu.evaluate((panel) => {
+			const card = panel.querySelector<HTMLElement>('[data-menu-card]')!;
+			const bar = card.querySelector<HTMLElement>('[data-menu-bar]')!;
+			const list = card.querySelector<HTMLElement>('[data-menu-rows]')!;
+			const style = getComputedStyle(list);
+			const rows = [...list.children] as HTMLElement[];
+			const gaps = Math.max(0, rows.length - 1) * parseFloat(style.rowGap || '0');
+			return (
+				bar.getBoundingClientRect().height +
+				rows.reduce((sum, row) => sum + row.getBoundingClientRect().height, 0) +
+				gaps +
+				parseFloat(style.paddingTop) +
+				parseFloat(style.paddingBottom)
+			);
+		});
+		const sheetBox = await rect(parent);
+		expect(Math.abs(sheetBox.bottom - sheetBox.top - needed)).toBeLessThanOrEqual(4);
+		expect(Math.abs(box.bottom - box.top - needed)).toBeLessThanOrEqual(4);
+		// Its rows are in full ink, as the Cancel, not quiet.
+		const ink = (name: string) =>
+			page.getByRole('menuitem', { name }).evaluate((node) => getComputedStyle(node).color);
+		expect(await ink('Sede Rosario')).toBe(await ink('Cancel'));
 
 		await submenu.getByRole('menuitem', { name: 'Back' }).tap();
 		await expect(submenu).toHaveCount(0);
 		await expect(parent).not.toHaveAttribute('data-covered');
+		// The sheet grows back to the menu, and hands its height back to the layout.
+		await rect(parent);
+		await expect.poll(() => parent.evaluate((node) => node.style.height)).toBe('');
+		expect(await ink('Edit')).toBe(await ink('Cancel'));
 
 		await page.getByRole('menuitem', { name: 'Send to' }).tap();
 		await page.getByRole('menuitem', { name: 'Sede Córdoba' }).tap();

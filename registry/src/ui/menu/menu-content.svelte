@@ -68,15 +68,71 @@
 	// A submenu's card covers the sheet it opens from, as a page pushed on a phone's navigation
 	// does, and slides back off when the submenu goes back. When the whole menu closes, a choice
 	// made in the submenu, both slide down together with the sheet.
+	// The sheet takes the height of the card in view: it fits the submenu as it opens, and grows
+	// back to the menu when the submenu goes back.
 	$effect(() => {
 		if (!sheet || !isSubmenu || !menu?.isOpen) return;
 		const parent = menu.parent?.contentRef;
-		if (!parent) return;
+		const own = menu.contentRef;
+		const sheetPanel = rootContent();
+		if (!parent || !own || !sheetPanel) return;
 		parent.setAttribute('data-covered', '');
+		sizeSheet(sheetPanel, naturalHeight(own));
 		return () => {
-			if (menu.parent?.isOpen) parent.removeAttribute('data-covered');
+			if (!menu.parent?.isOpen) return;
+			parent.removeAttribute('data-covered');
+			sizeSheet(sheetPanel, parent === sheetPanel ? null : naturalHeight(parent));
 		};
 	});
+
+	// A sheet opens at its own height, whatever a submenu left on it as the menu closed.
+	$effect(() => {
+		const panel = menu?.contentRef;
+		if (!sheet || isSubmenu || !menu?.isOpen || !panel) return;
+		panel.style.height = '';
+		delete panel.dataset.restHeight;
+	});
+
+	/** The panel of the whole sheet: the root menu's. */
+	function rootContent() {
+		let node = menu;
+		while (node?.parent) node = node.parent;
+		return node?.contentRef ?? null;
+	}
+
+	/** The height a submenu's card needs: its bar and all of its rows. */
+	function naturalHeight(panel: HTMLElement) {
+		const card = panel.querySelector<HTMLElement>(':scope > [data-menu-card]');
+		const top = card?.querySelector<HTMLElement>(':scope > [data-menu-bar]');
+		const list = card?.querySelector<HTMLElement>(':scope > [data-menu-rows]');
+		return (top?.offsetHeight ?? 0) + (list?.scrollHeight ?? 0);
+	}
+
+	/**
+	 * Moves the sheet's height to `target`, from wherever it is now, so a submenu opened or left
+	 * mid-way turns without a jump; `null` is the menu's own height, given back to the layout
+	 * once there.
+	 */
+	function sizeSheet(panel: HTMLElement, target: number | null) {
+		const current = panel.getBoundingClientRect().height;
+		if (!panel.style.height) panel.dataset.restHeight = String(current);
+		const to = target ?? Number(panel.dataset.restHeight ?? current);
+		panel.style.height = `${current}px`;
+		void panel.offsetHeight;
+		panel.style.height = `${to}px`;
+		if (target !== null) return;
+		const release = (event?: TransitionEvent) => {
+			if (event && (event.target !== panel || event.propertyName !== 'height')) return;
+			panel.removeEventListener('transitionend', release);
+			// Still on its way back, not sent elsewhere meanwhile.
+			if (panel.style.height === `${to}px`) {
+				panel.style.height = '';
+				delete panel.dataset.restHeight;
+			}
+		};
+		panel.addEventListener('transitionend', release);
+		if (Math.abs(current - to) < 0.5) release();
+	}
 	// Which way a submenu's sheet leaves: back to the side it came from, or down with the menu.
 	const leavesDown = $derived(isSubmenu && !menu?.parent?.isOpen);
 
@@ -112,16 +168,23 @@
 		class={cn(
 			sheetFrame.surface,
 			'min-h-0 shrink',
-			isSubmenu && 'h-full',
-			'[--row-height:var(--control-height,1.625rem)] [&_[data-menu-shortcut]]:hidden'
+			'[--row-height:var(--control-height,1.625rem)] [&_[data-menu-shortcut]]:hidden',
+			// No pointer rests on a row of a sheet, thus no row waits quiet for one: each is in full
+			// ink, its icon a step lighter, as a lit row. A danger row keeps its own.
+			'[&_[role^=menuitem]:not([data-intent=danger],[data-menu-back])]:text-ink [&_[role^=menuitem]:not([data-intent=danger],[data-menu-back])_svg]:text-ink-muted'
 		)}
 	>
 		{#if isSubmenu}
-			<div role="none" class={bar.root({ class: 'border-line border-b pt-1.5 pb-1.5' })}>
+			<div
+				role="none"
+				data-menu-bar
+				class={bar.root({ class: 'border-line shrink-0 border-b pt-1.5 pb-1.5' })}
+			>
 				<div role="none" class={bar.start()}>
 					<MenuPrimitive.Item
 						closeOnSelect={false}
 						textValue={backLabel ?? labels.back}
+						data-menu-back
 						onAction={() => menu?.close('submenu-back')}
 						class={sheetActionVariants({
 							tone: 'cancel',
@@ -184,6 +247,8 @@
 				data-presentation="sheet"
 				class={cn(
 					'relative flex min-h-0 flex-col gap-2 outline-hidden',
+					// The height motion of the kit, the accordion's: a submenu resizes the sheet.
+					'transition-[height] duration-150 ease-out motion-reduce:transition-none',
 					sheetFrame.stay,
 					// Covered by a submenu, whose card slides over the rows: the Cancel, which the
 					// submenu does not have, fades away under it.
@@ -223,7 +288,8 @@
 		data-presentation="sheet"
 		aria-label={title || undefined}
 		class={cn(
-			'absolute inset-0 z-10 flex flex-col outline-hidden',
+			// At the foot of the sheet, as tall as its rows: the sheet comes to its height.
+			'absolute inset-x-0 bottom-0 z-10 flex max-h-full flex-col outline-hidden',
 			'ease-(--ease-drawer)',
 			leavesDown
 				? sheetFrame.stay
