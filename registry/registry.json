@@ -294,6 +294,12 @@
 			"title": "Rating",
 			"description": "A score on a small scale, given with a press on a star or with the arrows."
 		},
+		"reasoning": {
+			"type": "registry:ui",
+			"title": "Reasoning",
+			"description": "The thinking of an agent behind its status line: \"Thinking…\" opens on the streamed reasoning, a timeline of its steps, the input and output of its tools, and its sources.",
+			"registryDependencies": ["shimmer", "theme"]
+		},
 		"resizable": {
 			"type": "registry:ui",
 			"title": "Resizable",
@@ -323,6 +329,12 @@
 			"type": "registry:ui",
 			"title": "Settings List",
 			"description": "Settings in groups, as a phone draws them: a title, a box of rows each with its label and its value or control, and a line of help."
+		},
+		"shimmer": {
+			"type": "registry:ui",
+			"title": "Shimmer",
+			"description": "The status of an agent at work (\"Thinking\", \"Searching…\"): its words crossed by a sweep of light while it runs, labels that follow each other, and the time it took.",
+			"registryDependencies": ["theme"]
 		},
 		"sidebar": {
 			"type": "registry:ui",
