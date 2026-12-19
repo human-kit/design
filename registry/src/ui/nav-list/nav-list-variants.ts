@@ -9,9 +9,13 @@ export const navListVariants = tv({
 	slots: {
 		root: 'flex flex-col gap-4 text-body',
 		group: 'flex flex-col gap-px',
-		// In a folded sidebar the names leave the eye but stay for a screen reader.
+		// In a folded sidebar the names leave the eye but stay for a screen reader. They fade where
+		// they stand, and a heading closes its row, in step with the sidebar's width: taken out at
+		// once, the names blinked off and the rows under a heading jumped up by its height.
 		heading: [
-			'flex h-6.5 items-center font-medium text-ink-subtle group-data-[collapsed=true]/sidebar:sr-only',
+			'flex h-6.5 items-center font-medium text-ink-subtle',
+			'transition-[height,opacity] duration-200 ease-out motion-reduce:transition-none',
+			'group-data-[collapsed=true]/sidebar:h-0 group-data-[collapsed=true]/sidebar:overflow-hidden group-data-[collapsed=true]/sidebar:opacity-0',
 			density.px.default,
 			density.text.meta
 		],
@@ -22,14 +26,22 @@ export const navListVariants = tv({
 			density.radius,
 			density.px.default,
 			'flex w-full min-w-0 cursor-pointer items-center text-start text-ink-muted outline-hidden',
+			// The rail is as wide as the icon and its room: the count, faded, is cut there.
+			'group-data-[collapsed=true]/sidebar:overflow-hidden',
 			'transition-ink hover:bg-hover hover:text-ink focus-visible:shadow-focus',
 			'aria-[current=page]:bg-hover aria-[current=page]:font-medium aria-[current=page]:text-ink',
 			density.icons.default,
 			'[&_svg]:shrink-0 [&_svg]:text-ink-subtle aria-[current=page]:[&_svg]:text-ink'
 		],
-		label: 'min-w-0 flex-1 truncate group-data-[collapsed=true]/sidebar:sr-only',
+		label: [
+			'min-w-0 flex-1 truncate',
+			'transition-opacity duration-200 ease-out motion-reduce:transition-none',
+			'group-data-[collapsed=true]/sidebar:opacity-0'
+		],
 		count: [
-			'shrink-0 text-ink-subtle tabular-nums group-data-[collapsed=true]/sidebar:hidden',
+			'shrink-0 text-ink-subtle tabular-nums',
+			'transition-[opacity,visibility] duration-200 ease-out motion-reduce:transition-none',
+			'group-data-[collapsed=true]/sidebar:invisible group-data-[collapsed=true]/sidebar:opacity-0',
 			density.text.meta
 		]
 	}
