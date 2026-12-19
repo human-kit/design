@@ -8,7 +8,7 @@ export const dialogContentVariants = tv({
 		// it is centred in the part above it, and as short as that.
 		'relative flex w-[calc(100vw-2rem)] flex-col overflow-hidden',
 		viewportFit.centred,
-		'rounded-[var(--panel-radius,0.75rem)] bg-overlay text-body text-ink shadow-xl outline-hidden',
+		'rounded-[var(--panel-radius,0.75rem)] bg-overlay glass text-body text-ink shadow-xl outline-hidden',
 		// `animation-duration`, never `duration-*`: that utility also sets the transition's,
 		// and a layout change while the panel enters would animate.
 		'data-entering:animate-in data-entering:fade-in-0 data-entering:zoom-in-95 data-entering:animation-duration-[100ms]',

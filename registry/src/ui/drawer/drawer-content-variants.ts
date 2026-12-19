@@ -15,7 +15,7 @@ export const drawerContentVariants = tv({
 		// comes up above the keyboard and a side panel ends there, never taller than what is left.
 		'mr-[max(0.75rem,env(safe-area-inset-right))] ml-[max(0.75rem,env(safe-area-inset-left))]',
 		viewportFit.edges,
-		'flex flex-col overflow-hidden rounded-[var(--panel-radius,0.75rem)] bg-overlay text-body text-ink shadow-xl outline-hidden',
+		'flex flex-col overflow-hidden rounded-[var(--panel-radius,0.75rem)] bg-overlay glass text-body text-ink shadow-xl outline-hidden',
 		// Its place: the snap point, the drag and, while it comes and goes, 28px outward.
 		'[translate:calc(var(--drawer-swipe-movement-x)+var(--snap-x,0px)+var(--away-x,0px))_calc(var(--drawer-swipe-movement-y)+var(--snap-y,0px)+var(--away-y,0px))]',
 		'data-starting-style:[--away-x:var(--from-x,0px)] data-starting-style:[--away-y:var(--from-y,0px)] data-starting-style:opacity-0',
