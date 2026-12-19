@@ -91,12 +91,15 @@
 		return shownAs;
 	});
 
-	// The sheet's title: the field's own name, read as it opens.
+	// The sheet's title: the field's own name, read as it opens and kept while it closes, so the
+	// bar holds its words until the sheet has slid away instead of losing them as it starts.
+	let titled = '';
 	const title = $derived.by(() => {
 		if (sheetTitle) return sheetTitle;
-		if (!ctx.isOpen || typeof document === 'undefined') return '';
+		if (typeof document === 'undefined') return '';
+		if (!ctx.isOpen) return titled;
 		const text = (id: string) => document.getElementById(id)?.textContent?.trim() ?? '';
-		if (ctx.labelId && text(ctx.labelId)) return text(ctx.labelId);
+		if (ctx.labelId && text(ctx.labelId)) return (titled = text(ctx.labelId));
 		// A row of a settings list names the select through the root's `aria-labelledby`; the
 		// trigger's own id, which reads the value, is left out.
 		const named = (ctx.ariaLabelledBy ?? '')
@@ -105,7 +108,7 @@
 			.map(text)
 			.filter(Boolean)
 			.join(' ');
-		return named || ctx.ariaLabel || '';
+		return (titled = named || ctx.ariaLabel || '');
 	});
 
 	// The value as the sheet opened, which a `Select.SheetAction` of the `cancel` tone puts back.
