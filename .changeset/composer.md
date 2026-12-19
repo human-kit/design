@@ -15,6 +15,7 @@ Composer: a rich-text box for a message or a comment, on `@human-kit/ui/composer
 
 - `bind:value` takes a plain `$state`.
 - The link button works on a whole selection (Ctrl+A): it links the text and leaves images, chips and code as they are.
+- The link editor is one row over the composer: a filled field, an unlink button inside a link and a check to save, in a panel with a menu's 4px room, as wide as the composer (up to 22rem) so it never leaves the page's gutter, at the control height on a mouse and on touch. Enter or the check saves, Escape closes, and the text gets its focus back.
 - On the server `Composer.Content` is editable already, and the editor keeps what is typed before it mounts: the text becomes the value, undo takes it back, the caret stays at its end. Render the composer on the server to have it; one loaded later on the client cannot keep those keys.
 
 Needs `@human-kit/ui` 1.22.1 or later.

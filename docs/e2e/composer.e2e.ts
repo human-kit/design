@@ -302,6 +302,117 @@ for (const config of configs) {
 			).toHaveCount(0);
 		});
 
+		test('the link editor is one compact row inside the composer, concentric and on the scale', async ({
+			page
+		}) => {
+			await load(page);
+			const field = textbox(page, 'Rich comment');
+			const root = field.locator('xpath=ancestor::*[@data-composer-root][1]');
+			await field.click();
+			await page.keyboard.press('ControlOrMeta+a');
+			// The page behind an open panel is hidden from the tree: measure the frame before.
+			const frame = await root.evaluate((element) => {
+				const { left, right, top } = element.getBoundingClientRect();
+				return { left, right, top };
+			});
+			await toolbarOf(field).getByRole('button', { name: 'Link' }).click();
+			const address = page.getByRole('textbox', { name: 'Link address' });
+			await expect(address).toBeFocused();
+			// A long address scrolls in the field: the panel keeps its size.
+			await address.fill(`https://human-kit.com/${'a-very-long-path/'.repeat(12)}`);
+			const panel = page.getByRole('dialog', { name: 'Link' });
+			await expect(panel).toBeVisible();
+			// Let the enter animation (a scale) end before measuring.
+			await page.waitForTimeout(300);
+
+			const box = (locator: Locator) =>
+				locator.evaluate((element) => {
+					const { left, right, top, bottom } = element.getBoundingClientRect();
+					return { left, right, top, bottom, width: right - left, height: bottom - top };
+				});
+			const [panelBox, addressBox, save] = await Promise.all([
+				box(panel),
+				box(address),
+				box(panel.getByRole('button', { name: 'Save' }))
+			]);
+
+			// Inside the composer's width, so inside the page's gutter, and one row high.
+			const viewport = page.viewportSize()!;
+			expect(panelBox.left).toBeGreaterThanOrEqual(frame.left - 0.5);
+			expect(panelBox.right).toBeLessThanOrEqual(frame.right + 0.5);
+			expect(panelBox.left).toBeGreaterThanOrEqual(8);
+			expect(panelBox.right).toBeLessThanOrEqual(viewport.width - 8);
+			// Over the composer, not on its text.
+			expect(panelBox.bottom).toBeLessThanOrEqual(frame.top + 0.5);
+
+			// The field and the button are the kit's control height (26, 40 on touch), the panel the
+			// 4px room of a menu around them.
+			const scale = await page.evaluate(() => {
+				const probe = document.createElement('div');
+				probe.style.height = 'var(--control-height)';
+				probe.style.position = 'absolute';
+				document.body.append(probe);
+				const height = probe.getBoundingClientRect().height;
+				probe.remove();
+				return height;
+			});
+			expect(scale).toBe(config.name.startsWith('touch') ? 40 : 26);
+			expect(addressBox.height).toBeCloseTo(scale, 0);
+			expect(save.height).toBeCloseTo(scale, 0);
+			expect(save.width).toBeCloseTo(scale, 0);
+			expect(panelBox.height).toBeCloseTo(scale + 8, 0);
+			expect(addressBox.top - panelBox.top).toBeCloseTo(4, 0);
+			expect(panelBox.right - save.right).toBeCloseTo(4, 0);
+
+			// Concentric: the field's corner is the panel's less the room between them.
+			const radius = (locator: Locator) =>
+				locator.evaluate((element) => parseFloat(getComputedStyle(element).borderTopLeftRadius));
+			const [outer, inner, button] = await Promise.all([
+				radius(panel),
+				radius(address),
+				radius(panel.getByRole('button', { name: 'Save' }))
+			]);
+			expect(Math.abs(inner - (outer - 4))).toBeLessThanOrEqual(1);
+			expect(Math.abs(button - (outer - 4))).toBeLessThanOrEqual(1);
+		});
+
+		test('in the link editor Enter saves, Escape closes, and the focus goes back to the text', async ({
+			page
+		}) => {
+			await load(page);
+			const field = textbox(page, 'Rich comment');
+			const link = toolbarOf(field).getByRole('button', { name: 'Link' });
+			await field.click();
+			await page.keyboard.press('ControlOrMeta+a');
+			await link.click();
+			const address = page.getByRole('textbox', { name: 'Link address' });
+			await address.fill('javascript:alert(1)');
+			await page.keyboard.press('Enter');
+			// An unsafe address is refused: the panel stays open and the field says so.
+			await expect(address).toHaveAttribute('aria-invalid', 'true');
+			await address.fill('https://human-kit.com/a');
+			await expect(address).not.toHaveAttribute('aria-invalid', 'true');
+			await page.keyboard.press('Enter');
+			await expect(address).toBeHidden();
+			await expect(field).toBeFocused();
+			await expect(field.locator('a[href="https://human-kit.com/a"]').first()).toBeAttached();
+			// In a link the editor can remove it, and Escape leaves it as it was.
+			await field.locator('a[href="https://human-kit.com/a"]').first().click();
+			await link.click();
+			await expect(page.getByRole('button', { name: 'Remove link' })).toBeVisible();
+			await page.keyboard.press('Escape');
+			await expect(address).toBeHidden();
+			await expect(field).toBeFocused();
+			await expect(field.locator('a[href="https://human-kit.com/a"]').first()).toBeAttached();
+			const links = field.locator('a[href="https://human-kit.com/a"]');
+			const before = await links.count();
+			await links.first().click();
+			await link.click();
+			await page.getByRole('button', { name: 'Remove link' }).click();
+			await expect(links).toHaveCount(before - 1);
+			await expect(field).toBeFocused();
+		});
+
 		test('the toolbar is one tab stop, the arrows move in it, and it never wraps', async ({
 			page
 		}) => {
