@@ -8,8 +8,8 @@
 		class?: string;
 		/**
 		 * The mark while the work runs: a dot that breathes at the pace of the sweep, or the kit's
-		 * turning circle for a wait on a tool rather than a thought. When the work stops it comes to
-		 * rest, then fades and shrinks away, its room closing behind it.
+		 * turning circle for a wait on a tool rather than a thought. When the work stops it fades out
+		 * with the words, and its room closes while the line is not drawn.
 		 */
 		variant?: ShimmerIndicatorVariant;
 	};

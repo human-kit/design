@@ -1135,7 +1135,8 @@
 	 * sweep. The band is `--shimmer-band` wide, the same on a word and on a sentence, and starts
 	 * and ends just out of the text. The pace is the Shimmer root's `--shimmer-duration`.
 	 */
-	--animate-shimmer-sweep: shimmer-sweep var(--shimmer-duration, 2200ms) linear infinite;
+	--animate-shimmer-sweep: shimmer-sweep var(--shimmer-duration, 2200ms) linear
+		var(--shimmer-offset, 0ms) infinite;
 
 	@keyframes shimmer-sweep {
 		from {

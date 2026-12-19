@@ -11,27 +11,26 @@ export const SHIMMER_DURATION = 2200;
  * text itself that shows. The copy reads
  * `data-text` with an empty alternative after the slash, so a screen reader hears the words once.
  *
- * When the work stops, the band first runs out its pass, quickly (see `shimmer-settle.ts`), then
- * fades as the line settles. With reduced motion there is no copy at all.
+ * When the work stops, the band fades where it is (see `shimmer-settle.ts`). With reduced motion
+ * there is no copy at all.
  */
 const sweep = [
 	'relative [--shimmer-band:4em]',
 	"after:pointer-events-none after:absolute after:inset-0 after:content-[attr(data-text)_/_'']",
 	'after:text-transparent after:bg-clip-text after:bg-no-repeat after:bg-[length:var(--shimmer-band)_100%]',
 	'after:bg-[linear-gradient(90deg_in_oklab,transparent,var(--color-ink)_40%,var(--color-ink)_60%,transparent)]',
-	'after:animate-shimmer-sweep after:transition-opacity after:duration-300 after:ease-(--ease-out-strong)',
-	'data-settled:after:opacity-0 data-settled:after:[animation-play-state:paused]',
+	'after:animate-shimmer-sweep after:transition-opacity after:duration-200 after:ease-out',
+	'not-data-active:after:opacity-0 data-settled:after:[animation-play-state:paused]',
 	'data-reduced-motion:after:hidden motion-reduce:after:hidden'
 ];
 
 /**
- * Muted while it works, the plain ink once it stops: done reads as a sentence. The ink eases in a
- * beat after the stop, under the label's crossfade. Each part carries it, not only the root: an
- * inherited colour would be held by the Morph of the line while it plays.
+ * Muted while it works, the plain ink once it stops: done reads as a sentence. The ink turns as
+ * the finished line fades in, after the old one has faded out.
  */
 const ink = [
-	'text-ink-muted transition-colors duration-350 ease-(--ease-out-strong) not-data-active:text-ink',
-	'not-data-active:delay-60 motion-reduce:duration-150 motion-reduce:not-data-active:delay-0'
+	'text-ink-muted not-data-active:text-ink',
+	'transition-colors duration-(--shimmer-in) delay-(--shimmer-out) ease-out'
 ];
 
 /**
@@ -40,28 +39,33 @@ const ink = [
  */
 export const shimmerVariants = tv({
 	slots: {
-		// As wide as its words, also in a column that would stretch it: its width is what eases.
-		root: ['relative inline-flex w-fit max-w-full min-w-0 items-baseline gap-[0.375em]', ...ink],
-		// One line: a label that wrapped while the line's width eases would jump in height.
+		// The two halves of the stop's crossfade, shorter with reduced motion, and the moment between
+		// them when the line, faded out, takes its new layout: a frame ahead of the fade-in.
+		root: [
+			'relative inline-flex w-fit max-w-full min-w-0 items-baseline gap-[0.375em]',
+			'[--shimmer-out:120ms] [--shimmer-in:180ms] [--shimmer-gap:calc(var(--shimmer-out)*0.85)]',
+			'motion-reduce:[--shimmer-out:60ms] motion-reduce:[--shimmer-in:90ms]',
+			...ink
+		],
+		// One line: the copy that fades out over it is one line too.
 		text: [...sweep, ...ink, 'min-w-0 whitespace-nowrap'],
 		status: [...ink, 'min-w-0'],
 		label: [...sweep, ...ink, 'inline-block whitespace-nowrap'],
 		// A count beside the words, a step quieter, in figures of one width so it does not jitter.
-		// It turns a beat after the words.
 		elapsed: [
-			'shrink-0 text-ink-subtle tabular-nums',
-			'transition-colors duration-350 ease-(--ease-out-strong) not-data-active:text-ink-muted',
-			'not-data-active:delay-100 motion-reduce:duration-150 motion-reduce:not-data-active:delay-0'
+			'shrink-0 text-ink-subtle tabular-nums not-data-active:text-ink-muted',
+			'transition-colors duration-(--shimmer-in) delay-(--shimmer-out) ease-out'
 		],
-		// Sits on the first line's middle. When the work stops its breath comes to rest, it fades and
-		// shrinks away, and its room closes with the line's width (its own and the gap after it),
-		// clipping it rather than letting it run over the words.
+		// Sits on the first line's middle. When the work stops it fades a little ahead of the words,
+		// without shrinking, and its room (its own and the gap after it) closes in the gap of the
+		// crossfade, when the line is not drawn: the words never move under the eye.
 		indicator: [
 			'flex shrink-0 items-center justify-center self-center overflow-clip text-ink-subtle',
-			'transition-[width,margin,opacity,scale] ease-(--ease-glide)',
-			'duration-[350ms,350ms,200ms,200ms] not-data-active:delay-[0ms,0ms,40ms,40ms]',
-			'not-data-active:me-[-0.375em] not-data-active:w-0 not-data-active:scale-50 not-data-active:opacity-0',
-			'motion-reduce:transition-opacity motion-reduce:duration-150 motion-reduce:not-data-active:delay-0'
+			'transition-[opacity,width,margin] ease-out duration-[var(--shimmer-in),0ms,0ms]',
+			'delay-[var(--shimmer-out),var(--shimmer-gap),var(--shimmer-gap)]',
+			'not-data-active:me-[-0.375em] not-data-active:w-0 not-data-active:opacity-0',
+			'not-data-active:duration-[calc(var(--shimmer-out)*0.75),0ms,0ms]',
+			'not-data-active:delay-[0ms,var(--shimmer-gap),var(--shimmer-gap)]'
 		],
 		dot: [
 			'size-[0.375em] shrink-0 rounded-full bg-current',

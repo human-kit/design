@@ -79,31 +79,55 @@ test('the sweep stops and the words settle into the ink when the work ends', asy
 	await expect.poll(async () => (await sweepOf(text)).state).toBe('running');
 });
 
-test('the stop is composed: the ink eases, the width glides and it all settles in 600ms', async ({
+test('the stop is one calm crossfade: one label at a time, nothing slides, at rest in 400ms', async ({
 	page
 }) => {
 	const { root } = thinking(page);
 	await expect(root.locator('[data-shimmer-text]')).toHaveAttribute('data-text', 'Thinking');
 	// Every frame from the click on, read in the page so no frame is missed.
 	const frames = await root.evaluate(async (element) => {
-		const text = element.querySelector('[data-shimmer-text]')!;
 		const button = [...document.querySelectorAll('button')].find(
 			(candidate) => candidate.textContent?.trim() === 'Finish'
 		)!;
-		const read = (t: number) => ({
-			t,
-			color: getComputedStyle(text).color,
-			width: element.getBoundingClientRect().width,
-			band: getComputedStyle(text, '::after').opacity,
-			settled: element.hasAttribute('data-settled')
-		});
+		const ids = new Map<Element, number>();
+		const idOf = (node: Element) => {
+			if (!ids.has(node)) ids.set(node, ids.size + 1);
+			return ids.get(node)!;
+		};
+		// The opacity the eye gets: the element's and its ancestors' up to the line.
+		const seen = (node: Element) => {
+			let opacity = 1;
+			for (let at: Element | null = node; at && at !== element.parentElement; at = at.parentElement)
+				opacity *= Number(getComputedStyle(at).opacity);
+			return opacity;
+		};
+		const place = (node: Element) =>
+			node.getBoundingClientRect().left - element.getBoundingClientRect().left;
+		const read = (t: number) => {
+			const text = element.querySelector('[data-shimmer-text]')!;
+			const words = [
+				...element.querySelectorAll('[data-shimmer-text], [data-shimmer-ghost]:not(.tabular-nums)')
+			];
+			const counts = [
+				...element.querySelectorAll('[data-shimmer-elapsed], [data-shimmer-ghost].tabular-nums')
+			];
+			return {
+				t,
+				words: words.map((node) => ({ id: idOf(node), x: place(node), opacity: seen(node) })),
+				counts: counts.map((node) => ({ id: idOf(node), x: place(node), opacity: seen(node) })),
+				color: getComputedStyle(text).color,
+				band: getComputedStyle(text, '::after').opacity,
+				ghosts: element.querySelectorAll('[data-shimmer-ghost]').length,
+				settled: element.hasAttribute('data-settled')
+			};
+		};
 		const out = [read(0)];
 		await new Promise<void>((done) => {
 			requestAnimationFrame((start) => {
 				button.click();
 				const tick = (now: number) => {
 					out.push(read(now - start));
-					if (now - start < 900) requestAnimationFrame(tick);
+					if (now - start < 700) requestAnimationFrame(tick);
 					else done();
 				};
 				requestAnimationFrame(tick);
@@ -112,35 +136,48 @@ test('the stop is composed: the ink eases, the width glides and it all settles i
 		return out;
 	});
 
-	const muted = frames[0].color;
-	const last = frames[frames.length - 1];
-	const ink = last.color;
+	// Never two labels legible at once: the old one is gone before the new one shows.
+	for (const frame of frames) {
+		expect(frame.words.filter((word) => word.opacity > 0.3).length).toBeLessThanOrEqual(1);
+	}
+	// Nothing slides: each label and each count stays where it is for as long as it can be seen. A
+	// part that went unseen (its copy standing in for it) may come back elsewhere: that is the
+	// crossfade, not a slide.
+	for (const kind of ['words', 'counts'] as const) {
+		const first = new Map<number, number>();
+		for (const frame of frames) {
+			for (const { id, x, opacity } of frame[kind]) {
+				if (opacity < 0.05) {
+					first.delete(id);
+					continue;
+				}
+				if (!first.has(id)) first.set(id, x);
+				expect(Math.abs(x - first.get(id)!)).toBeLessThanOrEqual(1);
+			}
+		}
+	}
+
 	const sameColor = (a: string, b: string) =>
 		a.replace(/oklch|oklab/, '') === b.replace(/oklch|oklab/, '');
+	const muted = frames[0].color;
+	const ink = frames[frames.length - 1].color;
 	expect(sameColor(muted, ink)).toBe(false);
-	// The ink passes through at least one shade between the muted ink and the ink.
-	const between = frames.filter(
-		(frame) => !sameColor(frame.color, muted) && !sameColor(frame.color, ink)
-	);
-	expect(between.length).toBeGreaterThan(0);
-	// The width glides: no frame moves it more than a few pixels.
-	for (let i = 1; i < frames.length; i++) {
-		expect(Math.abs(frames[i].width - frames[i - 1].width)).toBeLessThanOrEqual(6);
-	}
-	// And all of it is at rest within 600ms: settled, the band gone, the ink and the width final.
-	const rest = frames.findIndex((frame, index) =>
-		frames
-			.slice(index)
-			.every(
-				(later) =>
-					later.settled &&
-					later.band === '0' &&
-					sameColor(later.color, ink) &&
-					Math.abs(later.width - last.width) < 0.5
-			)
-	);
+	// The ink turns as the new words come in, through shades between the two.
+	expect(
+		frames.some((frame) => !sameColor(frame.color, muted) && !sameColor(frame.color, ink))
+	).toBe(true);
+
+	// And all of it is at rest within 400ms: no copy left, the band gone, the words whole and inked.
+	const still = (frame: (typeof frames)[number]) =>
+		frame.settled &&
+		frame.ghosts === 0 &&
+		frame.band === '0' &&
+		sameColor(frame.color, ink) &&
+		frame.words.every((word) => word.opacity === 1) &&
+		frame.counts.every((count) => count.opacity === 1);
+	const rest = frames.findIndex((_, index) => frames.slice(index).every(still));
 	expect(rest).toBeGreaterThan(0);
-	expect(frames[rest].t).toBeLessThanOrEqual(600);
+	expect(frames[rest].t).toBeLessThanOrEqual(400);
 });
 
 test('the copy of the words is not read: each label is announced once', async ({ page }) => {

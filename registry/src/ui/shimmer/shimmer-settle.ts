@@ -1,116 +1,129 @@
-import { MORPH_EASING } from '@registry/ui/morph';
-
 /**
- * The settle of a Shimmer: what eases when `active` turns, on top of the Morph that eases the
- * line's width. The sweep, the dot's breath and the spinner's turn run out their pass quickly
- * instead of stopping where they are, so the band leaves the text and the dot comes to rest; the
- * primitive settles at the end of that pass. A label the change rewrote ("Thinking" to "Thought
- * for") crossfades: the old words blur and rise out, the new ones rise in.
+ * The stop of a Shimmer, one calm idea: the line fades out and fades back in finished. Every
+ * part's words leave as a still copy over the line (`--shimmer-out`), then the new line fades in
+ * where it now stands (`--shimmer-in`), turning to the ink as it comes. The two never overlap, so
+ * two labels are never legible at once, and the line changes its layout only in the gap, when
+ * nothing of it shows: nothing slides. The band and the dot fade where they are. Both times live
+ * on the root, shorter with reduced motion.
  */
 
-/** How long the running pass takes to finish once the work stops, in milliseconds. */
-export const SETTLE_FINISH = 200;
-/** The width of the line and the crossfade of its words, in milliseconds. */
-export const SETTLE_DURATION = 350;
-/**
- * The curve of the line's width: the kit's glide (`--ease-glide`), gentler at the start than the
- * Morph's strong ease-out, so a width that changes by a word does not leap on the first frame.
- */
-export const SETTLE_EASING = 'cubic-bezier(0.32, 0.72, 0, 1)';
-
-const PASSES = new Set(['shimmer-sweep', 'shimmer-pulse', 'spin']);
-
-const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-function passesOf(root: HTMLElement) {
-	return root
-		.getAnimations({ subtree: true })
-		.filter(
-			(animation): animation is CSSAnimation =>
-				animation instanceof CSSAnimation && PASSES.has(animation.animationName)
-		);
-}
-
-/**
- * Off, each pass in progress speeds up to end within `SETTLE_FINISH`; on again, it goes back to
- * its pace from where it stands, so a stop caught halfway is taken back without a jump.
- */
-export function finishPasses(root: HTMLElement, active: boolean) {
-	for (const animation of passesOf(root)) {
-		if (active) {
-			animation.updatePlaybackRate(1);
-			continue;
-		}
-		const timing = animation.effect?.getComputedTiming();
-		const duration = Number(timing?.duration) || 0;
-		const left = (1 - (timing?.progress ?? 0)) * duration;
-		animation.updatePlaybackRate(Math.max(1, left / SETTLE_FINISH));
-	}
-}
-
-export type TextPlace = {
+/** A text part of the line before the change: what it showed and where. */
+export type Part = {
 	element: HTMLElement;
+	copy: HTMLElement;
 	text: string;
-	/** Where the words stood in the line, from its start. */
 	x: number;
 	y: number;
-	color: string;
+	opacity: number;
 };
 
-/** The words of each text part before the change, where they stand and in which ink. */
-export function captureTexts(root: HTMLElement): TextPlace[] {
+const PARTS = '[data-shimmer-text],[data-shimmer-label],[data-shimmer-elapsed]';
+const FADE = 'shimmer-fade';
+const PASSES = new Set(['shimmer-sweep', 'shimmer-pulse', 'spin']);
+
+function timeOf(root: HTMLElement, name: string, fallback: number) {
+	const value = parseFloat(getComputedStyle(root).getPropertyValue(name));
+	return Number.isFinite(value) ? value : fallback;
+}
+
+/** The two halves of the crossfade, in milliseconds, as the root sets them. */
+export function settleTimes(root: HTMLElement) {
+	return { out: timeOf(root, '--shimmer-out', 120), in: timeOf(root, '--shimmer-in', 180) };
+}
+
+/** Each text part as it stands before the change: a copy of it, its place and its opacity. */
+export function captureParts(root: HTMLElement): Part[] {
 	const box = root.getBoundingClientRect();
-	return [...root.querySelectorAll<HTMLElement>('[data-shimmer-text]')].map((element) => {
+	const sweeps = root.getAnimations({ subtree: true });
+	return [...root.querySelectorAll<HTMLElement>(PARTS)].map((element) => {
 		const rect = element.getBoundingClientRect();
+		const copy = element.cloneNode(true) as HTMLElement;
+		// The copy's band goes on from where the live one stands, not from the start of a pass.
+		const band = sweeps.find((animation) => {
+			const effect = animation.effect as KeyframeEffect | null;
+			return effect?.target === element && effect.pseudoElement === '::after';
+		});
+		const at = Number(band?.currentTime ?? 0);
+		if (at) copy.style.setProperty('--shimmer-offset', `${-at}ms`);
 		return {
 			element,
+			copy,
 			text: element.textContent ?? '',
 			x: rect.left - box.left,
 			y: rect.top - box.top,
-			color: getComputedStyle(element).color
+			opacity: Number(getComputedStyle(element).opacity)
 		};
 	});
 }
 
 /**
- * Crossfades every text part whose words changed: a copy of the old words over the line blurs and
- * rises out, the new words rise in from a light blur a beat later. With reduced motion, a short
- * fade only.
+ * The crossfade, when the line changes: its words, or the room of an indicator that leaves or
+ * comes back. Every part's copy fades out where it stood; every live part waits, unseen, for the
+ * copies to be gone, then fades in. A turn caught halfway starts from the opacity it reached.
  */
-export function crossfadeTexts(root: HTMLElement, before: TextPlace[]) {
-	const reduced = reducedMotion();
-	for (const { element, text, x, y, color } of before) {
-		if (!element.isConnected || element.textContent === text) continue;
+export function crossfadeParts(root: HTMLElement, before: Part[]) {
+	const changed =
+		root.querySelector('[data-shimmer-indicator]') !== null ||
+		before.some(({ element, text }) => !element.isConnected || element.textContent !== text);
+	if (!changed) return;
+	const { out, in: inn } = settleTimes(root);
+	for (const { element, copy, x, y, opacity } of before) {
 		// A copy for the eye: out of the flow, out of the Morph and away from a screen reader.
-		const ghost = document.createElement('span');
-		ghost.textContent = text;
-		ghost.setAttribute('aria-hidden', 'true');
-		ghost.dataset.leaving = '';
-		ghost.dataset.shimmerGhost = '';
-		Object.assign(ghost.style, {
+		for (const name of ['data-shimmer-text', 'data-shimmer-label', 'data-shimmer-elapsed', 'id'])
+			copy.removeAttribute(name);
+		copy.setAttribute('aria-hidden', 'true');
+		copy.dataset.leaving = '';
+		copy.dataset.shimmerGhost = '';
+		Object.assign(copy.style, {
 			position: 'absolute',
 			left: `${x}px`,
 			top: `${y}px`,
-			whiteSpace: 'nowrap',
-			pointerEvents: 'none',
-			color
+			margin: '0',
+			pointerEvents: 'none'
 		});
-		root.append(ghost);
-		const out = reduced
-			? { opacity: [1, 0] }
-			: { opacity: [1, 0], filter: ['blur(0)', 'blur(2px)'], translate: ['0 0', '0 -0.25em'] };
-		const drop = () => ghost.remove();
-		ghost
-			.animate(out, { duration: reduced ? 150 : 180, easing: 'ease-out', fill: 'forwards' })
+		root.append(copy);
+		const drop = () => copy.remove();
+		copy
+			.animate({ opacity: [opacity, 0] }, { duration: out, easing: 'ease-out', fill: 'forwards' })
 			.finished.then(drop, drop);
-		const inn = reduced
-			? { opacity: [0, 1] }
-			: { opacity: [0, 1], filter: ['blur(2px)', 'blur(0)'], translate: ['0 0.3em', '0 0'] };
-		element.animate(inn, {
-			duration: reduced ? 150 : SETTLE_DURATION - 30,
-			delay: reduced ? 0 : 80,
-			easing: MORPH_EASING,
-			fill: 'backwards'
-		});
+
+		if (!element.isConnected) continue;
+		for (const animation of element.getAnimations()) if (animation.id === FADE) animation.cancel();
+		element.animate(
+			{ opacity: [0, 1] },
+			{ id: FADE, duration: inn, delay: out, easing: 'ease-out', fill: 'backwards' }
+		);
 	}
+}
+
+/**
+ * Once the band and the dot have faded, their passes run out at once, unseen, so the primitive
+ * settles; on again, they go back to their pace. The wait is an empty animation rather than a
+ * timer, so it keeps time with the page's animations. Returns it, to cancel on a turn back.
+ */
+export function runOutPasses(root: HTMLElement, active: boolean) {
+	const passes = () =>
+		root
+			.getAnimations({ subtree: true })
+			.filter(
+				(animation): animation is CSSAnimation =>
+					animation instanceof CSSAnimation && PASSES.has(animation.animationName)
+			);
+	if (active) {
+		for (const animation of passes()) animation.updatePlaybackRate(1);
+		return undefined;
+	}
+	const { out, in: inn } = settleTimes(root);
+	const wait = root.animate([], { duration: Math.max(out, inn) });
+	wait.finished.then(
+		() => {
+			for (const animation of passes()) {
+				const timing = animation.effect?.getComputedTiming();
+				const left = (1 - (timing?.progress ?? 0)) * (Number(timing?.duration) || 0);
+				animation.updatePlaybackRate(Math.max(1, left / 40));
+			}
+		},
+		() => {}
+	);
+	return wait;
 }
