@@ -7,7 +7,7 @@
 	import { Drawer as DrawerPrimitive } from '@human-kit/ui/drawer';
 	import { untrack, type ComponentProps, type Snippet } from 'svelte';
 	import { cn } from '@registry/lib/utils';
-	import { isTouchDensity } from '@registry/lib/density';
+	import { presentationLatch, type Presentation } from '@registry/lib/presentation';
 	import { useLabels } from '@registry/lib/labels';
 	import * as Drawer from '@registry/ui/drawer';
 	import { setSelectSheetContext } from './select-sheet-context';
@@ -32,11 +32,15 @@
 		/** Reads the text of an item for the typeahead, when it is not its `textValue`, `label` or `name`. */
 		getItemText?: ListProps['getItemText'];
 		/**
-		 * Opens the options in a sheet from the bottom of the screen instead of a popover under the
-		 * field: `touch` on a touch device only (a coarse pointer, or `data-density="touch"`),
-		 * `always` everywhere. The sheet has a bar with the title and a button that closes it, and
-		 * rows as tall as a field. Off by default: a popover keeps the field and its options in one
-		 * glance, and a sheet is for a form on a phone, where the popover would cover the next field.
+		 * How the options show. `auto`, on a phone, is a sheet from the bottom of the screen, where a
+		 * popover would cover the next field of the form; elsewhere a popover under the field, which
+		 * keeps the field and its options in one glance. `popover` and `sheet` force one. The sheet
+		 * has a bar with the title and a button that closes it, and rows as tall as a field.
+		 */
+		presentation?: Presentation;
+		/**
+		 * @deprecated Use `presentation`: `always` is `presentation="sheet"`, and `touch` is the
+		 * default, `auto`, now on a phone only.
 		 */
 		sheet?: 'touch' | 'always';
 		/**
@@ -67,6 +71,7 @@
 		virtualizer,
 		getItemKey,
 		getItemText,
+		presentation,
 		sheet,
 		sheetTitle,
 		sheetClass,
@@ -79,17 +84,10 @@
 	const labels = useLabels();
 
 	// Popover or sheet, decided as the list opens, where the device is known, and kept while it
-	// closes, so the sheet slides away instead of turning into a popover on its way out.
-	let shownAs: 'popover' | 'sheet' = 'popover';
-	const mode = $derived.by(() => {
-		if (ctx.isOpen) {
-			shownAs =
-				sheet === 'always' || (sheet === 'touch' && isTouchDensity(ctx.triggerRef))
-					? 'sheet'
-					: 'popover';
-		}
-		return shownAs;
-	});
+	// closes, so the sheet slides away instead of turning into a popover on its way out. The old
+	// `sheet` prop still says it when `presentation` does not.
+	const latch = presentationLatch('popover');
+	const mode = $derived(latch(ctx.isOpen, presentation ?? (sheet === 'always' ? 'sheet' : 'auto')));
 
 	// The sheet's title: the field's own name, read as it opens.
 	const title = $derived.by(() => {
@@ -160,7 +158,13 @@
 			if (!open) ctx.close('imperative-action');
 		}}
 	>
-		<Drawer.Content side="bottom" size="sm" data-select-sheet class={sheetClass}>
+		<Drawer.Content
+			side="bottom"
+			size="sm"
+			data-select-sheet
+			data-presentation="sheet"
+			class={sheetClass}
+		>
 			{#if parts.bar}
 				{@render parts.bar()}
 			{:else}
@@ -195,6 +199,7 @@
 		then slid each time its position was corrected.
 	-->
 	<SelectPrimitive.Popover
+		data-presentation="popover"
 		class={cn(
 			'bg-overlay text-body text-ink w-(--trigger-width) min-w-32 overflow-hidden rounded-[var(--panel-radius,0.75rem)] shadow-lg',
 			'data-entering:animate-in data-entering:fade-in-0 data-entering:zoom-in-98 data-entering:animation-duration-[100ms]',

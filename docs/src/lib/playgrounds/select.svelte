@@ -14,18 +14,23 @@
 		},
 		{ type: 'choice', name: 'size', options: fieldSizes, default: 'default' },
 		{ type: 'choice', name: 'look', options: ['field', 'button', 'inline'], default: 'field' },
-		{ type: 'choice', name: 'sheet', options: ['off', 'touch', 'always'], default: 'off' },
+		{
+			type: 'choice',
+			name: 'presentation',
+			options: ['auto', 'popover', 'sheet'],
+			default: 'auto'
+		},
 		{ type: 'choice', name: 'native', options: ['off', 'touch', 'always'], default: 'off' },
 		{ type: 'boolean', name: 'invalid', default: false },
 		{ type: 'boolean', name: 'disabled', default: false }
 	];
 
 	// The root takes the state, the trigger the look and the native picker, the content the
-	// sheet: each prints its own.
+	// presentation: each prints its own.
 	const PARTS = {
 		root: ['invalid', 'disabled'],
 		trigger: ['variant', 'size', 'look', 'native'],
-		content: ['sheet']
+		content: ['presentation']
 	};
 	const others = (part: keyof typeof PARTS) =>
 		controls.map((control) => control.name).filter((name) => !PARTS[part].includes(name));
@@ -88,7 +93,7 @@
 				look={values.look as 'field' | 'button' | 'inline'}
 				native={off(values.native) as 'touch' | 'always' | undefined}
 			/>
-			<Select.Content sheet={off(values.sheet) as 'touch' | 'always' | undefined}>
+			<Select.Content presentation={values.presentation as 'auto' | 'popover' | 'sheet'}>
 				{#each currencies as currency (currency.id)}
 					<Select.Item id={currency.id}>{currency.label}</Select.Item>
 				{/each}

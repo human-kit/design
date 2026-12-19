@@ -306,10 +306,12 @@ test.describe('on a touch device', () => {
 		// The trigger stands in a form beside the fields, thus their 16px; the options are rows of
 		// a list, 16px as every other.
 		const trigger = family(page, 'lists').getByRole('combobox', { name: 'Currency' }).first();
+		// Read before it opens: on a phone the options open in a modal sheet, which hides the page
+		// from the accessibility tree, the trigger with it.
+		expect(await fontSize(trigger)).toBe('16px');
 		await trigger.tap();
 		const option = page.getByRole('option', { name: 'Euro' });
 		await expect(option).toBeVisible();
-		expect(await fontSize(trigger)).toBe('16px');
 		expect(await fontSize(option)).toBe('16px');
 	});
 
@@ -451,10 +453,13 @@ test.describe('on a touch device', () => {
 
 	test('the open lists and wheels have 36px rows', async ({ page }) => {
 		await load(page);
+		// On a phone a menu is an action sheet, whose rows are as tall as a field, as the select's
+		// sheet's: 40.
 		await page.getByRole('button', { name: 'Appointment actions' }).tap();
 		const menu = page.getByRole('menu');
 		await expect(menu).toBeVisible();
-		await expect.poll(() => height(menu.getByRole('menuitem').first())).toBe(36);
+		await expect(menu).toHaveAttribute('data-presentation', 'sheet');
+		await expect.poll(() => height(menu.getByRole('menuitem').first())).toBe(40);
 		await page.keyboard.press('Escape');
 
 		const wheel = family(page, 'clock').locator('[data-wheel-item][data-selected]').first();

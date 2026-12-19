@@ -33,6 +33,11 @@ export const doc: ComponentDoc = {
 			description:
 				'`orientation="vertical"` on the footer stacks its buttons at every width, each as wide as the dialog: for three choices, or labels too long for a row. Write them in the same order as in a row; the main one ends up on top.'
 		},
+		adaptive: {
+			title: 'A sheet on a phone',
+			description:
+				'On a phone the dialog opens as a sheet from the bottom of the screen, which a swipe down closes, its footer\'s buttons side by side within the thumb\'s reach: `presentation` is `auto`. A confirmation, with `role="alertdialog"`, stays in the middle, as a phone\'s own alerts do. The second trigger keeps the centred panel with `presentation="dialog"`. Try it with the phone mode of your browser.'
+		},
 		form: {
 			title: 'A form',
 			description:
@@ -47,6 +52,7 @@ export const doc: ComponentDoc = {
 		'Do not open a dialog the person did not ask for. It takes the whole screen and stops what they were doing.'
 	],
 	accessibility: [
+		'Give a confirmation `role="alertdialog"`: a screen reader announces it as one, and on a phone it stays centred.',
 		'The content is a `role="dialog"` with `aria-modal`, named by `Dialog.Title` and described by `Dialog.Description`. Always give it a title.',
 		'While open the focus stays inside it, the page behind is hidden from a screen reader and does not scroll.',
 		'The focus goes to the first control when it opens, and back to the trigger when it closes. The close button comes last in the code for that reason, though it sits in the corner.',
@@ -140,6 +146,18 @@ export const doc: ComponentDoc = {
 					type: 'boolean',
 					default: 'true',
 					description: 'Closes the dialog with Escape.'
+				},
+				{
+					name: 'presentation',
+					type: "'auto' | 'dialog' | 'sheet'",
+					default: "'auto'",
+					description:
+						'How the dialog shows: `auto` is a sheet from the bottom of the screen on a phone, which a swipe down closes, and a centred panel elsewhere. With `role="alertdialog"`, `auto` stays centred. `dialog` and `sheet` force one. Decided as it opens.'
+				},
+				{
+					name: 'sheetClass',
+					type: 'string',
+					description: "Classes for the sheet. `class` is the centred panel's."
 				}
 			]
 		},
