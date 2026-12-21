@@ -196,7 +196,7 @@
 				<thead>
 					<tr>
 						<th scope="col">Part</th>
-						<th scope="col">Mouse, or a tablet</th>
+						<th scope="col">Desktop</th>
 						<th scope="col">Phone</th>
 					</tr>
 				</thead>
@@ -204,7 +204,7 @@
 					{#each adaptiveParts as [part, mouse, phone] (part)}
 						<tr>
 							<td>{part}</td>
-							<td data-label="Mouse, or a tablet">{mouse}</td>
+							<td data-label="Desktop">{mouse}</td>
 							<td data-label="Phone">{phone}</td>
 						</tr>
 					{/each}
