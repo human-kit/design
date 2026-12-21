@@ -2,7 +2,7 @@
 	import { Menu as MenuPrimitive, getMenuContext } from '@human-kit/ui/menu';
 	import { Drawer as DrawerPrimitive } from '@human-kit/ui/drawer';
 	import ChevronLeft from '@lucide/svelte/icons/chevron-left';
-	import type { ComponentProps } from 'svelte';
+	import { onDestroy, type ComponentProps } from 'svelte';
 	import { floatingPanel } from '@registry/lib/floating';
 	import { useLabels } from '@registry/lib/labels';
 	import { presentationLatch, sheetFrame, type Presentation } from '@registry/lib/presentation';
@@ -69,21 +69,29 @@
 	// does, and slides back off when the submenu goes back. When the whole menu closes, a choice
 	// made in the submenu, both slide down together with the sheet.
 	// The sheet takes the height of the card in view: it fits the submenu as it opens, and grows
-	// back to the menu when the submenu goes back.
+	// back to the menu when the submenu goes back. When the whole menu closes, it leaves as it is.
+	// No teardown reads the menu's state: Svelte leaves a derived read while its component is
+	// destroyed cut off from then on, and the menu would never open again.
+	let covered: HTMLElement | null = null;
 	$effect(() => {
-		if (!sheet || !isSubmenu || !menu?.isOpen) return;
-		const parent = menu.parent?.contentRef;
-		const own = menu.contentRef;
+		if (!sheet || !isSubmenu || !menu?.parent?.isOpen) return;
+		const parent = menu.parent.contentRef;
 		const sheetPanel = rootContent();
-		if (!parent || !own || !sheetPanel) return;
-		parent.setAttribute('data-covered', '');
-		sizeSheet(sheetPanel, naturalHeight(own));
-		return () => {
-			if (!menu.parent?.isOpen) return;
+		if (!parent || !sheetPanel) return;
+		if (menu.isOpen) {
+			const own = menu.contentRef;
+			if (!own) return;
+			covered = parent;
+			parent.setAttribute('data-covered', '');
+			sizeSheet(sheetPanel, naturalHeight(own));
+		} else if (covered) {
+			covered = null;
 			parent.removeAttribute('data-covered');
 			sizeSheet(sheetPanel, parent === sheetPanel ? null : naturalHeight(parent));
-		};
+		}
 	});
+	// A submenu taken off the page while it covers leaves nothing covered behind.
+	onDestroy(() => covered?.removeAttribute('data-covered'));
 
 	// A sheet opens at its own height, whatever a submenu left on it as the menu closed.
 	$effect(() => {
@@ -91,6 +99,7 @@
 		if (!sheet || isSubmenu || !menu?.isOpen || !panel) return;
 		panel.style.height = '';
 		delete panel.dataset.restHeight;
+		panel.removeAttribute('data-covered');
 	});
 
 	/** The panel of the whole sheet: the root menu's. */
@@ -255,6 +264,7 @@
 					// submenu does not have, fades away under it, and the rows under the submenu take
 					// no pointer, which would light one and take the focus from the submenu.
 					'data-covered:[&>*]:pointer-events-none',
+					'data-covered:[&>[data-menu-card]>[data-menu-rows]]:overflow-hidden',
 					'[&>[data-menu-cancel-card]]:transition-opacity [&>[data-menu-cancel-card]]:duration-260 data-covered:[&>[data-menu-cancel-card]]:opacity-0',
 					className
 				)}
