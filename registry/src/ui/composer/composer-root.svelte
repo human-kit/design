@@ -47,6 +47,8 @@
 		() => schema ?? createKitSchema({ exclude, toneOf: (trigger) => mentionStyle.toneOf(trigger) })
 	);
 
+	let linking = $state(false);
+
 	setComposerStyle({
 		get variant() {
 			return variant;
@@ -57,13 +59,20 @@
 		get invalid() {
 			return invalid;
 		},
-		openLink: null
+		openLink: null,
+		get linking() {
+			return linking;
+		},
+		set linking(value) {
+			linking = value;
+		}
 	});
 
 	const styles = $derived(composerVariants({ variant, size }));
 
-	// The keyboard's room is read only while it can be up: while the text has the focus.
-	const focused = $derived((context as ComposerContext | undefined)?.focused ?? false);
+	// The keyboard's room is read only while it can be up: while the text has the focus, or the
+	// link's address does.
+	const focused = $derived(linking || ((context as ComposerContext | undefined)?.focused ?? false));
 	$effect(() => {
 		if (docked && focused) return trackVisualViewport();
 	});

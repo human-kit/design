@@ -302,78 +302,128 @@ for (const config of configs) {
 			).toHaveCount(0);
 		});
 
-		test('the link editor is one compact row inside the composer, concentric and on the scale', async ({
+		test('the link editor takes the place of its row, on the toolbar scale and concentric', async ({
 			page
 		}) => {
-			await load(page);
-			const field = textbox(page, 'Rich comment');
+			// A chat's toolbar in its bar and above its text, and a comment's toolbar on its own.
+			for (const [query, name] of [
+				['', 'Message'],
+				['?toolbar=top', 'Message'],
+				['', 'Rich comment']
+			]) {
+				await load(page, query);
+				const field = textbox(page, name);
+				const root = field.locator('xpath=ancestor::*[@data-composer-root][1]');
+				const bold = root.getByRole('button', { name: 'Bold', exact: true });
+				const send = root.getByRole('button', { name: 'Send' });
+				await field.click();
+				// Some text, all selected: the link button is on wherever the click put the caret.
+				await page.keyboard.press('ControlOrMeta+End');
+				await page.keyboard.type('Hola');
+				await page.keyboard.press('ControlOrMeta+a');
+
+				const box = (locator: Locator) =>
+					locator.evaluate((element) => {
+						const { x, y, width, height } = element.getBoundingClientRect();
+						return { x, y, width, height };
+					});
+				const radius = (locator: Locator) =>
+					locator.evaluate((element) => parseFloat(getComputedStyle(element).borderTopLeftRadius));
+				const [frame, text, button, icon] = await Promise.all([
+					box(root),
+					box(field),
+					box(bold),
+					box(bold.locator('svg'))
+				]);
+
+				await root.getByRole('button', { name: 'Link', exact: true }).click();
+				const row = root.getByRole('group', { name: 'Link' });
+				const address = row.getByRole('textbox', { name: 'Link address' });
+				await expect(address).toBeFocused();
+				await expect(bold).toBeHidden();
+				// The bar goes whole, its send button too; under a toolbar of its own, the bar stays.
+				if (name === 'Message' && !query) await expect(send).toBeHidden();
+				// A long address scrolls in the field: the row keeps its size.
+				await address.fill(`https://human-kit.com/${'a-very-long-path/'.repeat(12)}`);
+				// Let the swap end before measuring.
+				await page.waitForTimeout(300);
+
+				// Nothing moved, and the row is inside the frame: no panel over the composer.
+				expect(await box(root)).toEqual(frame);
+				expect(await box(field)).toEqual(text);
+				await expect(page.getByRole('dialog')).toHaveCount(0);
+				const rowBox = await box(row);
+				expect(rowBox.x).toBeGreaterThanOrEqual(frame.x - 0.5);
+				expect(rowBox.x + rowBox.width).toBeLessThanOrEqual(frame.x + frame.width + 0.5);
+				expect(rowBox.y).toBeGreaterThanOrEqual(frame.y - 0.5);
+				expect(rowBox.y + rowBox.height).toBeLessThanOrEqual(frame.y + frame.height + 0.5);
+
+				// Its buttons and its address are the toolbar buttons' size, a field's button: the
+				// control height less 4px, 22 under a mouse and 36 on touch.
+				expect(button.height).toBeCloseTo(config.name.startsWith('touch') ? 36 : 22, 0);
+				expect((await box(address)).height).toBeCloseTo(button.height, 0);
+				const inset = await insetOf(root);
+				const outer = await radius(root);
+				for (const label of ['Save', 'Close']) {
+					const target = row.getByRole('button', { name: label });
+					const measured = await box(target);
+					expect(measured.width).toBeCloseTo(button.width, 0);
+					expect(measured.height).toBeCloseTo(button.height, 0);
+					expect(Math.abs((await radius(target)) - (outer - inset))).toBeLessThanOrEqual(0.5);
+				}
+				// The link's glyph stands where the first icon stood.
+				expect((await box(row.locator('svg').first())).x).toBeCloseTo(icon.x, 0);
+				// The frame shows the focus: the address draws no ring and no box of its own.
+				await expect(address).toHaveCSS('box-shadow', 'none');
+				await expect(address).toHaveCSS('outline-style', 'none');
+				await expect(address).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+
+				await page.keyboard.press('Escape');
+				await expect(address).toBeHidden();
+				await expect(bold).toBeVisible();
+			}
+		});
+
+		test('the link editor closes as the focus leaves it, and opens with mod+K', async ({
+			page
+		}) => {
+			await load(page, '?toolbar=top');
+			const field = textbox(page, 'Message');
 			const root = field.locator('xpath=ancestor::*[@data-composer-root][1]');
-			await field.click();
-			await page.keyboard.press('ControlOrMeta+a');
-			// The page behind an open panel is hidden from the tree: measure the frame before.
-			const frame = await root.evaluate((element) => {
-				const { left, right, top } = element.getBoundingClientRect();
-				return { left, right, top };
-			});
-			await toolbarOf(field).getByRole('button', { name: 'Link' }).click();
 			const address = page.getByRole('textbox', { name: 'Link address' });
+			await field.click();
+			await page.keyboard.type('Hola');
+			await page.keyboard.press('ControlOrMeta+k');
 			await expect(address).toBeFocused();
-			// A long address scrolls in the field: the panel keeps its size.
-			await address.fill(`https://human-kit.com/${'a-very-long-path/'.repeat(12)}`);
-			const panel = page.getByRole('dialog', { name: 'Link' });
-			await expect(panel).toBeVisible();
-			// Let the enter animation (a scale) end before measuring.
-			await page.waitForTimeout(300);
-
-			const box = (locator: Locator) =>
-				locator.evaluate((element) => {
-					const { left, right, top, bottom } = element.getBoundingClientRect();
-					return { left, right, top, bottom, width: right - left, height: bottom - top };
-				});
-			const [panelBox, addressBox, save] = await Promise.all([
-				box(panel),
-				box(address),
-				box(panel.getByRole('button', { name: 'Save' }))
-			]);
-
-			// Inside the composer's width, so inside the page's gutter, and one row high.
-			const viewport = page.viewportSize()!;
-			expect(panelBox.left).toBeGreaterThanOrEqual(frame.left - 0.5);
-			expect(panelBox.right).toBeLessThanOrEqual(frame.right + 0.5);
-			expect(panelBox.left).toBeGreaterThanOrEqual(8);
-			expect(panelBox.right).toBeLessThanOrEqual(viewport.width - 8);
-			// Over the composer, not on its text.
-			expect(panelBox.bottom).toBeLessThanOrEqual(frame.top + 0.5);
-
-			// The field and the button are the kit's control height (26, 40 on touch), the panel the
-			// 4px room of a menu around them.
-			const scale = await page.evaluate(() => {
-				const probe = document.createElement('div');
-				probe.style.height = 'var(--control-height)';
-				probe.style.position = 'absolute';
-				document.body.append(probe);
-				const height = probe.getBoundingClientRect().height;
-				probe.remove();
-				return height;
-			});
-			expect(scale).toBe(config.name.startsWith('touch') ? 40 : 26);
-			expect(addressBox.height).toBeCloseTo(scale, 0);
-			expect(save.height).toBeCloseTo(scale, 0);
-			expect(save.width).toBeCloseTo(scale, 0);
-			expect(panelBox.height).toBeCloseTo(scale + 8, 0);
-			expect(addressBox.top - panelBox.top).toBeCloseTo(4, 0);
-			expect(panelBox.right - save.right).toBeCloseTo(4, 0);
-
-			// Concentric: the field's corner is the panel's less the room between them.
-			const radius = (locator: Locator) =>
-				locator.evaluate((element) => parseFloat(getComputedStyle(element).borderTopLeftRadius));
-			const [outer, inner, button] = await Promise.all([
-				radius(panel),
-				radius(address),
-				radius(panel.getByRole('button', { name: 'Save' }))
-			]);
-			expect(Math.abs(inner - (outer - 4))).toBeLessThanOrEqual(1);
-			expect(Math.abs(button - (outer - 4))).toBeLessThanOrEqual(1);
+			// Its cross hands the text its focus back.
+			await root.getByRole('button', { name: 'Close' }).click();
+			await expect(address).toBeHidden();
+			await expect(field).toBeFocused();
+			// Tab past its last button leaves it.
+			await page.keyboard.press('ControlOrMeta+k');
+			await expect(address).toBeFocused();
+			await page.keyboard.press('Tab');
+			await page.keyboard.press('Tab');
+			await expect(root.getByRole('button', { name: 'Close' })).toBeFocused();
+			await page.keyboard.press('Tab');
+			await expect(address).toBeHidden();
+			// A press in another composer keeps the focus where it went.
+			await page.keyboard.press('Escape');
+			await field.click();
+			await page.keyboard.press('ControlOrMeta+k');
+			await expect(address).toBeFocused();
+			const comment = textbox(page, 'Comment');
+			await comment.click();
+			await expect(address).toBeHidden();
+			await expect(comment).toBeFocused();
+			// The send button keeps the focus where it is as it is pressed: the editor still closes.
+			await field.click();
+			await page.keyboard.press('ControlOrMeta+k');
+			await expect(address).toBeFocused();
+			await root.getByRole('button', { name: 'Send' }).click();
+			await expect(address).toBeHidden();
+			await expect(field).toBeFocused();
+			await expect(page.getByTestId('submits')).toHaveText('1');
 		});
 
 		test('in the link editor Enter saves, Escape closes, and the focus goes back to the text', async ({
@@ -459,6 +509,14 @@ test.describe('on a phone with the keyboard up', () => {
 				return box.y >= 0 && box.y + box.height <= VISIBLE;
 			})
 			.toBe(true);
+		// The link's address takes the focus from the text: the composer stays up.
+		await root.getByRole('button', { name: 'Link', exact: true }).tap();
+		await expect(page.getByRole('textbox', { name: 'Link address' })).toBeFocused();
+		await page.waitForTimeout(100);
+		const linking = (await root.boundingBox())!;
+		expect(linking.y + linking.height).toBeLessThanOrEqual(VISIBLE);
+		await root.getByRole('button', { name: 'Close' }).tap();
+		await expect(field).toBeFocused();
 		// The thread gives up its room: its last message stays in view, above the composer.
 		const last = (await page.getByText('they are in the deck').boundingBox())!;
 		expect(last.y + last.height).toBeLessThanOrEqual((await root.boundingBox())!.y);

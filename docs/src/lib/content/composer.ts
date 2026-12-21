@@ -266,7 +266,7 @@ export const doc: ComponentDoc = {
 		},
 		{
 			part: 'Composer.Link',
-			note: 'The link button and its editor, under it: an address field, Save and Remove. Pressed while the caret is in a link. `Mod+K` in the text opens it.',
+			note: 'The link button and its editor, which takes the place of its row: the address, Save, Remove inside a link, and Close. Pressed while the caret is in a link. `Mod+K` in the text opens it.',
 			props: [
 				{
 					name: 'aria-label',

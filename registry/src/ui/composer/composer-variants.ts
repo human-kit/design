@@ -116,6 +116,24 @@ export const composerVariants = tv({
 		separator: 'mx-0.5 h-4 w-px shrink-0 bg-line touch:h-5',
 		// The bar at the foot: the toolbar, the files and the send button, all at the inset.
 		bar: 'flex min-w-0 shrink-0 items-center gap-0.5 p-(--composer-inset)',
+		// A row the link editor can take: the bar, or a toolbar on its own. What it holds fades out
+		// under the editor and stays in the layout, so nothing moves.
+		row: [
+			'relative min-w-0',
+			// The fade back weighs nothing (`:where`): a button's own transition stays its own.
+			'[:where(&>:not([data-composer-link]))]:transition-opacity [:where(&>:not([data-composer-link]))]:duration-200 [:where(&>:not([data-composer-link]))]:ease-out motion-reduce:[&>:not([data-composer-link])]:transition-none',
+			'data-linking:[&>:not([data-composer-link])]:invisible data-linking:[&>:not([data-composer-link])]:opacity-0 data-linking:[&>:not([data-composer-link])]:transition-[opacity,visibility] data-linking:[&>:not([data-composer-link])]:duration-100'
+		],
+		// The link editor: over the row, at the row's own inset. It comes in from 4px along the row
+		// and leaves quicker; its visibility waits for the fade only on the way out, so the address
+		// takes the focus at once.
+		link: [
+			'absolute inset-0 flex items-center gap-0.5 p-(--composer-inset)',
+			'invisible translate-x-1 opacity-0 blur-[2px] transition-[opacity,translate,filter,visibility] duration-100 ease-out rtl:-translate-x-1',
+			'data-open:visible data-open:translate-x-0 data-open:opacity-100 data-open:blur-none data-open:transition-[opacity,translate,filter] data-open:duration-200 data-open:ease-(--ease-out-strong)',
+			'starting:data-open:translate-x-1 starting:data-open:opacity-0 starting:data-open:blur-[2px] rtl:starting:data-open:-translate-x-1',
+			'motion-reduce:transition-none'
+		],
 		// The end of the bar, after the toolbar.
 		end: 'ms-auto flex shrink-0 items-center gap-0.5',
 		send: '',
@@ -154,6 +172,7 @@ export const composerVariants = tv({
 					'px-0! [&_img:not(.ProseMirror-separator)]:ms-0! [&_img:not(.ProseMirror-separator)]:max-w-full! [&_pre]:mx-0!',
 				toolbar: 'ps-0 [[data-composer-bar]>&]:ms-0',
 				bar: 'px-0',
+				link: 'px-0',
 				attachments: 'px-0'
 			}
 		},
@@ -205,6 +224,19 @@ export function composerControlClass(size: ComposerSize, className?: string) {
 		fieldSize.addon[size],
 		composerCorner[size],
 		styles.control(),
+		className
+	);
+}
+
+/**
+ * A button of the link editor, or the glyph at its head: the size and the corner of a button of
+ * the toolbar, whose place it takes.
+ */
+export function composerSlotClass(size: ComposerSize, className?: string) {
+	return cn(
+		fieldSize.addon[size],
+		composerCorner[size],
+		'data-focus-visible:shadow-focus-inset',
 		className
 	);
 }
