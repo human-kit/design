@@ -286,6 +286,16 @@ test.describe('on a phone, at 390', () => {
 		expect(await ink('Mendoza')).toBe(await ink('Ciudad de Buenos Aires'));
 	});
 
+	test('the sheet of an icon trigger takes its label for a name', async ({ page }) => {
+		await load(page);
+		// As a row's "more" button: no text, only its label.
+		await page
+			.getByRole('button', { name: 'Forced sheet' })
+			.evaluate((node) => node.setAttribute('aria-label', 'Row actions'));
+		await page.getByRole('button', { name: 'Row actions' }).tap();
+		await expect(page.getByRole('dialog', { name: 'Row actions' })).toBeVisible();
+	});
+
 	test('a long press on a context trigger opens the sheet', async ({ page }) => {
 		await load(page);
 		const surface = page.getByTestId('context-surface');

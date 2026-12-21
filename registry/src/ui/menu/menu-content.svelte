@@ -147,11 +147,12 @@
 	const leavesDown = $derived(isSubmenu && !menu?.parent?.isOpen);
 
 	// The name of the sheet, the title of a submenu's: the trigger or the row that opened it, read
-	// as it opens.
+	// as it opens. A trigger of an icon alone is named by its `aria-label`.
 	let title = $state('');
 	$effect(() => {
 		if (sheet && menu?.isOpen) {
-			title = menu.triggerRef?.textContent?.trim() ?? '';
+			const trigger = menu.triggerRef;
+			title = trigger?.getAttribute('aria-label')?.trim() || trigger?.textContent?.trim() || '';
 		}
 	});
 
