@@ -16,6 +16,10 @@ export const SHIMMER_DURATION = 2200;
  */
 const sweep = [
 	'relative [--shimmer-band:4em]',
+	// A label longer than its line ends in an ellipsis, the copy with it. `clip` rather than
+	// `hidden`, which would move the baseline of an inline-block.
+	'overflow-x-clip text-ellipsis whitespace-nowrap',
+	'after:overflow-x-clip after:text-ellipsis',
 	"after:pointer-events-none after:absolute after:inset-0 after:content-[attr(data-text)_/_'']",
 	'after:text-transparent after:bg-clip-text after:bg-no-repeat after:bg-[length:var(--shimmer-band)_100%]',
 	'after:bg-[linear-gradient(90deg_in_oklab,transparent,var(--color-ink)_40%,var(--color-ink)_60%,transparent)]',
@@ -48,9 +52,9 @@ export const shimmerVariants = tv({
 			...ink
 		],
 		// One line: the copy that fades out over it is one line too.
-		text: [...sweep, ...ink, 'min-w-0 whitespace-nowrap'],
+		text: [...sweep, ...ink, 'min-w-0'],
 		status: [...ink, 'min-w-0'],
-		label: [...sweep, ...ink, 'inline-block whitespace-nowrap'],
+		label: [...sweep, ...ink, 'inline-block max-w-full'],
 		// A count beside the words, a step quieter, in figures of one width so it does not jitter.
 		elapsed: [
 			'shrink-0 text-ink-subtle tabular-nums not-data-active:text-ink-muted',
