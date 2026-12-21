@@ -108,10 +108,10 @@
 			>
 				<!-- A popover has no header apart from its content: a finger drags the sheet by
 			     any of it, a mouse selects text. A scrolled body scrolls first. -->
-			<Drawer.Body
-				data-hk-swipe-ignore="mouse"
-				class={cn('pt-3', flush && 'gap-0 px-0 pt-0 pb-0')}
-			>
+				<Drawer.Body
+					data-hk-swipe-ignore="mouse"
+					class={cn('pt-3', flush && 'gap-0 px-0 pt-0 pb-0')}
+				>
 					{@render children?.()}
 				</Drawer.Body>
 			</PopoverPrimitive.Content>
