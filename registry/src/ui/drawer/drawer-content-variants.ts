@@ -26,7 +26,11 @@ export const drawerContentVariants = tv({
 		'transition-[translate,opacity] ease-(--ease-out-quint) [transition-duration:max(180ms,calc(260ms*var(--drawer-swipe-strength,1)))]',
 		'data-exiting:ease-(--ease-out-cubic) data-exiting:[transition-duration:max(140ms,calc(180ms*var(--drawer-swipe-strength,1)))]',
 		'data-swiping:transition-none data-swiping:select-none',
-		'motion-reduce:[--from-x:0px] motion-reduce:[--from-y:0px]'
+		'motion-reduce:[--from-x:0px] motion-reduce:[--from-y:0px]',
+		// With a drawer opened over it, as a select's sheet over a form's, it steps back in the
+		// curtain's shade: the one over it has no curtain of its own, so the page is not darkened
+		// twice.
+		'after:pointer-events-none after:absolute after:inset-0 after:z-20 after:rounded-[inherit] after:bg-(--fall) after:opacity-0 after:transition-opacity after:duration-260 data-nested-drawer-open:after:opacity-100'
 	],
 	variants: {
 		side: {
