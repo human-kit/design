@@ -179,6 +179,8 @@
 				class={cn(
 					listClasses,
 					'min-h-0 flex-1 [--row-height:var(--control-height,1.625rem)]',
+					// No pointer rests on a row of a sheet: each is in full ink, as the menu's.
+					'[&_[role=option]]:text-ink',
 					'px-[calc(var(--overlay-px,0.75rem)-var(--row-px,0.375rem))] pt-1 pb-3',
 					listClass
 				)}
