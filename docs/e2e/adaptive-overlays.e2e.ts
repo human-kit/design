@@ -41,6 +41,23 @@ const box = (locator: Locator) =>
 		return { left, right, top, bottom };
 	});
 
+/** A finger dragged straight down or up, with the browser's own touch handling. */
+async function swipe(page: Page, x: number, from: number, to: number) {
+	const session = await page.context().newCDPSession(page);
+	const touch = (type: string, y?: number) =>
+		session.send('Input.dispatchTouchEvent', {
+			type: type as 'touchStart',
+			touchPoints: y === undefined ? [] : [{ x, y }]
+		});
+	await touch('touchStart', from);
+	for (let step = 1; step <= 12; step++) {
+		await page.waitForTimeout(16);
+		await touch('touchMove', from + ((to - from) * step) / 12);
+	}
+	await touch('touchEnd');
+	await session.detach();
+}
+
 test.describe('under a mouse, on a desktop', () => {
 	test('a menu opens as a popover against its trigger', async ({ page }) => {
 		await load(page);
@@ -225,6 +242,48 @@ test.describe('on a phone, at 390', () => {
 		await page.getByRole('menuitem', { name: 'Sede Córdoba' }).tap();
 		await expect(page.getByRole('menu')).toHaveCount(0);
 		await expect(action(page)).toHaveText('Last action: send-cordoba');
+	});
+
+	test('a choice in a submenu closes the sheet, and the menu opens again', async ({ page }) => {
+		await load(page);
+		const trigger = page.getByRole('button', { name: 'Appointment', exact: true });
+		await trigger.tap();
+		await page.getByRole('menuitem', { name: 'Send to' }).tap();
+		await page.getByRole('menuitem', { name: 'Sede Rosario' }).tap();
+		await expect(action(page)).toHaveText('Last action: send-rosario');
+		await expect(page.getByRole('menu')).toHaveCount(0);
+
+		await trigger.tap();
+		await expect(page.getByRole('menuitem', { name: 'Edit' })).toBeVisible();
+		await expect(page.getByRole('menu')).toHaveCount(1);
+		await expect(page.locator('[data-covered]')).toHaveCount(0);
+	});
+
+	test('a swipe down closes the sheet from a submenu too', async ({ page }) => {
+		await load(page);
+		await page.getByRole('button', { name: 'Appointment', exact: true }).tap();
+		await page.getByRole('menuitem', { name: 'Send to' }).tap();
+		const submenu = page.getByRole('menu', { name: 'Send to' });
+		const panel = await rect(submenu);
+		// The rows the submenu covers must not take the gesture for a scroll of their own.
+		await swipe(page, 200, panel.top + 20, panel.top + 140);
+		await expect(page.getByRole('menu')).toHaveCount(0);
+	});
+
+	test('a popover sheet is dragged by its content', async ({ page }) => {
+		await load(page);
+		await page.getByRole('button', { name: 'Coverage', exact: true }).tap();
+		const title = await rect(page.getByRole('heading', { name: 'OSDE 310' }));
+		await swipe(page, 100, title.top + 4, title.top + 140);
+		await expect(page.getByRole('dialog')).toHaveCount(0);
+	});
+
+	test('the rows of a select sheet are in full ink, as a menu sheet', async ({ page }) => {
+		await load(page);
+		await page.getByRole('combobox', { name: /^Province/ }).tap();
+		const ink = (name: string) =>
+			page.getByRole('option', { name }).evaluate((node) => getComputedStyle(node).color);
+		expect(await ink('Mendoza')).toBe(await ink('Ciudad de Buenos Aires'));
 	});
 
 	test('a long press on a context trigger opens the sheet', async ({ page }) => {
