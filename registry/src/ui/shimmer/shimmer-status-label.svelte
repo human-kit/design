@@ -2,6 +2,7 @@
 	import { useShimmerContext } from '@human-kit/ui/shimmer';
 	import { play, snapshot, type MorphSnapshot } from '@registry/ui/morph';
 	import { shimmerVariants } from './shimmer-variants';
+	import { joinCrossfade } from './shimmer-settle';
 
 	type Props = { label: string };
 
@@ -26,7 +27,9 @@
 			line = element?.closest<HTMLElement>('[data-shimmer-root]') ?? null;
 			return;
 		}
-		if (before) play(line, before);
+		// On again, the first label arrives as the last one fades out: it joins that crossfade, so
+		// the two never show at once. Otherwise it comes in through the Morph.
+		if (before && !(element && joinCrossfade(line, element))) play(line, before);
 		before = null;
 	});
 </script>

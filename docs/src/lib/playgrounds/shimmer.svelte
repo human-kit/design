@@ -5,7 +5,7 @@
 	export const covers = ['basic'];
 
 	const controls: Control[] = [
-		{ type: 'boolean', name: 'active', default: true },
+		{ type: 'boolean', name: 'active', default: true, own: true },
 		// Not a prop: one fixed text, or `Shimmer.Status` walking through its labels.
 		{
 			type: 'choice',

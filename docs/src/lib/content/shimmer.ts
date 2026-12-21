@@ -34,7 +34,7 @@ export const doc: ComponentDoc = {
 	guidelines: [
 		'Use it for the status of work whose length is not known and whose steps have names: an agent thinking, searching, writing. For a wait with nothing to say, use a Spinner. For a known end, use a Progress bar.',
 		'Name the work as a verb in its present form ("Thinking", "Searching the records"), and its end in the past with the time it took ("Thought for 12s").',
-		'Keep it to one line. Under a message or above a result, `default` reads as body text; `sm` goes beside small text; `lg` stands alone over an empty area.',
+		'Keep it to one line: a longer label ends in an ellipsis. Under a message or above a result, `default` reads as body text; `sm` goes beside small text; `lg` stands alone over an empty area.',
 		'Use `Shimmer.Status` when the work goes through steps you can name. Give it three or four short labels: a label on screen for less than its interval is not read.',
 		'`Shimmer.Indicator` is optional. The dot is the default: it breathes at the pace of the sweep, and when the work ends it fades out with the words, without shrinking, its room closing unseen in the gap of the crossfade, since "Thought for 12s" already says it is done. Take the `spinner` for a wait on a tool or a network, where the turning circle is what the user already knows.'
 	],

@@ -7,13 +7,14 @@
  * on the root, shorter with reduced motion.
  */
 
-/** A text part of the line before the change: what it showed and where. */
+/** A text part of the line before the change: what it showed, and where on screen. */
 export type Part = {
 	element: HTMLElement;
 	copy: HTMLElement;
 	text: string;
 	x: number;
 	y: number;
+	width: number;
 	opacity: number;
 };
 
@@ -33,7 +34,6 @@ export function settleTimes(root: HTMLElement) {
 
 /** Each text part as it stands before the change: a copy of it, its place and its opacity. */
 export function captureParts(root: HTMLElement): Part[] {
-	const box = root.getBoundingClientRect();
 	const sweeps = root.getAnimations({ subtree: true });
 	return [...root.querySelectorAll<HTMLElement>(PARTS)].map((element) => {
 		const rect = element.getBoundingClientRect();
@@ -49,8 +49,9 @@ export function captureParts(root: HTMLElement): Part[] {
 			element,
 			copy,
 			text: element.textContent ?? '',
-			x: rect.left - box.left,
-			y: rect.top - box.top,
+			x: rect.left,
+			y: rect.top,
+			width: rect.width,
 			opacity: Number(getComputedStyle(element).opacity)
 		};
 	});
@@ -66,8 +67,11 @@ export function crossfadeParts(root: HTMLElement, before: Part[]) {
 		root.querySelector('[data-shimmer-indicator]') !== null ||
 		before.some(({ element, text }) => !element.isConnected || element.textContent !== text);
 	if (!changed) return;
-	const { out, in: inn } = settleTimes(root);
-	for (const { element, copy, x, y, opacity } of before) {
+	const { out } = settleTimes(root);
+	// Where the line stands now: new words of another width move a centered line, and each copy
+	// stays where its words were on screen rather than going along.
+	const box = root.getBoundingClientRect();
+	for (const { element, copy, x, y, width, opacity } of before) {
 		// A copy for the eye: out of the flow, out of the Morph and away from a screen reader.
 		for (const name of ['data-shimmer-text', 'data-shimmer-label', 'data-shimmer-elapsed', 'id'])
 			copy.removeAttribute(name);
@@ -76,8 +80,10 @@ export function crossfadeParts(root: HTMLElement, before: Part[]) {
 		copy.dataset.shimmerGhost = '';
 		Object.assign(copy.style, {
 			position: 'absolute',
-			left: `${x}px`,
-			top: `${y}px`,
+			left: `${x - box.left}px`,
+			top: `${y - box.top}px`,
+			// As wide as it showed: out of the flow, a cut label would spread to its whole length.
+			width: `${width}px`,
 			margin: '0',
 			pointerEvents: 'none'
 		});
@@ -87,13 +93,28 @@ export function crossfadeParts(root: HTMLElement, before: Part[]) {
 			.animate({ opacity: [opacity, 0] }, { duration: out, easing: 'ease-out', fill: 'forwards' })
 			.finished.then(drop, drop);
 
-		if (!element.isConnected) continue;
-		for (const animation of element.getAnimations()) if (animation.id === FADE) animation.cancel();
-		element.animate(
-			{ opacity: [0, 1] },
-			{ id: FADE, duration: inn, delay: out, easing: 'ease-out', fill: 'backwards' }
-		);
+		if (element.isConnected) fadeIn(root, element);
 	}
+}
+
+/** A live part comes in once the copies are gone. */
+function fadeIn(root: HTMLElement, element: HTMLElement) {
+	const { out, in: inn } = settleTimes(root);
+	for (const animation of element.getAnimations()) if (animation.id === FADE) animation.cancel();
+	element.animate(
+		{ opacity: [0, 1] },
+		{ id: FADE, duration: inn, delay: out, easing: 'ease-out', fill: 'backwards' }
+	);
+}
+
+/**
+ * A part drawn while the crossfade runs, such as the first label of a `Shimmer.Status` that
+ * starts again, waits for the copies like the others: false when none is running.
+ */
+export function joinCrossfade(root: HTMLElement, element: HTMLElement) {
+	if (!root.querySelector('[data-shimmer-ghost]')) return false;
+	fadeIn(root, element);
+	return true;
 }
 
 /**
