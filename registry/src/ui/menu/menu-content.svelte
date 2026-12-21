@@ -3,6 +3,7 @@
 	import { Drawer as DrawerPrimitive } from '@human-kit/ui/drawer';
 	import ChevronLeft from '@lucide/svelte/icons/chevron-left';
 	import { onDestroy, type ComponentProps } from 'svelte';
+	import { density } from '@registry/lib/density';
 	import { floatingPanel } from '@registry/lib/floating';
 	import { useLabels } from '@registry/lib/labels';
 	import { presentationLatch, sheetFrame, type Presentation } from '@registry/lib/presentation';
@@ -206,7 +207,11 @@
 						{backLabel ?? labels.back}
 					</MenuPrimitive.Item>
 				</div>
-				<div aria-hidden="true" class={bar.title({ class: 'font-medium' })}>
+				<!-- As the title of every sheet, the drawer's. -->
+				<div
+					aria-hidden="true"
+					class={bar.title({ class: cn(density.text.title, density.weight.title) })}
+				>
 					{title}
 				</div>
 				<div role="none" class={bar.end()}></div>
