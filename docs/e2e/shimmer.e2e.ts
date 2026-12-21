@@ -180,6 +180,108 @@ test('the stop is one calm crossfade: one label at a time, nothing slides, at re
 	expect(frames[rest].t).toBeLessThanOrEqual(400);
 });
 
+/**
+ * Every frame from a press of the playground's Active switch: each label on the line, copies too,
+ * with the opacity the eye gets and where it stands on screen.
+ */
+function pressActive(line: Locator) {
+	return line.evaluate(async (element) => {
+		const button = [...document.querySelectorAll('button')].find(
+			(candidate) => candidate.textContent?.trim() === 'Active'
+		)!;
+		const ids = new Map<Element, number>();
+		const read = () =>
+			[
+				...element.querySelectorAll(
+					'[data-shimmer-text], [data-shimmer-label], [data-shimmer-ghost]'
+				)
+			].map((node) => {
+				if (!ids.has(node)) ids.set(node, ids.size);
+				let opacity = 1;
+				for (let at: Element | null = node; at && at !== element; at = at.parentElement)
+					opacity *= Number(getComputedStyle(at).opacity);
+				return { id: ids.get(node)!, x: node.getBoundingClientRect().left, opacity };
+			});
+		const frames = [read()];
+		await new Promise<void>((done) => {
+			const start = performance.now();
+			button.click();
+			const tick = () => {
+				frames.push(read());
+				if (performance.now() - start < 600) requestAnimationFrame(tick);
+				else done();
+			};
+			requestAnimationFrame(tick);
+		});
+		return frames;
+	});
+}
+
+/** One label legible at a time, and each one stays where it is for as long as it is seen. */
+function expectOneStillLabel(frames: Awaited<ReturnType<typeof pressActive>>) {
+	const seenAt = new Map<number, number>();
+	for (const frame of frames) {
+		expect(frame.filter((label) => label.opacity > 0.3).length).toBeLessThanOrEqual(1);
+		for (const { id, x, opacity } of frame) {
+			if (opacity < 0.05) {
+				seenAt.delete(id);
+				continue;
+			}
+			if (!seenAt.has(id)) seenAt.set(id, x);
+			expect(Math.abs(x - seenAt.get(id)!)).toBeLessThanOrEqual(1);
+		}
+	}
+}
+
+// The playground centers its line, so words of another width move it: the case where a copy of
+// the old words could slide, and where the preview's own morph could draw both labels at once.
+test('in a centered line the old words stay put and never show with the new ones', async ({
+	page
+}) => {
+	const line = page.locator('[data-shimmer-root]').first();
+	await expect(line.locator('[data-shimmer-text]')).toHaveText('Thinking');
+	expectOneStillLabel(await pressActive(line));
+	await expect(line.locator('[data-shimmer-text]')).toHaveText('Thought for');
+	expectOneStillLabel(await pressActive(line));
+	await expect(line.locator('[data-shimmer-text]')).toHaveText('Thinking');
+});
+
+test('cycling labels that start again cross with the last one, never over it', async ({ page }) => {
+	const line = page.locator('[data-shimmer-root]').first();
+	await page.getByRole('combobox', { name: /^Words/ }).click();
+	await page.getByRole('option', { name: 'Cycling labels' }).click();
+	const status = line.locator('[data-shimmer-status]');
+	await expect(status).toHaveAttribute('data-index', '1', { timeout: 8000 });
+	await pressActive(line);
+	await expect(line).toHaveAttribute('data-settled', 'true', { timeout: 3000 });
+	expectOneStillLabel(await pressActive(line));
+	await expect(status).toHaveAttribute('data-index', '0');
+});
+
+test('a label longer than its line ends in an ellipsis, its sweep with it', async ({ page }) => {
+	await page.setViewportSize({ width: 390, height: 844 });
+	const text = page.locator('[data-shimmer-root]').first().locator('[data-shimmer-text]');
+	await text.evaluate((element) => {
+		const words = 'Searching the clinical histories of every patient of Rosario and Córdoba';
+		element.textContent = words;
+		element.setAttribute('data-text', words);
+	});
+	const fit = await text.evaluate((element) => {
+		// The first box around the line: the playground wraps it in a `display: contents` one.
+		let room = element.closest('[data-shimmer-root]')!.parentElement!;
+		while (getComputedStyle(room).display === 'contents') room = room.parentElement!;
+		return {
+			right: element.getBoundingClientRect().right,
+			room: room.getBoundingClientRect().right,
+			cut: element.scrollWidth > element.clientWidth,
+			ends: getComputedStyle(element).textOverflow,
+			sweep: getComputedStyle(element, '::after').textOverflow
+		};
+	});
+	expect(fit.right).toBeLessThanOrEqual(fit.room + 0.5);
+	expect(fit).toMatchObject({ cut: true, ends: 'ellipsis', sweep: 'ellipsis' });
+});
+
 test('the copy of the words is not read: each label is announced once', async ({ page }) => {
 	const { root } = thinking(page);
 	// The seconds are hidden while they count, thus the line reads its words alone.
