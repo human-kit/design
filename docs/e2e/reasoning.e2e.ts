@@ -109,7 +109,9 @@ for (const device of devices) {
 				.locator('[data-reasoning-step]')
 				.filter({ hasText: 'Querying the REFEPS registry' });
 			await expect(step).toHaveAttribute('data-status', 'error');
-			await expect(step.locator('[data-reasoning-step-trigger]').first()).toContainText('Failed');
+			const trigger = step.locator('[data-reasoning-step-trigger]').first();
+			await expect(trigger).toHaveAccessibleDescription('Failed after 4s');
+			await expect(step.getByText('Failed after 4s')).toBeVisible();
 			const retry = step.getByRole('button', { name: 'Retry' });
 			await retry.click();
 			await expect(step).toHaveAttribute('data-status', 'running');
@@ -119,18 +121,47 @@ for (const device of devices) {
 			await expect(step).toHaveAttribute('data-status', 'done', { timeout: 5000 });
 		});
 
-		test("a failed step's words are all there beside Retry", async ({ page }) => {
+		test('a failed step says what happened on a line of its own under the label', async ({
+			page
+		}) => {
 			const { root } = demo(page, 'REFEPS');
 			const step = root
 				.locator('[data-reasoning-step]')
 				.filter({ hasText: 'Querying the REFEPS registry' });
 			const label = step.locator('[data-reasoning-step-label]');
-			const cut = () =>
-				label.evaluate(
-					(node) =>
-						node.scrollWidth > node.clientWidth + 1 || node.scrollHeight > node.clientHeight + 1
-				);
-			await expect.poll(cut).toBe(false);
+			const words = step.locator('[data-reasoning-step-failure]');
+			const retry = step.getByRole('button', { name: 'Retry' });
+			const box = async (locator: Locator) => (await locator.boundingBox())!;
+			const [first, second, button] = [await box(label), await box(words), await box(retry)];
+			// Under the label and level with its start, the retry beside the words.
+			expect(Math.abs(second.x - first.x)).toBeLessThanOrEqual(1);
+			expect(second.y).toBeGreaterThanOrEqual(first.y + first.height - 4);
+			expect(button.x).toBeGreaterThan(second.x + second.width);
+			expect(Math.abs(button.y - second.y)).toBeLessThanOrEqual(1);
+			// Neither time nor sign on the first line, and no word of the label cut.
+			await expect(step.locator('[data-reasoning-step-status]')).toHaveCount(0);
+			await expect(
+				step.locator('[data-reasoning-step-trigger] [data-shimmer-elapsed]')
+			).toHaveCount(0);
+			expect(await label.evaluate((node) => node.scrollHeight - node.clientHeight)).toBeLessThan(2);
+
+			// A finger gets 44px of the small button: the line, once open, clips nothing of it.
+			if ('hasTouch' in device.use) {
+				await retry.scrollIntoViewIfNeeded();
+				await expect
+					.poll(() =>
+						retry.evaluate((node) => {
+							const { left, width, bottom } = node.getBoundingClientRect();
+							return node.contains(document.elementFromPoint(left + width / 2, bottom + 4));
+						})
+					)
+					.toBe(true);
+			}
+
+			// The line closes as the retry runs, and the label stays where it was.
+			await retry.click();
+			await expect(words).toBeHidden();
+			expect((await box(label)).x).toBe(first.x);
 		});
 
 		test('the sources open on their list', async ({ page }) => {

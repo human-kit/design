@@ -91,10 +91,13 @@ export const reasoningVariants = tv({
 			'grid size-(--reasoning-mark) place-items-center rounded-full bg-surface text-ink-subtle shadow-control',
 			'[&_svg]:size-[calc(var(--reasoning-mark)*0.6)] [&_svg]:stroke-[2.25]'
 		],
-		// The step's label and its row of trailing marks, with the retry beside it.
-		stepBody: 'grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center [&>*]:col-span-2',
+		// The step's label and its row of trailing marks; under them, on a failed step, what
+		// happened and the retry; then the detail.
+		stepBody: 'grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center [&>*]:col-span-2',
 		stepTrigger: [
-			'group/reasoning-step col-span-1! flex h-(--reasoning-row) min-w-0 cursor-pointer items-center gap-2 text-start',
+			// As tall as a row, and taller for a label of two lines, its first line level with the mark.
+			'group/reasoning-step row-start-1 flex min-h-(--reasoning-row) min-w-0 cursor-pointer items-center gap-2 text-start',
+			'py-[calc((var(--reasoning-row)-1lh)/2)]',
 			'-mx-[var(--row-px,0.375rem)] rounded-[var(--row-radius,0.5rem)] px-[var(--row-px,0.375rem)]',
 			'text-ink-muted outline-hidden transition-[box-shadow] duration-150',
 			'hovered:bg-hover data-pressed:bg-hover data-focus-visible:shadow-focus',
@@ -102,7 +105,8 @@ export const reasoningVariants = tv({
 			// With nothing to open the row is not pressed (see the step's trigger).
 			'[[data-reasoning-step]:not(:has([data-reasoning-step-detail]))_&]:pointer-events-none'
 		],
-		stepLabel: 'min-w-0 flex-1 truncate',
+		// Two lines at most in every status, so a step does not change height as it fails.
+		stepLabel: 'line-clamp-2 min-w-0 flex-1 whitespace-normal',
 		// The time, in figures of one width, so a count that runs does not jitter.
 		stepTime: 'shrink-0 text-ink-subtle tabular-nums not-data-active:text-ink-subtle',
 		stepStatus: 'grid size-[1em] shrink-0 place-items-center text-ink-subtle [&_svg]:size-[1em]',
@@ -113,13 +117,27 @@ export const reasoningVariants = tv({
 			'[@media(hover:hover)]:group-data-hovered/reasoning-step:text-ink-muted',
 			'group-data-open/reasoning-step:rotate-180'
 		],
+		// The second line of a failed step, in two cells side by side: the words and the retry.
+		// Each opens and closes with the disclosure's motion, its row from nothing to its height.
+		// It clips while it moves; open and at rest it does not, as the button's hit area and ring
+		// reach past it.
+		failureRow: [
+			'row-start-2 grid min-w-0 transition-[grid-template-rows,opacity,margin,visibility] duration-200 ease-out',
+			'invisible grid-rows-[0fr] opacity-0 data-open:visible data-open:-mt-1 data-open:grid-rows-[1fr] data-open:opacity-100',
+			'[&>*]:min-h-0 [&>*]:overflow-clip [&>*]:[transition:overflow_0s_allow-discrete]',
+			'data-open:[&>*]:overflow-visible data-open:[&>*]:delay-200',
+			'motion-reduce:transition-none motion-reduce:[&>*]:transition-none'
+		],
+		failureText: 'col-span-1! col-start-1',
+		failureWords: 'flex h-(--reasoning-row) items-center text-ink-subtle tabular-nums',
+		retryCell: 'col-span-1! col-start-2 justify-self-start',
 		retry: [
 			...quietButton,
-			'col-span-1! ms-1 gap-1 rounded-[var(--control-radius,0.5rem)] px-1.5',
+			'hit-area ms-2 gap-1 rounded-[var(--control-radius,0.5rem)] px-1.5',
 			'h-(--reasoning-row) [&_svg]:size-[0.9em]'
 		],
 		stepContent: [
-			'overflow-hidden transition-[height,opacity] duration-200 ease-out h-(--collapsible-panel-height)',
+			'row-start-3 overflow-hidden transition-[height,opacity] duration-200 ease-out h-(--collapsible-panel-height)',
 			'data-starting-style:h-0 data-starting-style:opacity-0 data-ending-style:h-0 data-ending-style:opacity-0',
 			'motion-reduce:transition-none'
 		],
@@ -187,8 +205,9 @@ export const reasoningVariants = tv({
 					density.radius,
 					'hovered:bg-hover data-pressed:bg-hover'
 				],
-				// The scroller keeps 8px each side, so the rows' fills and the rings are not clipped.
-				content: '-mx-2 px-2',
+				// The scroller keeps a row's side room each side, 8px at least, so the rows' fills and the
+				// rings are not clipped. With less, on touch, it scrolled sideways as focus moved.
+				content: '-mx-[max(0.5rem,var(--row-px,0.375rem))] px-[max(0.5rem,var(--row-px,0.375rem))]',
 				body: 'pt-1 pb-1'
 			},
 			outline: {
@@ -264,10 +283,8 @@ export const reasoningVariants = tv({
  */
 export const reasoningStatus = tv({
 	slots: {
-		trigger: '',
 		label: '',
-		mark: '',
-		sign: ''
+		mark: ''
 	},
 	variants: {
 		status: {
@@ -276,12 +293,8 @@ export const reasoningStatus = tv({
 			running: { label: '', mark: 'text-ink-muted' },
 			done: { label: 'not-data-active:text-ink-muted', mark: '' },
 			error: {
-				// A failed step shares its row with Retry: on a phone its words take a second line
-				// rather than be cut. The row grows, its first line still level with the mark.
-				trigger: 'h-auto min-h-(--reasoning-row) py-[calc((var(--reasoning-row)-1lh)/2)]',
-				label: 'line-clamp-2 whitespace-normal not-data-active:text-danger-ink',
-				mark: 'text-danger-ink',
-				sign: 'text-danger-ink'
+				label: 'not-data-active:text-danger-ink',
+				mark: 'text-danger-ink'
 			}
 		}
 	},

@@ -39,7 +39,7 @@ export const doc: ComponentDoc = {
 		error: {
 			title: 'A tool that failed',
 			description:
-				'A step with `status="error"` takes the danger ink on its label and its mark, and `Reasoning.StepRetry` shows beside it. The retry is the kit\'s quiet button: grey under the pointer, never red.'
+				'A step with `status="error"` takes the danger ink on its label and its mark, and a second line under the label says "Failed after 4s", or "Failed" when the time is not known, with `Reasoning.StepRetry` next to it. The words are the `stepFailed`, `stepFailedAfter` and `retry` labels. The retry is the kit\'s quiet button: grey under the pointer, never red.'
 		},
 		sources: {
 			title: 'Sources',
@@ -58,7 +58,7 @@ export const doc: ComponentDoc = {
 	accessibility: [
 		'The trigger is a button with `aria-expanded` and `aria-controls`, inside the Shimmer\'s polite `role="status"` region: a change of its words is read once. The seconds are hidden while they count and read once at the end.',
 		'The content is a `role="region"` named by the trigger, and takes the focus for the keyboard\'s scroll. It is not a live region: a screen reader does not read each new word.',
-		'The steps are a `role="list"`. The arrow keys, `Home` and `End` move between their triggers. Each trigger says its status in words ("Running", "Done", "Failed", "Pending"); the marks and the signs are decoration.',
+		'The steps are a `role="list"`. The arrow keys, `Home` and `End` move between their triggers. Each trigger says its status in words ("Running", "Done", "Pending"); a failed one is described by its line, "Failed after 4s", so a failure is never told by colour alone. The marks and the signs are decoration.',
 		'When "Jump to latest" or "Retry" goes away with the focus on it, the focus moves to the content or to the step: it is never lost.',
 		'The copy button is named "Copy", and a status says "Copied" once the check replaces its icon.',
 		"With reduced motion the sweep, the spinner and the height's motion stop. The time keeps counting."
