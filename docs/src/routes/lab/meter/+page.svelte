@@ -14,6 +14,6 @@
 	<Meter.Root data-testid="judged" label="Documents" {value} low={70} high={90} optimum={0} />
 	<Meter.Root data-testid="forced" label="Imaging" value={95} high={90} optimum={0} tone="primary" />
 	<Meter.Root data-testid="steps" label="Strength" value={2} max={4} segments={4} />
-	<Meter.Circle data-testid="ring" label="Battery" value={15} low={20} optimum={100} />
+	<Meter.Circle data-testid="ring" label="Battery" value={15} low={20} high={80} optimum={100} />
 	<button type="button" onclick={() => (value = 40)}>Free space</button>
 </main>
