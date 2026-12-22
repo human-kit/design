@@ -1,13 +1,14 @@
 <script lang="ts" generics="Payload = unknown">
 	import { getPreviewCardKit } from './context';
 	import { dragAway } from './motion';
-	import { grow, material, springBox } from '@registry/lib/material';
+	import { grow, material, rise, springBox } from '@registry/lib/material';
 	import { floatingPanel } from '@registry/lib/floating';
 	import { reducedMotion, springOf, springTo } from '@registry/lib/motion';
 	import { cn } from '@registry/lib/utils';
 	import { PreviewCard as PreviewCardPrimitive } from '@human-kit/ui/preview-card';
 	import { Portal } from '@human-kit/ui/portal';
 	import type { ComponentProps, Snippet } from 'svelte';
+	import { untrack } from 'svelte';
 	import { fade } from 'svelte/transition';
 
 	type Props = Omit<ComponentProps<typeof PreviewCardPrimitive.Content>, 'class' | 'children'> & {
@@ -18,7 +19,7 @@
 
 	let {
 		class: className,
-		placement = 'bottom-start',
+		placement: placed,
 		offset = 8,
 		element = $bindable(null),
 		children: content,
@@ -27,6 +28,31 @@
 
 	const kit = getPreviewCardKit();
 
+	// Not told where to stand, under a mouse: the side that hides fewer of the links beside its own.
+	let side = $state<'bottom-start' | 'top-start'>('bottom-start');
+	const placement = $derived(placed ?? side);
+	function choose(trigger: HTMLElement, height: number) {
+		const at = trigger.getBoundingClientRect();
+		const block = trigger.closest('p, li, dd, td, blockquote') ?? trigger.parentElement;
+		const others = [...(block?.querySelectorAll('a[href], button') ?? [])]
+			.filter((link) => link !== trigger)
+			.flatMap((link) => [...link.getClientRects()]);
+		const width = element?.offsetWidth || 288;
+		const hidden = (top: number) =>
+			others.filter(
+				(link) =>
+					link.right > at.left &&
+					link.left < at.left + width &&
+					link.bottom > top &&
+					link.top < top + height
+			).length;
+		const room = at.top >= height + offset;
+		side =
+			room && hidden(at.top - offset - height) < hidden(at.bottom + offset)
+				? 'top-start'
+				: 'bottom-start';
+	}
+
 	// The card travels only when it moves to another link, never while it follows a scroll.
 	let movedAt = 0;
 	let shown: HTMLElement | null | undefined;
@@ -34,6 +60,7 @@
 		const trigger = kit?.open ? kit.trigger : null;
 		if (trigger && shown && trigger !== shown) movedAt = performance.now();
 		shown = trigger;
+		if (trigger) untrack(() => choose(trigger, element?.offsetHeight || 240));
 	});
 	const travelling = () => performance.now() - movedAt < 300;
 
@@ -42,6 +69,9 @@
 
 	$effect(() => {
 		if (kit) kit.card = element;
+		// The first time, the card's own height is known only once it is in the page.
+		const trigger = kit?.open ? kit.trigger : null;
+		if (element && trigger) untrack(() => choose(trigger, element!.offsetHeight));
 	});
 	$effect(() => {
 		if (kit && !kit.open) kit.peek = false;
@@ -106,6 +136,7 @@
 		'text-body text-ink z-50 w-72 overflow-hidden rounded-[calc(var(--panel-radius,0.75rem)+0.5rem)] p-[var(--overlay-px,0.75rem)] shadow-xl outline-hidden [--panel-max-width:calc(100vw-1rem)]',
 		material,
 		grow,
+		rise,
 		kit?.peek && 'touch-none select-none',
 		floatingPanel,
 		className
