@@ -38,10 +38,12 @@ export function gaugeMotion({ fill, count }: GaugeTarget) {
 		let seenBy: IntersectionObserver | undefined;
 
 		const write = (value: number) => {
-			node.style.setProperty('--meter-now', `${Math.max(0, Math.min(1, value))}`);
-			const text = root?.querySelector('[data-meter-count]')?.firstChild;
-			// The text node is Svelte's: change what it says, never the node.
-			if (text) text.nodeValue = count(Math.max(0, Math.min(1, value)));
+			const drawn = Math.max(0, Math.min(1, value));
+			node.style.setProperty('--meter-now', `${drawn}`);
+			// The text keeps the real value: the number on its way is only painted over it.
+			const text = root?.querySelector('[data-meter-count]');
+			if (drawn === fill) text?.removeAttribute('data-drawing');
+			else text?.setAttribute('data-drawing', count(drawn));
 		};
 		const run = (gauge: Gauge) => {
 			const from = gauge.now - fill;
@@ -68,8 +70,11 @@ export function gaugeMotion({ fill, count }: GaugeTarget) {
 
 		const known = gauges.get(node);
 		if (!known && !reducedMotion()) {
-			if (shown(node) && onScreen(node)) gauges.set(node, { now: fill, velocity: 0 });
-			else {
+			if (shown(node) && onScreen(node)) {
+				gauges.set(node, { now: fill, velocity: 0 });
+				// It may have been held empty until now.
+				write(fill);
+			} else {
 				// Out of sight, or not painted yet: empty it, and fill it when it is seen.
 				write(0);
 				seenBy = new IntersectionObserver(

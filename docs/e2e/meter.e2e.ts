@@ -136,6 +136,20 @@ test('one below the fold fills when it is seen', async ({ page }) => {
 				list.findLast((node) => node.getBoundingClientRect().top > innerHeight)!.dataset.testid!
 		);
 	await expect.poll(() => drawn(page, id)).toBe(0);
+	// Empty only to the eye: the text and the name of the value are the real one.
+	const real = (await page.getByTestId(id).getAttribute('aria-valuetext'))!.split(',')[0];
+	const number = page.getByTestId(id).locator('[data-meter-count]');
+	await expect(number).toHaveText(real);
+	await expect(number).toHaveAttribute('data-drawing', '0%');
+	await expect(page.getByTestId(id)).not.toContainText(/(^|\D)0%/);
+	// And on paper, to the eye too.
+	await page.emulateMedia({ media: 'print' });
+	expect(await drawn(page, id)).toBeGreaterThan(0);
+	{
+		const painted = await number.evaluate((node) => getComputedStyle(node, '::after').content);
+		expect(painted).toBe('none');
+	}
+	await page.emulateMedia({ media: 'screen' });
 	await page.getByTestId(id).scrollIntoViewIfNeeded();
 	await expect.poll(() => drawn(page, id)).toBeGreaterThan(0.1);
 });

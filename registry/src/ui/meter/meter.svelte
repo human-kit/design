@@ -86,7 +86,7 @@
 			{#if showValue}
 				<MeterPrimitive.Value class={styles.value()}>
 					{#snippet children({ formattedValue })}
-						<span data-meter-count="">{formattedValue}</span>
+						<span data-meter-count="end">{formattedValue}</span>
 					{/snippet}
 				</MeterPrimitive.Value>
 			{/if}
@@ -105,7 +105,7 @@
 						<div
 							class={styles.stepFill({
 								class: [
-									'w-full translate-x-[calc((clamp(0,var(--meter-n)*var(--meter-steps)-var(--meter-step),1)-1)*100%)] transition-colors duration-500 rtl:translate-x-[calc((1-clamp(0,var(--meter-n)*var(--meter-steps)-var(--meter-step),1))*100%)]',
+									'w-full translate-x-[calc((clamp(0,var(--meter-n)*var(--meter-steps)-var(--meter-step),1)-1)*100%)] transition-colors duration-500 rtl:translate-x-[calc((1-clamp(0,var(--meter-n)*var(--meter-steps)-var(--meter-step),1))*100%)] opacity-[min(1,clamp(0,var(--meter-n)*var(--meter-steps)-var(--meter-step),1)*60)]',
 									judged &&
 										'in-data-[status=critical]:bg-danger-ink in-data-[status=optimum]:bg-success-ink in-data-[status=suboptimum]:bg-warning-ink'
 								]
