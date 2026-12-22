@@ -1,0 +1,89 @@
+<script lang="ts" module>
+	import type { Control } from '$lib/playground/types';
+
+	export const covers: string[] = [];
+
+	const controls: Control[] = [
+		{ type: 'choice', name: 'size', options: ['2rem', '4rem', '6rem'], default: '4rem' },
+		{ type: 'choice', name: 'blur', options: ['0', '4', '8', '16'], default: '8' },
+		{ type: 'choice', name: 'wash', options: ['canvas', 'surface', 'overlay'], default: 'surface' }
+	];
+</script>
+
+<script lang="ts">
+	import * as ScrollArea from '@registry/ui/scroll-area';
+	import * as ScrollEdge from '@registry/ui/scroll-edge';
+	import { type ScrollEdgeWash } from '@registry/ui/scroll-edge';
+	import Playground from '$lib/playground/playground.svelte';
+	import type { Values } from '$lib/playground/types';
+
+	const patients = [
+		'Martina Giménez',
+		'Joaquín Ferreyra',
+		'Lucía Benítez',
+		'Tomás Acosta',
+		'Valentina Sosa',
+		'Santiago Molina',
+		'Camila Herrera',
+		'Mateo Ríos'
+	];
+	const visits = Array.from({ length: 24 }, (_, i) => ({
+		time: `${8 + Math.floor(i / 3)}:${['00', '20', '40'][i % 3]}`,
+		name: patients[i % patients.length]
+	}));
+
+	// The card takes the surface the wash is told it stands on.
+	const surfaces: Record<string, string> = {
+		canvas: 'bg-canvas',
+		surface: 'bg-surface',
+		overlay: 'bg-overlay'
+	};
+
+	function code(values: Values) {
+		const size = values.size === '4rem' ? '' : ` size="${values.size}"`;
+		const blur = values.blur === '8' ? '' : ` blur={${values.blur}}`;
+		const wash = values.wash === 'canvas' ? '' : ` wash="${values.wash}"`;
+		const edge = `${size}${blur}${wash}`;
+		// A closing script tag in this string would end this block, thus it is split.
+		return `<script lang="ts">
+	import * as ScrollArea from '$lib/components/ui/scroll-area';
+	import * as ScrollEdge from '$lib/components/ui/scroll-edge';
+</${'script'}>
+
+<div class="${surfaces[values.wash as string]} w-72 rounded-xl shadow-sm">
+	<ScrollArea.Root label="Visits" class="h-72">
+		<ScrollEdge.Root${edge} />
+		<ul class="px-4 py-2">
+			{#each visits as visit (visit.time)}
+				<li class="flex gap-3 py-1.5">{visit.time} {visit.name}</li>
+			{/each}
+		</ul>
+		<ScrollEdge.Root side="bottom"${edge} />
+	</ScrollArea.Root>
+</div>`;
+	}
+</script>
+
+<Playground {controls} {code}>
+	{#snippet preview(values)}
+		{@const edge = {
+			size: values.size as string,
+			blur: Number(values.blur),
+			wash: values.wash as ScrollEdgeWash
+		}}
+		<div class="w-72 rounded-xl shadow-sm {surfaces[edge.wash]}">
+			<ScrollArea.Root label="Visits" class="h-72">
+				<ScrollEdge.Root {...edge} />
+				<ul class="text-body text-ink px-4 py-2">
+					{#each visits as visit (visit.time)}
+						<li class="flex gap-3 py-1.5">
+							<span class="text-ink-muted w-10 shrink-0 tabular-nums">{visit.time}</span>
+							{visit.name}
+						</li>
+					{/each}
+				</ul>
+				<ScrollEdge.Root side="bottom" {...edge} />
+			</ScrollArea.Root>
+		</div>
+	{/snippet}
+</Playground>

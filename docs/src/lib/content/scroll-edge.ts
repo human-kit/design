@@ -1,0 +1,98 @@
+import type { ComponentDoc } from './types';
+
+// A closing script tag in this string would end the page's script block, thus it is split.
+const usage = `<script lang="ts">
+	import * as ScrollEdge from '$lib/components/ui/scroll-edge';
+</${'script'}>
+
+<!-- Over the page's own scroll, on the edges of the viewport -->
+<ScrollEdge.Root position="fixed" class="flex justify-between p-3">
+	<!-- title and buttons -->
+</ScrollEdge.Root>
+
+<main class="pt-16 pb-20">…</main>
+
+<ScrollEdge.Root position="fixed" side="bottom" class="flex justify-center p-3">
+	<!-- tab bar -->
+</ScrollEdge.Root>`;
+
+export const doc: ComponentDoc = {
+	usage,
+	examples: {
+		inbox: {
+			title: 'Floating bars',
+			description:
+				'Sticky inside a scrolling box: the top edge is the first thing in it and the bottom one the last. The title and the buttons stand on the edge itself, with no bar behind them.'
+		},
+		horizontal: {
+			title: 'Sideways',
+			description:
+				'`left` and `right` for a row that scrolls across. With nothing in them they take no room.'
+		}
+	},
+	guidelines: [
+		'Use it where controls float over content that passes under them: a title and its buttons, a tab bar, a toolbar. Where a box only has to say that it goes on, use `fade` on `ScrollArea.Root`: it thins the content itself, and costs nothing.',
+		'Inside a scrolling box, place a `top` or `left` edge first and a `bottom` or `right` one last. With `position="fixed"` it stands on the edge of the viewport, over the scroll of the page.',
+		'Give the padding to the content, not to the scrolling box: a padded box stops a sticky edge short of its sides.',
+		'Lay the controls out on the root, as `class="flex justify-between p-3"`. The root lets the pointer through to the content, and its direct children take it.',
+		'Set `wash` to the surface it stands on: `canvas` for a page, `surface` for a card, `overlay` for a panel.',
+		'In a rounded box, a wrapper between the box and the edge passes the radius on with `rounded-[inherit]`, or the blur shows past the corners.',
+		'Keep it a direct part of what scrolls. A box between the two with `overflow`, `opacity`, `filter` or a mask (`fade` included) cuts the edge off from the content.',
+		'The blur is drawn on the GPU over the whole area of the edge, on each frame of a scroll. Keep the edges short, and use one at a time on each side.',
+		'With `position="fixed"` on a phone, set `viewport-fit=cover` on the viewport: the effect runs under the notch and the home bar, and what it holds keeps clear of them.'
+	],
+	accessibility: [
+		'The effect is hidden from assistive technology, and takes neither the pointer nor the focus. What the edge holds keeps its own roles and names.',
+		'A row that the keyboard reaches can end under the floating controls. Give the scrolling box `scroll-pt-*` and `scroll-pb-*` as tall as they are, so the row scrolls into the clear.',
+		'With reduced transparency, in forced colours, and in a browser with no `backdrop-filter`, there is no blur: the wash alone stays, held further in.'
+	],
+	api: [
+		{
+			part: 'ScrollEdge.Root',
+			note: 'Plus every attribute of a `<div>`. `--scroll-edge-color` on the class gives the wash a colour of its own.',
+			props: [
+				{
+					name: 'side',
+					type: "'top' | 'bottom' | 'left' | 'right'",
+					default: "'top'",
+					description: 'The edge it stands on. The effect shows while the content goes on past it.'
+				},
+				{
+					name: 'position',
+					type: "'sticky' | 'fixed'",
+					default: "'sticky'",
+					description: 'Sticky inside what scrolls, or fixed to the viewport over the page.'
+				},
+				{
+					name: 'size',
+					type: 'string',
+					default: "'4rem'",
+					description:
+						'How far the effect reaches from the edge, a CSS length. With children it is never short of them and 1.5rem more.'
+				},
+				{
+					name: 'blur',
+					type: 'number',
+					default: '8',
+					description: 'The blur at the edge, in pixels. 0 leaves the wash alone.'
+				},
+				{
+					name: 'wash',
+					type: "'canvas' | 'surface' | 'overlay'",
+					default: "'canvas'",
+					description: 'The surface it stands on: the content washes into its colour.'
+				},
+				{
+					name: 'element',
+					type: 'HTMLDivElement | null',
+					description: 'The root element. Bindable.'
+				},
+				{
+					name: 'class',
+					type: 'string',
+					description: 'Classes for the root: the layout of what it holds.'
+				}
+			]
+		}
+	]
+};
