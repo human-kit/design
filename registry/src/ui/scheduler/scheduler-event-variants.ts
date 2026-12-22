@@ -23,10 +23,11 @@ export const schedulerEventVariants = tv({
 			block: {
 				base: 'min-h-4.5 overflow-hidden [container-type:size] touch:min-h-6',
 				content:
-					'h-full flex-col ps-2.5 pe-1 pt-0.5 [@container(max-width:5rem)]:ps-2 [@container(max-width:5rem)]:pe-0.5 [@container(max-height:2.25rem)]:flex-row [@container(max-height:2.25rem)]:items-center [@container(max-height:2.25rem)]:gap-1.5 [@container(max-height:2.25rem)]:pt-0',
-				// A narrow block gives all of itself to the title, wrapped and cut at a whole line.
+					'h-full flex-col ps-2.5 pe-1 pt-0.5 [@container(max-width:5rem)]:ps-1.5 [@container(max-width:5rem)]:pe-0 [@container(max-height:2.25rem)]:flex-row [@container(max-height:2.25rem)]:items-center [@container(max-height:2.25rem)]:gap-1.5 [@container(max-height:2.25rem)]:pt-0',
+				// A narrow block gives all of itself to the title: wrapped between words, a long word cut
+				// at the edge, and the text cut at a whole line.
 				title:
-					'shrink-0 [@container(max-height:2.25rem)]:shrink [@container(max-width:5rem)]:max-h-[max(1lh,round(down,100cqh_-_0.125rem,1lh))] [@container(max-width:5rem)]:text-clip [@container(max-width:5rem)]:whitespace-normal [@container(max-width:5rem)]:[overflow-wrap:anywhere]',
+					'shrink-0 [@container(max-height:2.25rem)]:shrink [@container(max-width:5rem)]:max-h-[max(1lh,round(down,100cqh_-_0.125rem,1lh))] [@container(max-width:5rem)]:text-clip [@container(max-width:5rem)]:whitespace-normal',
 				// Beside the title only where both fit.
 				time: '[@container(max-height:2.25rem)_and_(max-width:13rem)]:hidden [@container(max-width:5rem)]:hidden'
 			},
