@@ -253,6 +253,18 @@ test.describe('the content and its line', () => {
 		await expect(full.locator('svg').last()).toBeVisible();
 	});
 
+	test("a running step's time stands in the same column as a done one's", async ({ page }) => {
+		const { root } = demo(page, 'REFEPS');
+		const steps = root.locator('[data-reasoning-step]');
+		await steps.nth(1).getByRole('button', { name: 'Retry' }).click();
+		await expect(steps.nth(1)).toHaveAttribute('data-status', 'running');
+		const end = async (index: number) => {
+			const box = (await steps.nth(index).locator('[data-shimmer-elapsed]').boundingBox())!;
+			return box.x + box.width;
+		};
+		expect(Math.abs((await end(1)) - (await end(0)))).toBeLessThanOrEqual(1);
+	});
+
 	test('a turn of the line never draws two labels, nor the chevron over the old one', async ({
 		page
 	}) => {

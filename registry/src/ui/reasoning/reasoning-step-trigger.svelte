@@ -74,23 +74,23 @@
 			<Shimmer.Elapsed {format} class={styles.stepTime()} />
 		{/if}
 		<!-- The sign of the status: a hollow dot waiting, a check done, the alert on an error. The
-		     running step has its spinner on the mark. Words carry it to a screen reader. -->
-		{#if status !== 'running'}
-			<span class={styles.stepStatus({ class: tone.sign() })} data-reasoning-step-status={status}>
-				{#if status === 'pending'}
-					<span class={styles.pending()} aria-hidden="true"></span>
-					<span class="sr-only">Pending</span>
-				{:else if status === 'error'}
-					<CircleAlert aria-hidden="true" />
-					<span class="sr-only">Failed</span>
-				{:else}
-					<Check aria-hidden="true" />
-					<span class="sr-only">Done</span>
-				{/if}
-			</span>
-		{:else}
-			<span class="sr-only">Running</span>
-		{/if}
+		     running step has its spinner on the mark, and keeps this place empty: without it the time
+		     stood out of its column and jumped aside as the step ended. Words carry the status to a
+		     screen reader. -->
+		<span class={styles.stepStatus({ class: tone.sign() })} data-reasoning-step-status={status}>
+			{#if status === 'pending'}
+				<span class={styles.pending()} aria-hidden="true"></span>
+				<span class="sr-only">Pending</span>
+			{:else if status === 'error'}
+				<CircleAlert aria-hidden="true" />
+				<span class="sr-only">Failed</span>
+			{:else if status === 'running'}
+				<span class="sr-only">Running</span>
+			{:else}
+				<Check aria-hidden="true" />
+				<span class="sr-only">Done</span>
+			{/if}
+		</span>
 		<ChevronDown class={styles.stepChevron({ class: unused })} aria-hidden="true" />
 	</ReasoningPrimitive.StepTrigger>
 {/if}
