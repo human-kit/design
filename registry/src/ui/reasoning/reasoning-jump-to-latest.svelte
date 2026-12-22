@@ -18,7 +18,6 @@
 	// "Latest" is what a run is still writing. A finished text opened at its top has none, and the
 	// pill only covered it: it is offered during a run, and after one only to a reader still up
 	// the text, until they reach the end or close it.
-	// svelte-ignore state_referenced_locally
 	let offered = $state(reasoning.streaming);
 	$effect(() => {
 		if (reasoning.streaming) offered = true;

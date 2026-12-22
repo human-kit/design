@@ -4,7 +4,7 @@
 	import Check from '@lucide/svelte/icons/check';
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 	import CircleAlert from '@lucide/svelte/icons/circle-alert';
-	import type { ComponentProps } from 'svelte';
+	import { onMount, type ComponentProps } from 'svelte';
 	import * as Shimmer from '@registry/ui/shimmer';
 	import { cn } from '@registry/lib/utils';
 	import StepLabel from './reasoning-step-label.svelte';
@@ -40,7 +40,7 @@
 	// the Tab key. The look is in CSS, thus right on the server; the Tab order follows once every
 	// part has said whether it is there.
 	let mounted = $state(false);
-	$effect(() => {
+	onMount(() => {
 		mounted = true;
 	});
 	const unused = '[[data-reasoning-step]:not(:has([data-reasoning-step-detail]))_&]:invisible';
