@@ -21,7 +21,7 @@ export function arrive(item: HTMLElement) {
 			: null;
 		makeWay(item, item.offsetHeight);
 		if (origin) fly(item, body, origin);
-		} else {
+		else {
 			const { duration, easing } = springEasing('throw');
 			const rtl = getComputedStyle(item).direction === 'rtl';
 			body.style.transformOrigin = own === rtl ? 'left bottom' : 'right bottom';
