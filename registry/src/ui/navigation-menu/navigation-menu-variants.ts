@@ -38,13 +38,15 @@ export const navigationMenuVariants = tv({
 			// From one panel to the next the old one leaves as the new one comes, both to the side of
 			// the name. Transitions: a change of mind turns them back from where they are. The first
 			// panel comes with its box alone.
-			'transition-[translate,opacity,filter] [transition-duration:var(--duration-spring-snappy),180ms,180ms] [transition-timing-function:var(--ease-spring-snappy),ease-out,ease-out]',
-			'data-switching:starting:opacity-0 data-switching:starting:blur-[3px] data-switching:data-exiting:opacity-0 data-switching:data-exiting:blur-[3px]',
+			// The old one holds on while the new one comes up, so the panel is never empty.
+			'transition-[translate,opacity] [transition-duration:var(--duration-spring-snappy),120ms] [transition-timing-function:var(--ease-spring-snappy),ease-out]',
+			'data-exiting:[transition-duration:var(--duration-spring-snappy),160ms] data-exiting:[transition-timing-function:var(--ease-spring-snappy),linear]',
+			'data-switching:starting:opacity-0 data-switching:data-exiting:opacity-0',
 			'data-[activation-direction=right]:data-switching:starting:translate-x-24 data-[activation-direction=right]:data-switching:data-exiting:-translate-x-24',
 			'data-[activation-direction=left]:data-switching:starting:-translate-x-24 data-[activation-direction=left]:data-switching:data-exiting:translate-x-24',
 			'data-[activation-direction=down]:data-switching:starting:translate-y-12 data-[activation-direction=down]:data-switching:data-exiting:-translate-y-12',
 			'data-[activation-direction=up]:data-switching:starting:-translate-y-12 data-[activation-direction=up]:data-switching:data-exiting:translate-y-12',
-			'motion-reduce:translate-x-0! motion-reduce:translate-y-0! motion-reduce:blur-none!',
+			'motion-reduce:translate-x-0! motion-reduce:translate-y-0!',
 			// In a sheet the pages slide already.
 			'in-data-[presentation=sheet]:translate-x-0! in-data-[presentation=sheet]:translate-y-0!',
 			// In a sheet, the width of the sheet.
@@ -58,8 +60,10 @@ export const navigationMenuVariants = tv({
 			density.rowRadius,
 			'hover:bg-hover focus-visible:shadow-focus active:bg-hover data-active:bg-hover data-active:font-medium',
 			'transition-[opacity,translate,scale] [transition-duration:200ms,var(--duration-spring-snappy),150ms] [transition-timing-function:ease-out,var(--ease-spring-snappy),ease-out]',
-			'[transition-delay:var(--stagger,0ms),var(--stagger,0ms),0s] nth-2:[--stagger:25ms] nth-3:[--stagger:50ms] nth-4:[--stagger:75ms] nth-[n+5]:[--stagger:100ms]',
-			'starting:translate-y-2 starting:opacity-0 active:scale-[0.98] motion-reduce:translate-y-0! motion-reduce:scale-100!'
+			'[transition-delay:var(--stagger,50ms),var(--stagger,50ms),0s] nth-2:[--stagger:75ms] nth-3:[--stagger:100ms] nth-4:[--stagger:125ms] nth-[n+5]:[--stagger:150ms]',
+			'starting:translate-y-2 starting:opacity-0 active:scale-[0.98] motion-reduce:translate-y-0! motion-reduce:scale-100!',
+			// Between two panels the whole panel crosses over: its rows do not arrive again.
+			'in-data-switching:starting:translate-y-0 in-data-switching:starting:opacity-100'
 		],
 		// The tile of a row's icon.
 		icon: 'grid size-8 shrink-0 place-items-center rounded-[calc(var(--control-radius,0.5rem)-2px)] bg-ink/6 text-ink [&_svg]:size-4',
@@ -88,6 +92,6 @@ export type NavigationMenuVariant = NonNullable<
 
 /** A name of the bar, over the ghost button. The open one's fill is the indicator's. */
 export const navigationMenuName = [
-	'group relative z-10 data-active:bg-hover data-active:text-ink',
+	'group relative z-10 text-ink data-active:bg-hover data-active:text-ink',
 	'data-[state=open]:bg-transparent! data-[state=open]:text-ink'
 ];

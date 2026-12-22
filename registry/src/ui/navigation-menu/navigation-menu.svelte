@@ -61,7 +61,10 @@
 	{...restProps}
 >
 	{@render children?.()}
-	<NavigationMenuPrimitive.Indicator class={styles.indicator()} />
+	<!-- Behind the sheet's scrim it shows nothing, and measuring for it costs the first frames. -->
+	{#if !sheet}
+		<NavigationMenuPrimitive.Indicator class={styles.indicator()} />
+	{/if}
 	{#if sheet}
 		<NavigationMenuSheet
 			open={value != null}
