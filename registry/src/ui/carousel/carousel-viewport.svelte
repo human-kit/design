@@ -15,8 +15,7 @@
 	// Which sides cut a slide off. The viewport says it from its start, the edges stand by side.
 	let left = $state(false);
 	let right = $state(false);
-	function watchSides(marker: HTMLElement) {
-		const viewport = marker.previousElementSibling as HTMLElement;
+	function watchSides(viewport: HTMLElement) {
 		const read = () => {
 			const horizontal = viewport.dataset.orientation === 'horizontal';
 			const rtl = getComputedStyle(viewport).direction === 'rtl';
@@ -38,10 +37,10 @@
 	bind:element
 	class={styles().viewport({ class: className })}
 	{@attach rubberEnds}
+	{@attach watchSides}
 	{...restProps}
 />
 {#if edges().fade}
-	<span hidden {@attach watchSides}></span>
 	<ScrollEdge.Root
 		side="left"
 		more={left}
