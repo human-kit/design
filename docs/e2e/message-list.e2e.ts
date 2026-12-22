@@ -166,6 +166,22 @@ test('the edges blur only where the messages go on', async ({ page }) => {
 	await expect(edge('bottom').locator('[data-wash]')).toHaveCSS('opacity', '1');
 });
 
+test('the question just asked rests below the top edge, not under it', async ({ page }) => {
+	await page.goto('/docs/components/message-list');
+	const card = page
+		.getByRole('feed', { name: 'Assistant' })
+		.locator('xpath=ancestor::*[@data-message-list-root]/..');
+	const question = card.getByRole('article').filter({ hasText: 'And compared with' });
+	await expect(async () => {
+		await card.getByRole('button', { name: 'Ask again' }).click();
+		await expect(question).toHaveCount(1, { timeout: 500 });
+	}).toPass();
+	const top = (await card.getByRole('feed').boundingBox())!.y;
+	await expect
+		.poll(async () => (await question.locator('[data-message-body]').boundingBox())!.y - top)
+		.toBeGreaterThanOrEqual(44);
+});
+
 test('the composer floats over the list and the last message rests clear of it', async ({
 	page
 }) => {
