@@ -82,7 +82,8 @@ export const carouselVariants = tv({
 			"data-ring-ready:after:pointer-events-none data-ring-ready:after:absolute data-ring-ready:after:content-['']",
 			'data-ring-ready:after:top-(--ring-y) data-ring-ready:after:left-(--ring-x) data-ring-ready:after:h-(--ring-height) data-ring-ready:after:w-(--ring-width)',
 			'data-ring-ready:after:rounded-[var(--control-radius,0.5rem)] data-ring-ready:after:shadow-[0_0_0_2px_var(--color-ink)]',
-			'data-ring-ready:after:[translate:calc(var(--carousel-progress,0)*var(--ring-travel-x))_calc(var(--carousel-progress,0)*var(--ring-travel-y))]',
+			// On a loop, the way from the last to the first is not travelled: the ring waits at the end.
+			'data-ring-ready:after:[translate:calc(min(var(--carousel-progress,0),var(--ring-steps))/var(--ring-steps)*var(--ring-travel-x))_calc(min(var(--carousel-progress,0),var(--ring-steps))/var(--ring-steps)*var(--ring-travel-y))]',
 			'data-ring-ready:*:data-current:shadow-none'
 		],
 		thumbnail: [
@@ -117,7 +118,7 @@ export const carouselVariants = tv({
 			},
 			parallax: {
 				item: [
-					'overflow-hidden rounded-[var(--panel-radius,0.75rem)] *:rounded-[inherit]',
+					'overflow-hidden rounded-[var(--panel-radius,0.75rem)] *:overflow-hidden *:rounded-[inherit]',
 					'[&_[data-carousel-media]]:[translate:calc(var(--carousel-slide-progress,0)*-35%)_0]',
 					'rtl:[&_[data-carousel-media]]:[translate:calc(var(--carousel-slide-progress,0)*35%)_0]',
 					'motion-reduce:[&_[data-carousel-media]]:[translate:none]!'
