@@ -9,9 +9,7 @@ async function load(page: Page) {
 
 const viewport = (page: Page, name: string) => page.getByRole('region', { name });
 const bar = (page: Page, id: string, orientation = 'vertical') =>
-	page
-		.getByTestId(id)
-		.locator(`[data-scroll-area-scrollbar][data-orientation="${orientation}"]`);
+	page.getByTestId(id).locator(`[data-scroll-area-scrollbar][data-orientation="${orientation}"]`);
 
 test('a region that overflows takes the focus and shows a bar', async ({ page }) => {
 	await load(page);

@@ -36,6 +36,8 @@
 		</ScrollArea.Root>
 	</div>
 	<div class="bg-surface rounded-xl shadow-sm" data-testid="short">
-		<ScrollArea.Root label="Notes" class="max-h-40" contentClass="p-3">No notes yet.</ScrollArea.Root>
+		<ScrollArea.Root label="Notes" class="max-h-40" contentClass="p-3"
+			>No notes yet.</ScrollArea.Root
+		>
 	</div>
 </main>

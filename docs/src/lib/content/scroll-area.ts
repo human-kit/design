@@ -63,7 +63,8 @@ export const doc: ComponentDoc = {
 				{
 					name: 'element',
 					type: 'HTMLDivElement | null',
-					description: 'The scrolling element, to scroll it from code. Bindable. Other attributes go to it too.'
+					description:
+						'The scrolling element, to scroll it from code. Bindable. Other attributes go to it too.'
 				},
 				{
 					name: 'class',
