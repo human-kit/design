@@ -257,7 +257,6 @@ export function slideOnDrop(
 const COPY_DROPPED = [
 	'id',
 	'tabindex',
-	'style',
 	'role',
 	'aria-roledescription',
 	'aria-describedby',
@@ -268,8 +267,27 @@ const COPY_DROPPED = [
 	'data-shifted',
 	'data-focused',
 	'data-focus-visible',
+	'data-pressed',
 	'data-drop-position'
 ];
+
+/**
+ * The markup of an item as it is drawn, for a copy of it. Inline styles stay, as parts draw with
+ * them (a checkbox hides its native input so), but for the variables of the drag.
+ */
+function cloneItem(source: HTMLElement) {
+	const copy = source.cloneNode(true) as HTMLElement;
+	for (const element of [copy, ...copy.querySelectorAll<HTMLElement>('*')]) {
+		for (const name of COPY_DROPPED) element.removeAttribute(name);
+		// A checked radio that keeps its name would take the check from the original.
+		if (element.tagName === 'INPUT') element.removeAttribute('name');
+		for (const property of Array.from(element.style ?? [])) {
+			if (property.startsWith('--sortable-')) element.style.removeProperty(property);
+		}
+	}
+	copy.style.margin = '0';
+	return copy;
+}
 
 /**
  * An attachment that fills the overlay with a copy of the item under drag: the same markup and
@@ -279,14 +297,10 @@ const COPY_DROPPED = [
 export function copyOf(source: HTMLElement | null | undefined) {
 	return (node: HTMLElement) => {
 		if (!source) return;
-		const copy = source.cloneNode(true) as HTMLElement;
-		for (const element of [copy, ...copy.querySelectorAll<HTMLElement>('*')]) {
-			for (const name of COPY_DROPPED) element.removeAttribute(name);
-		}
+		const copy = cloneItem(source);
 		copy.setAttribute('data-lifted', '');
 		copy.style.width = '100%';
 		copy.style.height = '100%';
-		copy.style.margin = '0';
 		node.append(copy);
 		copies.set(source, copy);
 		if (settling(source)) pickUpMidSettle(source, copy);
