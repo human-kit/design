@@ -24,9 +24,25 @@ test('a control of a disabled group looks off and does nothing', async ({ page }
 	await load(page);
 	const off = button(page, 'Delete');
 	await expect(off).toHaveAttribute('aria-disabled', 'true');
-	await expect(off).toHaveCSS('opacity', '0.5');
+	await expect(off).toHaveAttribute('data-disabled', 'true');
+	await expect(off).toHaveCSS('opacity', '0.45');
 	await off.click({ force: true });
 	await expect(page.locator('output')).toHaveText('0');
+});
+
+test('a number field in a disabled toolbar looks off and its steppers do nothing', async ({
+	page
+}) => {
+	await load(page);
+	const input = page.getByRole('spinbutton', { name: 'Copies' });
+	const box = page.getByRole('group').filter({ has: input }).last();
+	await expect(box).toHaveCSS('opacity', '0.45');
+	const { x, y, width, height } = (await box.boundingBox())!;
+	// Past the minus and the plus, at the start of the box.
+	await page.mouse.click(x + height * 1.5, y + height / 2);
+	await page.mouse.click(x + height / 2, y + height / 2);
+	await expect(input).toHaveValue('2');
+	expect(width).toBeGreaterThan(height * 2);
 });
 
 test('no errors in the console', async ({ page }) => {

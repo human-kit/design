@@ -5,6 +5,7 @@
 	import * as Toolbar from '@registry/ui/toolbar';
 	import * as Button from '@registry/ui/button';
 	import * as ToggleGroup from '@registry/ui/toggle-group';
+	import * as NumberField from '@registry/ui/number-field';
 
 	let hydrated = $state(false);
 	let presses = $state(0);
@@ -24,5 +25,9 @@
 		</Toolbar.Group>
 	</Toolbar.Root>
 	<button type="button">After</button>
+	<!-- The steppers are not items of the toolbar: they look off with their field. -->
+	<Toolbar.Root aria-label="Order" disabled>
+		<NumberField.Root aria-label="Copies" value={2} />
+	</Toolbar.Root>
 	<output>{presses}</output>
 </main>

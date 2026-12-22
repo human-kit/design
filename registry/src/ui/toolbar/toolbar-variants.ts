@@ -1,11 +1,11 @@
 import { tv, type VariantProps } from '@registry/lib/utils';
 
 /**
- * Workaround: a disabled toolbar or group only sets `aria-disabled` on its controls, which the
- * kit's buttons do not style. Delete when the primitive sets `data-disabled` on them too.
+ * A field's steppers are not controls of the toolbar, so nothing marks them as off: the box
+ * around a disabled input looks and acts off as a whole.
  */
-const DISABLED_CONTROLS =
-	'data-disabled:**:aria-disabled:cursor-default data-disabled:**:aria-disabled:opacity-50';
+const DISABLED_FIELD =
+	'[&[data-disabled]_[role=group]:has(>input[data-disabled])]:pointer-events-none [&[data-disabled]_[role=group]:has(>input[data-disabled])]:opacity-45';
 
 /**
  * A row of controls behind one stop of `Tab`: the arrows move between them. `ghost` is the
@@ -17,11 +17,11 @@ export const toolbarVariants = tv({
 		root: [
 			'flex w-fit max-w-full flex-wrap items-center gap-0.5',
 			'data-[orientation=vertical]:flex-col data-[orientation=vertical]:items-stretch',
-			DISABLED_CONTROLS
+			DISABLED_FIELD
 		],
 		group: [
 			'flex items-center gap-0.5 data-[orientation=vertical]:flex-col data-[orientation=vertical]:items-stretch',
-			DISABLED_CONTROLS
+			DISABLED_FIELD
 		],
 		separator: [
 			'shrink-0 bg-line',
