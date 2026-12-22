@@ -1,6 +1,10 @@
 <script lang="ts">
 	// The drawing of the ring, shared by `Progress.Circle` and `Meter.Circle`.
-	import { progressCircleVariants, GEOMETRY, type ProgressCircleSize } from './progress-circle-variants';
+	import {
+		progressCircleVariants,
+		GEOMETRY,
+		type ProgressCircleSize
+	} from './progress-circle-variants';
 
 	type Props = {
 		size: ProgressCircleSize;
@@ -25,7 +29,13 @@
 	aria-hidden="true"
 	focusable="false"
 >
-	<circle class={styles.track()} cx={center} cy={center} r={radius} stroke-width={geometry.stroke} />
+	<circle
+		class={styles.track()}
+		cx={center}
+		cy={center}
+		r={radius}
+		stroke-width={geometry.stroke}
+	/>
 	{#if percent === null}
 		<circle
 			class={spinnerClass}

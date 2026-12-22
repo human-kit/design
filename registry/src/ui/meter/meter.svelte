@@ -102,7 +102,7 @@
 					<div
 						class={styles.stepFill({
 							class: judged
-								? 'transition-[width,background-color] in-data-[status=critical]:bg-danger-ink in-data-[status=optimum]:bg-success-ink in-data-[status=suboptimum]:bg-warning-ink'
+								? 'in-data-[status=critical]:bg-danger-ink in-data-[status=optimum]:bg-success-ink in-data-[status=suboptimum]:bg-warning-ink transition-[width,background-color]'
 								: ''
 						})}
 						style:width="var(--meter-segment-percent)"

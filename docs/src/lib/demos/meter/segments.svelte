@@ -6,8 +6,12 @@
 
 	// A toy score: one step for each kind of character, and one for length.
 	const score = $derived(
-		[password.length >= 8, /[a-z]/.test(password), /\d/.test(password), /[^a-z\d]/i.test(password)]
-			.filter(Boolean).length
+		[
+			password.length >= 8,
+			/[a-z]/.test(password),
+			/\d/.test(password),
+			/[^a-z\d]/i.test(password)
+		].filter(Boolean).length
 	);
 	const words = ['Empty', 'Weak', 'Fair', 'Good', 'Strong'];
 </script>

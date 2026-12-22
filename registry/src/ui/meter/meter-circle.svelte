@@ -85,10 +85,7 @@
 			{size}
 			{percent}
 			indicatorClass={styles.indicator({
-				class: [
-					'transition-[stroke-dashoffset,stroke,opacity]',
-					judged && meterStatusClasses.ring
-				]
+				class: ['transition-[stroke-dashoffset,stroke,opacity]', judged && meterStatusClasses.ring]
 			})}
 		/>
 		{#if valueInside}
