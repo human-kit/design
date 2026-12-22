@@ -6,4 +6,6 @@ Sortable and Kanban adopt `@human-kit/ui` 1.21. The settle of a dropped item sta
 
 Three faults of the drag are gone with it. The copy under the pointer keeps the inline styles of what it holds, so a card with a checkbox no longer shows a second box. A settling row or column takes a ground of its own, so it no longer reads through what it passes over. An item let go outside the board, or outside whatever scrolls around it, settles in full view instead of vanishing and sliding in from the edge.
 
+The button of the menu of moves shows on the copy and all the way down, instead of appearing once the item has landed, and the copy reads right to left where its root does.
+
 Run `add kanban`, `add sortable` and `add table` to bring the updated files into your project, with `@human-kit/ui` ^1.21.0.

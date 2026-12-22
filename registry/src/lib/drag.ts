@@ -244,6 +244,7 @@ function settleOver(
 	layer.inert = true;
 	if (scope.dark) layer.className = 'dark';
 	if (scope.density) layer.dataset.density = scope.density;
+	if (scope.dir) layer.dir = scope.dir;
 	layer.style.cssText = 'position:fixed;z-index:50;pointer-events:none;display:grid';
 	// Follows the item: the focus that returns to it, or the user, may scroll meanwhile.
 	const place = () => {
@@ -283,13 +284,15 @@ function settleOver(
 }
 /**
  * Where the copy under the pointer takes its look from, now that it is drawn under the body: the
- * density and the dark theme that an ancestor of the root forces on what it holds. Variables an
- * ancestor sets itself (`style="--row-radius: …"`) stay behind, as for every overlay of the kit.
+ * density, the dark theme and the direction that an ancestor of the root forces on what it holds.
+ * Variables an ancestor sets itself (`style="--row-radius: …"`) stay behind, as for every overlay
+ * of the kit.
  */
 export function overlayScope(root: HTMLElement | null | undefined) {
 	return {
 		density: root?.closest<HTMLElement>('[data-density]')?.dataset.density,
-		dark: !!root?.closest('.dark')
+		dark: !!root?.closest('.dark'),
+		dir: root && getComputedStyle(root).direction === 'rtl' ? ('rtl' as const) : undefined
 	};
 }
 

@@ -59,11 +59,15 @@ export const sortableVariants = tv({
 			'[[data-drop-target=true]>&]:hidden [[data-sortable-list]:has(>[data-sortable-item])>&]:hidden'
 		],
 		// The menu of moves: the ghost icon button, quiet until the row is under the pointer or
-		// holds the focus. A device with no hover always shows it, and an open menu keeps it.
+		// holds the focus. A device with no hover always shows it, and an open menu keeps it. The copy
+		// under the pointer and an item on its way to its place keep it too, at once: without it the
+		// button was missing until the item landed.
 		moveTrigger: [
 			'text-ink-subtle',
 			'[@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover/item:opacity-100',
 			'[@media(hover:hover)]:group-focus-within/item:opacity-100 [@media(hover:hover)]:data-pressed:opacity-100',
+			'[@media(hover:hover)]:group-data-lifted/item:opacity-100',
+			'[@media(hover:hover)]:group-data-settling/item:opacity-100 group-data-settling/item:transition-none',
 			'group-data-dragging/item:opacity-0'
 		],
 		overlay: 'z-50'

@@ -332,3 +332,42 @@ test('a row settles on a ground of its own', async ({ page }) => {
 	await expect(row).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
 	await expect(row).not.toHaveAttribute('data-settling');
 });
+
+// Under a mouse the button of the menu of moves shows on hover, and neither the copy nor a settling
+// card is hovered: it popped up only once the card had landed.
+test('the menu of moves stays with a card carried and settling', async ({ page }) => {
+	await load(page);
+	const card = page.getByTestId('kanban').locator('[data-drag-key="card:rojas"]');
+	const tests = await page.getByTestId('kanban').locator('[data-column-id="tests"]').boundingBox();
+	if (!tests) throw new Error('No column');
+	await card.scrollIntoViewIfNeeded();
+	const release = await carry(page, card, { x: tests.x + 70, y: tests.y + 80 }, false);
+	const copy = page.locator('[data-sortable-overlay] [data-sortable-move-targets]');
+	await expect(copy).toHaveCSS('opacity', '1');
+	// Read on the first frame of the settle.
+	await page.evaluate(() => {
+		new MutationObserver((records, observer) => {
+			const node = document.querySelector('[data-settling] [data-sortable-move-targets]');
+			if (!node) return;
+			observer.disconnect();
+			requestAnimationFrame(() => {
+				(window as unknown as { dots: string }).dots = getComputedStyle(node).opacity;
+			});
+		}).observe(document.body, { subtree: true, attributeFilter: ['data-settling'] });
+	});
+	await release();
+	await expect
+		.poll(() => page.evaluate(() => (window as unknown as { dots?: string }).dots))
+		.toBe('1');
+});
+
+test('the copy under the pointer reads right to left where its root does', async ({ page }) => {
+	await load(page);
+	await page.getByTestId('sortable').evaluate((node) => node.setAttribute('dir', 'rtl'));
+	const row = page.getByTestId('sortable').locator('[data-drag-key="ramirez"]');
+	const grip = row.locator('[data-sortable-handle]');
+	const from = await centre(grip);
+	const release = await carry(page, grip, { x: from.x, y: from.y + 52 }, false);
+	await expect(page.locator('[data-sortable-overlay] [data-lifted]')).toHaveCSS('direction', 'rtl');
+	await release();
+});

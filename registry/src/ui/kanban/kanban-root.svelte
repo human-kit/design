@@ -68,6 +68,7 @@
 			<KanbanPrimitive.Overlay
 				class={cn(styles.overlay(), scope.dark && 'dark')}
 				data-density={scope.density}
+				dir={scope.dir}
 			>
 				{#snippet children(state: KanbanOverlayRenderState)}
 					{#if overlay}
