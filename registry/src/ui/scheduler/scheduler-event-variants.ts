@@ -28,7 +28,9 @@ export const schedulerEventVariants = tv({
 				base: [
 					'min-h-4.5 overflow-hidden [container-type:size] touch:min-h-6',
 					'[--scheduler-event-inset:calc(var(--scheduler-event-column)*min(55%,100%-100%/var(--scheduler-event-columns))/max(1,var(--scheduler-event-columns)-1))] [--scheduler-event-width:auto]',
-					'z-[var(--scheduler-event-column)] shadow-[0_0_0_1px_var(--surface)] active:z-20! data-focus-visible:z-20!'
+					'z-[var(--scheduler-event-column)] shadow-[0_0_0_1px_var(--surface)] active:z-20! data-focus-visible:z-20!',
+					// Its neighbours slide over when one comes or goes.
+					'transition-[filter,opacity,inset-inline-start,width,top,height]! duration-(--duration-spring-default)! ease-spring-default! motion-reduce:transition-none!'
 				],
 				content:
 					'h-full flex-col ps-2.5 pe-1 pt-0.5 [@container(max-width:5rem)]:ps-1.25 [@container(max-width:5rem)]:pe-0.5 [@container(max-width:3.5rem)]:px-0.5 [@container(max-height:2.25rem)]:flex-row [@container(max-height:2.25rem)]:items-center [@container(max-height:2.25rem)]:gap-1.5 [@container(max-height:2.25rem)]:pt-0',
@@ -71,7 +73,8 @@ export const schedulerEventVariants = tv({
 					// The preview is the slot it would take: quiet, and it glides between steps.
 					'data-preview:opacity-45 data-preview:shadow-none data-preview:transition-[top,height,opacity] data-preview:duration-(--duration-spring-snappy) data-preview:ease-spring-snappy motion-reduce:data-preview:transition-none',
 					// The copy under the finger: off the page, in full.
-					'data-scheduler-lifted:shadow-xl data-scheduler-lifted:opacity-100'
+					'data-scheduler-lifted:shadow-xl data-scheduler-lifted:opacity-100 data-scheduler-lifted:transition-none!',
+					'in-data-scheduler-lifting:data-preview:*:invisible in-data-scheduler-lifting:data-dragging:opacity-25'
 				]
 			}
 		},

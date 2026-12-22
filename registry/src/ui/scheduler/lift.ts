@@ -20,6 +20,18 @@ export function lift(onLift: () => void) {
 		} | null = null;
 		const speed = { x: trackVelocity(), y: trackVelocity() };
 
+		// The copy says the time of the slot under it, as the preview does.
+		let said = '';
+		const retell = () => {
+			const preview = root.querySelector<HTMLElement>(
+				'[data-scheduler-event][data-preview]:not([data-scheduler-peek] *)'
+			);
+			if (!held || !preview || preview.textContent === said) return;
+			said = preview.textContent ?? '';
+			held.node.replaceChildren(...Array.from(preview.childNodes, (child) => child.cloneNode(true)));
+		};
+		const told = new MutationObserver(retell);
+
 		const follow = () => {
 			if (!held) return;
 			held.node.style.translate = `${last.x - held.from.x}px ${last.y - held.from.y}px`;
@@ -50,6 +62,10 @@ export function lift(onLift: () => void) {
 			node.showPopover?.();
 			held = { node, eventId: event.dataset.eventId!, box, from: { x: pressed.x, y: pressed.y } };
 			follow();
+			said = event.textContent ?? '';
+			// The slot it would take is a plain box while the copy is in the air.
+			root.dataset.schedulerLifting = '';
+			told.observe(root, { childList: true, subtree: true, characterData: true });
 			onLift();
 			navigator.vibrate?.(8);
 			if (reducedMotion()) return;
@@ -69,6 +85,8 @@ export function lift(onLift: () => void) {
 			const item = held;
 			if (!item) return;
 			held = null;
+			told.disconnect();
+			delete root.dataset.schedulerLifting;
 			const velocity = { x: speed.x.get(), y: speed.y.get() };
 			const at = { x: last.x - item.from.x, y: last.y - item.from.y };
 			await tick();
@@ -78,15 +96,20 @@ export function lift(onLift: () => void) {
 				const rect = found.getBoundingClientRect();
 				return Math.hypot(rect.x - box.x - at.x, rect.y - box.y - at.y);
 			};
-			const target = Array.from(root.querySelectorAll<HTMLElement>(EVENT))
-				.filter(
-					(found) =>
-						found.dataset.eventId === item.eventId && !found.closest('[data-scheduler-peek]')
-				)
-				.sort((a, b) => distance(a) - distance(b))[0];
+			const places = Array.from(root.querySelectorAll<HTMLElement>(EVENT)).filter(
+				(found) => found.dataset.eventId === item.eventId && !found.closest('[data-scheduler-peek]')
+			);
+			// Measured where they will be, not on their way there.
+			for (const place of places) {
+				place.style.transition = 'none';
+				for (const animation of place.getAnimations()) animation.finish();
+			}
+			const target = places.sort((a, b) => distance(a) - distance(b))[0];
 			const done = () => {
 				node.remove();
-				if (target) target.style.visibility = '';
+				if (!target) return;
+				target.style.visibility = '';
+				target.style.transition = '';
 			};
 			if (!target || reducedMotion()) return done();
 			const rect = target.getBoundingClientRect();
@@ -159,6 +182,7 @@ export function lift(onLift: () => void) {
 		view.addEventListener('pointercancel', up);
 		return () => {
 			drag.disconnect();
+			told.disconnect();
 			held?.node.remove();
 			root.removeEventListener('pointerdown', down, true);
 			view.removeEventListener('pointermove', move, true);
