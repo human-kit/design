@@ -46,9 +46,11 @@ export const ganttClasses: Required<GanttClasses> = {
 	// Today carries the calendar's dot, under the unit.
 	columnHeader: `flex items-center justify-center border-s border-line ${caption} text-ink-subtle tabular-nums data-weekend:bg-ink/2 data-today:font-medium data-today:text-ink data-today:after:absolute data-today:after:bottom-0.5 data-today:after:start-1/2 data-today:after:size-1 data-today:after:-translate-x-1/2 data-today:after:rounded-full data-today:after:bg-primary data-today:after:content-['']`,
 	column: 'border-s border-line data-weekend:bg-ink/2',
-	row: 'group/row border-b border-line hover:bg-hover',
+	// The line is painted, not a border, so the name is as tall as the row and no link shows
+	// through between two names.
+	row: "group/row hover:bg-hover after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-line after:content-['']",
 	// The hover is see-through, so the name lays it over its own ground.
-	label: `overflow-hidden border-e border-line bg-surface px-2 outline-hidden group-hover/row:bg-[linear-gradient(var(--hover),var(--hover))] data-focus-visible:shadow-focus-inset ${small}`,
+	label: `overflow-hidden border-e border-b border-line bg-surface px-2 outline-hidden group-hover/row:bg-[linear-gradient(var(--hover),var(--hover))] data-focus-visible:shadow-focus-inset ${small}`,
 	toggle: `me-1 grid size-5 place-items-center ${radius} text-ink-subtle transition-ink hover:bg-hover hover:text-ink [&>svg]:size-3.5 [&>svg]:transition-[rotate] [&>svg]:duration-200 [&>svg]:ease-(--ease-out-strong) motion-reduce:[&>svg]:transition-none touch:size-7 touch:[&>svg]:size-4`,
 	bar: [
 		'group/bar @container flex min-w-0 cursor-pointer items-center overflow-hidden outline-hidden select-none data-editable:cursor-grab',
