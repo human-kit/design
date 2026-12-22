@@ -10,7 +10,7 @@ export const messageListVariants = tv({
 		root: 'relative flex min-h-0 min-w-0 flex-col',
 		area: 'flex min-h-0 flex-1 flex-col',
 		viewport: [
-			'min-h-0 flex-1 outline-hidden focus-visible:shadow-focus-inset',
+			'min-h-0 flex-1 outline-hidden focus-visible:shadow-focus-inset focus-visible:mask-none',
 			// The kit's bar takes over at hydration: hidden before it, so the text does not move.
 			'[@media(scripting:enabled)]:[scrollbar-width:none]'
 		],
@@ -31,7 +31,8 @@ export const messageListVariants = tv({
 	},
 	variants: {
 		variant: {
-			plain: {},
+			// The focus ring keeps off the words, which stay in line with the column.
+			plain: { body: '-mx-1.5 max-w-[calc(100%+0.75rem)] px-1.5' },
 			filled: { body: 'max-w-[85%] bg-hover px-3 py-1.5 touch:py-2' },
 			outline: { body: 'max-w-[85%] bg-surface px-3 py-1.5 shadow-sm touch:py-2' }
 		},
