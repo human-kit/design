@@ -30,7 +30,7 @@
 	const together = (a: Message, b: Message) => a.own === b.own;
 
 	function code(values: Values) {
-		const fade = values.fade ? ' fade' : '';
+		const fade = values.fade ? '' : ' fade={false}';
 		const group = values.grouped
 			? '\n\t\t\t\tgroup={MessageList.messageGroup(messages, index, (a, b) => a.own === b.own)}'
 			: '';
