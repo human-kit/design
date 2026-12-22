@@ -85,3 +85,101 @@ test('a narrow event cuts no word in the middle of a letter', async ({ page }) =
 	const title = event(page, /^Consultation/).locator('.lab-title');
 	await expect(title).toHaveCSS('text-overflow', 'ellipsis');
 });
+
+test.describe('under a finger', () => {
+	test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+	async function finger(page: Page) {
+		const cdp = await page.context().newCDPSession(page);
+		const send = (type: 'touchStart' | 'touchMove' | 'touchEnd', x?: number, y?: number) =>
+			cdp.send('Input.dispatchTouchEvent', {
+				type,
+				touchPoints: x === undefined ? [] : [{ x, y: y! }]
+			});
+		return {
+			send,
+			async drag(from: [number, number], by: [number, number], hold = 0) {
+				await send('touchStart', ...from);
+				await page.waitForTimeout(hold);
+				for (let step = 1; step <= 8; step++) {
+					await send('touchMove', from[0] + (by[0] * step) / 8, from[1] + (by[1] * step) / 8);
+					await page.waitForTimeout(16);
+				}
+				await send('touchEnd');
+			}
+		};
+	}
+
+	const strip = (page: Page) => page.locator('[data-scheduler-strip] [aria-pressed="true"]');
+	const own = (page: Page, name: RegExp) =>
+		page.locator('[data-scheduler-host] [data-scheduler-event]:not([data-scheduler-peek] *)', {
+			hasText: name
+		});
+
+	test('a swipe turns the day, and one that goes back stays', async ({ page }) => {
+		await load(page, '?view=day');
+		const heading = page.locator('[data-scheduler-short-heading]');
+		// The hours settle their scroll after the events are drawn.
+		await own(page, /Consultation/).waitFor();
+		await page.waitForTimeout(400);
+		const { drag } = await finger(page);
+		await drag([320, 500], [-240, 0]);
+		await expect(heading).toHaveText('Tue, Mar 10');
+		await page.waitForTimeout(500);
+		await drag([80, 500], [40, 0], 300);
+		await page.waitForTimeout(500);
+		await expect(heading).toHaveText('Tue, Mar 10');
+	});
+
+	test('a tap on a day of the month opens it', async ({ page }) => {
+		await load(page, '?view=month');
+		await page.locator('[data-scheduler-day="2026-03-18"]').first().tap();
+		await expect(page.locator('[data-scheduler-short-heading]')).toHaveText('Wed, Mar 18');
+		await expect(page.locator('[data-scheduler-leaving]')).toHaveCount(0);
+	});
+
+	test('the strip picks a day of the week', async ({ page }) => {
+		await load(page, '?view=day');
+		await page.locator('[data-scheduler-strip] button').nth(3).tap();
+		await expect(page.locator('[data-scheduler-short-heading]')).toHaveText('Thu, Mar 12');
+		await expect(strip(page)).toContainText('12');
+	});
+
+	test('a tap on an event opens its sheet', async ({ page }) => {
+		await load(page, '?view=day&detail');
+		await own(page, /Consultation/).tap();
+		const dialog = page.getByRole('dialog');
+		await expect(dialog).toContainText('Consultation');
+		await dialog.getByRole('button', { name: 'Done' }).tap();
+		await expect(dialog).toBeHidden();
+	});
+
+	test('holding an overlapped event lifts it, moves it and sets it down', async ({ page }) => {
+		await load(page, '?view=day&detail');
+		const meeting = own(page, /Consultation/);
+		const box = (await meeting.boundingBox())!;
+		const { drag } = await finger(page);
+		await drag([box.x + 60, box.y + 12], [0, 44], 500);
+		await expect(page.locator('[data-scheduler-lifted]')).toHaveCount(0);
+		await expect(meeting).not.toContainText('10:00');
+		await expect(page.getByRole('dialog')).toHaveCount(0);
+	});
+});
+
+test('a click on an event opens a popover beside it', async ({ page }) => {
+	await load(page, '?detail');
+	const meeting = event(page, /^Team meeting/);
+	const from = (await meeting.boundingBox())!;
+	await meeting.click();
+	const dialog = page.getByRole('dialog');
+	await expect(dialog).toContainText('Team meeting');
+	const at = (await dialog.boundingBox())!;
+	expect(at.x >= from.x + from.width - 1 || at.x + at.width <= from.x + 1).toBe(true);
+});
+
+test('a change of view leaves nothing of the last one behind', async ({ page }) => {
+	await load(page);
+	await page.locator('[data-scheduler-column-header="2026-03-11"] button').click();
+	await expect(page.locator('[data-scheduler-time-grid][data-view="day"]')).toBeVisible();
+	await expect(page.locator('[data-scheduler-leaving]')).toHaveCount(0);
+});
