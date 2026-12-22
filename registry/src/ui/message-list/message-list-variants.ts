@@ -55,6 +55,9 @@ export const messageListVariants = tv({
 		}
 	},
 	compoundVariants: [
+		// An outlined bubble draws its edge outside its box: one pixel more on each leaves the same
+		// gap between them as between filled ones.
+		{ variant: 'outline', group: ['middle', 'end'], class: { item: 'pt-1' } },
 		// The corners between two bubbles of one run, on the author's side.
 		{
 			variant: ['filled', 'outline'],
