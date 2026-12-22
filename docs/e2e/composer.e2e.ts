@@ -39,26 +39,17 @@ async function focusEnd(page: Page, field: Locator) {
 const painted = (page: Page) =>
 	page.evaluate(() => [...(CSS.highlights.get('human-kit-composer-link') ?? [])].map(String));
 
-/** Types a line and selects "turnos" in it by key, as the editor's own selection. */
+/**
+ * Types a line and selects "turnos" in it by key, as the editor's own selection. From the end, by
+ * arrows alone: `Home` leaves the caret where it is on the Linux runner.
+ */
 async function selectTurnos(page: Page, field: Locator) {
 	await field.click();
 	await page.keyboard.type('See the turnos for Monday');
-	await page.keyboard.press('Home');
-	for (let i = 0; i < 8; i++) await page.keyboard.press('ArrowRight');
-	for (let i = 0; i < 6; i++) await page.keyboard.press('Shift+ArrowRight');
+	for (let i = 0; i < ' for Monday'.length; i++) await page.keyboard.press('ArrowLeft');
+	for (let i = 0; i < 'turnos'.length; i++) await page.keyboard.press('Shift+ArrowLeft');
 	await expect.poll(() => page.evaluate(() => getSelection()!.toString())).toBe('turnos');
 }
-
-/** What a failed highlight needs to be read: the selection, the focus and what is registered. */
-const seen = (page: Page) =>
-	page.evaluate(() =>
-		JSON.stringify({
-			selection: getSelection()!.toString(),
-			focus: document.activeElement?.getAttribute('aria-label'),
-			api: typeof Highlight,
-			registered: [...CSS.highlights.keys()]
-		})
-	);
 
 /** The room the frame leaves around the boxes inside it, in pixels, as the theme resolves it. */
 const insetOf = (root: Locator) =>
@@ -465,7 +456,7 @@ for (const config of configs) {
 			// A new link: the selection, painted as one, over a document that does not change.
 			await link.click();
 			await address.pressSequentially('https://human-kit.com/turnos');
-			expect(await painted(page), await seen(page)).toEqual(['turnos']);
+			expect(await painted(page)).toEqual(['turnos']);
 			const paint = await field.evaluate(
 				(element) =>
 					getComputedStyle(element.querySelector('p')!, '::highlight(human-kit-composer-link)')
@@ -485,8 +476,8 @@ for (const config of configs) {
 			await expect(markdown).toContainText('[turnos](https://human-kit.com/turnos)');
 
 			// In a link, with no selection, the whole link is painted.
-			await page.keyboard.press('Home');
-			for (let i = 0; i < 10; i++) await page.keyboard.press('ArrowRight');
+			await page.keyboard.press('ArrowRight');
+			for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowLeft');
 			await expect(link).toHaveAttribute('data-linked', 'true');
 			await link.click();
 			await expect(address).toBeFocused();
@@ -559,7 +550,7 @@ for (const config of configs) {
 			await link.click();
 			await expect(address).toBeFocused();
 			await expect(link).toHaveAttribute('aria-expanded', 'true');
-			expect(await painted(page), await seen(page)).toEqual(['turnos']);
+			expect(await painted(page)).toEqual(['turnos']);
 			// The composer grows by one row, at its foot, and nothing is covered.
 			await expect
 				.poll(async () => (await box(root)).height)
