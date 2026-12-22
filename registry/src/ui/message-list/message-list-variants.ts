@@ -7,10 +7,10 @@ import { tv, type VariantProps } from '@registry/lib/utils';
  */
 export const messageListVariants = tv({
 	slots: {
-		root: 'relative flex min-h-0 min-w-0 flex-col',
-		area: 'flex min-h-0 flex-1 flex-col',
+		root: 'relative flex min-h-0 min-w-0 flex-col rounded-[inherit]',
+		area: 'flex min-h-0 flex-1 flex-col rounded-[inherit]',
 		viewport: [
-			'min-h-0 flex-1 outline-hidden focus-visible:shadow-focus-inset focus-visible:mask-none',
+			'min-h-0 flex-1 rounded-[inherit] outline-hidden focus-visible:shadow-focus-inset focus-visible:mask-none',
 			// The kit's bar takes over at hydration: hidden before it, so the text does not move.
 			'[@media(scripting:enabled)]:[scrollbar-width:none]'
 		],
