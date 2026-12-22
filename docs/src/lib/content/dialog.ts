@@ -52,11 +52,11 @@ export const doc: ComponentDoc = {
 		'Do not open a dialog the person did not ask for. It takes the whole screen and stops what they were doing.'
 	],
 	accessibility: [
-		'Give a confirmation `role="alertdialog"`: a screen reader announces it as one, and on a phone it stays centred.',
+		'Give a confirmation `role="alertdialog"`: a screen reader announces it as one, a press outside does not close it, and on a phone it stays centred.',
 		'The content is a `role="dialog"` with `aria-modal`, named by `Dialog.Title` and described by `Dialog.Description`. Always give it a title.',
 		'While open the focus stays inside it, the page behind is hidden from a screen reader and does not scroll.',
 		'The focus goes to the first control when it opens, and back to the trigger when it closes. The close button comes last in the code for that reason, though it sits in the corner.',
-		'Escape and a press outside close the topmost dialog only. A popover open inside it closes first.',
+		'Escape and a press outside close the topmost dialog only (a confirmation ignores the press outside). A popover open inside it closes first.',
 		'The close button is named by `closeLabel`, "Close" unless you give another word.'
 	],
 	api: [
@@ -139,7 +139,7 @@ export const doc: ComponentDoc = {
 					type: 'boolean',
 					default: 'true',
 					description:
-						'Closes the dialog on a press outside it. Turn it off for a form that would lose its work.'
+						'Closes the dialog on a press outside it. Turn it off for a form that would lose its work. With `role="alertdialog"` it is off unless given: a confirmation waits for its answer.'
 				},
 				{
 					name: 'shouldCloseOnEscape',

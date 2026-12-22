@@ -41,7 +41,7 @@
 		presentation = 'auto',
 		sheetClass,
 		shouldCloseOnEscape = true,
-		shouldCloseOnInteractOutside = true,
+		shouldCloseOnInteractOutside,
 		...restProps
 	}: Props = $props();
 
@@ -52,6 +52,8 @@
 	// one question and waits for the answer: it stays in the middle, where a swipe cannot dismiss
 	// it by accident and both answers sit together.
 	const alert = $derived(restProps.role === 'alertdialog');
+	// A press outside is no answer, so a confirmation ignores it unless asked otherwise.
+	const closesOutside = $derived(shouldCloseOnInteractOutside ?? !alert);
 	const latch = presentationLatch('dialog');
 	const form = $derived(
 		latch(dialog?.isOpen ?? false, presentation === 'auto' && alert ? 'dialog' : presentation)
@@ -81,7 +83,7 @@
 		controlledOpen
 		triggerRef={dialog.triggerRef}
 		{shouldCloseOnEscape}
-		{shouldCloseOnInteractOutside}
+		shouldCloseOnInteractOutside={closesOutside}
 		onOpenChange={(open) => {
 			if (!open) dialog.close('imperative-action');
 		}}
@@ -112,7 +114,7 @@
 		<DialogPrimitive.Content
 			data-presentation="dialog"
 			{shouldCloseOnEscape}
-			{shouldCloseOnInteractOutside}
+			shouldCloseOnInteractOutside={closesOutside}
 			class={dialogContentVariants({ size, class: cn(className) })}
 			{...restProps}
 		>
