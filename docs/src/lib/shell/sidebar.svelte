@@ -109,9 +109,9 @@
 							<a
 								href={resolve(item.href as '/docs/installation')}
 								aria-current={on ? 'page' : undefined}
-								class="text-body focus-visible:shadow-focus transition-ink flex h-6.5 w-full items-center rounded-lg px-2 outline-hidden {on
-									? `text-ink transition-none ${indicator.settled ? '' : 'bg-hover'}`
-									: 'text-ink-muted hover:bg-hover hover:text-ink'}"
+								class="text-body text-ink focus-visible:shadow-focus transition-ink flex h-6.5 w-full items-center rounded-lg px-2 outline-hidden {on
+									? `font-medium transition-none ${indicator.settled ? '' : 'bg-hover'}`
+									: 'hover:bg-hover'}"
 							>
 								<!-- The page's place in the docs, the number its title is filed under. -->
 								<span

@@ -114,7 +114,7 @@
 									type="button"
 									aria-current={i === selected ? 'true' : undefined}
 									onclick={() => (selected = i)}
-									class="text-ink-muted hover:bg-hover hover:text-ink focus-visible:shadow-focus aria-[current=true]:bg-hover aria-[current=true]:text-ink transition-ink flex w-full min-w-0 cursor-pointer items-center gap-2 rounded-lg px-1.5 py-1.5 text-start outline-hidden"
+									class="text-ink hover:bg-hover focus-visible:shadow-focus aria-[current=true]:bg-hover transition-ink flex w-full min-w-0 cursor-pointer items-center gap-2 rounded-lg px-1.5 py-1.5 text-start outline-hidden"
 								>
 									<Avatar.Root name={p.name} />
 									<span class="flex min-w-0 flex-1 flex-col">

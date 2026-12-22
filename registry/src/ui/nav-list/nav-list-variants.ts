@@ -21,11 +21,11 @@ export const navListVariants = tv({
 			density.rowGap,
 			density.radius,
 			density.px.default,
-			'flex w-full min-w-0 cursor-pointer items-center text-start text-ink-muted outline-hidden',
-			'transition-ink hover:bg-hover hover:text-ink focus-visible:shadow-focus',
-			'aria-[current=page]:bg-hover aria-[current=page]:font-medium aria-[current=page]:text-ink',
+			'flex w-full min-w-0 cursor-pointer items-center text-start text-ink outline-hidden',
+			'transition-ink hover:bg-hover focus-visible:shadow-focus',
+			'aria-[current=page]:bg-hover aria-[current=page]:font-medium',
 			density.icons.default,
-			'[&_svg]:shrink-0 [&_svg]:text-ink-subtle aria-[current=page]:[&_svg]:text-ink'
+			'[&_svg]:shrink-0 [&_svg]:text-ink-muted aria-[current=page]:[&_svg]:text-ink'
 		],
 		label: 'min-w-0 flex-1 truncate group-data-[collapsed=true]/sidebar:sr-only',
 		count: [

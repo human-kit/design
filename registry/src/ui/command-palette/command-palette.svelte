@@ -74,10 +74,10 @@
 
 	const rowClass = cn(
 		'flex h-6.5 shrink-0 cursor-default items-center gap-2 rounded-lg ps-1.5 pe-1',
-		'text-body text-ink-muted transition-ink outline-hidden select-none',
-		'hovered:bg-hover hovered:text-ink data-focused:bg-hover data-focused:text-ink',
+		'text-body text-ink transition-ink outline-hidden select-none',
+		'hovered:bg-hover data-focused:bg-hover',
 		'data-disabled:pointer-events-none data-disabled:opacity-45',
-		'[&>svg]:text-ink-subtle [&>svg]:size-4 [&>svg]:shrink-0'
+		'[&>svg]:text-ink-muted [&>svg]:size-4 [&>svg]:shrink-0'
 	);
 
 	function textOf(item: CommandPaletteItem) {
