@@ -56,8 +56,40 @@ test('read-only and disabled tags have no button to remove them', async ({ page 
 	}
 });
 
+// Where the text of each field starts, from the left of the page.
+const textStarts = (page: Page, size: string, variant: string) =>
+	Promise.all(
+		['Input', 'Empty'].map((name) =>
+			page
+				.getByTestId(size)
+				.getByRole('textbox', { name: `${name} ${variant}`, exact: true })
+				.evaluate((node) => {
+					const left = node.getBoundingClientRect().left;
+					return left + parseFloat(getComputedStyle(node).paddingLeft);
+				})
+		)
+	);
+
+async function expectAlignedText(page: Page) {
+	for (const size of ['sm', 'default', 'lg'])
+		for (const variant of ['default', 'filled', 'ghost', 'underline']) {
+			const [input, empty] = await textStarts(page, size, variant);
+			expect(empty, `${size} ${variant}`).toBeCloseTo(input, 1);
+		}
+}
+
+test('empty, its text starts where an input does', async ({ page }) => {
+	await load(page);
+	await expectAlignedText(page);
+});
+
 test.describe('with a finger', () => {
 	test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 800 } });
+
+	test('empty, its text starts where an input does', async ({ page }) => {
+		await load(page);
+		await expectAlignedText(page);
+	});
 
 	test('a tap removes a tag', async ({ page }) => {
 		await load(page);

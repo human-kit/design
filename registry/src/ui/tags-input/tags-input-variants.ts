@@ -21,6 +21,7 @@ export const tagsInputVariants = tv({
 		tagText: 'truncate',
 		remove: chip.remove,
 		edit: 'min-w-[2ch] field-sizing-content max-w-full bg-transparent text-ink outline-hidden',
+		// With no chips it is first, and its text starts where an input's does: see the sizes.
 		input: [
 			'w-8 min-w-0 flex-1 bg-transparent text-ellipsis text-ink outline-hidden placeholder:text-ink-subtle',
 			'data-disabled:cursor-not-allowed data-readonly:cursor-default',
@@ -55,27 +56,44 @@ export const tagsInputVariants = tv({
 				control: ['min-h-[var(--control-height-sm,1.5rem)]', fieldSize.face.sm],
 				tag: chip.size.sm,
 				remove: chip.removeSize.sm,
-				input: [fieldSize.inline.sm, 'h-[calc(var(--control-height-sm,1.5rem)-4px)]'],
+				input: [
+					fieldSize.inline.sm,
+					'first:ps-1 first:touch:ps-1.5',
+					'h-[calc(var(--control-height-sm,1.5rem)-4px)]'
+				],
 				clear: fieldSize.addon.sm
 			},
 			default: {
 				control: ['min-h-[var(--control-height,1.625rem)]', fieldSize.face.default],
 				tag: chip.size.default,
 				remove: chip.removeSize.default,
-				input: [fieldSize.inline.default, 'h-[calc(var(--control-height,1.625rem)-4px)]'],
+				input: [
+					fieldSize.inline.default,
+					'first:ps-1.5 first:touch:ps-2',
+					'h-[calc(var(--control-height,1.625rem)-4px)]'
+				],
 				clear: fieldSize.addon.default
 			},
 			lg: {
 				control: ['min-h-[var(--control-height-lg,1.875rem)]', fieldSize.face.lg],
 				tag: chip.size.lg,
 				remove: chip.removeSize.lg,
-				input: [fieldSize.inline.lg, 'h-[calc(var(--control-height-lg,1.875rem)-4px)]'],
+				input: [
+					fieldSize.inline.lg,
+					'first:ps-2 first:touch:ps-2.5',
+					'h-[calc(var(--control-height-lg,1.875rem)-4px)]'
+				],
 				clear: fieldSize.addon.lg
 			}
 		}
 	},
-	// The text of a line starts where the line does.
-	compoundVariants: [{ variant: 'underline', class: { input: 'first:ps-0' } }],
+	// An underline has no side room for the text to take from: it starts where an input's does, at
+	// the start of the line under a mouse, and at the input's inset on touch.
+	compoundVariants: [
+		{ variant: 'underline', size: 'sm', class: { input: 'first:ps-0 first:touch:ps-2' } },
+		{ variant: 'underline', size: 'default', class: { input: 'first:ps-0 first:touch:ps-2.5' } },
+		{ variant: 'underline', size: 'lg', class: { input: 'first:ps-0 first:touch:ps-3' } }
+	],
 	defaultVariants: { variant: 'default', size: 'default' }
 });
 
