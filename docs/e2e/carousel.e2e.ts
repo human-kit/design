@@ -27,11 +27,12 @@ test('only a slide really cut at a side is blurred, inside its own shape', async
 		.toBeGreaterThan(100);
 	await page.waitForTimeout(600);
 	await expect(edge('left')).toHaveAttribute('data-more', 'false');
-	// Part way, the first is cut: its effect ends where the slide does.
-	await viewport.evaluate((node) => {
-		node.style.scrollSnapType = 'none';
-		node.scrollBy({ left: -60, behavior: 'instant' });
-	});
+	// Held part way by the mouse, the first is cut: its effect ends where the slide does.
+	const box = (await viewport.boundingBox())!;
+	const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+	await page.mouse.move(x, y);
+	await page.mouse.down();
+	await page.mouse.move(x + 60, y, { steps: 6 });
 	await expect(edge('left')).toHaveAttribute('data-more', 'true');
 	await expect(edge('left').locator('[data-pane="4"]')).toHaveCSS('clip-path', /^inset\(.*round/);
 });
