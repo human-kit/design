@@ -70,7 +70,8 @@ export const carouselVariants = tv({
 			'group-data-current/dot:group-data-rotating/carousel:after:animate-carousel-time'
 		],
 		// A strip of pictures: the current one in full, with a ring of ink.
-		thumbnails: 'justify-start gap-2 overflow-auto p-1 [scrollbar-width:none]',
+		// Room for the ring of the current one, taken back outside: the strip starts where a slide does.
+		thumbnails: '-m-1 justify-start gap-2 overflow-auto p-1 [scrollbar-width:none]',
 		thumbnail: [
 			'relative shrink-0 cursor-pointer overflow-hidden rounded-[var(--control-radius,0.5rem)] opacity-55 outline-hidden',
 			'transition-[opacity,box-shadow] duration-150 ease-out hovered:opacity-100',

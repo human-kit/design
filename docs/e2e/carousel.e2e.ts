@@ -54,6 +54,18 @@ test('the room of the viewport holds a ring, and hides the next slide', async ({
 	expect(room.hidden).toBeGreaterThanOrEqual(0);
 });
 
+test('the thumbnails start where the slide does, with room for the ring', async ({ page }) => {
+	await load(page);
+	const root = page.getByTestId('thumbs');
+	const slide = await root.locator('[data-carousel-item]').first().boundingBox();
+	const thumbnail = await root.locator('[data-carousel-slide-trigger]').first().boundingBox();
+	expect(thumbnail?.x).toBeCloseTo(slide!.x, 1);
+	const room = await root
+		.locator('[data-carousel-slide-triggers]')
+		.evaluate((strip) => parseFloat(getComputedStyle(strip).paddingLeft));
+	expect(room).toBeGreaterThanOrEqual(4);
+});
+
 test('autoplay changes the slide, and its button stops it', async ({ page }) => {
 	await load(page);
 	await expect(current(page, 'auto')).toHaveAttribute('data-carousel-slide-trigger', '1', {
