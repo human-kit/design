@@ -92,15 +92,19 @@ export const carouselVariants = tv({
 			'press opacity-[calc(0.55+var(--carousel-current,0)*0.45)] hovered:opacity-100',
 			'data-current:[--carousel-current:1] data-current:shadow-[0_0_0_2px_var(--color-ink)] data-focus-visible:shadow-focus data-focus-visible:opacity-100'
 		],
+		// Over the sides of the viewport, under the arrows: the blur a cut slide goes into.
+		edgeStart:
+			'relative z-[1] col-start-1 row-start-1 -my-2 -ml-2 justify-self-start [--scroll-edge-size:3rem] [--scroll-edge-wash:0.3]',
+		edgeEnd:
+			'relative z-[1] col-start-1 row-start-1 -my-2 -mr-2 justify-self-end [--scroll-edge-size:3rem] [--scroll-edge-wash:0.3]',
 		status: ['justify-self-center text-ink-muted tabular-nums', density.text.meta]
 	},
 	variants: {
-		/** The slides that are cut off at a side fade into the page. */
+		/** The slides cut off at a side blur into it; in a vertical one they fade. */
 		edgeFade: {
 			true: {
 				viewport: [
-					'[--fade-start:0px] [--fade-end:0px] data-overflow-x-start:[--fade-start:2.5rem] data-overflow-x-end:[--fade-end:2.5rem]',
-					'data-[orientation=horizontal]:[mask-image:linear-gradient(to_right,transparent,#000_var(--fade-start),#000_calc(100%-var(--fade-end)),transparent)]',
+					'[--fade-start:0px] [--fade-end:0px]',
 					'data-overflow-y-start:[--fade-start:2.5rem] data-overflow-y-end:[--fade-end:2.5rem]',
 					'data-[orientation=vertical]:[mask-image:linear-gradient(to_bottom,transparent,#000_var(--fade-start),#000_calc(100%-var(--fade-end)),transparent)]'
 				]
