@@ -1349,11 +1349,15 @@
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
 	[data-meter-gauge]:not([data-seen]) {
 		--meter-n: 0;
-		animation: meter-unheld 1ms 5s forwards;
 	}
 
 	[data-meter-root]:not([data-seen]) [data-meter-count] {
 		opacity: 0;
+	}
+
+	/* Only where nothing watches it: once script does, it waits however long it takes. */
+	[data-meter-gauge]:not([data-seen], [data-watched]),
+	[data-meter-root]:not([data-seen], [data-watched]) [data-meter-count] {
 		animation: meter-unheld 1ms 5s forwards;
 	}
 }

@@ -58,6 +58,9 @@ export function gaugeMotion({ fill, count }: GaugeTarget) {
 			frame = requestAnimationFrame(step);
 		};
 
+		node.setAttribute('data-watched', '');
+		root?.setAttribute('data-watched', '');
+
 		const known = gauges.get(node);
 		if (known) run(known);
 		else {
