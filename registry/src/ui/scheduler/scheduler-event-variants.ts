@@ -40,11 +40,12 @@ export const schedulerEventVariants = tv({
 			},
 			row: {
 				base: 'flex min-h-[var(--row-height,1.5rem)] items-start gap-2 py-[calc((var(--row-height,1.5rem)-var(--row-leading,1.25rem))/2)] leading-[var(--row-leading,1.25rem)] rounded-[var(--row-radius,0.5rem)] px-2 hover:bg-hover',
-				content: 'flex-1 items-baseline gap-3',
-				title: 'order-2 flex-1',
+				// On a phone the time goes under the title: beside it, neither would fit.
+				content: 'flex-1 items-baseline gap-3 max-sm:flex-col max-sm:items-stretch max-sm:gap-0',
+				title: 'order-2 flex-1 max-sm:order-none',
 				// On the first line of a time that wraps.
 				dot: 'mt-[calc((var(--row-leading,1.25rem)-0.375rem)/2)]',
-				time: 'order-1 w-44 shrink-0 whitespace-normal text-ink-muted opacity-100 max-sm:w-28'
+				time: 'order-1 w-48 shrink-0 text-ink-muted opacity-100 max-sm:order-none max-sm:w-full'
 			}
 		}
 	},
