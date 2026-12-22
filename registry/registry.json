@@ -11,20 +11,10 @@
 			"title": "Segment",
 			"description": "The segmented look: a sunken rail with the picked option on a chip. Shared by Tabs and Toggle Group."
 		},
-		"timeline-recipe": {
-			"type": "registry:lib",
-			"title": "Timeline Recipe",
-			"description": "What the Scheduler and the Gantt share: the card, the row of controls, the drag states and the mark of the current time."
-		},
 		"field-recipe": {
 			"type": "registry:lib",
 			"title": "Field Recipe",
 			"description": "The field family's box, looks and sizes. Shared by the input, the textarea, the select, the combobox, and the search, number, date and pin fields."
-		},
-		"chip-recipe": {
-			"type": "registry:lib",
-			"title": "Chip recipe",
-			"description": "The look of a removable chip inside a field."
 		},
 		"density": {
 			"type": "registry:lib",
@@ -81,11 +71,6 @@
 			"title": "Drag",
 			"description": "How a drag looks and moves: the room the items open, the item carried by the keyboard, the copy that lifts under the pointer, the grip, the slide of each item to its new place on a drop, and the settle of the dropped item from where it was let go. Shared by Sortable and Kanban."
 		},
-		"motion": {
-			"type": "registry:lib",
-			"title": "Motion",
-			"description": "The kit's springs and what a finger needs from them: an interruptible spring that keeps its speed, rubber band, throw projection, velocity, siblings that make room and a travelling pill. Reduced motion built in."
-		},
 		"middle-truncate": {
 			"type": "registry:lib",
 			"title": "Middle Truncate",
@@ -115,7 +100,9 @@
 			"type": "registry:ui",
 			"title": "Alert",
 			"description": "A message that stays in the page, with a mark for its kind and, if it needs them, an action and a close.",
-			"registryDependencies": ["button"]
+			"registryDependencies": [
+				"button"
+			]
 		},
 		"autocomplete": {
 			"type": "registry:ui",
@@ -147,11 +134,6 @@
 			"title": "Calendar",
 			"description": "A month to pick a day or a stretch of days from."
 		},
-		"carousel": {
-			"type": "registry:ui",
-			"title": "Carousel",
-			"description": "Slides that scroll and snap, with arrows, dots or thumbnails, autoplay and a loop."
-		},
 		"checkbox": {
 			"type": "registry:ui",
 			"title": "Checkbox",
@@ -161,7 +143,10 @@
 			"type": "registry:ui",
 			"title": "Checkbox Group",
 			"description": "Several checkboxes answering one question, with its label, its hint and its error.",
-			"registryDependencies": ["checkbox", "field"]
+			"registryDependencies": [
+				"checkbox",
+				"field"
+			]
 		},
 		"clock": {
 			"type": "registry:ui",
@@ -182,7 +167,9 @@
 			"type": "registry:ui",
 			"title": "Combobox",
 			"description": "A field that filters a list as you type, and takes one of its rows.",
-			"registryDependencies": ["field"]
+			"registryDependencies": [
+				"field"
+			]
 		},
 		"command-palette": {
 			"type": "registry:ui",
@@ -193,7 +180,9 @@
 			"type": "registry:ui",
 			"title": "Date Picker",
 			"description": "A date typed part by part, or picked from a month that opens under it.",
-			"registryDependencies": ["field"]
+			"registryDependencies": [
+				"field"
+			]
 		},
 		"date-range-picker": {
 			"type": "registry:ui",
@@ -224,13 +213,17 @@
 			"type": "registry:ui",
 			"title": "Empty State",
 			"description": "What a list, a table or a page says while it has nothing to show, and the action that fills it.",
-			"registryDependencies": ["button"]
+			"registryDependencies": [
+				"button"
+			]
 		},
 		"field": {
 			"type": "registry:ui",
 			"title": "Field",
 			"description": "A control with its label, a hint and its error, wired for assistive technology.",
-			"registryDependencies": ["input"]
+			"registryDependencies": [
+				"input"
+			]
 		},
 		"input": {
 			"type": "registry:ui",
@@ -257,25 +250,10 @@
 			"title": "Listbox",
 			"description": "A list on the page to pick one row or several, with the keyboard or the pointer."
 		},
-		"menubar": {
-			"type": "registry:ui",
-			"title": "Menubar",
-			"description": "A row of menus, as at the top of a desktop application.",
-			"registryDependencies": ["button", "menu"]
-		},
 		"menu": {
 			"type": "registry:ui",
 			"title": "Menu",
 			"description": "A list of actions that opens from a button or a right click."
-		},
-		"message-list": {
-			"type": "registry:ui",
-			"title": "Message List",
-			"description": "A chat's transcript: virtualized, following the latest message, with dates and turns."
-		"meter": {
-			"type": "registry:ui",
-			"title": "Meter",
-			"description": "A measurement in a known range, as storage in use, coloured by how good it is."
 		},
 		"morph": {
 			"type": "registry:ui",
@@ -287,16 +265,13 @@
 			"title": "Nav List",
 			"description": "The links of a sidebar, in groups, each with its icon and a count, the current page marked."
 		},
-		"navigation-menu": {
-			"type": "registry:ui",
-			"title": "Navigation Menu",
-			"description": "The navigation of a site: links, and names that open a panel of links which slides from one to the next."
-		},
 		"number-field": {
 			"type": "registry:ui",
 			"title": "Number Field",
 			"description": "A number typed in a box, or stepped with a minus, a plus and the arrow keys.",
-			"registryDependencies": ["field"]
+			"registryDependencies": [
+				"field"
+			]
 		},
 		"overflow-row": {
 			"type": "registry:ui",
@@ -312,18 +287,14 @@
 			"type": "registry:ui",
 			"title": "Pin Input",
 			"description": "One box per character, for a PIN or the code a message brings.",
-			"registryDependencies": ["field"]
+			"registryDependencies": [
+				"field"
+			]
 		},
 		"popover": {
 			"type": "registry:ui",
 			"title": "Popover",
 			"description": "A small panel that opens from a button, for a few fields or a closer look."
-		},
-		"preview-card": {
-			"type": "registry:ui",
-			"title": "Preview Card",
-			"description": "A card about where a link leads, on hover or keyboard focus.",
-			"registryDependencies": ["popover"]
 		},
 		"progress": {
 			"type": "registry:ui",
@@ -344,20 +315,6 @@
 			"type": "registry:ui",
 			"title": "Resizable",
 			"description": "Two panels and a line between them, dragged or moved with the keys to share the space."
-		},
-		"gantt": {
-			"type": "registry:ui",
-			"title": "Gantt",
-			"description": "Tasks on a time scale, with groups, milestones, progress and dependencies.",
-			"dependencies": ["@lucide/svelte"],
-			"registryDependencies": ["badge", "button"]
-		},
-		"scheduler": {
-			"type": "registry:ui",
-			"title": "Scheduler",
-			"description": "An event calendar by day, week, month or agenda, with drag to move and resize.",
-			"dependencies": ["@lucide/svelte"],
-			"registryDependencies": ["badge", "button"]
 		},
 		"scroll-area": {
 			"type": "registry:ui",
@@ -388,7 +345,9 @@
 			"type": "registry:ui",
 			"title": "Sidebar",
 			"description": "The app's column of navigation, with a head, the links and a foot, folding to a rail of icons.",
-			"registryDependencies": ["nav-list"]
+			"registryDependencies": [
+				"nav-list"
+			]
 		},
 		"slider": {
 			"type": "registry:ui",
@@ -425,22 +384,21 @@
 			"title": "Tabs",
 			"description": "Sections of one place, one in view at a time, picked from a strip or a rail."
 		},
-		"tags-input": {
-			"type": "registry:ui",
-			"title": "Tags Input",
-			"description": "A field that makes removable tags from what the user types or pastes."
-		},
 		"textarea": {
 			"type": "registry:ui",
 			"title": "Textarea",
 			"description": "A field for a few lines of text, growing with what is typed.",
-			"registryDependencies": ["field"]
+			"registryDependencies": [
+				"field"
+			]
 		},
 		"time-picker": {
 			"type": "registry:ui",
 			"title": "Time Picker",
 			"description": "A time typed part by part, or picked from wheels that open under it.",
-			"registryDependencies": ["field"]
+			"registryDependencies": [
+				"field"
+			]
 		},
 		"timeline": {
 			"type": "registry:ui",
@@ -456,25 +414,22 @@
 			"type": "registry:ui",
 			"title": "Toggle",
 			"description": "A button that stays in when pressed, and out when pressed again.",
-			"dependencies": ["@lucide/svelte"]
+			"dependencies": [
+				"@lucide/svelte"
+			]
 		},
 		"toggle-group": {
 			"type": "registry:ui",
 			"title": "Toggle Group",
 			"description": "Toggles side by side, one of them in or several, reached by the arrow keys."
 		},
-		"toolbar": {
-			"type": "registry:ui",
-			"title": "Toolbar",
-			"description": "A row of controls behind one stop of Tab, moved between with the arrows.",
-			"dependencies": ["@lucide/svelte"],
-			"registryDependencies": ["button", "toggle-group"]
-		},
 		"tooltip": {
 			"type": "registry:ui",
 			"title": "Tooltip",
 			"description": "A short line that describes a control, under the pointer or the keyboard focus.",
-			"registryDependencies": ["button"]
+			"registryDependencies": [
+				"button"
+			]
 		},
 		"transfer-list": {
 			"type": "registry:ui",
@@ -485,6 +440,99 @@
 			"type": "registry:ui",
 			"title": "Tree",
 			"description": "Nested rows that open and close, to pick one or several."
+		},
+		"motion": {
+			"type": "registry:lib",
+			"title": "Motion",
+			"description": "The kit's springs and what a finger needs from them: an interruptible spring that keeps its speed, rubber band, throw projection, velocity, siblings that make room and a travelling pill. Reduced motion built in."
+		},
+		"carousel": {
+			"type": "registry:ui",
+			"title": "Carousel",
+			"description": "Slides that scroll and snap, with arrows, dots or thumbnails, autoplay and a loop."
+		},
+		"timeline-recipe": {
+			"type": "registry:lib",
+			"title": "Timeline Recipe",
+			"description": "What the Scheduler and the Gantt share: the card, the row of controls, the drag states and the mark of the current time."
+		},
+		"gantt": {
+			"type": "registry:ui",
+			"title": "Gantt",
+			"description": "Tasks on a time scale, with groups, milestones, progress and dependencies.",
+			"dependencies": [
+				"@lucide/svelte"
+			],
+			"registryDependencies": [
+				"badge",
+				"button"
+			]
+		},
+		"scheduler": {
+			"type": "registry:ui",
+			"title": "Scheduler",
+			"description": "An event calendar by day, week, month or agenda, with drag to move and resize.",
+			"dependencies": [
+				"@lucide/svelte"
+			],
+			"registryDependencies": [
+				"badge",
+				"button"
+			]
+		},
+		"menubar": {
+			"type": "registry:ui",
+			"title": "Menubar",
+			"description": "A row of menus, as at the top of a desktop application.",
+			"registryDependencies": [
+				"button",
+				"menu"
+			]
+		},
+		"message-list": {
+			"type": "registry:ui",
+			"title": "Message List",
+			"description": "A chat's transcript: virtualized, following the latest message, with dates and turns."
+		},
+		"meter": {
+			"type": "registry:ui",
+			"title": "Meter",
+			"description": "A measurement in a known range, as storage in use, coloured by how good it is."
+		},
+		"navigation-menu": {
+			"type": "registry:ui",
+			"title": "Navigation Menu",
+			"description": "The navigation of a site: links, and names that open a panel of links which slides from one to the next."
+		},
+		"preview-card": {
+			"type": "registry:ui",
+			"title": "Preview Card",
+			"description": "A card about where a link leads, on hover or keyboard focus.",
+			"registryDependencies": [
+				"popover"
+			]
+		},
+		"chip-recipe": {
+			"type": "registry:lib",
+			"title": "Chip recipe",
+			"description": "The look of a removable chip inside a field."
+		},
+		"tags-input": {
+			"type": "registry:ui",
+			"title": "Tags Input",
+			"description": "A field that makes removable tags from what the user types or pastes."
+		},
+		"toolbar": {
+			"type": "registry:ui",
+			"title": "Toolbar",
+			"description": "A row of controls behind one stop of Tab, moved between with the arrows.",
+			"dependencies": [
+				"@lucide/svelte"
+			],
+			"registryDependencies": [
+				"button",
+				"toggle-group"
+			]
 		}
 	}
 }
