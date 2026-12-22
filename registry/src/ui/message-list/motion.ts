@@ -54,10 +54,14 @@ export function makeWay(item: Element, room: number) {
 	const view = viewport.getBoundingClientRect();
 	// Away from the end the scroll holds still, and so do the messages.
 	if (row.getBoundingClientRect().bottom < view.bottom - row.offsetHeight) return;
-	for (let above = row.previousElementSibling; above; above = above.previousElementSibling) {
-		if (!(above instanceof HTMLElement) || above.getBoundingClientRect().bottom < view.top - room)
+	// All the places are read before anything moves: a read after a write lays the page out again.
+	const above: HTMLElement[] = [];
+	for (let node = row.previousElementSibling; node; node = node.previousElementSibling) {
+		if (!(node instanceof HTMLElement) || node.getBoundingClientRect().bottom < view.top - room)
 			break;
-		const node = above;
+		above.push(node);
+	}
+	for (const node of above) {
 		springTo(node, {
 			from: room,
 			to: 0,
