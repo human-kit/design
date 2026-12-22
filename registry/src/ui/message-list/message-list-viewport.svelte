@@ -33,5 +33,8 @@
 		{...restProps}
 		{@attach swipeTimes}
 	/>
-	<Scrollbar />
+	<!-- A finger has no use for a bar at rest: it shows while the list scrolls, as on a phone. -->
+	<Scrollbar
+		class="touch:opacity-0 touch:delay-500 touch:data-scrolling:opacity-100 touch:data-scrolling:delay-0"
+	/>
 </ScrollAreaPrimitive.Root>

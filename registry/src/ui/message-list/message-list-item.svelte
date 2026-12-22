@@ -120,6 +120,6 @@
 				<span class="block">{@render children?.()}</span>
 			{/if}
 		</div>
+		{#if time}<span class={styles.time()}>{time}</span>{/if}
 	</div>
-	{#if time}<span class={styles.time()}>{time}</span>{/if}
 </MessageListPrimitive.Item>

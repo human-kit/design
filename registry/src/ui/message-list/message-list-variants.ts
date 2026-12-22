@@ -25,8 +25,14 @@ export const messageListVariants = tv({
 		line: 'flex w-full min-w-0 items-end gap-2 group-data-own/message:justify-end',
 		avatar: 'flex w-7 shrink-0 justify-center',
 		indented: 'ps-9',
-		// Past the end of the line, out of sight until a finger draws the messages aside.
-		time: 'absolute start-full bottom-1.5 ms-3 w-16 text-center text-[length:var(--control-text-sm,0.75rem)] text-ink-muted tabular-nums select-none',
+		// Past the end of the line, out of sight until a finger draws the messages aside. With a
+		// mouse it shows beside the bubble, under the pointer or with the focus on the message.
+		time: [
+			'absolute start-full bottom-1.5 ms-3 w-16 text-center text-[length:var(--control-text-sm,0.75rem)] whitespace-nowrap text-ink-muted tabular-nums select-none',
+			'pointer-fine:static pointer-fine:ms-0 pointer-fine:w-auto pointer-fine:shrink-0 pointer-fine:self-center pointer-fine:group-data-own/message:-order-1',
+			'pointer-fine:opacity-0 pointer-fine:transition-opacity pointer-fine:duration-150 pointer-fine:group-hover/message:opacity-100',
+			'pointer-fine:group-focus-within/message:opacity-100 pointer-fine:group-data-focus-visible/message:opacity-100'
+		],
 		dots: 'flex h-(--row-leading,1.25rem) items-center gap-1',
 		dot: 'size-1.5 animate-pulse rounded-full bg-ink-muted motion-reduce:animate-none',
 		header:

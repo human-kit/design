@@ -69,9 +69,10 @@
 						const reply = messages.find((message) => message.id === id)!;
 						reply.text = answers[answered++ % answers.length];
 						reply.typing = false;
-					}, 1600)
+					}, 2000)
 				);
-			}, 700)
+				// Not before the sent one has landed and been read.
+			}, 1500)
 		);
 	}
 </script>

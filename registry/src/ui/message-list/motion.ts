@@ -20,15 +20,7 @@ export function arrive(item: HTMLElement) {
 					?.parentElement?.querySelector<HTMLElement>('[data-message-origin]')
 			: null;
 		makeWay(item, item.offsetHeight);
-		if (origin) {
-			const from = origin.getBoundingClientRect();
-			const to = body.getBoundingClientRect();
-			const { duration, easing } = springEasing('default');
-			body.animate(
-				[{ translate: `${from.left - to.left}px ${from.top - to.top}px` }, { translate: '0 0' }],
-				{ duration, easing }
-			);
-			body.animate([{ opacity: 0.3 }, { opacity: 1 }], { duration: 160, easing: 'ease-out' });
+		if (origin) fly(item, body, origin);
 		} else {
 			const { duration, easing } = springEasing('throw');
 			const rtl = getComputedStyle(item).direction === 'rtl';
@@ -41,6 +33,54 @@ export function arrive(item: HTMLElement) {
 	marked.observe(item, { attributes: true, attributeFilter: ['data-entering'] });
 	play();
 	return () => marked.disconnect();
+}
+
+/**
+ * The bubble rises from the field to its place, seen whole all the way: a copy of it flies in the
+ * top layer, where neither the list nor the field cuts it, while the message itself holds its room.
+ */
+function fly(item: HTMLElement, body: HTMLElement, origin: HTMLElement) {
+	const from = origin.getBoundingClientRect();
+	const to = body.getBoundingClientRect();
+	const { duration, easing } = springEasing('default');
+	const layer = document.createElement('div');
+	const copy = body.cloneNode(true) as HTMLElement;
+	const whole = typeof layer.showPopover === 'function';
+	const flying = whole ? copy : body;
+	if (whole) {
+		layer.popover = 'manual';
+		layer.inert = true;
+		layer.setAttribute('aria-hidden', 'true');
+		layer.dataset.messageFlight = '';
+		layer.style.cssText = `position:fixed;inset:auto;left:${to.left}px;top:${to.top}px;width:${to.width}px;margin:0;padding:0;border:0;background:none;overflow:visible;pointer-events:none`;
+		copy.removeAttribute('data-message-body');
+		copy.style.maxWidth = 'none';
+		copy.style.width = `${to.width}px`;
+		layer.append(copy);
+		// Inside the list, so the copy inherits what the message does.
+		item.closest('[data-message-list-root]')?.append(layer);
+		layer.showPopover();
+		body.style.visibility = 'hidden';
+	}
+	const rise = flying.animate(
+		[{ translate: `${from.left - to.left}px ${from.top - to.top}px` }, { translate: '0 0' }],
+		{ duration, easing }
+	);
+	flying.animate([{ opacity: 0.4 }, { opacity: 1 }], { duration: 160, easing: 'ease-out' });
+	if (!whole) return;
+	// The list can be scrolled, or grow, on the way: the landing place is followed.
+	let frame = requestAnimationFrame(function follow() {
+		const now = body.getBoundingClientRect();
+		layer.style.left = `${now.left}px`;
+		layer.style.top = `${now.top}px`;
+		frame = requestAnimationFrame(follow);
+	});
+	const land = () => {
+		cancelAnimationFrame(frame);
+		body.style.visibility = '';
+		layer.remove();
+	};
+	rise.finished.then(land, land);
 }
 
 /**
