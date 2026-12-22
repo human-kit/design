@@ -12,6 +12,11 @@
 
 	let hydrated = $state(false);
 	onMount(() => (hydrated = true));
+	// The panels are portaled to <body>: the glass flag goes on <html>.
+	onMount(() => {
+		document.documentElement.dataset.material = 'glass';
+		return () => delete document.documentElement.dataset.material;
+	});
 
 	let photos = $state(true);
 	let summaries = $state(true);
@@ -60,6 +65,7 @@
 </script>
 
 <main
+	data-material="glass"
 	class="text-body text-ink mx-auto flex min-h-dvh w-full max-w-2xl flex-col gap-3 px-3 py-3 sm:py-8"
 	data-hydrated={hydrated || undefined}
 >

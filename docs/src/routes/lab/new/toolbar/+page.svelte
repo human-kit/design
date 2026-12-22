@@ -23,11 +23,16 @@
 	let narrow = $state(false);
 	onMount(() => {
 		hydrated = true;
+		// The panels are portaled to <body>: the glass flag goes on <html>.
+		document.documentElement.dataset.material = 'glass';
 		const query = matchMedia('(max-width: 639px)');
 		const measure = () => (narrow = query.matches);
 		measure();
 		query.addEventListener('change', measure);
-		return () => query.removeEventListener('change', measure);
+		return () => {
+			query.removeEventListener('change', measure);
+			delete document.documentElement.dataset.material;
+		};
 	});
 
 	let style = $state<string[]>([]);
@@ -42,6 +47,14 @@
 		{ label: 'Duplicate', icon: Copy, onAction: () => (last = 'Duplicated') },
 		{ label: 'Delete', icon: Trash, intent: 'danger', onAction: () => (last = 'Deleted') }
 	];
+	// On a phone the history has no room in the bar: it goes with the actions, to the menu at worst.
+	const history: Toolbar.ToolbarAction[] = [
+		{ label: 'Undo', icon: Undo, onAction: () => (last = 'Undone') },
+		{ label: 'Redo', icon: Redo, onAction: () => (last = 'Redone') }
+	];
+	const shownActions = $derived(
+		narrow ? [...actions.slice(0, -1), ...history, ...actions.slice(-1)] : actions
+	);
 </script>
 
 <svelte:document
@@ -49,6 +62,7 @@
 />
 
 <main
+	data-material="glass"
 	class="text-body text-ink mx-auto flex min-h-dvh w-full max-w-2xl flex-col gap-4 px-4 pt-4 pb-32"
 	data-hydrated={hydrated || undefined}
 >
@@ -132,7 +146,7 @@
 				</ToggleGroup.Root>
 				<Toolbar.Separator />
 			</Toolbar.Group>
-			<Toolbar.Actions {actions} />
+			<Toolbar.Actions actions={shownActions} />
 		</Toolbar.Root>
 	</div>
 </main>

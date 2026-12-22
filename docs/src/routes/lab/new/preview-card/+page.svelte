@@ -6,6 +6,11 @@
 
 	let hydrated = $state(false);
 	onMount(() => (hydrated = true));
+	// The panels are portaled to <body>: the glass flag goes on <html>.
+	onMount(() => {
+		document.documentElement.dataset.material = 'glass';
+		return () => delete document.documentElement.dataset.material;
+	});
 
 	const julieta: Who = {
 		name: 'Julieta Acosta',
@@ -19,10 +24,19 @@
 </script>
 
 <main
+	data-material="glass"
 	class="text-body text-ink mx-auto flex min-h-dvh w-full max-w-xl flex-col gap-6 px-4 py-4"
 	data-hydrated={hydrated || undefined}
 >
 	<a class="text-ink-muted w-fit py-1" href="/lab/new">← All</a>
+	<dl class="bg-surface grid grid-cols-3 rounded-xl py-3 text-center shadow-sm sm:my-10">
+		{#each [['Cycle', '2'], ['Day', '5'], ['Embryos', '3']] as [term, value] (term)}
+			<div class="flex flex-col-reverse">
+				<dt class="text-small text-ink-muted">{term}</dt>
+				<dd class="text-xl font-semibold tabular-nums">{value}</dd>
+			</div>
+		{/each}
+	</dl>
 	<PreviewCard.Root>
 		<header class="flex flex-col gap-1">
 			<p class="text-small text-ink-muted">Care notes · 18 December</p>

@@ -7,6 +7,11 @@
 
 	let hydrated = $state(false);
 	onMount(() => (hydrated = true));
+	// The panels are portaled to <body>: the glass flag goes on <html>.
+	onMount(() => {
+		document.documentElement.dataset.material = 'glass';
+		return () => delete document.documentElement.dataset.material;
+	});
 
 	const slots = [
 		['Lucía Fernández', 'First visit', 'Thu 8:30'],
@@ -16,6 +21,7 @@
 </script>
 
 <main
+	data-material="glass"
 	class="text-body text-ink mx-auto flex min-h-dvh w-full max-w-3xl flex-col gap-8 px-3 py-3 sm:px-6"
 	data-hydrated={hydrated || undefined}
 >
