@@ -66,9 +66,7 @@
 			<Button.Root
 				variant="ghost"
 				size="icon-lg"
-				class="w-13 rounded-full touch:w-15 {i === 0
-					? 'bg-hover text-ink'
-					: ''}"
+				class="touch:w-15 w-13 rounded-full {i === 0 ? 'bg-hover text-ink' : ''}"
 				aria-label={label}
 				aria-current={i === 0 ? 'page' : undefined}
 			>

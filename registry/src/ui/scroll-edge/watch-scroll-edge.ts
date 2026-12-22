@@ -1,15 +1,20 @@
 import type { ScrollEdgePosition, ScrollEdgeSide } from './scroll-edge-variants';
 
 /**
- * Says whether the content goes on past one edge of what scrolls around `node`, for the browsers
- * that cannot drive the effect from the scroll in CSS. It reports when the content, the box or the
- * scroll changes; the caller keeps a boolean, so a scroll draws nothing until the answer turns.
+ * Says whether the content goes on past one edge of what scrolls around `node`. It reports when the
+ * content or the box changes size; the caller keeps a boolean, so nothing is drawn until the answer
+ * turns.
+ *
+ * With `follow`, it also reads the scroll, for the browsers that cannot drive the effect from it in
+ * CSS. Without, it only says whether there is anything to scroll: Chrome leaves the animations of a
+ * box that stops overflowing where they were, and the edge of a filtered list would stay drawn.
  */
 export function watchScrollEdge(
 	node: HTMLElement,
 	side: ScrollEdgeSide,
 	position: ScrollEdgePosition,
-	report: (more: boolean) => void
+	report: (more: boolean) => void,
+	follow: boolean
 ) {
 	const horizontal = side === 'left' || side === 'right';
 	const page = document.scrollingElement ?? document.documentElement;
@@ -17,9 +22,10 @@ export function watchScrollEdge(
 	const target: EventTarget = scroller === page ? window : scroller;
 
 	const update = () => {
-		const offset = Math.abs(horizontal ? scroller.scrollLeft : scroller.scrollTop);
 		const room = horizontal ? scroller.clientWidth : scroller.clientHeight;
 		const total = horizontal ? scroller.scrollWidth : scroller.scrollHeight;
+		if (!follow) return report(total > room);
+		const offset = Math.abs(horizontal ? scroller.scrollLeft : scroller.scrollTop);
 		let start = side === 'top' || side === 'left';
 		// The start of a sideways scroll is its right edge in a right-to-left page.
 		if (horizontal && getComputedStyle(scroller).direction === 'rtl') start = !start;
@@ -37,7 +43,7 @@ export function watchScrollEdge(
 	const mutation = new MutationObserver(observe);
 	mutation.observe(scroller === page ? document.body : scroller, { childList: true });
 	observe();
-	target.addEventListener('scroll', update, { passive: true });
+	if (follow) target.addEventListener('scroll', update, { passive: true });
 
 	return () => {
 		target.removeEventListener('scroll', update);

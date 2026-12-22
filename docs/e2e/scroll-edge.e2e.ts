@@ -27,6 +27,12 @@ async function lab(page: Page) {
 	await page.locator('html[data-hydrated]').waitFor({ state: 'attached' });
 }
 
+// A test that changes the DOM waits too: hydration would mount the page again over its change.
+async function docs(page: Page) {
+	await page.goto('/docs/components/scroll-edge');
+	await page.locator('html[data-hydrated]').waitFor({ state: 'attached' });
+}
+
 const toEnd = (page: Page) => page.evaluate(() => window.scrollTo(0, 1e6));
 
 test('each fixed edge shows only while the page goes on past it', async ({ page }) => {
@@ -51,7 +57,7 @@ test('each fixed edge shows only while the page goes on past it', async ({ page 
 });
 
 test('a sticky edge reads the box that scrolls around it', async ({ page }) => {
-	await page.goto('/docs/components/scroll-edge');
+	await docs(page);
 	const inbox = page.getByRole('region', { name: 'Inbox' });
 	await inbox.scrollIntoViewIfNeeded();
 	const top = inbox.locator('[data-scroll-edge="top"]');
@@ -63,14 +69,17 @@ test('a sticky edge reads the box that scrolls around it', async ({ page }) => {
 	await expect.poll(() => shown(top)).toBe(1);
 	await expect.poll(() => shown(bottom)).toBe(0);
 
-	// A box with nothing to scroll shows neither.
+	// A box that stops overflowing shows neither, and picks the scroll up again when it grows back.
+	const rows = await inbox.evaluateHandle((node) => [...node.querySelector('ul')!.children]);
 	await inbox.evaluate((node) => node.querySelector('ul')!.replaceChildren());
 	await expect.poll(() => shown(top)).toBe(0);
 	await expect.poll(() => shown(bottom)).toBe(0);
+	await inbox.evaluate((node, rows) => node.querySelector('ul')!.append(...rows), rows);
+	await expect.poll(() => shown(bottom)).toBe(1);
 });
 
 test('a sideways row shows the edge it goes on past', async ({ page }) => {
-	await page.goto('/docs/components/scroll-edge');
+	await docs(page);
 	const days = page.getByRole('region', { name: 'Days' });
 	await days.scrollIntoViewIfNeeded();
 	const left = days.locator('[data-scroll-edge="left"]');

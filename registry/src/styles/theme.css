@@ -1412,6 +1412,8 @@
 	 * Shown only while the content goes on past its edge: the scroll drives it over its last 2rem,
 	 * so it is at nothing exactly at the end, and a region with nothing to scroll has no timeline
 	 * and stays clear. `nearest` is what scrolls around a sticky edge; a fixed one reads the page.
+	 * A region that stops overflowing keeps its last value in Chrome, so the component says so
+	 * (`data-more='false'`) and the animation is dropped.
 	 */
 	@supports (animation-timeline: scroll()) {
 		[data-scroll-edge] > [data-scroll-edge-effect] > * {
@@ -1447,6 +1449,9 @@
 			> [data-scroll-edge-effect]
 			> * {
 			animation-timeline: scroll(root x);
+		}
+		[data-scroll-edge][data-more='false'] > [data-scroll-edge-effect] > * {
+			animation-name: none;
 		}
 	}
 

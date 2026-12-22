@@ -40,13 +40,14 @@
 
 	const styles = $derived(scrollEdgeVariants({ side, position, wash, holds: !!children }));
 
-	// Only where CSS cannot read the scroll (theme.css): whether the content goes on past the edge.
-	// Unset on the server, where the look is that of a page at its start.
+	// Whether the content goes on past the edge (theme.css). Where CSS reads the scroll, only whether
+	// there is anything to scroll. Unset on the server, where the look is that of a page at its start.
 	let more = $state<boolean>();
 
 	$effect(() => {
-		if (!element || CSS.supports('animation-timeline: scroll()')) return;
-		return watchScrollEdge(element, side, position, (next) => (more = next));
+		if (!element) return;
+		const follow = !CSS.supports('animation-timeline: scroll()');
+		return watchScrollEdge(element, side, position, (next) => (more = next), follow);
 	});
 </script>
 
