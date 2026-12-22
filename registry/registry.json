@@ -477,7 +477,9 @@
 			],
 			"registryDependencies": [
 				"badge",
-				"button"
+				"button",
+				"drawer",
+				"popover"
 			]
 		},
 		"menubar": {

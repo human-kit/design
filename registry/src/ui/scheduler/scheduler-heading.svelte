@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { getSchedulerDates } from './context';
+	import { getSchedulerShell } from './context';
 	import { schedulerVariants } from './scheduler-variants';
 	import { cn } from '@registry/lib/utils';
 	import { getLocaleContext } from '@human-kit/ui/locale-provider';
@@ -15,7 +15,7 @@
 	let { class: className, ...restProps }: Props = $props();
 
 	const styles = schedulerVariants();
-	const dates = getSchedulerDates();
+	const shell = getSchedulerShell();
 	const locale = getLocaleContext()?.locale ?? readable(undefined);
 
 	let mounted = $state(false);
@@ -24,7 +24,7 @@
 	// The full date of one day takes a row of its own on a phone. Without `date` and `timeZone`
 	// only the browser knows which day is today.
 	const short = $derived.by(() => {
-		const { view, date, timeZone } = dates();
+		const { view, date, timeZone } = shell();
 		if (view !== 'day') return undefined;
 		const day =
 			date?.toString() ??

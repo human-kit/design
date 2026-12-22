@@ -1,15 +1,68 @@
 <script lang="ts">
+	import { getSchedulerShell } from './context';
+	import ColumnHeader from './scheduler-column-header.svelte';
+	import DayStrip from './scheduler-day-strip.svelte';
+	import Pager from './scheduler-pager.svelte';
 	import { schedulerVariants } from './scheduler-variants';
-	import { Scheduler as SchedulerPrimitive } from '@human-kit/ui/scheduler';
+	import { cn } from '@registry/lib/utils';
+	import { Scheduler as SchedulerPrimitive, type SchedulerColumn } from '@human-kit/ui/scheduler';
 	import type { ComponentProps } from 'svelte';
 
 	type Props = Omit<ComponentProps<typeof SchedulerPrimitive.TimeGrid>, 'class'> & {
 		class?: string;
+		/** The strip of the week over the day view. */
+		dayStrip?: boolean;
 	};
 
-	let { class: className, ...restProps }: Props = $props();
+	let {
+		class: className,
+		nowLabel = true,
+		columnHeader,
+		dayStrip = true,
+		// A little over eight, so the hour's label is not cut by the header.
+		scrollTime = '07:45',
+		element = $bindable(null),
+		...restProps
+	}: Props = $props();
 
+	const shell = getSchedulerShell();
 	const styles = schedulerVariants();
+	const shown = $derived(shell().view === 'day' || shell().view === 'week');
+	const resources = $derived(!!(shell().page.resources as unknown[] | undefined)?.length);
+	const strip = $derived(dayStrip && shell().view === 'day' && !resources);
+	// With a column per resource the grid scrolls sideways, and the finger is its own.
+	const grid = $derived(
+		cn(
+			styles.timeGrid(),
+			!resources && '[touch-action:pan-y_pinch-zoom]!',
+			strip && '[&_[data-scheduler-column-header]]:hidden',
+			className
+		)
+	);
 </script>
 
-<SchedulerPrimitive.TimeGrid class={styles.timeGrid({ class: className })} {...restProps} />
+{#snippet header(column: SchedulerColumn)}
+	<ColumnHeader {column} />
+{/snippet}
+
+{#if strip}<DayStrip />{/if}
+<Pager {shown}>
+	<SchedulerPrimitive.TimeGrid
+		bind:element
+		class={grid}
+		{nowLabel}
+		{scrollTime}
+		columnHeader={columnHeader ?? header}
+		{...restProps}
+	/>
+	{#snippet neighbour()}
+		<SchedulerPrimitive.TimeGrid
+			class={grid}
+			{nowLabel}
+			{scrollTime}
+			columnHeader={columnHeader ?? header}
+			{...restProps}
+			id={undefined}
+		/>
+	{/snippet}
+</Pager>
