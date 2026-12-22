@@ -627,13 +627,14 @@ function slide(
 		if ((grewX || grewY) && canBox) {
 			const parentFlow = element.parentElement ? flowOf(element.parentElement) : null;
 			const lockFlex = (grewX && parentFlow?.axis === 'x') || (grewY && parentFlow?.axis === 'y');
-			// What the box cannot hold yet is cut at its content edge, not at its border: words wider
-			// than a box still growing keep the box's own room beside them, and read as uncovered
-			// by it. Cut at the border they ran into the edge. (Where the margin is not known the
-			// cut stays at the padding edge.)
+			// Words that cannot wrap, wider than a box still growing, are cut at its content edge and
+			// not at its border, so the box keeps its own room beside them and reads as uncovering
+			// them. Only there: any other box holds things in its padding (a close button, the
+			// focus ring of a field), which a cut at the content edge hid while it grew.
+			const words = grewX && style.whiteSpace === 'nowrap';
 			const held: Keyframe = {
 				overflow: 'clip',
-				overflowClipMargin: 'content-box',
+				...(words ? { overflowClipMargin: 'content-box' } : {}),
 				...(grewX ? { minWidth: '0px' } : {}),
 				...(grewY ? { minHeight: '0px' } : {}),
 				...(lockFlex ? { flexGrow: '0', flexShrink: '0', flexBasis: 'auto' } : {})
