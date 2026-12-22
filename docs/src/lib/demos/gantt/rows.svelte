@@ -9,10 +9,8 @@
 	bind:tasks
 	rows={rooms}
 	scale="hour"
+	unitWidth={96}
 	timeZone="America/Argentina/Buenos_Aires"
-	start="2026-03-09"
-	end="2026-03-09"
-	defaultDate="2026-03-09"
 	class="w-full"
 >
 	<Gantt.Chart labelHeader={header} />
