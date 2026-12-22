@@ -79,6 +79,9 @@ export type Labels = {
 	expandSidebar: string;
 	/** What a spinner says to a screen reader. */
 	loading: string;
+	/** What a meter adds to its value, to a screen reader, when the value is not a good one. */
+	meterWarning: string;
+	meterCritical: string;
 	/** What a step of a stepper says after its title, to a screen reader. */
 	stepDone: string;
 	stepUpcoming: string;
@@ -136,6 +139,8 @@ export const defaultLabels: Labels = {
 	collapseSidebar: 'Collapse the sidebar',
 	expandSidebar: 'Expand the sidebar',
 	loading: 'Loading',
+	meterWarning: 'warning',
+	meterCritical: 'critical',
 	stepDone: 'completed',
 	stepUpcoming: 'not started',
 	available: 'Available',

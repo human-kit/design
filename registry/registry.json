@@ -267,6 +267,10 @@
 			"type": "registry:ui",
 			"title": "Message List",
 			"description": "A chat's transcript: virtualized, following the latest message, with dates and turns."
+		"meter": {
+			"type": "registry:ui",
+			"title": "Meter",
+			"description": "A measurement in a known range, as storage in use, coloured by how good it is."
 		},
 		"morph": {
 			"type": "registry:ui",
