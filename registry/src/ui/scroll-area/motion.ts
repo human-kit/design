@@ -11,7 +11,8 @@ const WHEEL_REST = 90;
  * On a scroll bar, what iOS's indicator does that the primitive does not: it shows and widens
  * when a mouse comes near, and shrinks against an end that is pulled past, by wheel, by finger or
  * by the browser's own bounce, and springs back. It writes `data-near` and `data-pulled` on the
- * bar and `--thumb-cut-*` on the thumb, which the variants draw.
+ * bar and `--thumb-cut-*` on the thumb, which the variants draw. It also keeps the ends of the
+ * track clear of the area's rounded corners (`--thumb-inset-*`).
  */
 export function thumbMotion(bar: HTMLElement) {
 	const root = bar.parentElement!;
@@ -47,8 +48,32 @@ export function thumbMotion(bar: HTMLElement) {
 		node.style.setProperty('--thumb-cut-start', `${cut[0]}px`);
 		node.style.setProperty('--thumb-cut-end', `${cut[1]}px`);
 	}
-	// The primitive writes the thumb's `style` whole when its size changes.
+	// CSS cannot read the area's radius from the bar, so it is measured here. The track starts
+	// where the corner ends: the variants take it in by the radius, less the padding they have.
+	let inset = '';
+	function clearCorners() {
+		const style = getComputedStyle(root);
+		const right = style.direction !== 'rtl';
+		const corners = vertical()
+			? [
+					right ? style.borderTopRightRadius : style.borderTopLeftRadius,
+					right ? style.borderBottomRightRadius : style.borderBottomLeftRadius
+				]
+			: [style.borderBottomLeftRadius, style.borderBottomRightRadius];
+		// A pill-shaped area would leave no track at all.
+		const most = (vertical() ? root.clientHeight : root.clientWidth) / 4 || Infinity;
+		const [start, end] = corners.map((corner) => `${Math.min(parseFloat(corner) || 0, most)}px`);
+		inset = `${start} ${end}`;
+		bar.style.setProperty('--thumb-inset-start', start);
+		bar.style.setProperty('--thumb-inset-end', end);
+	}
+	clearCorners();
+	// Once more when the primitive has said which way the bar runs.
+	queueMicrotask(clearCorners);
+
+	// The primitive writes the `style` of the bar and the thumb whole when they change.
 	const redraw = new MutationObserver(() => {
+		if (inset && !bar.style.getPropertyValue('--thumb-inset-start')) clearCorners();
 		const node = thumb();
 		if (node && (cut[0] || cut[1]) && !node.style.getPropertyValue('--thumb-cut-start')) draw();
 	});

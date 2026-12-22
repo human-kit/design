@@ -106,3 +106,20 @@ test('a wheel against the end shrinks the thumb, and it springs back', async ({ 
 	expect(await clip(page, 'tall')).not.toBe(rest);
 	await expect(bar(page, 'tall')).not.toHaveAttribute('data-pulled');
 });
+
+test('on a rounded area the track ends where the corners do', async ({ page }) => {
+	await page.goto('/lab/new/scroll-area');
+	await page.locator('main[data-hydrated]').waitFor();
+	const gap = await page
+		.locator('[data-scroll-area-scrollbar][data-orientation="vertical"] > *')
+		.first()
+		.evaluate((thumb) => {
+			const area = thumb.parentElement!.parentElement!;
+			return {
+				radius: parseFloat(getComputedStyle(area).borderTopRightRadius),
+				top: thumb.getBoundingClientRect().top - area.getBoundingClientRect().top
+			};
+		});
+	expect(gap.radius).toBeGreaterThan(8);
+	expect(gap.top).toBeGreaterThanOrEqual(gap.radius - 0.5);
+});
