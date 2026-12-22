@@ -69,15 +69,27 @@ export const carouselVariants = tv({
 			// With autoplay on, the current dot fills with the time of its slide.
 			'group-data-current/dot:group-data-rotating/carousel:bg-ink/20',
 			"after:absolute after:inset-0 after:origin-left after:rounded-full after:bg-ink after:content-[''] after:[scale:0_1]",
-			'group-data-current/dot:group-data-rotating/carousel:after:animate-carousel-time'
+			'group-data-current/dot:group-data-rotating/carousel:after:animate-carousel-time',
+			// A finger that holds the slides holds the clock too.
+			'group-has-[[data-carousel-viewport]:active]/carousel:after:[animation-play-state:paused]'
 		],
 		// A strip of pictures: the current one in full, with a ring of ink.
 		// Room for the ring of the current one, taken back outside: the strip starts where a slide does.
-		thumbnails: '-m-1 justify-start gap-2 overflow-auto p-1 [scrollbar-width:none]',
+		thumbnails: [
+			'relative -m-1 justify-start gap-2 overflow-auto p-1 [scrollbar-width:none]',
+			// The ring that travels with the slides (`thumbnailRing`). Until it is measured, the
+			// current picture draws its own.
+			"data-ring-ready:after:pointer-events-none data-ring-ready:after:absolute data-ring-ready:after:content-['']",
+			'data-ring-ready:after:top-(--ring-y) data-ring-ready:after:left-(--ring-x) data-ring-ready:after:h-(--ring-height) data-ring-ready:after:w-(--ring-width)',
+			'data-ring-ready:after:rounded-[var(--control-radius,0.5rem)] data-ring-ready:after:shadow-[0_0_0_2px_var(--color-ink)]',
+			'data-ring-ready:after:[translate:calc(var(--carousel-progress,0)*var(--ring-travel-x))_calc(var(--carousel-progress,0)*var(--ring-travel-y))]',
+			'data-ring-ready:*:data-current:shadow-none'
+		],
 		thumbnail: [
-			'relative shrink-0 cursor-pointer overflow-hidden rounded-[var(--control-radius,0.5rem)] opacity-55 outline-hidden',
-			'transition-[opacity,box-shadow] duration-150 ease-out hovered:opacity-100',
-			'data-current:opacity-100 data-current:shadow-[0_0_0_2px_var(--color-ink)] data-focus-visible:shadow-focus data-focus-visible:opacity-100'
+			'relative shrink-0 cursor-pointer overflow-hidden rounded-[var(--control-radius,0.5rem)] outline-hidden',
+			// It comes up to full with its slide, under the finger.
+			'press opacity-[calc(0.55+var(--carousel-current,0)*0.45)] hovered:opacity-100',
+			'data-current:[--carousel-current:1] data-current:shadow-[0_0_0_2px_var(--color-ink)] data-focus-visible:shadow-focus data-focus-visible:opacity-100'
 		],
 		status: ['justify-self-center text-ink-muted tabular-nums', density.text.meta]
 	},
@@ -90,6 +102,25 @@ export const carouselVariants = tv({
 					'data-[orientation=horizontal]:[mask-image:linear-gradient(to_right,transparent,#000_var(--fade-start),#000_calc(100%-var(--fade-end)),transparent)]',
 					'data-overflow-y-start:[--fade-start:2.5rem] data-overflow-y-end:[--fade-end:2.5rem]',
 					'data-[orientation=vertical]:[mask-image:linear-gradient(to_bottom,transparent,#000_var(--fade-start),#000_calc(100%-var(--fade-end)),transparent)]'
+				]
+			}
+		},
+		/** See `effect` on the root. It follows `--carousel-slide-progress`, so it moves with the finger. */
+		effect: {
+			none: {},
+			depth: {
+				item: [
+					'*:[scale:calc(1-min(max(var(--carousel-slide-progress,0),-1*var(--carousel-slide-progress,0)),1)*0.1)]',
+					'*:opacity-[calc(1-min(max(var(--carousel-slide-progress,0),-1*var(--carousel-slide-progress,0)),1)*0.45)]',
+					'motion-reduce:*:[scale:1]!'
+				]
+			},
+			parallax: {
+				item: [
+					'overflow-hidden rounded-[var(--panel-radius,0.75rem)]',
+					'[&_[data-carousel-media]]:[translate:calc(var(--carousel-slide-progress,0)*-35%)_0]',
+					'rtl:[&_[data-carousel-media]]:[translate:calc(var(--carousel-slide-progress,0)*35%)_0]',
+					'motion-reduce:[&_[data-carousel-media]]:[translate:none]!'
 				]
 			}
 		},

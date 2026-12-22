@@ -7,12 +7,18 @@
 	type Props = ComponentProps<typeof CarouselPrimitive.Root> & {
 		/** Fades the slides that are cut off at a side. */
 		edgeFade?: boolean;
+		/**
+		 * How a slide moves as it comes: `depth` sets the ones at the sides back, `parallax` moves
+		 * what carries `data-carousel-media` slower than its slide.
+		 */
+		effect?: 'none' | 'depth' | 'parallax';
 		/** Keeps the arrows in view on a touch device too. */
 		touchArrows?: boolean;
 	};
 
 	let {
 		edgeFade = false,
+		effect = 'none',
 		touchArrows = false,
 		progress = true,
 		class: className,
@@ -22,7 +28,7 @@
 		...restProps
 	}: Props = $props();
 
-	const styles = $derived(carouselVariants({ edgeFade, touchArrows }));
+	const styles = $derived(carouselVariants({ edgeFade, effect, touchArrows }));
 	setCarouselStyles(() => styles);
 </script>
 

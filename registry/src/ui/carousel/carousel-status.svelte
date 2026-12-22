@@ -5,7 +5,7 @@
 
 	type Props = ComponentProps<typeof CarouselPrimitive.Status>;
 
-	let { class: className, element = $bindable(null), ...restProps }: Props = $props();
+	let { class: className, element = $bindable(), ...restProps }: Props = $props();
 
 	const styles = getCarouselStyles();
 </script>

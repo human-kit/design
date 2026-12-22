@@ -11,7 +11,7 @@
 		class: className,
 		children: content,
 		playing = $bindable(),
-		element = $bindable(null),
+		element = $bindable(),
 		...restProps
 	}: Props = $props();
 

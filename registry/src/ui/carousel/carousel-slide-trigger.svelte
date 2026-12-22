@@ -5,7 +5,7 @@
 
 	type Props = ComponentProps<typeof CarouselPrimitive.SlideTrigger>;
 
-	let { class: className, children, element = $bindable(null), ...restProps }: Props = $props();
+	let { class: className, children, element = $bindable(), ...restProps }: Props = $props();
 
 	const styles = getCarouselStyles();
 	const thumbnails = getThumbnails();
