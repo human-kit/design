@@ -12,6 +12,20 @@ const previous = (page: Page, id: string) =>
 const current = (page: Page, id: string) =>
 	page.getByTestId(id).locator('[data-carousel-slide-trigger][data-current]');
 
+test('a side that cuts a slide off blurs it, and only that side', async ({ page }) => {
+	await page.goto('/docs/components/carousel');
+	const root = page.locator('[aria-label="Clinics"]').first();
+	const edge = (side: string) => root.locator(`[data-scroll-edge="${side}"]`);
+	await expect(edge('right')).toHaveAttribute('data-more', 'true');
+	await expect(edge('left')).toHaveAttribute('data-more', 'false');
+	const [view, right] = await Promise.all([
+		root.locator('[data-carousel-viewport]').boundingBox(),
+		edge('right').locator('[data-wash]').boundingBox()
+	]);
+	expect(Math.abs(view!.x + view!.width - right!.x - right!.width)).toBeLessThan(1);
+	expect(Math.abs(view!.height - right!.height)).toBeLessThan(1);
+});
+
 test('the arrows and the dots move the slides', async ({ page }) => {
 	await load(page);
 	await expect(previous(page, 'one')).toHaveAttribute('aria-disabled', 'true');
