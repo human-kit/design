@@ -5,6 +5,8 @@ type MenubarKit = {
 	element: HTMLElement | null;
 	/** The box of the panel on screen, for the next menu to travel from. */
 	last?: { left: number; top: number; width: number; height: number };
+	/** That panel, whose rows the next one shows leaving. */
+	panel?: HTMLElement;
 };
 
 const KEY = Symbol('human-kit.menubar');

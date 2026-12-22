@@ -114,10 +114,9 @@ export function pressDrag(bar: HTMLElement) {
 
 /**
  * From one menu of the bar to the next the panel does not close and open: the new one starts
- * where the old one was, and travels and takes its size on the spring. `clip-path` draws the
- * size, so nothing is laid out again on the way.
+ * where the old one was, and travels and takes its size on the spring.
  */
-export function morphFrom(kit: { last?: DOMRectReadOnly | Box }) {
+export function morphFrom(kit: { last?: DOMRectReadOnly | Box; panel?: HTMLElement }) {
 	return (panel: HTMLElement) => {
 		let moved = false;
 		const settle = () => {
@@ -130,10 +129,13 @@ export function morphFrom(kit: { last?: DOMRectReadOnly | Box }) {
 				height: panel.offsetHeight
 			};
 			const from = kit.last;
+			const old = kit.panel;
 			kit.last = box;
+			kit.panel = panel;
 			if (moved) return;
 			moved = true;
 			if (!from || !panel.hasAttribute('data-switching')) return;
+			if (old && old !== panel) leave(old, panel, from.width);
 			springTo(panel, {
 				id: 'x',
 				from: (from as Box).left - box.left,
@@ -141,21 +143,21 @@ export function morphFrom(kit: { last?: DOMRectReadOnly | Box }) {
 				style: (v) => ({ translate: `${v}px 0` }),
 				spring: 'snappy'
 			});
-			const wider = Math.max(0, box.width - from.width);
-			const taller = Math.max(0, box.height - from.height);
-			if (!wider && !taller) return;
-			const run = springTo(panel, {
-				id: 'clip',
-				from: 1,
-				to: 0,
-				precision: 0.005,
-				spring: 'snappy',
-				// The negative insets leave the shadow whole on the sides that are not cut.
-				style: (v) => ({
-					'clip-path': `inset(-48px ${v * wider - (1 - v) * 48}px ${v * taller - (1 - v) * 48}px -48px round var(--panel-radius, 0.75rem))`
-				})
-			});
-			void run.finished.then(() => panel.style.removeProperty('clip-path'));
+			// The size too, growing or shrinking. It lays out a few rows, nothing around them.
+			for (const side of ['width', 'height'] as const) {
+				if (Math.abs(from[side] - box[side]) < 1) continue;
+				const run = springTo(panel, {
+					id: side,
+					from: from[side],
+					to: box[side],
+					style: (v) => ({ [side]: `${v}px`, [`min-${side}`]: '0px' }),
+					spring: 'snappy'
+				});
+				void run.finished.then(() => {
+					panel.style.removeProperty(side);
+					panel.style.removeProperty(`min-${side}`);
+				});
+			}
 		};
 		const placed = new MutationObserver(settle);
 		placed.observe(panel, { attributes: true, attributeFilter: ['style'] });
@@ -166,6 +168,45 @@ export function morphFrom(kit: { last?: DOMRectReadOnly | Box }) {
 			sized.disconnect();
 		};
 	};
+}
+
+/**
+ * The old menu is gone the moment the next one opens: a picture of its rows stays in the new
+ * panel and fades while the new ones come in, so the panel is never empty on the way.
+ */
+function leave(old: HTMLElement, panel: HTMLElement, width: number) {
+	const ghost = document.createElement('div');
+	const style = getComputedStyle(panel);
+	ghost.setAttribute('aria-hidden', 'true');
+	ghost.setAttribute('data-menubar-ghost', '');
+	ghost.inert = true;
+	Object.assign(ghost.style, {
+		position: 'absolute',
+		top: '0',
+		left: '0',
+		width: `${width}px`,
+		display: 'flex',
+		flexDirection: 'column',
+		gap: style.rowGap,
+		padding: style.padding,
+		pointerEvents: 'none',
+		animation: 'none'
+	});
+	for (const row of old.children) {
+		if (!row.hasAttribute('data-menubar-ghost')) ghost.append(row.cloneNode(true));
+	}
+	// A picture, not rows: nothing may find them by name, role or id.
+	for (const node of ghost.querySelectorAll('*')) {
+		for (const { name } of [...node.attributes]) {
+			if (name === 'id' || name === 'role' || name === 'tabindex' || name.startsWith('aria-')) {
+				node.removeAttribute(name);
+			}
+		}
+		if (node instanceof HTMLElement) node.style.animation = 'none';
+	}
+	panel.append(ghost);
+	const fade = ghost.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 130, fill: 'forwards' });
+	void fade.finished.finally(() => ghost.remove());
 }
 
 type Box = { left: number; top: number; width: number; height: number };

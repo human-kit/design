@@ -68,8 +68,9 @@
 		data-presentation="popover"
 		class={cn(
 			menuPanel,
-			'data-switching:transition-none! data-switching:starting:scale-100! data-switching:starting:opacity-100! data-switching:starting:blur-none!',
-			'data-switching:*:animate-in data-switching:*:fade-in-0 data-switching:*:animation-duration-[160ms]',
+			'data-switching:transition-none! data-switching:starting:scale-100! data-switching:starting:opacity-100!',
+			// The new rows cross the old ones, which are still on their way out.
+			'data-switching:*:[animation-delay:0ms]',
 			className
 		)}
 		{@attach bar && !menu?.parent ? morphFrom(bar) : undefined}
