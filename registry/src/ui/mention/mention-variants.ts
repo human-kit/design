@@ -187,9 +187,18 @@ export const mentionPopupVariants = tv({
 			'[--panel-max-height:16rem] [--panel-max-width:calc(100vw-1rem)] touch:w-72',
 			'data-entering:animate-in data-entering:fade-in-0 data-entering:zoom-in-98 data-entering:animation-duration-[100ms]',
 			'data-exiting:animate-out data-exiting:fade-out-0 data-exiting:zoom-out-98 data-exiting:animation-duration-[100ms]',
-			'data-[placement=bottom]:origin-top-left data-[placement=top]:origin-bottom-left'
+			'data-[placement=bottom]:origin-top-left data-[placement=top]:origin-bottom-left',
+			'data-exiting:pointer-events-none',
+			// The picture of the content that stands in while the panel leaves takes its place.
+			'has-[>[data-mention-ghost]]:[&>:not([data-mention-ghost])]:hidden',
+			// Nothing to show, as a failed search with no words for it: no empty panel is drawn.
+			'not-has-[[role=option],[data-mention-loading],[data-mention-empty]]:has-[>[data-mention-list]:only-child]:invisible',
+			// A search that has rows to show keeps them where they are, dimmed while it runs: its
+			// line above them would push them down and back again on each key.
+			'has-[[role=option]]:[&>[data-mention-loading]:not([data-error])]:hidden',
+			'data-loading:[&>[data-mention-list]]:opacity-55 data-loading:[&>[data-mention-list]]:delay-150'
 		],
-		list: 'flex min-h-0 flex-col gap-0.5 overflow-y-auto overscroll-contain outline-hidden',
+		list: 'flex min-h-0 flex-col gap-0.5 overflow-y-auto overscroll-contain outline-hidden transition-opacity duration-150',
 		item: [
 			density.row,
 			density.text.row,

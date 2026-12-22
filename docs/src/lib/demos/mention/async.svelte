@@ -2,16 +2,16 @@
 	import * as Mention from '@registry/ui/mention';
 	import * as Avatar from '@registry/ui/avatar';
 
-	type Person = { id: string; label: string; email: string };
+	type Person = { id: string; label: string; city: string };
 
 	const directory: Person[] = [
-		{ id: 'agarcia', label: 'Agustina García', email: 'agarcia@estudio.com.ar' },
-		{ id: 'blopez', label: 'Bruno López', email: 'blopez@estudio.com.ar' },
-		{ id: 'cherrera', label: 'Camila Herrera', email: 'cherrera@estudio.com.ar' },
-		{ id: 'fdominguez', label: 'Facundo Domínguez', email: 'fdominguez@estudio.com.ar' },
-		{ id: 'mbenitez', label: 'Micaela Benítez', email: 'mbenitez@estudio.com.ar' },
-		{ id: 'nalvarez', label: 'Nicolás Álvarez', email: 'nalvarez@estudio.com.ar' },
-		{ id: 'rmolina', label: 'Renata Molina', email: 'rmolina@estudio.com.ar' }
+		{ id: 'agarcia', label: 'Agustina García', city: 'Buenos Aires' },
+		{ id: 'blopez', label: 'Bruno López', city: 'Córdoba' },
+		{ id: 'cherrera', label: 'Camila Herrera', city: 'Rosario' },
+		{ id: 'fdominguez', label: 'Facundo Domínguez', city: 'Mendoza' },
+		{ id: 'mbenitez', label: 'Micaela Benítez', city: 'La Plata' },
+		{ id: 'nalvarez', label: 'Nicolás Álvarez', city: 'Salta' },
+		{ id: 'rmolina', label: 'Renata Molina', city: 'Neuquén' }
 	];
 
 	// Stands in for a request to a server. The root waits for the typing to pause, drops an
@@ -41,7 +41,7 @@
 		</Mention.Empty>
 		<Mention.List aria-label="People">
 			{#snippet children(person)}
-				<Mention.Item item={person} description={person.email}>
+				<Mention.Item item={person} description={person.city}>
 					{#snippet icon()}<Avatar.Root name={person.label} size="sm" decorative />{/snippet}
 					{person.label}
 				</Mention.Item>

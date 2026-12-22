@@ -12,11 +12,32 @@
 		triggers?: (MentionTrigger & { tone?: MentionTone })[];
 	};
 
-	let { triggers = [{ char: '@' }], open = $bindable(false), ...restProps }: Props = $props();
+	let {
+		triggers = [{ char: '@' }],
+		open = $bindable(false),
+		onSelect,
+		...restProps
+	}: Props = $props();
+
+	// The fields that follow a pick. Nothing is drawn from them, thus no reactive set.
+	// eslint-disable-next-line svelte/prefer-svelte-reactivity
+	const listeners = new Set<() => void>();
 
 	setMentionStyle({
-		toneOf: (char) => triggers.find((trigger) => trigger.char === char)?.tone ?? 'primary'
+		toneOf: (char) => triggers.find((trigger) => trigger.char === char)?.tone ?? 'primary',
+		onPick(listener) {
+			listeners.add(listener);
+			return () => listeners.delete(listener);
+		}
 	});
 </script>
 
-<MentionPrimitive.Root {triggers} bind:open {...restProps} />
+<MentionPrimitive.Root
+	{triggers}
+	bind:open
+	onSelect={(details) => {
+		for (const listener of listeners) listener();
+		onSelect?.(details);
+	}}
+	{...restProps}
+/>

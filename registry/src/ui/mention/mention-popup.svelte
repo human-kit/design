@@ -4,14 +4,27 @@
 	import { floatingPanel } from '@registry/lib/floating';
 	import { trackVisualViewport } from '@registry/lib/visual-viewport';
 	import { cn } from '@registry/lib/utils';
+	import { useLeavingContent } from './mention-leaving.svelte';
+	import { useMentionPlacement } from './mention-placement.svelte';
 	import { mentionPopupStyles as styles } from './mention-variants';
 
 	let {
 		class: className,
 		children,
 		boundaryElement,
+		placement = 'bottom-start',
+		offset,
+		shouldFlip = true,
+		element = $bindable(null),
 		...restProps
 	}: ComponentProps<typeof MentionPrimitive.Popup> = $props();
+
+	const position = useMentionPlacement(
+		() => element,
+		() => placement,
+		() => shouldFlip
+	);
+	useLeavingContent(() => element);
 
 	const ctx = useMentionContext('Mention.Popup');
 
@@ -49,6 +62,10 @@
 <MentionPrimitive.Popup
 	class={cn(styles.popup(), floatingPanel, className)}
 	boundaryElement={boundaryElement ?? visible}
+	placement={position.placement}
+	offset={offset ?? position.offset}
+	{shouldFlip}
+	bind:element
 	{...restProps}
 >
 	{@render children?.()}

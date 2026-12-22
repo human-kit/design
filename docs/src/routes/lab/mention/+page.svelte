@@ -23,6 +23,37 @@
 		{ char: '#', items: tags, tone: 'green' as const }
 	];
 
+	// Enough people to scroll, one with a name and a role longer than a row.
+	const crowd = [
+		...Array.from({ length: 20 }, (_, i) => ({
+			id: `p${i + 1}`,
+			label: `${team[i % team.length].label} ${i + 1}`,
+			role: team[i % team.length].role
+		})),
+		{
+			id: 'long',
+			label: 'María de los Ángeles Fernández Etcheverry de la Fuente',
+			role: 'Head of clinical operations, Córdoba and Rosario'
+		}
+	];
+
+	// A search that answers after a pause, and one that fails.
+	const search = (query: string, { signal }: { signal: AbortSignal }) =>
+		new Promise<typeof team>((resolve, reject) => {
+			const timer = setTimeout(
+				() => resolve(team.filter((person) => person.label.toLowerCase().includes(query))),
+				600
+			);
+			signal.addEventListener('abort', () => {
+				clearTimeout(timer);
+				reject(signal.reason);
+			});
+		});
+	const remote = [
+		{ char: '@', items: search },
+		{ char: '!', items: () => Promise.reject<typeof team>(new Error('offline')) }
+	];
+
 	const long =
 		'@[Lucía Fernández](lfernandez) and @[Martín Giménez](mgimenez), the #[release](release) notes need one more pass before Friday. ' +
 		'Please read them twice, as the wording around the price change still trips people up, and leave a comment for @[Sofía Pereyra](spereyra) at the end of the last paragraph.\n\n' +
@@ -39,6 +70,8 @@
 	let filled = $state(long);
 	let single = $state('');
 	let packed = $state(dense);
+	let found = $state('');
+	let many = $state('');
 	let variant = $state<MentionVariant>('default');
 	let size = $state<MentionSize>('default');
 	let hydrated = $state(false);
@@ -110,6 +143,34 @@
 				bind:value={packed}
 			/>
 			<Mention.Popup>
+				<Mention.List>
+					{#snippet children(item)}
+						<Mention.Item {item}>{item.label}</Mention.Item>
+					{/snippet}
+				</Mention.List>
+			</Mention.Popup>
+		</Mention.Root>
+	</div>
+
+	<div class="w-full max-w-sm">
+		<Mention.Root triggers={[{ char: '@', items: crowd }]}>
+			<Mention.Input aria-label="Long list" {variant} {size} bind:value={many} />
+			<Mention.Popup>
+				<Mention.List>
+					{#snippet children(item)}
+						<Mention.Item {item} description={item.role}>{item.label}</Mention.Item>
+					{/snippet}
+				</Mention.List>
+			</Mention.Popup>
+		</Mention.Root>
+	</div>
+
+	<div class="w-full max-w-sm">
+		<Mention.Root triggers={remote} debounce={0}>
+			<Mention.Input aria-label="Remote search" {variant} {size} bind:value={found} />
+			<Mention.Popup>
+				<Mention.Loading />
+				<Mention.Empty />
 				<Mention.List>
 					{#snippet children(item)}
 						<Mention.Item {item}>{item.label}</Mention.Item>
