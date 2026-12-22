@@ -132,6 +132,11 @@
 			"title": "Calendar",
 			"description": "A month to pick a day or a stretch of days from."
 		},
+		"carousel": {
+			"type": "registry:ui",
+			"title": "Carousel",
+			"description": "Slides that scroll and snap, with arrows, dots or thumbnails, autoplay and a loop."
+		},
 		"checkbox": {
 			"type": "registry:ui",
 			"title": "Checkbox",
