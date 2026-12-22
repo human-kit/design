@@ -8,8 +8,12 @@
 		variant?: ToolbarVariant;
 	};
 
-	let { variant = 'ghost', class: className, element = $bindable(null), ...restProps }: Props =
-		$props();
+	let {
+		variant = 'ghost',
+		class: className,
+		element = $bindable(null),
+		...restProps
+	}: Props = $props();
 
 	const styles = $derived(toolbarVariants({ variant }));
 </script>
