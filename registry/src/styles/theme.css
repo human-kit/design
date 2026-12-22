@@ -1118,6 +1118,15 @@
 		1
 	);
 
+	/* A chip that was asked for twice says where it already is. */
+	--animate-chip-bump: chip-bump 250ms var(--ease-out-cubic);
+
+	@keyframes chip-bump {
+		50% {
+			scale: 1.08;
+		}
+	}
+
 	/* A bar with no known end: a stretch of it crosses the track, again and again. */
 	--animate-progress-slide: progress-slide 1.6s var(--ease-move) infinite;
 

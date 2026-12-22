@@ -82,6 +82,9 @@ export type Labels = {
 	searchIn: (list: string) => string;
 	/** The clear button of a transfer list's search and of a search field. */
 	clearSearch: string;
+	/** A tags input: the button that removes one tag, and the one that removes them all. */
+	removeTag: (tag: string) => string;
+	clearTags: string;
 	nothingHere: string;
 	noMatches: string;
 	/** The button that opens a branch of a tree. */
@@ -132,6 +135,8 @@ export const defaultLabels: Labels = {
 	search: 'Search',
 	searchIn: (list) => `Search ${list}`,
 	clearSearch: 'Clear search',
+	removeTag: (tag) => `Remove ${tag}`,
+	clearTags: 'Remove all tags',
 	nothingHere: 'Nothing here',
 	noMatches: 'No matches',
 	openBranch: (title) => `Open ${title}`

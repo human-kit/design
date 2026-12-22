@@ -16,6 +16,11 @@
 			"title": "Field Recipe",
 			"description": "The field family's box, looks and sizes. Shared by the input, the textarea, the select, the combobox, and the search, number, date and pin fields."
 		},
+		"chip-recipe": {
+			"type": "registry:lib",
+			"title": "Chip recipe",
+			"description": "The look of a removable chip inside a field."
+		},
 		"density": {
 			"type": "registry:lib",
 			"title": "Density",
@@ -364,6 +369,11 @@
 			"type": "registry:ui",
 			"title": "Tabs",
 			"description": "Sections of one place, one in view at a time, picked from a strip or a rail."
+		},
+		"tags-input": {
+			"type": "registry:ui",
+			"title": "Tags Input",
+			"description": "A field that makes removable tags from what the user types or pastes."
 		},
 		"textarea": {
 			"type": "registry:ui",
