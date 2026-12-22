@@ -164,12 +164,9 @@
 	</DialogPrimitive.Trigger>
 
 	<DialogPrimitive.Portal>
-		<DialogPrimitive.Overlay class={['fixed inset-0 bg-black/25', overlayMotion.fade]} />
+		<DialogPrimitive.Overlay class={`fixed inset-0 bg-black/25 ${overlayMotion.fade}`} />
 		<DialogPrimitive.Content
-			class={[
-				'bg-overlay text-body text-ink mt-[12vh] flex max-h-[min(26rem,70vh)] w-[36rem] max-w-[92vw] flex-col self-start overflow-hidden rounded-xl shadow-xl outline-hidden',
-				overlayMotion.dialog
-			]}
+			class={`bg-overlay text-body text-ink mt-[12vh] flex max-h-[min(26rem,70vh)] w-[36rem] max-w-[92vw] flex-col self-start overflow-hidden rounded-xl shadow-xl outline-hidden ${overlayMotion.dialog}`}
 		>
 			<DialogPrimitive.Title class="sr-only">Search documentation</DialogPrimitive.Title>
 			<div class="contents" bind:this={panel}>
