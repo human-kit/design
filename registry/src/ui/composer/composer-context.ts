@@ -19,6 +19,8 @@ export type ComposerRow = {
 	/** The editor of the row's `Composer.Link`, once it has been opened. */
 	editor: Snippet | null;
 	open: boolean;
+	/** The composer itself: the host of a link button that stands in no bar and no toolbar. */
+	root?: boolean;
 };
 
 const ROW = Symbol('human-kit.composer-row');

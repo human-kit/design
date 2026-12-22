@@ -8,6 +8,7 @@
 	import AlertIcon from '@lucide/svelte/icons/circle-alert';
 	import * as Button from '@registry/ui/button';
 	import { useLabels } from '@registry/lib/labels';
+	import { cn } from '@registry/lib/utils';
 	import { getComposerRow, getComposerStyle } from './composer-context';
 	import { composerControlClass, composerSlotClass, composerVariants } from './composer-variants';
 
@@ -25,14 +26,15 @@
 	const composer = getComposerContext();
 	const row = getComposerRow();
 	const styles = $derived(composerVariants({ variant: look.variant, size: look.size }));
+	// The name `Composer.Content` paints.
+	const HIGHLIGHT = 'human-kit-composer-link';
 
 	let open = $state(false);
-	// The editor is drawn from its first opening on, and then stays, to fade out as it closes.
-	let used = $state(false);
 	let href = $state('');
 	let refused = $state(false);
 	let input = $state<HTMLInputElement | null>(null);
 	let panel = $state<HTMLElement | null>(null);
+	let trigger = $state<HTMLButtonElement | null>(null);
 	// The link the editor opened on: it can then be removed.
 	let editing = $state(false);
 
@@ -49,13 +51,81 @@
 			href = link.href ?? '';
 			editing = link.active;
 			refused = false;
-			used = true;
+			// Drawn by its row from the first opening on, and kept there to fade out as it closes.
 			if (row) row.editor = editor;
 			setOpen(true);
 		}
 		// At once, within the press: a phone keeps its keyboard up.
 		flushSync();
 		input?.focus({ preventScroll: true });
+	}
+
+	// The native selection leaves the text as the address takes the focus, so what is being linked
+	// is painted by a highlight: the selection, or the whole link the caret is in. It draws over
+	// the text and changes nothing in the document. A browser without the API paints nothing.
+	$effect(() => {
+		const view = composer.view;
+		if (!open || !view || typeof Highlight === 'undefined') return;
+		const { from, to, empty } = composer.state.selection;
+		const link = composer.link;
+		const [start, end] = !empty ? [from, to] : link.active ? [link.from, link.to] : [from, from];
+		if (start === end) return;
+		const head = view.domAtPos(start, 1);
+		const tail = view.domAtPos(end, -1);
+		const range = document.createRange();
+		range.setStart(head.node, head.offset);
+		range.setEnd(tail.node, tail.offset);
+		// One highlight for every composer of the page, each with its own range in it.
+		const highlight = CSS.highlights.get(HIGHLIGHT) ?? new Highlight();
+		CSS.highlights.set(HIGHLIGHT, highlight.add(range));
+		return () => highlight.delete(range);
+	});
+
+	/**
+	 * Says which sides of the address have more of it past them, for their fade, and keeps the
+	 * caret clear of it.
+	 */
+	function cutEdges(node: HTMLInputElement) {
+		const context = document.createElement('canvas').getContext('2d');
+		let frame = 0;
+
+		function measure() {
+			const max = node.scrollWidth - node.clientWidth;
+			const caretAt = node.selectionStart;
+			if (context && max > 0 && document.activeElement === node && caretAt === node.selectionEnd) {
+				const style = getComputedStyle(node);
+				const fade = 1.25 * parseFloat(getComputedStyle(document.documentElement).fontSize);
+				context.font = style.font;
+				context.letterSpacing = style.letterSpacing === 'normal' ? '0px' : style.letterSpacing;
+				const caret =
+					parseFloat(style.paddingLeft) +
+					context.measureText(node.value.slice(0, caretAt ?? 0)).width -
+					node.scrollLeft;
+				const past = caret - (node.clientWidth - fade);
+				if (past > 0) node.scrollLeft = Math.min(max, node.scrollLeft + past);
+				else if (caret < fade) node.scrollLeft = Math.max(0, node.scrollLeft - (fade - caret));
+			}
+			node.toggleAttribute('data-cut-start', node.scrollLeft > 1);
+			node.toggleAttribute('data-cut-end', node.scrollLeft < max - 1);
+		}
+
+		// After the browser has moved the text: it scrolls back to the start on blur, for one.
+		function later() {
+			cancelAnimationFrame(frame);
+			frame = requestAnimationFrame(measure);
+		}
+
+		const events = ['input', 'scroll', 'keyup', 'pointerup', 'selectionchange', 'focus', 'blur'];
+		for (const event of events) node.addEventListener(event, later);
+		const resized = new ResizeObserver(later);
+		resized.observe(node);
+		return {
+			destroy() {
+				for (const event of events) node.removeEventListener(event, later);
+				resized.disconnect();
+				cancelAnimationFrame(frame);
+			}
+		};
 	}
 
 	// Mod+K in the text opens this editor.
@@ -124,7 +194,8 @@
 	function onDocumentClick(event: MouseEvent) {
 		if (!open || !panel) return;
 		const target = event.target as Node;
-		if (panel.contains(target)) return;
+		// The link button closes it on its own press.
+		if (panel.contains(target) || trigger?.contains(target)) return;
 		if (panel.closest('[data-composer-root]')?.contains(target)) close();
 	}
 </script>
@@ -147,7 +218,7 @@
 		aria-label={labels.link}
 		data-composer-link=""
 		data-open={open || undefined}
-		class={styles.link({ class: row ? undefined : 'relative p-0' })}
+		class={styles.link({ class: row?.root ? 'relative' : undefined })}
 		onkeydowncapture={onKeydown}
 		onfocusout={onFocusout}
 		onmousedown={(event) => {
@@ -166,6 +237,8 @@
 		</span>
 		<input
 			bind:this={input}
+			use:cutEdges
+			dir="ltr"
 			type="url"
 			inputmode="url"
 			autocomplete="url"
@@ -174,7 +247,7 @@
 			placeholder="https://"
 			aria-label={labels.linkAddress}
 			aria-invalid={refused || undefined}
-			class="text-ink placeholder:text-ink-subtle aria-invalid:text-danger-ink min-w-0 flex-1 self-stretch bg-transparent px-1 outline-hidden"
+			class={styles.address()}
 			bind:value={href}
 			oninput={() => (refused = false)}
 		/>
@@ -211,17 +284,25 @@
 	</div>
 {/snippet}
 
-<!-- Pressed while the caret is in a link. -->
+<!--
+	Pressed while the caret is in a link. In a bar or a toolbar its row turns into the editor;
+	elsewhere it stays in sight, pressed, and closes the editor on a second press. Straight under
+	the composer it keeps the room that every button keeps from the frame.
+-->
 <ComposerPrimitive.Button
-	class={composerControlClass(look.size, className)}
+	bind:element={trigger}
+	class={composerControlClass(
+		look.size,
+		cn(
+			'data-linked:bg-hover data-linked:text-ink [[data-composer-root]>&]:m-(--composer-inset)',
+			className
+		)
+	)}
 	aria-label={ariaLabel ?? labels.link}
 	aria-expanded={open}
 	disabled={!composer.link.canSet}
-	data-active={composer.link.active || undefined}
-	onPress={show}
+	data-linked={composer.link.active || (open && row?.root) || undefined}
+	onPress={() => (open ? close() : show())}
 >
 	{#if children}{@render children()}{:else}<LinkIcon aria-hidden="true" />{/if}
 </ComposerPrimitive.Button>
-
-<!-- A link button outside a bar and a toolbar has no row to take: its editor stands beside it. -->
-{#if !row && used}{@render editor()}{/if}

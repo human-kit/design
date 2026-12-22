@@ -22,7 +22,8 @@
 	const styles = $derived(composerVariants({ variant: look.variant, size: look.size }));
 
 	// In a `Composer.Bar` the bar is the row the link editor takes; on its own, the toolbar is.
-	const bar = getComposerRow();
+	const outer = getComposerRow();
+	const bar = outer !== undefined && !outer.root;
 	const row = $state<ComposerRow>({ editor: null, open: false });
 	if (!bar) setComposerRow(row);
 </script>

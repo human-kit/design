@@ -3,7 +3,7 @@
 	import { untrack, type ComponentProps } from 'svelte';
 	import { trackVisualViewport } from '@registry/lib/visual-viewport';
 	import { getMentionStyle } from '@registry/ui/mention/mention-context';
-	import { setComposerStyle } from './composer-context';
+	import { setComposerRow, setComposerStyle, type ComposerRow } from './composer-context';
 	import { createKitSchema } from './composer-schema';
 	import { composerVariants, type ComposerSize, type ComposerVariant } from './composer-variants';
 
@@ -70,6 +70,10 @@
 
 	const styles = $derived(composerVariants({ variant, size }));
 
+	// The link editor of a button in no bar and no toolbar: a row of its own at the foot.
+	const loose = $state<ComposerRow>({ editor: null, open: false, root: true });
+	setComposerRow(loose);
+
 	// The keyboard's room is read only while it can be up: while the text has the focus, or the
 	// link's address does.
 	const focused = $derived(linking || ((context as ComposerContext | undefined)?.focused ?? false));
@@ -90,5 +94,10 @@
 >
 	{#snippet children(composer)}
 		{@render parts?.(composer)}
+		{#if loose.editor}
+			<div data-open={loose.open || undefined} class={styles.loose()}>
+				<div class="min-h-0 min-w-0 overflow-hidden">{@render loose.editor()}</div>
+			</div>
+		{/if}
 	{/snippet}
 </ComposerPrimitive.Root>

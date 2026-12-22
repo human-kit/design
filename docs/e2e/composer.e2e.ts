@@ -35,6 +35,19 @@ async function focusEnd(page: Page, field: Locator) {
 	await page.keyboard.press('ControlOrMeta+End');
 }
 
+/** What the link editor's highlight paints, as text. */
+const painted = (page: Page) =>
+	page.evaluate(() => [...(CSS.highlights.get('human-kit-composer-link') ?? [])].map(String));
+
+/** Types a line and selects "turnos" in it by key, as the editor's own selection. */
+async function selectTurnos(page: Page, field: Locator) {
+	await field.click();
+	await page.keyboard.type('See the turnos for Monday');
+	await page.keyboard.press('Home');
+	for (let i = 0; i < 8; i++) await page.keyboard.press('ArrowRight');
+	for (let i = 0; i < 6; i++) await page.keyboard.press('Shift+ArrowRight');
+}
+
 /** The room the frame leaves around the boxes inside it, in pixels, as the theme resolves it. */
 const insetOf = (root: Locator) =>
 	root.evaluate((element) => {
@@ -424,6 +437,140 @@ for (const config of configs) {
 			await expect(address).toBeHidden();
 			await expect(field).toBeFocused();
 			await expect(page.getByTestId('submits')).toHaveText('1');
+		});
+
+		test('the text being linked stays painted while the address is typed', async ({ page }) => {
+			await load(page);
+			const field = textbox(page, 'Message');
+			const root = field.locator('xpath=ancestor::*[@data-composer-root][1]');
+			const link = root.getByRole('button', { name: 'Link', exact: true });
+			const address = page.getByRole('textbox', { name: 'Link address' });
+			const markdown = page.getByTestId('chat-markdown');
+			await selectTurnos(page, field);
+			const written = await markdown.textContent();
+			expect(await painted(page)).toEqual([]);
+
+			// A new link: the selection, painted as one, over a document that does not change.
+			await link.click();
+			await address.pressSequentially('https://human-kit.com/turnos');
+			expect(await painted(page)).toEqual(['turnos']);
+			const paint = await field.evaluate(
+				(element) =>
+					getComputedStyle(element.querySelector('p')!, '::highlight(human-kit-composer-link)')
+						.backgroundColor
+			);
+			expect(paint).not.toBe('rgba(0, 0, 0, 0)');
+			await expect(markdown).toHaveText(written!);
+			// Closed, the highlight goes and the selection is back where it was.
+			await page.keyboard.press('Escape');
+			await expect.poll(() => painted(page)).toEqual([]);
+			expect(await page.evaluate(() => getSelection()!.toString())).toBe('turnos');
+
+			await link.click();
+			await address.fill('https://human-kit.com/turnos');
+			await page.keyboard.press('Enter');
+			await expect.poll(() => painted(page)).toEqual([]);
+			await expect(markdown).toContainText('[turnos](https://human-kit.com/turnos)');
+
+			// In a link, with no selection, the whole link is painted.
+			await page.keyboard.press('Home');
+			for (let i = 0; i < 10; i++) await page.keyboard.press('ArrowRight');
+			await expect(link).toHaveAttribute('data-linked', 'true');
+			await link.click();
+			await expect(address).toBeFocused();
+			expect(await painted(page)).toEqual(['turnos']);
+			// The press elsewhere that closes the editor takes the highlight with it.
+			await textbox(page, 'Comment').click();
+			await expect.poll(() => painted(page)).toEqual([]);
+			// Neither showing nor hiding it is an edit: one undo takes the link back off.
+			await field.click();
+			await page.keyboard.press('ControlOrMeta+z');
+			await expect(markdown).toHaveText(written!);
+		});
+
+		test('a long address fades where it is cut, and never at an end it has not passed', async ({
+			page
+		}) => {
+			await load(page);
+			const field = textbox(page, 'Message');
+			const root = field.locator('xpath=ancestor::*[@data-composer-root][1]');
+			await field.click();
+			await root.getByRole('button', { name: 'Link', exact: true }).click();
+			const address = page.getByRole('textbox', { name: 'Link address' });
+			const cut = () =>
+				address.evaluate((element) => [
+					element.hasAttribute('data-cut-start'),
+					element.hasAttribute('data-cut-end')
+				]);
+			await expect.poll(cut).toEqual([false, false]);
+			await address.pressSequentially(`https://human-kit.com/${'turnos/'.repeat(16)}`);
+			await expect.poll(cut).toEqual([true, false]);
+			await page.keyboard.press('Home');
+			await expect.poll(cut).toEqual([false, true]);
+			await expect(address).not.toHaveCSS('mask-image', 'none');
+			// Walking right, the text moves on before the caret reaches the fade.
+			for (let i = 0; i < 40; i++) await page.keyboard.press('ArrowRight');
+			await expect
+				.poll(() =>
+					address.evaluate((element: HTMLInputElement) => {
+						const style = getComputedStyle(element);
+						const context = document.createElement('canvas').getContext('2d')!;
+						context.font = style.font;
+						context.letterSpacing = style.letterSpacing === 'normal' ? '0px' : style.letterSpacing;
+						const text = element.value.slice(0, element.selectionStart!);
+						const caret =
+							parseFloat(style.paddingLeft) + context.measureText(text).width - element.scrollLeft;
+						return caret >= 19 && caret <= element.clientWidth - 19;
+					})
+				)
+				.toBe(true);
+		});
+
+		test('a link button outside a bar and a toolbar opens a row of its own', async ({ page }) => {
+			await load(page, '?toolbar=loose');
+			const field = textbox(page, 'Message');
+			const root = field.locator('xpath=ancestor::*[@data-composer-root][1]');
+			const link = root.getByRole('button', { name: 'Link', exact: true });
+			const row = root.getByRole('group', { name: 'Link' });
+			const address = page.getByRole('textbox', { name: 'Link address' });
+			await selectTurnos(page, field);
+			const box = (locator: Locator) =>
+				locator.evaluate((element) => {
+					const { x, y, width, height } = element.getBoundingClientRect();
+					return { x, y, width, height };
+				});
+			const inset = await insetOf(root);
+			const [frame, button] = await Promise.all([box(root), box(link)]);
+			// Straight under the composer, it keeps the room of every button from the frame.
+			expect(button.x - frame.x).toBeCloseTo(inset, 0);
+
+			await link.click();
+			await expect(address).toBeFocused();
+			await expect(link).toHaveAttribute('aria-expanded', 'true');
+			expect(await painted(page)).toEqual(['turnos']);
+			// The composer grows by one row, at its foot, and nothing is covered.
+			await expect
+				.poll(async () => (await box(root)).height)
+				.toBeCloseTo(frame.height + button.height + 2 * inset, 0);
+			const rowBox = await box(row);
+			const bar = await box(root.locator('[data-composer-bar]'));
+			expect(rowBox.y).toBeGreaterThanOrEqual(bar.y + bar.height - 0.5);
+			expect(rowBox.x + rowBox.width).toBeLessThanOrEqual(frame.x + frame.width + 0.5);
+			const close = await box(row.getByRole('button', { name: 'Close' }));
+			expect(close.height).toBeCloseTo(button.height, 0);
+
+			// A second press on the button closes it, and the row leaves no room behind.
+			await link.click();
+			await expect(address).toBeHidden();
+			await expect(field).toBeFocused();
+			await expect.poll(async () => (await box(root)).height).toBeCloseTo(frame.height, 0);
+
+			await link.click();
+			await address.fill('https://human-kit.com/turnos');
+			await page.keyboard.press('Enter');
+			await expect(field.locator('a[href="https://human-kit.com/turnos"]')).toHaveText('turnos');
+			await expect(field).toBeFocused();
+			await expect.poll(async () => (await box(root)).height).toBeCloseTo(frame.height, 0);
 		});
 
 		test('in the link editor Enter saves, Escape closes, and the focus goes back to the text', async ({

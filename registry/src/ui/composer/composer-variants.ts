@@ -95,7 +95,10 @@ export const composerVariants = tv({
 			'[&_img.ProseMirror-separator]:inline [&_img.ProseMirror-separator:has(+img:not(.ProseMirror-separator))]:hidden [&_img:not(.ProseMirror-separator)+img.ProseMirror-separator]:hidden [&_img:not(.ProseMirror-separator)+img.ProseMirror-separator+br]:hidden',
 			// An image picked with a press, and the image being dragged.
 			'[&_img.ProseMirror-selectednode]:shadow-focus',
-			'data-disabled:cursor-not-allowed data-readonly:cursor-default'
+			'data-disabled:cursor-not-allowed data-readonly:cursor-default',
+			// The text being linked, painted as a selection while the address has the focus.
+			'[&::highlight(human-kit-composer-link)]:bg-[Highlight] [&::highlight(human-kit-composer-link)]:text-[HighlightText]',
+			'[&_::highlight(human-kit-composer-link)]:bg-[Highlight] [&_::highlight(human-kit-composer-link)]:text-[HighlightText]'
 		],
 		// A row of buttons. It never wraps: past its width it scrolls sideways, with no bar.
 		toolbar: [
@@ -121,17 +124,31 @@ export const composerVariants = tv({
 		row: [
 			'relative min-w-0',
 			// The fade back weighs nothing (`:where`): a button's own transition stays its own.
-			'[:where(&>:not([data-composer-link]))]:transition-opacity [:where(&>:not([data-composer-link]))]:duration-200 [:where(&>:not([data-composer-link]))]:ease-out motion-reduce:[&>:not([data-composer-link])]:transition-none',
-			'data-linking:[&>:not([data-composer-link])]:invisible data-linking:[&>:not([data-composer-link])]:opacity-0 data-linking:[&>:not([data-composer-link])]:transition-[opacity,visibility] data-linking:[&>:not([data-composer-link])]:duration-100'
+			'[:where(&>:not([data-composer-link]))]:transition-opacity [:where(&>:not([data-composer-link]))]:duration-150 [:where(&>:not([data-composer-link]))]:ease-in-out motion-reduce:[&>:not([data-composer-link])]:transition-none',
+			'data-linking:[&>:not([data-composer-link])]:invisible data-linking:[&>:not([data-composer-link])]:opacity-0 data-linking:[&>:not([data-composer-link])]:transition-[opacity,visibility] data-linking:[&>:not([data-composer-link])]:duration-75'
 		],
 		// The link editor: over the row, at the row's own inset. It comes in from 4px along the row
-		// and leaves quicker; its visibility waits for the fade only on the way out, so the address
+		// once what it replaces is nearly gone, so the two are never read one over the other, and
+		// leaves quicker; its visibility waits for the fade only on the way out, so the address
 		// takes the focus at once.
 		link: [
 			'absolute inset-0 flex items-center gap-0.5 p-(--composer-inset)',
-			'invisible translate-x-1 opacity-0 blur-[2px] transition-[opacity,translate,filter,visibility] duration-100 ease-out rtl:-translate-x-1',
-			'data-open:visible data-open:translate-x-0 data-open:opacity-100 data-open:blur-none data-open:transition-[opacity,translate,filter] data-open:duration-200 data-open:ease-(--ease-out-strong)',
+			'invisible translate-x-1 opacity-0 blur-[2px] transition-[opacity,translate,filter,visibility] duration-75 ease-out rtl:-translate-x-1',
+			'data-open:visible data-open:translate-x-0 data-open:opacity-100 data-open:blur-none data-open:transition-[opacity,translate,filter] data-open:delay-50 data-open:duration-150 data-open:ease-(--ease-out-strong)',
 			'starting:data-open:translate-x-1 starting:data-open:opacity-0 starting:data-open:blur-[2px] rtl:starting:data-open:-translate-x-1',
+			'motion-reduce:transition-none'
+		],
+		// The link editor's address: no box of its own. A side with more address past it fades, as
+		// a cut toolbar does (`data-cut-start`, `data-cut-end`).
+		address: [
+			'min-w-0 flex-1 self-stretch bg-transparent px-1 text-ink outline-hidden placeholder:text-ink-subtle aria-invalid:text-danger-ink',
+			'data-cut-start:mask-l-from-[calc(100%-1.25rem)] data-cut-end:mask-r-from-[calc(100%-1.25rem)]'
+		],
+		// Where the link editor of a button outside a bar and a toolbar goes: a row that opens at
+		// the foot of the composer, over nothing.
+		loose: [
+			'grid shrink-0 grid-cols-[minmax(0,1fr)] grid-rows-[0fr] transition-[grid-template-rows] duration-100 ease-out',
+			'data-open:grid-rows-[1fr] data-open:duration-200 data-open:ease-(--ease-out-strong) starting:data-open:grid-rows-[0fr]',
 			'motion-reduce:transition-none'
 		],
 		// The end of the bar, after the toolbar.
