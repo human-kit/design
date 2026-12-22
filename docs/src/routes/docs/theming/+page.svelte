@@ -37,7 +37,7 @@
 	const flags = [
 		[
 			'data-shape="pill"',
-			'Buttons, fields, toggles, segmented and toggle groups, badges, kbd, the select trigger, the search and the number field: fully round. What sits inside a pill is a pill too. Panels, cards and dialogs grow their corner to half a row and its room (16px, 22px on touch), so the rows inside them are pills, concentric with the panel.'
+			'Buttons, fields, toggles, segmented and toggle groups, badges, kbd, the select trigger, the search and the number field: fully round. What sits inside a pill is a pill too. Panels, cards and dialogs grow their corner to half a row and its room (16px, 22px on touch), so a one-line row inside them is a pill, concentric with the panel. A taller row, a card and a text area stop at that corner, never a stadium.'
 		],
 		[
 			'data-corners="squircle"',
@@ -135,7 +135,11 @@
 					{#each flags as [name, use] (name)}
 						<tr>
 							<td><code>{name}</code></td>
-							<td>{use}</td>
+							<!-- The odd parts between backticks are code. -->
+							<td
+								>{#each use.split('`') as part, index (index)}{#if index % 2}<code>{part}</code
+										>{:else}{part}{/if}{/each}</td
+							>
 						</tr>
 					{/each}
 				</tbody>
