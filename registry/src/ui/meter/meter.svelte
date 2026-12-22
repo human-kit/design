@@ -1,6 +1,5 @@
 <script lang="ts">
 	import {
-		hasThresholds,
 		meterStatusClasses,
 		meterValueText,
 		type MeterStatus,
@@ -36,12 +35,8 @@
 		value,
 		min = 0,
 		max = 100,
-		low,
-		high,
-		optimum,
 		getValueText,
 		class: className,
-		'aria-labelledby': labelledBy,
 		element = $bindable(null),
 		context = $bindable(),
 		...restProps
@@ -49,20 +44,15 @@
 
 	const labels = useLabels();
 	const styles = $derived(progressVariants({ size, tone: tone ?? 'primary' }));
-	const judged = $derived(tone === undefined && hasThresholds({ low, high, optimum }));
+	// The parts carry no status without `low`, `high` or `optimum`: the plain fill stays then.
+	const judged = $derived(tone === undefined);
 	const statusClass = $derived(judged ? meterStatusClasses.bar : '');
 	const stepCount = $derived(segments !== undefined && segments >= 2 ? Math.floor(segments) : 0);
 	const step = $derived((max - min) / (stepCount || 1));
 
-	// Workaround: the headless label registers after the root's attributes are written, so the
-	// server's HTML would leave the meter without a name. The id is given from here instead.
-	const labelId = $props.id();
-
-	function valueText(formatted: string, current: number, status: MeterStatus) {
+	function valueText(formatted: string, current: number, status: MeterStatus | undefined) {
 		if (getValueText) return getValueText(formatted, current, status);
-		return hasThresholds({ low, high, optimum })
-			? meterValueText(formatted, status, labels)
-			: formatted;
+		return meterValueText(formatted, status, labels);
 	}
 </script>
 
@@ -72,18 +62,14 @@
 	{value}
 	{min}
 	{max}
-	{low}
-	{high}
-	{optimum}
 	getValueText={valueText}
-	aria-labelledby={labelledBy ?? (label ? labelId : undefined)}
 	class={styles.root({ class: className })}
 	{...restProps}
 >
 	{#if label || showValue}
 		<div class={styles.header()}>
 			{#if label}
-				<MeterPrimitive.Label id={labelId} class={styles.label()}>{label}</MeterPrimitive.Label>
+				<MeterPrimitive.Label class={styles.label()}>{label}</MeterPrimitive.Label>
 			{/if}
 			{#if showValue}
 				<MeterPrimitive.Value class={styles.value()} />

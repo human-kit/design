@@ -1,6 +1,5 @@
 <script lang="ts">
 	import {
-		hasThresholds,
 		meterStatusClasses,
 		meterValueText,
 		type MeterStatus,
@@ -38,12 +37,8 @@
 		value,
 		min = 0,
 		max = 100,
-		low,
-		high,
-		optimum,
 		getValueText,
 		class: className,
-		'aria-labelledby': labelledBy,
 		element = $bindable(null),
 		context = $bindable(),
 		...restProps
@@ -51,18 +46,14 @@
 
 	const labels = useLabels();
 	const styles = $derived(progressCircleVariants({ size, tone: tone ?? 'primary' }));
-	const judged = $derived(tone === undefined && hasThresholds({ low, high, optimum }));
-	// Workaround: the root carries no percent, and the server has to draw the arc.
+	// The parts carry no status without `low`, `high` or `optimum`: the plain fill stays then.
+	const judged = $derived(tone === undefined);
+	// The ring is drawn from a number: the root's `--meter-percent` cannot do that sum in CSS.
 	const percent = $derived(progressPercent(value, min, max));
 	const valueInside = $derived(showValue && size === 'xl');
-	// Workaround: as in the bar, the label's id is given so the server's HTML has the name.
-	const labelId = $props.id();
-
-	function valueText(formatted: string, current: number, status: MeterStatus) {
+	function valueText(formatted: string, current: number, status: MeterStatus | undefined) {
 		if (getValueText) return getValueText(formatted, current, status);
-		return hasThresholds({ low, high, optimum })
-			? meterValueText(formatted, status, labels)
-			: formatted;
+		return meterValueText(formatted, status, labels);
 	}
 </script>
 
@@ -72,11 +63,7 @@
 	{value}
 	{min}
 	{max}
-	{low}
-	{high}
-	{optimum}
 	getValueText={valueText}
-	aria-labelledby={labelledBy ?? (label ? labelId : undefined)}
 	class={styles.root({ class: ['group/meter', className] })}
 	{...restProps}
 >
@@ -93,7 +80,7 @@
 		{/if}
 	</span>
 	{#if label}
-		<MeterPrimitive.Label id={labelId} class={styles.label()}>{label}</MeterPrimitive.Label>
+		<MeterPrimitive.Label class={styles.label()}>{label}</MeterPrimitive.Label>
 	{/if}
 	{#if showValue && !valueInside}
 		<MeterPrimitive.Value class={styles.value()} />
