@@ -16,9 +16,9 @@ export const scrollAreaVariants = tv({
 			// there is no other one.
 			'[@media(scripting:none)]:[scrollbar-width:thin]!'
 		],
-		// The bar's padding is what holds the thumb off the edge and the corners.
+		// The padding holds the thumb off the edge, with more at the ends to clear a rounded corner.
 		scrollbar: [
-			'z-1 flex p-0.5 transition-opacity duration-150 motion-reduce:transition-none',
+			'z-1 flex p-0.5 data-[orientation=vertical]:py-1 data-[orientation=horizontal]:px-1 transition-opacity duration-150 motion-reduce:transition-none',
 			'data-[orientation=vertical]:w-2.5 touch:data-[orientation=vertical]:w-3',
 			'data-[orientation=horizontal]:h-2.5 touch:data-[orientation=horizontal]:h-3'
 		],
