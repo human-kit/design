@@ -19,8 +19,9 @@ export const schedulerVariants = tv({
 			'[--scheduler-axis-width:3.5rem] [--scheduler-day-label-height:2rem] [--scheduler-event-height:1.5rem] [--scheduler-slot-height:1.5rem]',
 			'touch:[--scheduler-axis-width:4rem] touch:[--scheduler-day-label-height:2.25rem] touch:[--scheduler-event-height:2rem] touch:[--scheduler-resize-size:0.625rem] touch:[--scheduler-slot-height:2rem]'
 		],
+		// The controls sit in the card's corner, thus theirs goes round inside it.
 		toolbar:
-			'flex flex-wrap items-center gap-1 border-b border-line p-[calc(var(--panel-pad,0.25rem)+2px)]',
+			'flex flex-wrap items-center gap-1 border-b border-line p-[calc(var(--panel-pad,0.25rem)+2px)] [--control-radius:calc(var(--panel-radius,0.75rem)-var(--panel-pad,0.25rem)-2px)]',
 		heading:
 			'me-auto min-w-0 truncate ps-2 text-[length:var(--row-text,0.8125rem)]/[var(--row-leading,1.25rem)] font-medium first-letter:uppercase',
 		timeGrid: 'h-128 min-h-0 rounded-[inherit] outline-hidden focus-visible:shadow-focus-inset',
