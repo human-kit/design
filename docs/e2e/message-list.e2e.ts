@@ -82,3 +82,76 @@ test('no errors in the console', async ({ page }) => {
 	await page.getByRole('button', { name: 'Receive' }).click();
 	expect(errors).toEqual([]);
 });
+
+// The demo of the docs: it has a field to send from and a time on each message.
+async function chat(page: Page) {
+	await page.goto('/docs/components/message-list');
+	const root = page
+		.locator('[data-message-list-root]')
+		.filter({ has: page.getByRole('feed', { name: 'Lucía Fernández' }) });
+	const field = root.locator('xpath=..').getByRole('textbox', { name: 'Message' });
+	// Hydrated once the field answers.
+	await expect(async () => {
+		await field.fill('On my way');
+		await expect(root.locator('xpath=..').getByRole('button', { name: 'Send' })).toBeEnabled({
+			timeout: 500
+		});
+	}).toPass();
+	return { root, field };
+}
+
+test('a sent message rises whole from the field, and the answer comes after it lands', async ({
+	page
+}) => {
+	const { root, field } = await chat(page);
+	await field.scrollIntoViewIfNeeded();
+	const from = (await field.boundingBox())!.y;
+	await field.press('Enter');
+	const flight = root.locator('[data-message-flight]');
+	// In the top layer, so neither the list nor the field cuts it, and it starts down at the field.
+	expect(await flight.evaluate((node) => node.matches(':popover-open'))).toBe(true);
+	expect((await flight.locator('> *').boundingBox())!.y).toBeGreaterThan(from - 30);
+	await expect(root.getByText('Writing…')).toHaveCount(0);
+	await expect(flight).toHaveCount(0);
+	await expect(
+		root.getByRole('article').filter({ hasText: 'On my way' }).locator('[data-message-body]')
+	).toBeVisible();
+	await expect(root.getByText('Writing…')).toHaveCount(1);
+	await expect(root.getByText('Perfect, thank you.')).toBeVisible();
+});
+
+test('a mouse sees the time of the message under it', async ({ page }) => {
+	const { root } = await chat(page);
+	const first = root.getByRole('article').filter({ hasText: 'They are in.' });
+	const time = first.getByText('09:12');
+	await expect(time).toHaveCSS('opacity', '0');
+	await first.hover();
+	await expect(time).toHaveCSS('opacity', '1');
+	await expect(time).toBeInViewport();
+});
+
+test.describe('with a finger', () => {
+	test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 760 } });
+
+	test('a swipe draws the messages aside to show their times, and they spring back', async ({
+		page
+	}) => {
+		const { root } = await chat(page);
+		const last = root.getByRole('article').filter({ hasText: 'They are in.' });
+		await last.scrollIntoViewIfNeeded();
+		const time = last.getByText('09:12');
+		await expect(time).not.toBeInViewport({ ratio: 1 });
+		const box = (await last.boundingBox())!;
+		const touch = await page.context().newCDPSession(page);
+		const send = (type: 'touchStart' | 'touchMove' | 'touchEnd', x?: number) =>
+			touch.send('Input.dispatchTouchEvent', {
+				type,
+				touchPoints: x === undefined ? [] : [{ x, y: box.y + box.height / 2 }]
+			});
+		await send('touchStart', 300);
+		for (let step = 1; step <= 8; step++) await send('touchMove', 300 - step * 15);
+		await expect(time).toBeInViewport({ ratio: 1 });
+		await send('touchEnd');
+		await expect.poll(async () => (await last.boundingBox())!.x).toBeCloseTo(box.x, 0);
+	});
+});

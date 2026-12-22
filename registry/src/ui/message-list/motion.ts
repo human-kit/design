@@ -138,9 +138,9 @@ export function swipeTimes(viewport: HTMLElement) {
 			start.x = event.touches[0].clientX;
 			return;
 		}
-		// A scroll already under way keeps the touch.
-		if (locked !== 'x' || !event.cancelable) return;
-		event.preventDefault();
+		if (locked !== 'x') return;
+		// `pan-y` keeps the browser off a sideways drag; where it still takes the event, ask it not to.
+		if (event.cancelable) event.preventDefault();
 		const toward = getComputedStyle(viewport).direction === 'rtl' ? 1 : -1;
 		const pulled = Math.max(0, dx * toward);
 		shown =
