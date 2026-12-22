@@ -44,7 +44,9 @@
 	class={linkVariants({ variant, class: className })}
 	{...restProps}
 >
-	{#snippet children(state)}{@render content?.(state)}{#if external}<ArrowUpRight
+	{#snippet children(state)}{@render content?.(state)}{#if external}<!-- Holds the arrow to the last word, out of the name. --><span
+				aria-hidden="true">&NoBreak;</span
+			><ArrowUpRight
 				aria-hidden="true"
 			/><span class="sr-only">{externalLabel ?? labels.opensInNewTab}</span>{/if}{/snippet}
 </LinkPrimitive.Root>
