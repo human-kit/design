@@ -64,6 +64,7 @@ const sections: [label: string, names: string[]][] = [
 			'gantt',
 			'kbd',
 			'scheduler',
+			'message-list',
 			'sortable',
 			'table',
 			'timeline',
