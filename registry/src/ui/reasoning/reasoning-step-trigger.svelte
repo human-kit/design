@@ -36,6 +36,15 @@
 	const status = $derived(step?.status ?? 'done');
 	const tone = $derived(reasoningStatus({ status }));
 
+	// A step with no detail opens nothing: no chevron, no fill under the pointer and no stop for
+	// the Tab key. The look is in CSS, thus right on the server; the Tab order follows once every
+	// part has said whether it is there.
+	let mounted = $state(false);
+	$effect(() => {
+		mounted = true;
+	});
+	const unused = '[[data-reasoning-step]:not(:has([data-reasoning-step-detail]))_&]:invisible';
+
 	/** A step shorter than a second still took time: it reads "<1s", not "0s". */
 	const format = (seconds: number) => (seconds < 1 ? '<1s' : formatElapsed(seconds));
 </script>
@@ -57,6 +66,7 @@
 	<ReasoningPrimitive.StepTrigger
 		bind:element
 		class={styles.stepTrigger({ class: className })}
+		tabindex={mounted && step && !step.openable ? -1 : undefined}
 		{...restProps}
 	>
 		{#if children}{@render children()}{:else}<StepLabel />{/if}
@@ -81,6 +91,6 @@
 		{:else}
 			<span class="sr-only">Running</span>
 		{/if}
-		<ChevronDown class={styles.stepChevron()} aria-hidden="true" />
+		<ChevronDown class={styles.stepChevron({ class: unused })} aria-hidden="true" />
 	</ReasoningPrimitive.StepTrigger>
 {/if}

@@ -20,6 +20,25 @@
 	const look = getReasoningLook();
 	const styles = $derived(reasoningVariants(look()));
 	const height = $derived(`--reasoning-max-height: ${maxHeight}` + (style ? `; ${style}` : ''));
+
+	// The height eases behind what it holds, which for a moment reads as overflow: a scrollbar
+	// flashed on every open and on every step opened, and the words reflowed under it. Text that
+	// fits under the tallest height has nothing to scroll: mark it, and no bar is drawn.
+	let body = $state<HTMLDivElement | null>(null);
+	$effect(() => {
+		const panel = element;
+		const inner = body;
+		if (!panel || !inner) return;
+		const observer = new ResizeObserver(() => {
+			const max = getComputedStyle(panel).maxHeight;
+			panel.toggleAttribute(
+				'data-fits',
+				max.endsWith('px') && inner.offsetHeight <= Math.ceil(parseFloat(max))
+			);
+		});
+		observer.observe(inner);
+		return () => observer.disconnect();
+	});
 </script>
 
 <!--
@@ -27,7 +46,7 @@
 	already holds the reasoning, the running step still names the line, and the scroll stays.
 -->
 <ReasoningPrimitive.Content bind:element class={styles.content()} style={height} {...restProps}>
-	<div class={styles.body({ class: className })}>
+	<div bind:this={body} class={styles.body({ class: className })}>
 		{@render children?.()}
 	</div>
 </ReasoningPrimitive.Content>

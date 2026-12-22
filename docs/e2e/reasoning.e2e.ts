@@ -208,3 +208,100 @@ for (const device of devices) {
 		});
 	});
 }
+
+test.describe('the content and its line', () => {
+	test.beforeEach(async ({ page }) => {
+		test.setTimeout(90_000);
+		await page.goto(PAGE);
+		await expect(page.locator('[data-shimmer-text][data-text]').first()).toBeAttached({
+			timeout: 45_000
+		});
+	});
+
+	// A scrollbar flashed while the height eased behind a step that opened, and the words
+	// reflowed under it. And "Jump to latest" covered a finished text opened at its top.
+	test('text that fits draws no bar, and a finished text that scrolls offers no jump', async ({
+		page
+	}) => {
+		const { trigger, content, root } = demo(page, 'Hospital Italiano');
+		await trigger.click();
+		await expect(content).toHaveCSS('overflow-y', 'hidden');
+		const steps = root.locator('[data-reasoning-step] [data-reasoning-step-trigger]');
+		await steps.nth(0).click();
+		await steps.nth(1).click();
+		const blocks = root.locator('[data-reasoning-step-input], [data-reasoning-step-output]');
+		for (const header of await blocks.locator('[data-reasoning-step-trigger]').all())
+			await header.click();
+		// Past its tallest height it scrolls, at its top, with nothing over the text.
+		await expect(content).toHaveCSS('overflow-y', 'auto');
+		await expect.poll(() => distanceToEnd(content)).toBeGreaterThan(8);
+		await expect(content).not.toHaveAttribute('data-at-bottom');
+		await expect(root.getByRole('button', { name: 'Jump to latest' })).toHaveCount(0);
+	});
+
+	test('a step with no detail has no chevron and is not a stop for the Tab key', async ({
+		page
+	}) => {
+		const { root } = demo(page, 'REFEPS');
+		const steps = root.locator('[data-reasoning-step]');
+		const bare = steps.nth(0).locator('[data-reasoning-step-trigger]');
+		await expect(bare).toHaveAttribute('tabindex', '-1');
+		await expect(bare.locator('svg').last()).toBeHidden();
+		await expect(bare).toHaveCSS('pointer-events', 'none');
+		const full = steps.nth(1).locator('[data-reasoning-step-trigger]').first();
+		await expect(full).not.toHaveAttribute('tabindex', '-1');
+		await expect(full.locator('svg').last()).toBeVisible();
+	});
+
+	test('a turn of the line never draws two labels, nor the chevron over the old one', async ({
+		page
+	}) => {
+		const root = page.locator('[data-reasoning-root]').first();
+		const trigger = root.locator('[data-reasoning-trigger]');
+		for (const words of [/Checking the free slots/, /Thought for/]) {
+			const frames = await trigger.evaluate(async (element) => {
+				const button = [...document.querySelectorAll('button')].find(
+					(candidate) => candidate.textContent?.trim() === 'Streaming'
+				)!;
+				const read = () => {
+					const seen = (node: Element) => {
+						let opacity = 1;
+						for (let at: Element | null = node; at && at !== element; at = at.parentElement)
+							opacity *= Number(getComputedStyle(at).opacity);
+						return opacity;
+					};
+					const words = [
+						...element.querySelectorAll(
+							'[data-shimmer-text], span[data-shimmer-ghost]:not(.tabular-nums)'
+						)
+					]
+						.filter((node) => seen(node) > 0.3)
+						.map((node) => node.getBoundingClientRect().right);
+					const chevron = element.querySelector(':scope > svg:not([data-shimmer-ghost])')!;
+					return {
+						words,
+						chevron: seen(chevron) > 0.3 ? chevron.getBoundingClientRect().left : null
+					};
+				};
+				const out: ReturnType<typeof read>[] = [];
+				await new Promise<void>((done) => {
+					const start = performance.now();
+					button.click();
+					const tick = () => {
+						out.push(read());
+						if (performance.now() - start < 600) requestAnimationFrame(tick);
+						else done();
+					};
+					requestAnimationFrame(tick);
+				});
+				return out;
+			});
+			for (const frame of frames) {
+				expect(frame.words.length).toBeLessThanOrEqual(1);
+				if (frame.chevron !== null && frame.words.length)
+					expect(frame.chevron).toBeGreaterThanOrEqual(frame.words[0] - 1);
+			}
+			await expect(trigger).toContainText(words);
+		}
+	});
+});

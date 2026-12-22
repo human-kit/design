@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { Reasoning as ReasoningPrimitive } from '@human-kit/ui/reasoning';
-	import type { ComponentProps } from 'svelte';
-	import { getReasoningLook, reasoningVariants } from './reasoning-variants';
+	import { untrack, type ComponentProps } from 'svelte';
+	import { getReasoningLook, getReasoningStepLook, reasoningVariants } from './reasoning-variants';
 
 	let {
 		forceMount = true,
@@ -13,6 +13,9 @@
 
 	const look = getReasoningLook();
 	const styles = $derived(reasoningVariants(look()));
+
+	const step = getReasoningStepLook();
+	$effect(() => untrack(() => step?.addDetail()));
 </script>
 
 <!-- Kept in the page while closed, as the Collapsible's panel: it opens with its motion. -->
@@ -20,6 +23,7 @@
 	bind:element
 	{forceMount}
 	class={styles.stepContent()}
+	data-reasoning-step-detail
 	{...restProps}
 >
 	<div class={styles.stepDetail({ class: className })}>

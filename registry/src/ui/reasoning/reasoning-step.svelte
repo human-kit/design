@@ -28,6 +28,8 @@
 		...restProps
 	}: Props = $props();
 
+	let details = $state(0);
+
 	setReasoningStepLook({
 		get kind() {
 			return kind;
@@ -37,6 +39,13 @@
 		},
 		get timed() {
 			return duration !== undefined || startedAt !== undefined;
+		},
+		get openable() {
+			return details > 0;
+		},
+		addDetail() {
+			details += 1;
+			return () => (details -= 1);
 		}
 	});
 

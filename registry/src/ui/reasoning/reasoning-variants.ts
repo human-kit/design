@@ -41,9 +41,7 @@ export const reasoningVariants = tv({
 			'group/reasoning-trigger',
 			disclosure.trigger,
 			// The ink is the Shimmer's: muted while it works, the plain ink once it settles.
-			'relative justify-start gap-1.5 font-normal text-inherit',
-			// A long running label ends in an ellipsis rather than running under the time.
-			'[&_[data-shimmer-text]]:truncate'
+			'relative justify-start gap-1.5 font-normal text-inherit'
 		],
 		chevron: [
 			disclosure.chevron,
@@ -58,7 +56,7 @@ export const reasoningVariants = tv({
 			'[scrollbar-color:color-mix(in_oklch,var(--ink)_22%,transparent)_transparent]',
 			'focus-visible:shadow-focus-inset',
 			'h-[min(var(--collapsible-panel-height),var(--reasoning-max-height,16rem))] max-h-[var(--reasoning-max-height,16rem)]',
-			'overflow-x-hidden overflow-y-auto overscroll-contain',
+			'overflow-x-hidden overflow-y-auto overscroll-contain data-fits:overflow-y-hidden',
 			'transition-[height,opacity] duration-200 ease-out',
 			'data-starting-style:h-0 data-starting-style:overflow-hidden data-starting-style:opacity-0',
 			'data-ending-style:h-0 data-ending-style:overflow-hidden data-ending-style:opacity-0',
@@ -100,7 +98,9 @@ export const reasoningVariants = tv({
 			'-mx-[var(--row-px,0.375rem)] rounded-[var(--row-radius,0.5rem)] px-[var(--row-px,0.375rem)]',
 			'text-ink-muted outline-hidden transition-[box-shadow] duration-150',
 			'hovered:bg-hover data-pressed:bg-hover data-focus-visible:shadow-focus',
-			'data-disabled:cursor-not-allowed data-disabled:opacity-45'
+			'data-disabled:cursor-not-allowed data-disabled:opacity-45',
+			// With nothing to open the row is not pressed (see the step's trigger).
+			'[[data-reasoning-step]:not(:has([data-reasoning-step-detail]))_&]:pointer-events-none'
 		],
 		stepLabel: 'min-w-0 flex-1 truncate',
 		// The time, in figures of one width, so a count that runs does not jitter.
@@ -306,6 +306,10 @@ export type ReasoningStepLook = {
 	readonly kind: string | undefined;
 	readonly status: ReasoningStepStatus;
 	readonly timed: boolean;
+	/** Whether the step has a detail to open: without one its row is not a control. */
+	readonly openable: boolean;
+	/** A `StepContent` says it is there, and is taken back with the returned call. */
+	addDetail(): () => void;
 };
 
 const STEP = Symbol('reasoning-step');

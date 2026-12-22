@@ -164,7 +164,7 @@ export const doc: ComponentDoc = {
 		},
 		{
 			part: 'Reasoning.JumpToLatest',
-			note: 'Plus every attribute of a `<button>`. Shown only while the content is open and away from its end.',
+			note: 'Plus every attribute of a `<button>`. Shown while the content is open and away from its end, during a run. After it, only a reader who was still up the text keeps it, until they reach the end or close the content.',
 			props: [
 				{
 					name: 'children',
