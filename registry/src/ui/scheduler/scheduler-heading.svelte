@@ -21,21 +21,24 @@
 	let mounted = $state(false);
 	onMount(() => (mounted = true));
 
-	// The full date of one day takes a row of its own on a phone. Without `date` and `timeZone`
+	// A full date, or a list's range, takes a row of its own on a phone. Without `date` and `timeZone`
 	// only the browser knows which day is today.
 	const short = $derived.by(() => {
 		const { view, date, timeZone } = shell();
-		if (view !== 'day') return undefined;
+		if (view !== 'day' && view !== 'agenda') return undefined;
 		const day =
 			date?.toString() ??
 			(timeZone || mounted
 				? new Intl.DateTimeFormat('en-CA', { timeZone }).format(new Date())
 				: undefined);
 		if (!day) return undefined;
+		// The list says its days itself: on a phone its title only needs the month it starts in.
+		const parts: Intl.DateTimeFormatOptions =
+			view === 'agenda'
+				? { month: 'long', year: 'numeric' }
+				: { weekday: 'short', month: 'short', day: 'numeric' };
 		return new Intl.DateTimeFormat($locale, {
-			weekday: 'short',
-			month: 'short',
-			day: 'numeric',
+			...parts,
 			timeZone: 'UTC'
 		}).format(new Date(day));
 	});

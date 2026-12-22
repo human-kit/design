@@ -16,15 +16,7 @@
 		children: Snippet<[{ event: SchedulerEvent; close: () => void }]>;
 	};
 
-	let {
-		open = $bindable(),
-		event,
-		element,
-		sheet,
-		timeZone,
-		locale,
-		children
-	}: Props = $props();
+	let { open = $bindable(), event, element, sheet, timeZone, locale, children }: Props = $props();
 
 	const allDay = $derived(event.start.length === 10);
 	const format = (options: Intl.DateTimeFormatOptions) =>
@@ -77,7 +69,7 @@
 		<Popover.Content
 			placement="right-start"
 			offset={8}
-			class="data-entering:zoom-in-90 data-exiting:zoom-out-95 data-entering:animation-duration-[260ms] data-entering:ease-(--ease-spring) motion-reduce:data-entering:zoom-in-100"
+			class="data-entering:zoom-in-90 data-exiting:zoom-out-95 data-entering:animation-duration-[260ms] motion-reduce:data-entering:zoom-in-100 data-entering:ease-(--ease-spring)"
 			data-scheduler-detail
 		>
 			<div class="flex gap-2.5">

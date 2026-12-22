@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { LocaleProvider } from '@human-kit/ui/locale-provider';
 	import { onMount } from 'svelte';
 	import * as Scheduler from '@registry/ui/scheduler';
 	import * as ToggleGroup from '@registry/ui/toggle-group';
@@ -52,7 +53,10 @@
 		{/if}
 		{#if event.note}
 			<p class="text-ink-muted flex gap-2">
-				<NotebookPen class="text-ink-subtle mt-0.5 size-4 shrink-0" aria-hidden="true" />{event.note}
+				<NotebookPen
+					class="text-ink-subtle mt-0.5 size-4 shrink-0"
+					aria-hidden="true"
+				/>{event.note}
 			</p>
 		{/if}
 		<div class="flex justify-between gap-2 pt-1">
@@ -77,39 +81,41 @@
 		<a class="text-ink-muted py-2 pe-2" href="/lab/new">← All</a>
 		<h1 class="text-heading font-medium">Clínica Belgrano</h1>
 	</header>
-	<Scheduler.Root
-		bind:events
-		bind:view
-		bind:date
-		timeZone={zone}
-		firstDayOfWeek="mon"
-		onCreate={create}
-		{detail}
-		class="w-full"
-	>
-		<Scheduler.Header>
-			<Scheduler.Heading />
-			<ToggleGroup.Root
-				variant="segment"
-				class="@max-2xl/toolbar:order-last @max-2xl/toolbar:w-full @max-2xl/toolbar:*:flex-1"
-				selectionMode="single"
-				value={[view]}
-				onChange={(value) => value[0] && (view = value[0] as SchedulerView)}
-				aria-label="View"
-			>
-				<ToggleGroup.Item value="day">Day</ToggleGroup.Item>
-				<ToggleGroup.Item value="week">Week</ToggleGroup.Item>
-				<ToggleGroup.Item value="month">Month</ToggleGroup.Item>
-				<ToggleGroup.Item value="agenda">Agenda</ToggleGroup.Item>
-			</ToggleGroup.Root>
-			<div class="flex items-center gap-0.5">
-				<Scheduler.TriggerPrevious />
-				<Scheduler.TriggerToday />
-				<Scheduler.TriggerNext />
-			</div>
-		</Scheduler.Header>
-		<Scheduler.TimeGrid class="h-[min(34rem,calc(100dvh-15rem))] lg:h-[38rem]" />
-		<Scheduler.MonthGrid maxEvents={3} />
-		<Scheduler.Agenda class="max-h-[min(34rem,calc(100dvh-13rem))]" />
-	</Scheduler.Root>
+	<LocaleProvider locale="en-US">
+		<Scheduler.Root
+			bind:events
+			bind:view
+			bind:date
+			timeZone={zone}
+			firstDayOfWeek="mon"
+			onCreate={create}
+			{detail}
+			class="w-full"
+		>
+			<Scheduler.Header>
+				<Scheduler.Heading />
+				<ToggleGroup.Root
+					variant="segment"
+					class="@max-2xl/toolbar:order-last @max-2xl/toolbar:w-full @max-2xl/toolbar:*:flex-1"
+					selectionMode="single"
+					value={[view]}
+					onChange={(value) => value[0] && (view = value[0] as SchedulerView)}
+					aria-label="View"
+				>
+					<ToggleGroup.Item value="day">Day</ToggleGroup.Item>
+					<ToggleGroup.Item value="week">Week</ToggleGroup.Item>
+					<ToggleGroup.Item value="month">Month</ToggleGroup.Item>
+					<ToggleGroup.Item value="agenda">Agenda</ToggleGroup.Item>
+				</ToggleGroup.Root>
+				<div class="flex items-center gap-0.5">
+					<Scheduler.TriggerPrevious />
+					<Scheduler.TriggerToday />
+					<Scheduler.TriggerNext />
+				</div>
+			</Scheduler.Header>
+			<Scheduler.TimeGrid class="h-[min(34rem,calc(100dvh-15rem))] lg:h-[38rem]" />
+			<Scheduler.MonthGrid maxEvents={3} />
+			<Scheduler.Agenda class="max-h-[min(34rem,calc(100dvh-13rem))]" />
+		</Scheduler.Root>
+	</LocaleProvider>
 </main>

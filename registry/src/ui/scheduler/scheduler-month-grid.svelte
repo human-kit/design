@@ -13,7 +13,9 @@
 
 	const shell = getSchedulerShell();
 	const styles = schedulerVariants();
-	const grid = $derived(styles.monthGrid({ class: ['[touch-action:pan-y_pinch-zoom]!', className] }));
+	const grid = $derived(
+		styles.monthGrid({ class: ['[touch-action:pan-y_pinch-zoom]!', className] })
+	);
 </script>
 
 <Pager shown={shell().view === 'month'}>

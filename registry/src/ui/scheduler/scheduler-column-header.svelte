@@ -37,7 +37,9 @@
 	<span
 		class={[
 			'grid size-6 place-items-center rounded-full text-[length:var(--control-text-sm,0.75rem)] tabular-nums transition-[background-color,scale] duration-150 group-active/open:scale-90',
-			column.today ? 'bg-primary text-on-primary font-semibold' : 'text-ink group-hover/open:bg-hover'
+			column.today
+				? 'bg-primary text-on-primary font-semibold'
+				: 'text-ink group-hover/open:bg-hover'
 		]}
 		data-scheduler-day-number
 		aria-hidden="true"

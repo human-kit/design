@@ -28,7 +28,9 @@ export function lift(onLift: () => void) {
 			);
 			if (!held || !preview || preview.textContent === said) return;
 			said = preview.textContent ?? '';
-			held.node.replaceChildren(...Array.from(preview.childNodes, (child) => child.cloneNode(true)));
+			held.node.replaceChildren(
+				...Array.from(preview.childNodes, (child) => child.cloneNode(true))
+			);
 		};
 		const told = new MutationObserver(retell);
 

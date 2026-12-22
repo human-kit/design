@@ -21,7 +21,10 @@ export const schedulerVariants = tv({
 			'touch:[--scheduler-axis-width:4rem] touch:[--scheduler-day-label-height:2.25rem] touch:[--scheduler-event-height:2rem] touch:[--scheduler-resize-size:0.625rem] touch:[--scheduler-slot-height:2rem]'
 		],
 		toolbar: timeline.toolbar,
-		heading: [timeline.heading, 'text-[length:var(--text-heading,0.9375rem)] font-semibold tracking-tight'],
+		heading: [
+			timeline.heading,
+			'text-[length:var(--text-heading,0.9375rem)] font-semibold tracking-tight'
+		],
 		timeGrid:
 			'scroll-thin h-128 min-h-0 rounded-[inherit] outline-hidden focus-visible:shadow-focus-inset',
 		// Under a finger a month is read whole: thin bars, and a day is the target.

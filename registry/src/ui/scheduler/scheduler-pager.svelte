@@ -107,28 +107,23 @@
 		class={shown ? 'group/pager relative flex min-h-0 min-w-0 flex-col overflow-clip' : 'contents'}
 		{@attach pager({ view, prepare, aim, commit })}
 	>
-	{@render children()}
-	{#if peeking && shown}
-		{#each [-1, 1] as step (step)}
-			<div
-				class={PEEK}
-				data-scheduler-peek
-				inert
-				aria-hidden="true"
-			>
-				<div class="size-full" data-scheduler-peek-page={step}>
-					<SchedulerPrimitive.Root
-						{...shell().page}
-						view={shell().view}
-						date={dateOf(step)}
-						readonly
-						event={shell().event}
-					>
-						{@render neighbour()}
-					</SchedulerPrimitive.Root>
+		{@render children()}
+		{#if peeking && shown}
+			{#each [-1, 1] as step (step)}
+				<div class={PEEK} data-scheduler-peek inert aria-hidden="true">
+					<div class="size-full" data-scheduler-peek-page={step}>
+						<SchedulerPrimitive.Root
+							{...shell().page}
+							view={shell().view}
+							date={dateOf(step)}
+							readonly
+							event={shell().event}
+						>
+							{@render neighbour()}
+						</SchedulerPrimitive.Root>
+					</div>
 				</div>
-			</div>
-		{/each}
-	{/if}
-</div>
+			{/each}
+		{/if}
+	</div>
 </div>
