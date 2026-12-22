@@ -1,28 +1,33 @@
 import { springOf, springTo } from '@registry/lib/motion';
 
 /**
- * What floats over the page: a translucent surface that lets the page show through, blurred, and
- * the way such a panel arrives. Shared by the menus, the navigation menu, the preview card and the
- * toolbar, so they read as one material. Written out whole: Tailwind reads it from the source.
+ * The surface of what floats over the page: solid, and frosted glass where the theme's glass flag
+ * is on (`data-material="glass"`). One source for the menus, the navigation menu, the preview
+ * card and the floating bars.
  */
-export const material = [
-	'bg-overlay/80 backdrop-blur-2xl backdrop-saturate-180',
-	'[@media(prefers-reduced-transparency:reduce)]:bg-overlay [@media(prefers-reduced-transparency:reduce)]:backdrop-blur-none'
-].join(' ');
+export const material = 'bg-overlay glass';
 
 /**
- * A panel grows out of what opened it (`--transform-origin`, from the positioning), sharpening as
- * it comes, on the snappy spring, and goes back quicker. Transitions and not keyframes: opened
- * again half way out, it turns back from where it is. `scale` and not `transform`, and never
- * `left` or `top`, which the positioning writes. Reduced motion keeps the fade.
+ * A panel grows out of what opened it (`--transform-origin`, from the positioning) on the snappy
+ * spring and goes back quicker. Its surface is there almost at once, so the words of the page
+ * under it never mix with its own. Transitions and not keyframes: opened again half way out, it
+ * turns back from where it is. `scale` and not `transform`, and never `left` or `top`, which the
+ * positioning writes. Reduced motion keeps the fade.
  */
 export const grow = [
-	'origin-(--transform-origin) transition-[opacity,scale,filter]',
-	'[transition-duration:160ms,var(--duration-spring-snappy),160ms] [transition-timing-function:ease-out,var(--ease-spring-snappy),ease-out]',
-	'starting:scale-[0.86] starting:opacity-0 starting:blur-[6px]',
-	'data-exiting:scale-[0.94] data-exiting:opacity-0 data-exiting:blur-[2px]',
+	'origin-(--transform-origin) transition-[opacity,scale]',
+	'[transition-duration:60ms,var(--duration-spring-snappy)] [transition-timing-function:ease-out,var(--ease-spring-snappy)]',
+	'starting:scale-[0.86] starting:opacity-0',
+	'data-exiting:scale-[0.94] data-exiting:opacity-0',
 	'data-exiting:[transition-duration:120ms] data-exiting:[transition-timing-function:ease-out]',
-	'motion-reduce:scale-100! motion-reduce:blur-none!'
+	'motion-reduce:scale-100!'
+].join(' ');
+
+/** What a panel holds shows once its surface is there. Animations: the rows keep their own
+ * transitions. */
+export const rise = [
+	'*:animate-in *:fade-in-0 *:fill-mode-backwards',
+	'*:[animation-delay:50ms] *:animation-duration-[140ms] motion-reduce:*:animate-none'
 ].join(' ');
 
 const SIDES = ['left', 'top', 'width', 'height'] as const;
