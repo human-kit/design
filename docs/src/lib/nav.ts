@@ -44,7 +44,10 @@ const sections: [label: string, names: string[]][] = [
 			'transfer-list'
 		]
 	],
-	['Overlays', ['command-palette', 'dialog', 'drawer', 'menu', 'popover', 'toast', 'tooltip']],
+	[
+		'Overlays',
+		['command-palette', 'dialog', 'drawer', 'menu', 'popover', 'preview-card', 'toast', 'tooltip']
+	],
 	['Navigation', ['breadcrumbs', 'link', 'nav-list', 'pagination', 'stepper', 'tabs']],
 	[
 		'Layout',
