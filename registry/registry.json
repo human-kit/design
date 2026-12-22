@@ -304,6 +304,12 @@
 			"title": "Scroll Area",
 			"description": "A region that scrolls on its own, with a thin bar and edges that fade where there is more."
 		},
+		"scroll-edge": {
+			"type": "registry:ui",
+			"title": "Scroll Edge",
+			"description": "An edge of a scrolling region where the content blurs and washes away as it passes under floating controls.",
+			"registryDependencies": ["theme"]
+		},
 		"search-field": {
 			"type": "registry:ui",
 			"title": "Search Field",
