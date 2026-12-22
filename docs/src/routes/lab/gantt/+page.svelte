@@ -38,6 +38,7 @@
 		onTaskChange={() =>
 			pending ? new Promise<boolean>((resolve) => (answer = resolve)) : undefined}
 		classes={{ barTitle: 'lab-title', toggle: 'lab-toggle', bar: 'lab-bar' }}
+		defaultDate={today ? undefined : shared ? '2026-03-09' : '2026-03-02'}
 	>
 		<Gantt.Header>
 			<span class="me-auto ps-2 font-medium">Lab</span>
@@ -45,7 +46,7 @@
 			<Gantt.TriggerZoomOut />
 			<Gantt.TriggerZoomIn />
 		</Gantt.Header>
-		<Gantt.Chart defaultDate={today ? undefined : shared ? '2026-03-09' : '2026-03-02'} nowLabel />
+		<Gantt.Chart nowLabel />
 	</Gantt.Root>
 	<button type="button" onclick={() => answer?.(true)}>Answer</button>
 </main>

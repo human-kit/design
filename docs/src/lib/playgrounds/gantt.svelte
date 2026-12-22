@@ -35,12 +35,13 @@
 		<Gantt.Root
 			{tasks}
 			{dependencies}
+			defaultDate="2026-03-02"
 			scale={values.scale as 'day' | 'week' | 'month'}
 			variant={values.variant as GanttVariant}
 			readonly={values.readonly as boolean}
 			class="w-full min-w-0"
 		>
-			<Gantt.Chart defaultDate="2026-03-02" class="max-h-80" />
+			<Gantt.Chart class="max-h-80" />
 		</Gantt.Root>
 	{/snippet}
 </Playground>

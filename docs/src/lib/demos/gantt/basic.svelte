@@ -8,6 +8,7 @@
 </script>
 
 <Gantt.Root
+	defaultDate="2026-03-02"
 	bind:tasks
 	{scale}
 	{dependencies}
@@ -34,5 +35,5 @@
 		<Gantt.TriggerZoomOut />
 		<Gantt.TriggerZoomIn />
 	</Gantt.Header>
-	<Gantt.Chart defaultDate="2026-03-02" />
+	<Gantt.Chart />
 </Gantt.Root>
