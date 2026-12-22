@@ -160,10 +160,14 @@ async function read(page: Page, dark: boolean, root: Density | undefined) {
 					leaf = leaf.appendChild(child);
 				}
 				const at = nest.length === 0 ? html : leaf;
-				const style = getComputedStyle(at);
+				// Read as a colour, not as the token's text, which a build rewrites (`50%` for `0.5`).
 				const values = Object.fromEntries(
-					tokens.map((token) => [token, style.getPropertyValue(`--${token}`).trim()])
+					tokens.map((token) => {
+						at.style.color = `var(--${token})`;
+						return [token, getComputedStyle(at).color];
+					})
 				);
+				at.style.color = '';
 				return {
 					where: ['html', ...nest].join(' > '),
 					density: nest.at(-1) ?? own,
