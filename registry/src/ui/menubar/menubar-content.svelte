@@ -1,18 +1,49 @@
 <script lang="ts">
 	import { getMenubarKit } from './context';
+	import MenubarSheet from './menubar-sheet.svelte';
+	import { morphFrom } from './motion';
 	import { menuPanel } from '@registry/ui/menu/menu-panel';
+	import { getMenuForm, setMenuForm } from '@registry/ui/menu/menu-sheet-context';
+	import { presentationLatch, type Presentation } from '@registry/lib/presentation';
 	import { trackVisualViewport } from '@registry/lib/visual-viewport';
 	import { cn } from '@registry/lib/utils';
 	import { getMenuContext } from '@human-kit/ui/menu';
 	import { Menubar as MenubarPrimitive } from '@human-kit/ui/menubar';
 	import type { ComponentProps } from 'svelte';
 
-	type Props = ComponentProps<typeof MenubarPrimitive.Content>;
+	type Props = ComponentProps<typeof MenubarPrimitive.Content> & {
+		/**
+		 * How the menu shows. `auto`, on a phone, is an action sheet from the bottom of the screen,
+		 * with its submenus drilled into in place; elsewhere a panel under its name. `popover` and
+		 * `sheet` force one. A submenu takes the form of the menu it opens from.
+		 */
+		presentation?: Presentation;
+		/** The words of the sheet's Cancel. */
+		cancelLabel?: string;
+		/** The words of a submenu's way back, in a sheet. */
+		backLabel?: string;
+	};
 
-	let { class: className, offset, ...restProps }: Props = $props();
+	let {
+		class: className,
+		offset,
+		presentation = 'auto',
+		cancelLabel,
+		backLabel,
+		...restProps
+	}: Props = $props();
 
 	const menu = getMenuContext();
 	const bar = getMenubarKit();
+
+	const parentForm = getMenuForm();
+	const latch = presentationLatch('popover');
+	const form = $derived(parentForm ? parentForm.form : latch(menu?.isOpen ?? false, presentation));
+	setMenuForm({
+		get form() {
+			return form;
+		}
+	});
 
 	// A menu of the bar keeps its gap from the bar's edge, past the padding of the outline one;
 	// from the trigger it would sit on that edge. A submenu hangs from its row.
@@ -25,12 +56,23 @@
 	});
 </script>
 
-<!--
-	The panel of a menu. A move from one open menu to the next is not an arrival: the panels swap
-	where they are, without their entrance and exit.
--->
-<MenubarPrimitive.Content
-	offset={offset ?? gap}
-	class={cn(menuPanel, 'data-switching:animate-none!', className)}
-	{...restProps}
-/>
+{#if form === 'sheet'}
+	<MenubarSheet class={className} {cancelLabel} {backLabel} {...restProps} />
+{:else}
+	<!--
+		The panel of a menu. A move from one open menu to the next is not an arrival: the panel
+		travels from the last one to its place (`morphFrom`), its rows fading in.
+	-->
+	<MenubarPrimitive.Content
+		offset={offset ?? gap}
+		data-presentation="popover"
+		class={cn(
+			menuPanel,
+			'data-switching:transition-none! data-switching:starting:scale-100! data-switching:starting:opacity-100! data-switching:starting:blur-none!',
+			'data-switching:*:animate-in data-switching:*:fade-in-0 data-switching:*:animation-duration-[160ms]',
+			className
+		)}
+		{@attach bar && !menu?.parent ? morphFrom(bar) : undefined}
+		{...restProps}
+	/>
+{/if}

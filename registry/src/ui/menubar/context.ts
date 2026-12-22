@@ -1,7 +1,11 @@
 import { getContext, setContext } from 'svelte';
 
-/** The bar's element, which the panel of a menu stands off from. */
-type MenubarKit = { element: HTMLElement | null };
+/** What the panels of the bar share: its element, and where the last panel was. */
+type MenubarKit = {
+	element: HTMLElement | null;
+	/** The box of the panel on screen, for the next menu to travel from. */
+	last?: { left: number; top: number; width: number; height: number };
+};
 
 const KEY = Symbol('human-kit.menubar');
 
