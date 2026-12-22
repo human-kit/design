@@ -16,7 +16,8 @@ test('a side that cuts a slide off blurs it, and only that side', async ({ page 
 	await page.goto('/docs/components/carousel');
 	const root = page.locator('[aria-label="Clinics"]').first();
 	const edge = (side: string) => root.locator(`[data-scroll-edge="${side}"]`);
-	await expect(edge('right')).toHaveAttribute('data-more', 'true');
+	// The docs page says false until it is hydrated, which takes long on a cold dev server.
+	await expect(edge('right')).toHaveAttribute('data-more', 'true', { timeout: 30_000 });
 	await expect(edge('left')).toHaveAttribute('data-more', 'false');
 	const [view, right] = await Promise.all([
 		root.locator('[data-carousel-viewport]').boundingBox(),
