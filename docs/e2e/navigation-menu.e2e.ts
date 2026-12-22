@@ -64,12 +64,13 @@ test('the keys open a panel and give the focus back', async ({ page }) => {
 test.describe('with a finger', () => {
 	test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 800 } });
 
-	test('a tap opens a panel inside the screen', async ({ page }) => {
+	test('a tap opens the panel in a sheet inside the screen', async ({ page }) => {
 		await load(page);
-		const { treatments, viewport } = parts(page, 'outline');
+		const { treatments } = parts(page, 'outline');
 		await treatments.tap();
-		await expect(viewport.getByRole('link', { name: /FIV/ })).toBeVisible();
-		const box = await rect(viewport);
+		const sheet = page.getByRole('dialog');
+		await expect(sheet.getByRole('link', { name: /FIV/ })).toBeVisible();
+		const box = await rect(sheet);
 		expect(box.left).toBeGreaterThanOrEqual(0);
 		expect(box.right).toBeLessThanOrEqual(390);
 	});
@@ -103,4 +104,21 @@ test('no errors in the console', async ({ page }) => {
 	await parts(page, 'ghost').treatments.click();
 	await parts(page, 'ghost').clinic.click();
 	expect(errors).toEqual([]);
+});
+
+test.describe('on a phone', () => {
+	test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 780 } });
+
+	test('a name opens a sheet, which drills back to the list of names', async ({ page }) => {
+		await page.goto('/lab/new/navigation-menu');
+		await page.locator('main[data-hydrated]').waitFor();
+		await page.getByRole('button', { name: 'Treatments' }).tap();
+		const sheet = page.getByRole('dialog');
+		await expect(sheet.getByRole('link', { name: /Egg freezing/ })).toBeVisible();
+		await sheet.getByRole('button', { name: 'Menu', exact: true }).tap();
+		await sheet.getByRole('button', { name: 'Clinic' }).tap();
+		await expect(sheet.getByRole('link', { name: /Laboratory/ })).toBeVisible();
+		await sheet.getByRole('button', { name: 'Done' }).tap();
+		await expect(sheet).toHaveCount(0);
+	});
 });

@@ -20,11 +20,12 @@ export const doc: ComponentDoc = {
 		basic: {
 			title: 'One card, several links',
 			description:
-				'Give each link a `payload`. The card slides from one to the next, and a `{#key}` block fades the new content in.'
+				'Give each link a `payload`. The card travels from one link to the next, takes the new height and crosses the words over.'
 		}
 	},
 	guidelines: [
-		'A touch does not open the card: what it says must also be on the page of the link.',
+		'A finger that holds a link peeks at the card, the page dimmed behind; a tap follows the link. Dragged away, the card is dismissed.',
+		'A hold is not discoverable: what the card says must also be on the page of the link.',
 		'Use a `Tooltip` to name a control, and a `Popover` for a panel that opens with a press.'
 	],
 	accessibility: [
@@ -34,7 +35,7 @@ export const doc: ComponentDoc = {
 	api: [
 		{
 			part: 'PreviewCard.Root',
-			note: 'The `Root` of `@human-kit/ui`, with `open`, `onOpenChange`, `delay`, `closeDelay` and `disabled`.',
+			note: 'Takes what the `Root` of `@human-kit/ui` takes: `open`, `onOpenChange`, `delay`, `closeDelay` and `disabled`.',
 			props: []
 		},
 		{
@@ -53,7 +54,7 @@ export const doc: ComponentDoc = {
 					default: "'bottom-start'",
 					description: 'Where it stands against the link.'
 				},
-				{ name: 'offset', type: 'number', default: '6', description: 'The distance from it.' },
+				{ name: 'offset', type: 'number', default: '8', description: 'The distance from it.' },
 				{
 					name: 'children',
 					type: 'Snippet<[{ payload }]>',

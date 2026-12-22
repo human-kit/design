@@ -51,6 +51,16 @@
 			"title": "Overlay Footer",
 			"description": "The ledge under an overlay where its buttons live, in a row or stacked. Shared by the dialog's and the drawer's footer."
 		},
+		"presentation": {
+			"type": "registry:lib",
+			"title": "Presentation",
+			"description": "How an overlay shows: its desktop form or a sheet on a phone, decided as it opens, and the frame every sheet shares. Shared by Menu, Select, Popover, Dialog and Drawer."
+		},
+		"material": {
+			"type": "registry:lib",
+			"title": "Material",
+			"description": "The translucent surface of what floats over the page, and how such a panel grows from its trigger."
+		},
 		"sheet-bar": {
 			"type": "registry:lib",
 			"title": "Sheet Bar",
@@ -100,9 +110,7 @@
 			"type": "registry:ui",
 			"title": "Alert",
 			"description": "A message that stays in the page, with a mark for its kind and, if it needs them, an action and a close.",
-			"registryDependencies": [
-				"button"
-			]
+			"registryDependencies": ["button"]
 		},
 		"autocomplete": {
 			"type": "registry:ui",
@@ -143,10 +151,7 @@
 			"type": "registry:ui",
 			"title": "Checkbox Group",
 			"description": "Several checkboxes answering one question, with its label, its hint and its error.",
-			"registryDependencies": [
-				"checkbox",
-				"field"
-			]
+			"registryDependencies": ["checkbox", "field"]
 		},
 		"clock": {
 			"type": "registry:ui",
@@ -167,9 +172,7 @@
 			"type": "registry:ui",
 			"title": "Combobox",
 			"description": "A field that filters a list as you type, and takes one of its rows.",
-			"registryDependencies": [
-				"field"
-			]
+			"registryDependencies": ["field"]
 		},
 		"command-palette": {
 			"type": "registry:ui",
@@ -180,9 +183,7 @@
 			"type": "registry:ui",
 			"title": "Date Picker",
 			"description": "A date typed part by part, or picked from a month that opens under it.",
-			"registryDependencies": [
-				"field"
-			]
+			"registryDependencies": ["field"]
 		},
 		"date-range-picker": {
 			"type": "registry:ui",
@@ -213,17 +214,13 @@
 			"type": "registry:ui",
 			"title": "Empty State",
 			"description": "What a list, a table or a page says while it has nothing to show, and the action that fills it.",
-			"registryDependencies": [
-				"button"
-			]
+			"registryDependencies": ["button"]
 		},
 		"field": {
 			"type": "registry:ui",
 			"title": "Field",
 			"description": "A control with its label, a hint and its error, wired for assistive technology.",
-			"registryDependencies": [
-				"input"
-			]
+			"registryDependencies": ["input"]
 		},
 		"input": {
 			"type": "registry:ui",
@@ -269,9 +266,7 @@
 			"type": "registry:ui",
 			"title": "Number Field",
 			"description": "A number typed in a box, or stepped with a minus, a plus and the arrow keys.",
-			"registryDependencies": [
-				"field"
-			]
+			"registryDependencies": ["field"]
 		},
 		"overflow-row": {
 			"type": "registry:ui",
@@ -287,9 +282,7 @@
 			"type": "registry:ui",
 			"title": "Pin Input",
 			"description": "One box per character, for a PIN or the code a message brings.",
-			"registryDependencies": [
-				"field"
-			]
+			"registryDependencies": ["field"]
 		},
 		"popover": {
 			"type": "registry:ui",
@@ -351,9 +344,7 @@
 			"type": "registry:ui",
 			"title": "Sidebar",
 			"description": "The app's column of navigation, with a head, the links and a foot, folding to a rail of icons.",
-			"registryDependencies": [
-				"nav-list"
-			]
+			"registryDependencies": ["nav-list"]
 		},
 		"slider": {
 			"type": "registry:ui",
@@ -394,17 +385,13 @@
 			"type": "registry:ui",
 			"title": "Textarea",
 			"description": "A field for a few lines of text, growing with what is typed.",
-			"registryDependencies": [
-				"field"
-			]
+			"registryDependencies": ["field"]
 		},
 		"time-picker": {
 			"type": "registry:ui",
 			"title": "Time Picker",
 			"description": "A time typed part by part, or picked from wheels that open under it.",
-			"registryDependencies": [
-				"field"
-			]
+			"registryDependencies": ["field"]
 		},
 		"timeline": {
 			"type": "registry:ui",
@@ -420,9 +407,7 @@
 			"type": "registry:ui",
 			"title": "Toggle",
 			"description": "A button that stays in when pressed, and out when pressed again.",
-			"dependencies": [
-				"@lucide/svelte"
-			]
+			"dependencies": ["@lucide/svelte"]
 		},
 		"toggle-group": {
 			"type": "registry:ui",
@@ -433,9 +418,7 @@
 			"type": "registry:ui",
 			"title": "Tooltip",
 			"description": "A short line that describes a control, under the pointer or the keyboard focus.",
-			"registryDependencies": [
-				"button"
-			]
+			"registryDependencies": ["button"]
 		},
 		"transfer-list": {
 			"type": "registry:ui",
@@ -466,34 +449,21 @@
 			"type": "registry:ui",
 			"title": "Gantt",
 			"description": "Tasks on a time scale, with groups, milestones, progress and dependencies.",
-			"dependencies": [
-				"@lucide/svelte"
-			],
-			"registryDependencies": [
-				"badge",
-				"button"
-			]
+			"dependencies": ["@lucide/svelte"],
+			"registryDependencies": ["badge", "button"]
 		},
 		"scheduler": {
 			"type": "registry:ui",
 			"title": "Scheduler",
 			"description": "An event calendar by day, week, month or agenda, with drag to move and resize.",
-			"dependencies": [
-				"@lucide/svelte"
-			],
-			"registryDependencies": [
-				"badge",
-				"button"
-			]
+			"dependencies": ["@lucide/svelte"],
+			"registryDependencies": ["badge", "button"]
 		},
 		"menubar": {
 			"type": "registry:ui",
 			"title": "Menubar",
-			"description": "A row of menus, as at the top of a desktop application.",
-			"registryDependencies": [
-				"button",
-				"menu"
-			]
+			"description": "A row of menus, as at the top of a desktop application. On a phone each menu is a sheet.",
+			"registryDependencies": ["button", "drawer", "menu"]
 		},
 		"message-list": {
 			"type": "registry:ui",
@@ -513,10 +483,7 @@
 		"preview-card": {
 			"type": "registry:ui",
 			"title": "Preview Card",
-			"description": "A card about where a link leads, on hover or keyboard focus.",
-			"registryDependencies": [
-				"popover"
-			]
+			"description": "A card about where a link leads, on hover or keyboard focus."
 		},
 		"chip-recipe": {
 			"type": "registry:lib",
@@ -532,13 +499,8 @@
 			"type": "registry:ui",
 			"title": "Toolbar",
 			"description": "A row of controls behind one stop of Tab, moved between with the arrows.",
-			"dependencies": [
-				"@lucide/svelte"
-			],
-			"registryDependencies": [
-				"button",
-				"toggle-group"
-			]
+			"dependencies": ["@lucide/svelte"],
+			"registryDependencies": ["button", "menu", "toggle-group"]
 		}
 	}
 }

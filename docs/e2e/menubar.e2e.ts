@@ -26,7 +26,7 @@ test('the first menu arrives with its motion, the next one swaps without it', as
 	await expect(page.getByRole('menu')).toHaveCSS('animation-name', 'none');
 });
 
-test('the open menu stands off the edge of the bar, its name on', async ({ page }) => {
+test('the open menu stands off the edge of the bar, a fill under its name', async ({ page }) => {
 	await load(page);
 	await name(page, 'Record').click();
 	const bar = (await page.getByRole('menubar').boundingBox())!;
@@ -34,8 +34,14 @@ test('the open menu stands off the edge of the bar, its name on', async ({ page 
 	await expect
 		.poll(async () => (await panel.boundingBox())!.y - (bar.y + bar.height))
 		.toBeCloseTo(4, 0);
-	const ink = await name(page, 'Record').evaluate((node) => getComputedStyle(node).color);
-	expect(ink).not.toBe(await name(page, 'View').evaluate((node) => getComputedStyle(node).color));
+	const pill = page.locator('[data-menubar-pill]');
+	for (const open of ['Record', 'View']) {
+		await name(page, open).hover();
+		await expect
+			.poll(async () => (await pill.boundingBox())!.x)
+			.toBeCloseTo((await name(page, open).boundingBox())!.x, 0);
+		await expect(pill).toHaveCSS('opacity', '1');
+	}
 });
 
 test('the arrows go on from the rows of one menu to the next', async ({ page }) => {
@@ -65,4 +71,31 @@ test('no errors in the console', async ({ page }) => {
 	await name(page, 'Record').click();
 	await name(page, 'Sort').hover();
 	expect(errors).toEqual([]);
+});
+
+test('a press dragged onto a row and released chooses it', async ({ page }) => {
+	await page.goto('/lab/new/menubar');
+	await page.locator('main[data-hydrated]').waitFor();
+	await page.getByRole('menuitem', { name: 'Record' }).hover();
+	await page.mouse.down();
+	const row = (await page.getByRole('menuitem', { name: 'Print' }).boundingBox())!;
+	await page.mouse.move(row.x + 30, row.y + row.height / 2, { steps: 6 });
+	await page.mouse.up();
+	await expect(page.locator('span[aria-live]')).toHaveText('Sent to the printer');
+	await expect(page.getByRole('menu')).toHaveCount(0);
+});
+
+test.describe('on a phone', () => {
+	test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 780 } });
+
+	test('a menu is a sheet, with its submenu pushed in it', async ({ page }) => {
+		await page.goto('/lab/new/menubar');
+		await page.locator('main[data-hydrated]').waitFor();
+		await page.getByRole('menuitem', { name: 'Record' }).tap();
+		await page.getByRole('menuitem', { name: 'Share' }).tap();
+		await expect(page.getByRole('menuitem', { name: 'Copy the link' })).toBeVisible();
+		await page.getByRole('menuitem', { name: 'Back' }).tap();
+		await page.getByRole('menuitem', { name: 'Cancel' }).tap();
+		await expect(page.getByRole('menu')).toHaveCount(0);
+	});
 });

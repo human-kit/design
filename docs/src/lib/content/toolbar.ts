@@ -15,6 +15,11 @@ const usage = `<script lang="ts">
 export const doc: ComponentDoc = {
 	usage,
 	examples: {
+		actions: {
+			title: 'What does not fit',
+			description:
+				'`Toolbar.Actions` shows as many actions as there is room for and puts the rest in a menu, so the bar never takes a second row.'
+		},
 		disabled: {
 			title: 'A group that is off',
 			description:
@@ -29,6 +34,7 @@ export const doc: ComponentDoc = {
 		'Use it for three controls or more that act on the same thing. Two buttons are only two buttons.',
 		'Put the controls in as they are, with their `ghost` look: a button, a toggle group, a link, a field, the trigger of a menu.',
 		'Name each group with `aria-label`, and set the groups apart with a `Separator`.',
+		'Give a group `pill` for a choice of one, and `collapsed` for controls that only apply some of the time.',
 		'Do not put one inside `Composer.Toolbar`: that one is already a toolbar.'
 	],
 	accessibility: [
@@ -75,7 +81,35 @@ export const doc: ComponentDoc = {
 					type: 'boolean',
 					default: 'false',
 					description: 'Turns its controls off.'
+				},
+				{
+					name: 'pill',
+					type: 'boolean',
+					default: 'false',
+					description: 'One fill that travels to the toggle that is on.'
+				},
+				{
+					name: 'collapsed',
+					type: 'boolean',
+					description: 'Given, the group shuts and opens, and its neighbours slide.'
 				}
+			]
+		},
+		{
+			part: 'Toolbar.Actions',
+			props: [
+				{
+					name: 'actions',
+					type: 'ToolbarAction[]',
+					description: '`label`, `icon`, `onAction`, `disabled` and `intent` of each.'
+				},
+				{
+					name: 'size',
+					type: "'icon-sm' | 'icon' | 'icon-lg'",
+					default: "'icon'",
+					description: 'The size of each button.'
+				},
+				{ name: 'moreLabel', type: 'string', description: 'The name of the button of the rest.' }
 			]
 		},
 		{ part: 'Toolbar.Separator', note: 'A line across the toolbar.', props: [] }

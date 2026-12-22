@@ -25,6 +25,8 @@ export const doc: ComponentDoc = {
 	},
 	guidelines: [
 		'Name the bar with `aria-label`.',
+		'Pressing a name opens its menu at once: dragged onto a row and released, it chooses it.',
+		'On a phone a menu is a sheet from the bottom, with its submenus pushed in place. `presentation` on `Content` forces either form.',
 		'Use `Menubar.Content` for the panel of a menu and of a submenu, so the arrows go on to the next menu.',
 		'Use it for the commands of an application. The links of a site are a navigation menu.'
 	],
