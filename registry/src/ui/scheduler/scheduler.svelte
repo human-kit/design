@@ -1,5 +1,5 @@
 <script lang="ts" generics="T extends SchedulerEvent = SchedulerEvent">
-	import { setSchedulerClasses } from './context';
+	import { setSchedulerClasses, setSchedulerDates } from './context';
 	import Event from './scheduler-event.svelte';
 	import { schedulerClasses, schedulerVariants, type SchedulerVariant } from './scheduler-variants';
 	import type { SchedulerEvent } from './types';
@@ -27,6 +27,7 @@
 	}: Props = $props();
 
 	setSchedulerClasses(() => classes);
+	setSchedulerDates(() => ({ view, date, timeZone: restProps.timeZone }));
 
 	// The primitive joins classes without merging them, so a consumer's are merged here.
 	const merged = $derived.by(() => {

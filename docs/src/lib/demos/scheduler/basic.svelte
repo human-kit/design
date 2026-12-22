@@ -24,7 +24,9 @@
 >
 	<Scheduler.Header>
 		<Scheduler.Heading />
+		<!-- In a narrow card the views go under the date and its arrows. -->
 		<ToggleGroup.Root
+			class="@max-md/toolbar:order-last"
 			selectionMode="single"
 			value={[view]}
 			onChange={(value) => value[0] && (view = value[0] as SchedulerView)}
@@ -35,9 +37,11 @@
 			<ToggleGroup.Item value="month">Month</ToggleGroup.Item>
 			<ToggleGroup.Item value="agenda">Agenda</ToggleGroup.Item>
 		</ToggleGroup.Root>
-		<Scheduler.TriggerToday />
-		<Scheduler.TriggerPrevious />
-		<Scheduler.TriggerNext />
+		<div class="flex items-center gap-1">
+			<Scheduler.TriggerToday />
+			<Scheduler.TriggerPrevious />
+			<Scheduler.TriggerNext />
+		</div>
 	</Scheduler.Header>
 	<Scheduler.TimeGrid class="h-112" />
 	<Scheduler.MonthGrid maxEvents={2} />
