@@ -160,6 +160,8 @@
 					class={[
 						field.box.within,
 						field.looks.within.filled,
+						// In dark the field's grey is too faint over content: the incoming bubbles' instead.
+						'dark:bg-hover',
 						'flex min-w-0 items-end gap-1 rounded-[inherit] p-1'
 					]}
 				>
