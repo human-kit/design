@@ -183,9 +183,13 @@ export function chipMotion(content: HTMLElement) {
 	size.observe(content);
 	for (const type of ['keydown', 'input', 'focusout'] as const)
 		content.addEventListener(type, remember, true);
+	// The text itself can push the field to a line of its own.
+	const typing = () => changed([]);
+	content.addEventListener('input', typing);
 	record();
 
 	return () => {
+		content.removeEventListener('input', typing);
 		chips.disconnect();
 		size.disconnect();
 		for (const type of ['keydown', 'input', 'focusout'] as const)

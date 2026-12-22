@@ -165,3 +165,28 @@ test('with less motion nothing travels', async ({ page }) => {
 	await expect(box(page, 'Topics').locator('[data-tags-input-tag]')).toHaveCount(1);
 	expect(await astray(page)).toBe(0);
 });
+
+test('a full row opens no blank line, and words that do not fit take the next', async ({
+	page
+}) => {
+	await load(page);
+	const field = page.getByRole('textbox', { name: 'Topics' });
+	const control = box(page, 'Topics');
+	const last = control.locator('[data-tags-input-tag]').last();
+	// Whatever the row has left, the empty field stays beside the last chip.
+	for (const name of ['Genética', 'Andrología', 'Embriología', 'Endocrinología', 'Ecografía']) {
+		await field.fill(name);
+		await field.press('Enter');
+		await expect
+			.poll(async () => {
+				const chip = (await last.boundingBox())!;
+				const input = (await field.boundingBox())!;
+				return Math.abs(input.y + input.height / 2 - (chip.y + chip.height / 2));
+			})
+			.toBeLessThan(3);
+	}
+	await field.pressSequentially('Histerosalpingografía con contraste');
+	expect(await field.evaluate((node) => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(
+		1
+	);
+});

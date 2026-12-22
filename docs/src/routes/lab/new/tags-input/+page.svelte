@@ -44,12 +44,13 @@
 				bind:value={to}
 			>
 				{#snippet tag({ value })}
-					<span class="inline-flex items-center gap-1 align-middle">
+					<!-- 2px inside the chip under a mouse and 4px on touch, the corner running with the chip's -->
+					<span class="flex items-center gap-1">
 						<Avatar.Root
 							name={value}
 							size="sm"
 							decorative
-							class="touch:size-6 touch:*:text-[0.625rem] -ms-0.5 size-4.5 *:text-[0.5rem]"
+							class="touch:-ms-1.5 touch:size-7 touch:rounded-[calc(var(--control-radius,0.5rem)-6px)] touch:*:text-[0.6875rem] -ms-1 size-4.5 rounded-[calc(var(--control-radius,0.5rem)-4px)] *:text-[0.5rem]"
 						/>{value}
 					</span>
 				{/snippet}

@@ -41,7 +41,13 @@ export const tagsInputVariants = tv({
 			'w-8 min-w-0 flex-1 bg-transparent text-ellipsis text-ink outline-hidden placeholder:text-ink-subtle',
 			'data-disabled:cursor-not-allowed data-readonly:cursor-default',
 			// The placeholder asks for the first tag; beside the chips it would read as one more.
-			'group-has-[[data-tags-input-tag]]/tags:placeholder:text-transparent'
+			'group-has-[[data-tags-input-tag]]/tags:placeholder:text-transparent',
+			// Empty beside the chips it takes no room of its own, so a full row opens no blank line
+			// under them: the caret waits after the last chip.
+			'group-has-[[data-tags-input-tag]]/tags:placeholder-shown:min-w-0.5 group-has-[[data-tags-input-tag]]/tags:placeholder-shown:-ms-1 group-has-[[data-tags-input-tag]]/tags:placeholder-shown:px-0!',
+			// With text in it, the field is as wide as the text, and takes the next line when the
+			// words no longer fit instead of scrolling them in what was left of this one.
+			'group-has-[[data-tags-input-tag]]/tags:not-placeholder-shown:field-sizing-content group-has-[[data-tags-input-tag]]/tags:not-placeholder-shown:w-auto group-has-[[data-tags-input-tag]]/tags:not-placeholder-shown:max-w-full group-has-[[data-tags-input-tag]]/tags:not-placeholder-shown:basis-auto'
 		],
 		clear: [
 			'grid shrink-0 cursor-pointer place-items-center text-ink-muted outline-hidden',

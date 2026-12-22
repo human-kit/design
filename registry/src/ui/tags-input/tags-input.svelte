@@ -68,8 +68,9 @@
 						</TagsInputPrimitive.Tag>
 					{/snippet}
 				</TagsInputPrimitive.Tags>
+				<!-- A blank one all the same: `:placeholder-shown` is how the empty field is known. -->
 				<TagsInputPrimitive.Input
-					{placeholder}
+					placeholder={placeholder || ' '}
 					aria-label={ariaLabel}
 					aria-labelledby={labelledBy}
 					aria-describedby={describedBy}
