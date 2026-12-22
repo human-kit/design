@@ -45,8 +45,10 @@
 	<ColumnHeader {column} />
 {/snippet}
 
-{#if strip}<DayStrip />{/if}
 <Pager {shown}>
+	{#snippet top()}
+		{#if strip}<DayStrip />{/if}
+	{/snippet}
 	<SchedulerPrimitive.TimeGrid
 		bind:element
 		class={grid}

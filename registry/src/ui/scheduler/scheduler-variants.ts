@@ -11,7 +11,7 @@ const { caption, small, radius } = timeline;
 export const schedulerVariants = tv({
 	slots: {
 		root: [
-			'group/scheduler flex min-w-0 flex-col text-body text-ink data-dragging:cursor-grabbing data-dragging:select-none',
+			'group/scheduler relative flex min-w-0 flex-col text-body text-ink data-dragging:cursor-grabbing data-dragging:select-none',
 			// The geometry, grown for a finger so an event stays easy to hit.
 			// On a phone the seven days fit the width, so a swipe turns the week. With a column per
 			// resource there is no fitting them: the grid scrolls sideways.

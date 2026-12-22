@@ -28,8 +28,6 @@ function copy(host: HTMLElement) {
 		}
 	}
 	clone.removeAttribute('data-scheduler-host');
-	clone.setAttribute('data-scheduler-ghost', '');
-	clone.setAttribute('inert', '');
 	clone.setAttribute('aria-hidden', 'true');
 	const scrolls = Array.from(host.querySelectorAll('[data-scheduler-time-grid]'), (node) => [
 		node.scrollTop,
@@ -60,21 +58,19 @@ export function zoomFrom(
 	const { clone, scrolls } = copy(host);
 
 	return () => {
-		for (const node of root.querySelectorAll(':scope > [data-scheduler-ghost]')) node.remove();
+		for (const node of root.querySelectorAll(':scope > [data-scheduler-leaving]')) node.remove();
 		const next = shownHost(root);
 		if (!next) return;
 		for (const animation of next.getAnimations()) animation.cancel();
 		const nextBox = next.getBoundingClientRect();
-		Object.assign(clone.style, {
-			position: 'absolute',
-			top: `${place.top}px`,
-			left: `${place.left}px`,
-			width: `${box.width}px`,
-			height: `${box.height}px`,
-			margin: '0',
-			background: 'var(--surface)'
-		});
-		root.append(clone);
+		// The picture grows inside a window of the view's size, never over the toolbar.
+		const frame_ = document.createElement('div');
+		frame_.setAttribute('data-scheduler-leaving', '');
+		frame_.setAttribute('inert', '');
+		frame_.style.cssText = `position:absolute;top:${place.top}px;left:${place.left}px;width:${box.width}px;height:${box.height}px;overflow:clip;pointer-events:none;`;
+		Object.assign(clone.style, { height: '100%', margin: '0', background: 'var(--surface)' });
+		frame_.append(clone);
+		root.append(frame_);
 		clone.querySelectorAll('[data-scheduler-time-grid]').forEach((node, index) => {
 			[node.scrollTop, node.scrollLeft] = scrolls[index];
 		});
@@ -93,21 +89,26 @@ export function zoomFrom(
 			easing: 'ease-out',
 			fill: 'forwards' as const
 		};
+		// Grown about the day, cut back to the view's own box.
+		const scale = 1.16;
+		const [ox, oy] = [at.x + at.width / 2 - frame.x, at.y + at.height / 2 - frame.y];
+		const cut = (value: number) => `${Math.max(0, value * (1 - 1 / scale))}px`;
+		const within = `inset(${cut(oy)} ${cut(frame.width - ox)} ${cut(frame.height - oy)} ${cut(ox)})`;
 		const over = (node: HTMLElement, layer: number) => {
 			node.style.zIndex = String(layer);
 		};
 
 		let last: Animation;
 		if (sibling) {
-			over(clone, 4);
+			over(frame_, 4);
 			clone.animate([{ opacity: 1 }, { opacity: 0 }], fade);
 			last = next.animate([{ opacity: 0, translate: '0 8px' }, {}], timing);
 		} else if (inward) {
-			over(clone, 4);
+			over(frame_, 4);
 			over(next, 5);
 			next.style.background = 'var(--surface)';
 			clone.style.transformOrigin = centre;
-			clone.animate([{ transform: 'none' }, { transform: 'scale(1.2)' }], {
+			clone.animate([{ transform: 'none' }, { transform: `scale(${scale})` }], {
 				...timing,
 				fill: 'forwards'
 			});
@@ -121,23 +122,27 @@ export function zoomFrom(
 				timing
 			);
 		} else {
-			over(clone, 5);
-			clone.animate([{ clipPath: open }, { clipPath: hole }], { ...timing, fill: 'forwards' });
-			clone.animate([{ opacity: 1 }, { opacity: 1, offset: 0.2 }, { opacity: 0 }], {
-				duration: timing.duration * 0.7,
-				easing: 'ease-out',
-				fill: 'forwards'
-			});
+			over(frame_, 5);
+			// It shrinks into the day as it closes, and is gone before it could read as a ghost.
+			clone.style.transformOrigin = centre;
+			clone.animate(
+				[
+					{ clipPath: open, transform: 'none' },
+					{ clipPath: hole, transform: 'scale(0.9)' }
+				],
+				{ ...timing, fill: 'forwards' }
+			);
+			clone.animate([{ opacity: 1 }, { opacity: 0 }], { ...fade, duration: timing.duration * 0.4 });
 			last = next.animate(
 				[
-					{ transform: 'scale(1.2)', transformOrigin: centre },
-					{ transform: 'none', transformOrigin: centre }
+					{ transform: `scale(${scale})`, transformOrigin: centre, clipPath: within },
+					{ transform: 'none', transformOrigin: centre, clipPath: 'inset(0px 0px 0px 0px)' }
 				],
 				timing
 			);
 		}
 		const done = () => {
-			clone.remove();
+			frame_.remove();
 			next.style.zIndex = '';
 			next.style.background = '';
 		};

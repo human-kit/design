@@ -110,11 +110,12 @@
 		if (day) touched = { box: day.getBoundingClientRect(), time: performance.now() };
 	}
 
-	// Under a finger a day of the month opens; a new event is made in the day, or by holding.
+	// Under a finger a month is read, not edited: any press on a day opens it, its thin bars
+	// included. A new event is made in the day, or by holding.
 	function openDay(event: MouseEvent) {
 		const target = event.target as Element;
 		const day = target.closest<HTMLElement>('[data-scheduler-day]');
-		if (pointerType !== 'touch' || !day || target.closest('[data-scheduler-event], button')) return;
+		if (pointerType !== 'touch' || !day) return;
 		event.preventDefault();
 		setDate(day.dataset.schedulerDay!);
 		setView('day');

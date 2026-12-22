@@ -13,9 +13,11 @@
 		children: Snippet;
 		/** The same view for a neighbour page. */
 		neighbour: Snippet;
+		/** What stands over the view and stays put as it pages. */
+		top?: Snippet;
 	};
 
-	let { shown, children, neighbour }: Props = $props();
+	let { shown, children, neighbour, top }: Props = $props();
 
 	const shell = getSchedulerShell();
 
@@ -93,13 +95,18 @@
 	});
 </script>
 
-<!-- `display: contents` while the view is another one, so the part takes no room. -->
+<!-- `display: contents` while the view is another one, so the part takes no room. The outer box
+	is what a change of view zooms. -->
 <div
-	bind:this={host}
-	class={shown ? 'group/pager relative flex min-h-0 min-w-0 flex-col overflow-clip' : 'contents'}
+	class={shown ? 'relative flex min-h-0 min-w-0 flex-col' : 'contents'}
 	data-scheduler-host={shown ? '' : undefined}
-	{@attach pager({ view, prepare, aim, commit })}
 >
+	{@render top?.()}
+	<div
+		bind:this={host}
+		class={shown ? 'group/pager relative flex min-h-0 min-w-0 flex-col overflow-clip' : 'contents'}
+		{@attach pager({ view, prepare, aim, commit })}
+	>
 	{@render children()}
 	{#if peeking && shown}
 		{#each [-1, 1] as step (step)}
@@ -123,4 +130,5 @@
 			</div>
 		{/each}
 	{/if}
+</div>
 </div>
