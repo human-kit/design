@@ -24,10 +24,11 @@ export const doc: ComponentDoc = {
 		sizes: {
 			title: 'A ring',
 			description:
-				'`Meter.Circle` is the same measurement bent into a ring, in the sizes of `Progress.Circle`.'
+				'`Meter.Circle` is the same measurement bent into a thick ring over a faint track of its own colour.'
 		}
 	},
 	guidelines: [
+		'A meter fills from empty the first time it is seen, the number counting with it, and moves to a new value with a spring. The server draws the final value, and with reduced motion it is simply there.',
 		'Use a meter for a measurement that stands as it is: storage in use, a battery, the strength of a password. For a task that is moving to an end, use `Progress`.',
 		'Say in `label` what is measured, and give `format` to show the value in its unit.',
 		'Give `low`, `high` and `optimum` only when a value can be good or bad. A plain share of a whole stays in the primary.',
@@ -106,9 +107,10 @@ export const doc: ComponentDoc = {
 			props: [
 				{
 					name: 'size',
-					type: "'sm' | 'default' | 'lg' | 'xl'",
+					type: "'sm' | 'default' | 'lg' | 'xl' | '2xl'",
 					default: "'default'",
-					description: 'The ring: 16px, 20px, 32px or 48px across. The value sits inside at `xl`.'
+					description:
+						'The ring: 16px, 20px, 32px, 48px or 112px across. The value sits inside at `xl` and `2xl`.'
 				}
 			]
 		}

@@ -1336,6 +1336,39 @@
  * what says where the pointer is; a fill that fades lags behind the arrows on a list run through
  * by keyboard. The text and its icon easing into the darker ink is the polish.
  */
+/*
+ * Meter's fill, from 0 to 1, as one number for the bar, the steps and the ring: `--meter-to` is
+ * the value, `--meter-now` what script is drawing on the way there. Where script runs and motion
+ * is welcome, it is held empty until it is first seen, and let go after a while if the script
+ * never comes.
+ */
+[data-meter-gauge] {
+	--meter-n: var(--meter-now, var(--meter-to));
+}
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+	[data-meter-gauge]:not([data-seen]) {
+		--meter-n: 0;
+		animation: meter-unheld 1ms 5s forwards;
+	}
+
+	[data-meter-root]:not([data-seen]) [data-meter-count] {
+		opacity: 0;
+		animation: meter-unheld 1ms 5s forwards;
+	}
+}
+
+[data-meter-count] {
+	transition: opacity 200ms ease-out;
+}
+
+@keyframes meter-unheld {
+	to {
+		--meter-n: var(--meter-to);
+		opacity: 1;
+	}
+}
+
 @utility transition-ink {
 	transition-property: color, fill, stroke;
 	transition-duration: 150ms;
