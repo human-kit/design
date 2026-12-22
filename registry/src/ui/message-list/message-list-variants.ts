@@ -15,7 +15,11 @@ export const messageListVariants = tv({
 			'[@media(scripting:enabled)]:[scrollbar-width:none]'
 		],
 		content: 'px-3 pb-3',
-		item: 'group/message flex w-full flex-col outline-hidden',
+		// Only a message appended to a live list is `data-entering`, so it eases in once.
+		item: [
+			'group/message flex w-full flex-col outline-hidden',
+			'data-entering:animate-in data-entering:fade-in data-entering:slide-in-from-bottom-1 data-entering:duration-200 data-entering:ease-(--ease-out-strong) motion-reduce:animate-none!'
+		],
 		header:
 			'flex items-baseline gap-2 pb-1 text-[length:var(--control-text-sm,0.75rem)]/[var(--control-leading-sm,1.125rem)] text-ink-muted',
 		body: [
@@ -24,10 +28,20 @@ export const messageListVariants = tv({
 			'group-data-focus-visible/message:shadow-focus'
 		],
 		date: 'flex items-center gap-3 pt-4 pb-1 text-[length:var(--control-text-sm,0.75rem)]/[var(--control-leading-sm,1.125rem)] text-ink-muted select-none before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line',
+		// Over the first message not seen yet.
+		unread:
+			'flex items-center gap-3 pt-4 pb-1 text-[length:var(--control-text-sm,0.75rem)]/[var(--control-leading-sm,1.125rem)] font-medium text-ink select-none before:h-px before:flex-1 before:bg-ink/25 after:h-px after:flex-1 after:bg-ink/25',
+		// The day of the message at the top edge, floating over it once its own rule is gone.
+		sticky: [
+			'pointer-events-none absolute top-2 left-1/2 z-2 -translate-x-1/2 rounded-full bg-overlay px-2.5 py-0.5 shadow-sm select-none',
+			'text-[length:var(--control-text-sm,0.75rem)]/[var(--control-leading-sm,1.125rem)] whitespace-nowrap text-ink-muted',
+			'transition-[opacity,visibility] duration-150 data-hidden:invisible data-hidden:opacity-0 motion-reduce:transition-none'
+		],
 		latest: [
 			'absolute bottom-2 left-1/2 z-2 -translate-x-1/2 tabular-nums',
-			'transition-[opacity,translate] duration-200 ease-(--ease-out-strong) motion-reduce:transition-none',
-			'starting:translate-y-1 starting:opacity-0'
+			'data-entering:animate-in data-entering:fade-in-0 data-entering:slide-in-from-bottom-1 data-entering:duration-200',
+			'data-exiting:animate-out data-exiting:fade-out-0 data-exiting:slide-out-to-bottom-1 data-exiting:duration-150',
+			'ease-(--ease-out-strong) motion-reduce:animate-none!'
 		]
 	},
 	variants: {

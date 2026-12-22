@@ -26,14 +26,29 @@ test('the server shows the latest messages, without the old ones', async ({ requ
 
 test('a new message eases in once, not again on the way back', async ({ page }) => {
 	await load(page);
-	await expect(message(page, 199)).not.toHaveClass(/animate-in/);
+	await expect(message(page, 199)).not.toHaveAttribute('data-entering');
 	await page.getByRole('button', { name: 'Receive' }).click();
-	await expect(message(page, 200)).toHaveClass(/animate-in/);
+	await expect(message(page, 200)).toHaveAttribute('data-entering', 'true');
+	await expect(message(page, 200)).not.toHaveAttribute('data-entering');
 	await scrollUp(page, 4000);
 	await expect(message(page, 200)).toHaveCount(0);
 	await latest(page).click();
 	await expect(message(page, 200)).toBeVisible();
-	await expect(message(page, 200)).not.toHaveClass(/animate-in/);
+	await expect(message(page, 200)).not.toHaveAttribute('data-entering');
+});
+
+test('the day stays at the top and the first unseen message is marked', async ({ page }) => {
+	await load(page);
+	const sticky = page.locator('[data-message-list-root] > [aria-hidden="true"]').first();
+	await expect(sticky).toBeHidden();
+	await scrollUp(page, 8000);
+	await expect(sticky).toBeVisible();
+	await expect(sticky).toHaveText(/Day [123]/);
+	const divider = feed(page).getByText('New messages', { exact: true });
+	await expect(divider).toHaveCount(0);
+	await page.getByRole('button', { name: 'Receive' }).click();
+	await latest(page).click();
+	await expect(divider).toBeVisible();
 });
 
 test('the button counts what arrived while reading above', async ({ page }) => {

@@ -11,4 +11,6 @@
 	const styles = messageListVariants();
 </script>
 
-<div class={styles.date({ class: className })} {...restProps}>{@render children?.()}</div>
+<div class={styles.date({ class: className })} data-message-list-date="" {...restProps}>
+	{@render children?.()}
+</div>

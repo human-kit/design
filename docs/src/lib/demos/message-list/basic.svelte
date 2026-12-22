@@ -52,6 +52,7 @@
 				{#if index === 0 || messages[index - 1].day !== message.day}
 					<MessageList.DateSeparator>{message.day}</MessageList.DateSeparator>
 				{/if}
+				<MessageList.UnreadSeparator messageKey={message.id} />
 				<MessageList.Item
 					own={message.author === 'Me'}
 					variant={message.author === 'Me' ? 'filled' : 'outline'}
@@ -66,6 +67,9 @@
 				</MessageList.Item>
 			{/snippet}
 		</MessageList.Viewport>
+		<MessageList.StickyDate>
+			{#snippet children(key)}{messages.find((message) => message.id === key)?.day}{/snippet}
+		</MessageList.StickyDate>
 		<MessageList.ScrollToLatest />
 	</MessageList.Root>
 </div>

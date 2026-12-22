@@ -13,6 +13,7 @@
 			text: `Message ${index}: follow-up after the transfer.`
 		}))
 	);
+	const day = (id: number) => `Day ${Math.floor(id / 50) + 1}`;
 	let hydrated = $state(false);
 	onMount(() => (hydrated = true));
 
@@ -26,9 +27,16 @@
 		<MessageList.Root class="flex-1">
 			<MessageList.Viewport items={messages} isOwn={(m) => m.own} aria-label="Chat" fade>
 				{#snippet children(message)}
+					{#if message.id % 50 === 0}
+						<MessageList.DateSeparator>{day(message.id)}</MessageList.DateSeparator>
+					{/if}
+					<MessageList.UnreadSeparator messageKey={message.id} />
 					<MessageList.Item own={message.own}>{message.text}</MessageList.Item>
 				{/snippet}
 			</MessageList.Viewport>
+			<MessageList.StickyDate>
+				{#snippet children(key)}{day(Number(key))}{/snippet}
+			</MessageList.StickyDate>
 			<MessageList.ScrollToLatest />
 		</MessageList.Root>
 	</div>

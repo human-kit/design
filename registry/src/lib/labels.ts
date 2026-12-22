@@ -61,6 +61,8 @@ export type Labels = {
 	/** A message list: the button down to the end, alone and with messages not seen yet. */
 	scrollToLatest: string;
 	newMessages: (count: number) => string;
+	/** The rule over the first message of a list not seen yet. */
+	unreadMessages: string;
 	/** The landmark of the pagination, its two arrows, and the name of a page. */
 	pagination: string;
 	previousPage: string;
@@ -121,6 +123,7 @@ export const defaultLabels: Labels = {
 	more: 'more',
 	scrollToLatest: 'Scroll to the latest message',
 	newMessages: (count) => (count === 1 ? '1 new message' : `${count} new messages`),
+	unreadMessages: 'New messages',
 	pagination: 'Pagination',
 	previousPage: 'Previous page',
 	nextPage: 'Next page',

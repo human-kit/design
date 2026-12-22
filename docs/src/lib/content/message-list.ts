@@ -47,7 +47,8 @@ export const doc: ComponentDoc = {
 				{
 					name: 'context',
 					type: 'MessageListContext',
-					description: '`atBottom`, `unread`, `scrollToMessage` and `scrollToLatest`. Bindable.'
+					description:
+						'`atBottom`, `unread`, `firstUnreadKey`, `firstVisibleKey`, `scrollToMessage` and `scrollToLatest`. Bindable.'
 				}
 			]
 		},
@@ -110,6 +111,24 @@ export const doc: ComponentDoc = {
 			part: 'MessageList.DateSeparator',
 			note: 'A `<div>`: the day between two rules.',
 			props: []
+		},
+		{
+			part: 'MessageList.StickyDate',
+			note: 'The day at the top edge, floating once its own rule has scrolled away. Beside the viewport, inside the root.',
+			props: [
+				{
+					name: 'children',
+					type: 'Snippet<[key]>',
+					description: 'The day of the message with that key.'
+				}
+			]
+		},
+		{
+			part: 'MessageList.UnreadSeparator',
+			note: 'Before each item: it shows over the first message not seen yet. Its words are `labels.unreadMessages`.',
+			props: [
+				{ name: 'messageKey', type: 'MessageKey', description: 'The key of the message after it.' }
+			]
 		},
 		{
 			part: 'MessageList.ScrollToLatest',

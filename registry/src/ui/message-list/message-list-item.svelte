@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { getFresh } from './fresh';
 	import {
 		messageListVariants,
 		type MessageGroup,
@@ -34,23 +33,12 @@
 		...restProps
 	}: Props = $props();
 
-	const fresh = getFresh();
 	const styles = $derived(
 		messageListVariants({ variant: variant ?? (own ? 'filled' : 'plain'), own, group })
 	);
 </script>
 
-<MessageListPrimitive.Item
-	bind:element
-	class={styles.item({
-		class: [
-			fresh &&
-				'animate-in fade-in slide-in-from-bottom-1 duration-200 ease-(--ease-out-strong) motion-reduce:animate-none',
-			className
-		]
-	})}
-	{...restProps}
->
+<MessageListPrimitive.Item bind:element class={styles.item({ class: className })} {...restProps}>
 	{#if header && (group === 'single' || group === 'start')}
 		<div class={styles.header()}>{@render header()}</div>
 	{/if}
