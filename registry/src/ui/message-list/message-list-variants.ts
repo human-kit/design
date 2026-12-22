@@ -7,14 +7,25 @@ import { tv, type VariantProps } from '@registry/lib/utils';
  */
 export const messageListVariants = tv({
 	slots: {
-		root: 'relative flex min-h-0 min-w-0 flex-col rounded-[inherit]',
-		area: 'flex min-h-0 flex-1 flex-col rounded-[inherit]',
+		root: [
+			'relative flex min-h-0 min-w-0 flex-col rounded-[inherit]',
+			// Before the footer is measured: the height of a composer of one line.
+			'has-[>[data-message-list-footer]]:[--message-list-footer:3.25rem]'
+		],
+		area: 'relative flex min-h-0 flex-1 flex-col rounded-[inherit]',
+		// Over the scroller, under what floats on them: the date, the button and the footer.
+		edgeTop: 'absolute inset-x-0 top-0 [--scroll-edge-size:3rem] [--scroll-edge-wash:0.3]',
+		edgeBottom:
+			'absolute inset-x-0 bottom-0 [--scroll-edge-size:calc(var(--message-list-footer,0px)+2.5rem)] [--scroll-edge-wash:0.3]',
+		bar: 'z-20 touch:opacity-0 touch:delay-500 touch:data-scrolling:opacity-100 touch:data-scrolling:delay-0 data-[orientation=vertical]:bottom-(--message-list-footer,0px)!',
+		footer: 'absolute inset-x-0 bottom-0 z-20',
 		viewport: [
-			'min-h-0 flex-1 rounded-[inherit] outline-hidden focus-visible:shadow-focus-inset focus-visible:mask-none',
+			'min-h-0 flex-1 scroll-pb-(--message-list-footer,0px) rounded-[inherit] outline-hidden focus-visible:shadow-focus-inset',
 			// The kit's bar takes over at hydration: hidden before it, so the text does not move.
 			'[@media(scripting:enabled)]:[scrollbar-width:none]'
 		],
-		content: 'overflow-x-clip px-3 pb-3 [touch-action:pan-y_pinch-zoom]',
+		content:
+			'overflow-x-clip px-3 pb-[calc(var(--message-list-footer,0px)+0.75rem)] [touch-action:pan-y_pinch-zoom]',
 		// Only a message appended to a live list is `data-entering`, so it eases in once.
 		item: [
 			'group/message relative flex w-full flex-col outline-hidden',
@@ -25,8 +36,14 @@ export const messageListVariants = tv({
 		line: 'flex w-full min-w-0 items-end gap-2 group-data-own/message:justify-end',
 		avatar: 'flex w-7 shrink-0 justify-center',
 		indented: 'ps-9',
-		// Past the end of the line, out of sight until a finger draws the messages aside.
-		time: 'absolute start-full bottom-1.5 ms-3 w-16 text-center text-[length:var(--control-text-sm,0.75rem)] text-ink-muted tabular-nums select-none',
+		// Past the end of the line, out of sight until a finger draws the messages aside. With a
+		// mouse it shows beside the bubble, under the pointer or with the focus on the message.
+		time: [
+			'absolute start-full bottom-1.5 ms-3 w-16 text-center text-[length:var(--control-text-sm,0.75rem)] whitespace-nowrap text-ink-muted tabular-nums select-none',
+			'pointer-fine:static pointer-fine:ms-0 pointer-fine:w-auto pointer-fine:shrink-0 pointer-fine:self-center pointer-fine:group-data-own/message:-order-1',
+			'pointer-fine:opacity-0 pointer-fine:transition-opacity pointer-fine:duration-150 pointer-fine:group-hover/message:opacity-100',
+			'pointer-fine:group-focus-within/message:opacity-100 pointer-fine:group-data-focus-visible/message:opacity-100'
+		],
 		dots: 'flex h-(--row-leading,1.25rem) items-center gap-1',
 		dot: 'size-1.5 animate-pulse rounded-full bg-ink-muted motion-reduce:animate-none',
 		header:
@@ -42,13 +59,13 @@ export const messageListVariants = tv({
 			'flex items-center gap-3 pt-4 pb-1 text-[length:var(--control-text-sm,0.75rem)]/[var(--control-leading-sm,1.125rem)] font-medium text-ink select-none before:h-px before:flex-1 before:bg-ink/25 after:h-px after:flex-1 after:bg-ink/25',
 		// The day of the message at the top edge, floating over it once its own rule is gone.
 		sticky: [
-			'pointer-events-none absolute top-2 left-1/2 z-2 -translate-x-1/2 rounded-full bg-overlay/80 px-2.5 py-0.5 shadow-sm backdrop-blur-xl backdrop-saturate-150 select-none',
+			'pointer-events-none absolute top-2 left-1/2 z-20 -translate-x-1/2 rounded-full bg-overlay/80 px-2.5 py-0.5 shadow-sm backdrop-blur-xl backdrop-saturate-150 select-none',
 			'text-[length:var(--control-text-sm,0.75rem)]/[var(--control-leading-sm,1.125rem)] whitespace-nowrap text-ink-muted',
 			// In at once, out slowly once the list is at rest.
 			'transition-[opacity,visibility] duration-150 data-hidden:invisible data-hidden:opacity-0 data-hidden:duration-300 motion-reduce:transition-none'
 		],
 		latest: [
-			'absolute bottom-2 left-1/2 z-2 -translate-x-1/2 tabular-nums',
+			'absolute bottom-[calc(var(--message-list-footer,0px)+0.5rem)] left-1/2 z-20 -translate-x-1/2 tabular-nums',
 			'data-entering:animate-in data-entering:fade-in-0 data-entering:zoom-in-50 data-entering:slide-in-from-bottom-3',
 			'data-entering:duration-(--duration-spring-throw) data-entering:ease-spring-throw',
 			'data-exiting:animate-out data-exiting:fade-out-0 data-exiting:zoom-out-75 data-exiting:duration-150 data-exiting:ease-(--ease-out-strong)',
@@ -77,14 +94,6 @@ export const messageListVariants = tv({
 			start: { item: 'pt-3' },
 			middle: { item: 'pt-0.5' },
 			end: { item: 'pt-0.5' }
-		},
-		fade: {
-			// The list counts its scroll from the end, so the edges come from the area's variables.
-			true: {
-				viewport:
-					'mask-[linear-gradient(to_bottom,transparent,black_min(var(--scroll-area-overflow-y-start,0px),1.5rem),black_calc(100%_-_min(var(--scroll-area-overflow-y-end,0px),1.5rem)),transparent)]'
-			},
-			false: {}
 		}
 	},
 	compoundVariants: [
@@ -117,7 +126,7 @@ export const messageListVariants = tv({
 			class: { body: 'rounded-es-md' }
 		}
 	],
-	defaultVariants: { variant: 'plain', own: false, group: 'single', fade: false }
+	defaultVariants: { variant: 'plain', own: false, group: 'single' }
 });
 
 export type MessageVariant = NonNullable<VariantProps<typeof messageListVariants>['variant']>;

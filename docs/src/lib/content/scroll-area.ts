@@ -17,6 +17,7 @@ export const doc: ComponentDoc = {
 		'Use it for a part of the screen that holds more than its box: a list in a panel, a sidebar, the body of a dialog. Let the page itself scroll as the browser does.',
 		'Give it a height, or put it in a flex box that sets one: it scrolls only when something holds it smaller than its content.',
 		'Turn `fade` on where the cut would read as the end of the list, as a list with no edge of its own. It fades only an edge that the content goes on past.',
+		'Where content passes under floating controls, use `ScrollEdge` instead: it blurs and washes what runs beneath them.',
 		'Use `horizontal` for a row of items, as chips or days, and `both` for a wide table. `fade` does nothing with `both`.',
 		'Keep one scrolling region per direction in a view. A region inside a region traps the wheel.'
 	],
