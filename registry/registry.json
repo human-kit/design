@@ -242,6 +242,11 @@
 			"title": "Menu",
 			"description": "A list of actions that opens from a button or a right click."
 		},
+		"meter": {
+			"type": "registry:ui",
+			"title": "Meter",
+			"description": "A measurement in a known range, as storage in use, coloured by how good it is."
+		},
 		"morph": {
 			"type": "registry:ui",
 			"title": "Morph",
