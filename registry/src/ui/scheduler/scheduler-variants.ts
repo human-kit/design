@@ -1,8 +1,7 @@
+import { timeline } from '@registry/lib/timeline-recipe';
 import { tv, type VariantProps } from '@registry/lib/utils';
 
-const caption = 'text-[length:var(--caption-size,0.6875rem)]/[var(--caption-leading,1rem)]';
-const small = 'text-[length:var(--control-text-sm,0.75rem)]/[var(--control-leading-sm,1.125rem)]';
-const radius = 'rounded-[var(--control-radius-sm,0.375rem)]';
+const { caption, small, radius } = timeline;
 
 /**
  * An event calendar: day, week, month and agenda. Hairlines on the surface, events in the
@@ -19,10 +18,8 @@ export const schedulerVariants = tv({
 			'[--scheduler-axis-width:3.5rem] [--scheduler-day-label-height:2rem] [--scheduler-event-height:1.5rem] [--scheduler-slot-height:1.5rem]',
 			'touch:[--scheduler-axis-width:4rem] touch:[--scheduler-day-label-height:2.25rem] touch:[--scheduler-event-height:2rem] touch:[--scheduler-resize-size:0.625rem] touch:[--scheduler-slot-height:2rem]'
 		],
-		toolbar:
-			'flex flex-wrap items-center gap-1 border-b border-line p-[calc(var(--panel-pad,0.25rem)+2px)]',
-		heading:
-			'me-auto min-w-0 truncate ps-2 text-[length:var(--row-text,0.8125rem)]/[var(--row-leading,1.25rem)] font-medium first-letter:uppercase',
+		toolbar: timeline.toolbar,
+		heading: timeline.heading,
 		timeGrid: 'h-128 min-h-0 rounded-[inherit] outline-hidden focus-visible:shadow-focus-inset',
 		monthGrid: 'min-w-0',
 		agenda:
@@ -33,7 +30,7 @@ export const schedulerVariants = tv({
 			// The views alone, for a page or a panel that already has a box.
 			ghost: {},
 			outline: {
-				root: 'overflow-clip rounded-[var(--panel-radius,0.75rem)] bg-surface shadow-sm'
+				root: timeline.card
 			}
 		}
 	},
@@ -61,8 +58,8 @@ export const schedulerClasses = {
 	range:
 		'bg-ink/4 data-blocked:bg-transparent data-blocked:bg-[repeating-linear-gradient(135deg,transparent_0_5px,var(--line)_5px_6px)]',
 	clockChange: 'bg-ink/8',
-	now: "z-1 h-px bg-primary before:absolute before:-start-[3px] before:-top-[3px] before:size-1.75 before:rounded-full before:bg-primary before:content-['']",
-	nowLabel: `z-1 mx-0.5 -translate-y-1/2 rounded-full bg-primary text-center whitespace-nowrap ${caption} font-medium text-on-primary tabular-nums`,
+	now: `${timeline.now} h-px before:absolute before:-start-[3px] before:-top-[3px] before:size-1.75 before:rounded-full before:bg-primary before:content-['']`,
+	nowLabel: `${timeline.nowLabel} mx-0.5 -translate-y-1/2 px-0`,
 	hover: `${radius} bg-hover`,
 	selection: `${radius} cursor-default overflow-hidden bg-ink/10 px-1.5 text-start ${caption} text-ink outline-hidden data-focused:shadow-focus data-invalid:bg-danger-soft data-invalid:text-danger-ink`,
 	weekdays: 'border-b border-line',

@@ -11,6 +11,11 @@
 			"title": "Segment",
 			"description": "The segmented look: a sunken rail with the picked option on a chip. Shared by Tabs and Toggle Group."
 		},
+		"timeline-recipe": {
+			"type": "registry:lib",
+			"title": "Timeline Recipe",
+			"description": "What the Scheduler and the Gantt share: the card, the row of controls, the drag states and the mark of the current time."
+		},
 		"field-recipe": {
 			"type": "registry:lib",
 			"title": "Field Recipe",
@@ -298,6 +303,13 @@
 			"type": "registry:ui",
 			"title": "Resizable",
 			"description": "Two panels and a line between them, dragged or moved with the keys to share the space."
+		},
+		"gantt": {
+			"type": "registry:ui",
+			"title": "Gantt",
+			"description": "Tasks on a time scale, with groups, milestones, progress and dependencies.",
+			"dependencies": ["@lucide/svelte"],
+			"registryDependencies": ["badge", "button"]
 		},
 		"scheduler": {
 			"type": "registry:ui",

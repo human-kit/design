@@ -1,3 +1,4 @@
+import { timeline } from '@registry/lib/timeline-recipe';
 import { tv } from '@registry/lib/utils';
 
 /**
@@ -56,10 +57,7 @@ export const schedulerEventVariants = tv({
 			class: {
 				base: [
 					'rounded-[var(--control-radius-sm,0.375rem)] text-[length:var(--control-text-sm,0.75rem)]/[var(--control-leading-sm,1.125rem)]',
-					'transition-[filter,opacity] duration-150 hover:brightness-97 motion-reduce:transition-none dark:hover:brightness-115',
-					'data-dragging:opacity-40 data-preview:opacity-90 data-preview:shadow-md',
-					'data-dropped:animate-in data-dropped:duration-200 data-dropped:ease-(--ease-out-strong) data-dropped:zoom-in-97 motion-reduce:data-dropped:animate-none',
-					'data-invalid:bg-danger-soft! data-invalid:text-danger-ink!'
+					timeline.drag
 				]
 			}
 		},

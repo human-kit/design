@@ -57,6 +57,7 @@ const sections: [label: string, names: string[]][] = [
 			'badge',
 			'description-list',
 			'kanban',
+			'gantt',
 			'kbd',
 			'scheduler',
 			'sortable',
