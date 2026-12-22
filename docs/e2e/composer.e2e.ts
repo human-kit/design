@@ -220,6 +220,216 @@ for (const config of configs) {
 			);
 		});
 
+		const rootOf = (field: Locator) => field.locator('xpath=ancestor::*[@data-composer-root][1]');
+		const sendKey = config.name.startsWith('touch') ? 'ControlOrMeta+Enter' : 'Enter';
+		const png = (name: string) => ({ name, mimeType: 'image/png', buffer: PNG });
+
+		async function attach(page: Page, root: Locator, ...names: string[]) {
+			const chooser = page.waitForEvent('filechooser');
+			await root.getByRole('button', { name: 'Attach images' }).click();
+			await (await chooser).setFiles(names.map(png));
+		}
+
+		async function press(page: Page, x: number, y: number) {
+			if (config.name.startsWith('touch')) await page.touchscreen.tap(x, y);
+			else await page.mouse.click(x, y);
+		}
+
+		test('a blank message does not send, by the button or the key', async ({ page }) => {
+			await load(page);
+			const field = textbox(page, 'Message');
+			const send = rootOf(field).getByRole('button', { name: 'Send' });
+			await field.click();
+			await page.keyboard.type('   ');
+			await page.keyboard.press('Shift+Enter');
+			await page.keyboard.type('  ');
+			await expect(send).toHaveAttribute('aria-disabled', 'true');
+			await page.keyboard.press(sendKey);
+			await expect(page.getByTestId('submits')).toHaveText('0');
+			await page.keyboard.type('Hola');
+			await expect(send).not.toHaveAttribute('aria-disabled', 'true');
+		});
+
+		test('while a file uploads, Enter keeps the text and the file, and says why', async ({
+			page
+		}) => {
+			await load(page, '?upload=hold');
+			const field = textbox(page, 'Message');
+			const root = rootOf(field);
+			await field.click();
+			await page.keyboard.type('La receta');
+			await attach(page, root, 'receta.png');
+			const note = root.getByRole('status');
+			await expect(note).toHaveText('You can send once the upload finishes.');
+			await field.click();
+			await page.keyboard.press(sendKey);
+			await expect(page.getByTestId('submits')).toHaveText('0');
+			await expect(field).toHaveText('La receta');
+			await expect(root.getByRole('listitem')).toHaveCount(1);
+			await page.evaluate(() =>
+				(window as unknown as { finishUploads: () => void }).finishUploads()
+			);
+			await expect(note).toHaveText('');
+			await field.click();
+			await page.keyboard.press(sendKey);
+			await expect(page.getByTestId('submits')).toHaveText('1');
+		});
+
+		test('a failed file blocks sending until it is retried', async ({ page }) => {
+			await load(page, '?upload=fail');
+			const field = textbox(page, 'Message');
+			const root = rootOf(field);
+			const send = root.getByRole('button', { name: 'Send' });
+			await field.click();
+			await page.keyboard.type('Los estudios');
+			await attach(page, root, 'estudios.png');
+			const note = root.getByRole('status');
+			await expect(note).toHaveText('Retry or remove the failed file to send.');
+			await expect(send).toHaveAttribute('aria-disabled', 'true');
+			await expect(send).toHaveAccessibleDescription('Retry or remove the failed file to send.');
+			await field.click();
+			await page.keyboard.press(sendKey);
+			await expect(page.getByTestId('submits')).toHaveText('0');
+			await expect(field).toHaveText('Los estudios');
+			// By the keyboard: the retry leaves, and the focus stays on the file.
+			await root.getByRole('button', { name: 'Retry estudios.png' }).focus();
+			await page.keyboard.press('Enter');
+			await expect(root.getByRole('button', { name: 'Remove estudios.png' })).toBeFocused();
+			await expect(send).not.toHaveAttribute('aria-disabled', 'true');
+			await expect(note).toHaveText('');
+		});
+
+		test('removing files by key moves the focus to the next, then to the text', async ({
+			page
+		}) => {
+			await load(page);
+			const field = textbox(page, 'Message');
+			const root = rootOf(field);
+			await attach(page, root, 'a.png', 'b.png');
+			await root.getByRole('button', { name: 'Remove a.png' }).focus();
+			await page.keyboard.press('Enter');
+			await expect(root.getByRole('button', { name: 'Remove b.png' })).toBeFocused();
+			await page.keyboard.press('Enter');
+			await expect(field).toBeFocused();
+		});
+
+		test('a file dropped on the bar or on the files is attached', async ({ page }) => {
+			await load(page);
+			const root = rootOf(textbox(page, 'Message'));
+			for (const [index, selector] of [
+				'[data-composer-bar]',
+				'[data-composer-attachments]'
+			].entries()) {
+				const prevented = await root.locator(selector).evaluate((element) => {
+					const data = new DataTransfer();
+					data.items.add(new File(['x'], 'nota.png', { type: 'image/png' }));
+					const init = { dataTransfer: data, bubbles: true, cancelable: true };
+					const over = new DragEvent('dragover', init);
+					const drop = new DragEvent('drop', init);
+					element.dispatchEvent(over);
+					element.dispatchEvent(drop);
+					return [over.defaultPrevented, drop.defaultPrevented];
+				});
+				expect(prevented).toEqual([true, true]);
+				await expect(root.getByRole('listitem')).toHaveCount(index + 1);
+			}
+		});
+
+		test('a press on a gap of the box leaves the focus in the text', async ({ page }) => {
+			await load(page);
+			const field = textbox(page, 'Message');
+			const root = rootOf(field);
+			await attach(page, root, 'a.png');
+			await field.click();
+			const bar = (await root.locator('[data-composer-bar]').boundingBox())!;
+			const tile = (await root.getByRole('listitem').boundingBox())!;
+			const gaps = [[tile.x + tile.width / 2, tile.y + tile.height / 2]];
+			// A finger beside a button is taken as a press on it: the bar's padding is a mouse's gap.
+			if (!config.name.startsWith('touch')) gaps.push([bar.x + bar.width / 2, bar.y + 1]);
+			for (const [x, y] of gaps) {
+				await press(page, x, y);
+				await page.waitForTimeout(50);
+				await expect(field).toBeFocused();
+			}
+		});
+
+		test('rows with more than fits fade at the cut side and take the wheel', async ({ page }) => {
+			await load(page);
+			await page.setViewportSize({ width: 320, height: 800 });
+			const field = textbox(page, 'Message');
+			const root = rootOf(field);
+			await attach(page, root, 'a.png', 'b.png', 'c.png');
+			const rows = [root.getByRole('list', { name: 'Attachments' }), root.getByRole('toolbar')];
+			for (const row of rows) {
+				await expect(row).toHaveAttribute('data-cut-end', '');
+				await expect(row).not.toHaveAttribute('data-cut-start', '');
+				if (config.name.startsWith('touch')) await row.evaluate((node) => (node.scrollLeft = 60));
+				else {
+					await row.hover();
+					await page.mouse.wheel(0, 100);
+				}
+				await expect(row).toHaveAttribute('data-cut-start', '');
+			}
+		});
+
+		test('a long placeholder stays on one line', async ({ page }) => {
+			await load(page);
+			const line = textbox(page, 'Message').locator('p');
+			await line.evaluate((p) =>
+				p.setAttribute('data-placeholder', 'Contale al equipo cómo salió el turno '.repeat(6))
+			);
+			const style = await line.evaluate((p) => {
+				const css = getComputedStyle(p, '::before');
+				return [css.position, css.whiteSpace, css.textOverflow];
+			});
+			expect(style).toEqual(['absolute', 'nowrap', 'ellipsis']);
+		});
+
+		test('a bare domain is linked with https, and other addresses are left alone', async ({
+			page
+		}) => {
+			await load(page);
+			const field = textbox(page, 'Comment');
+			await focusEnd(page, field);
+			const link = toolbarOf(field).getByRole('button', { name: 'Link' });
+			const address = page.getByRole('textbox', { name: 'Link address' });
+			for (const [typed, saved] of [
+				['human-kit.com', 'https://human-kit.com'],
+				['www.clinica.com.ar/turnos?dia=lunes', 'https://www.clinica.com.ar/turnos?dia=lunes'],
+				['/turnos', '/turnos'],
+				['./guia', './guia'],
+				['guia.pdf', 'guia.pdf'],
+				['#horarios', '#horarios'],
+				['mailto:hola@human-kit.com', 'mailto:hola@human-kit.com']
+			]) {
+				await page.keyboard.press('ControlOrMeta+a');
+				await page.keyboard.type('turnos');
+				await page.keyboard.press('ControlOrMeta+a');
+				await link.click();
+				await address.fill(typed);
+				await page.keyboard.press('Enter');
+				await expect(field.locator('a')).toHaveAttribute('href', saved);
+				await page.keyboard.press('ControlOrMeta+a');
+				await page.keyboard.press('Backspace');
+			}
+			await page.keyboard.type('turnos');
+			await page.keyboard.press('ControlOrMeta+a');
+			await link.click();
+			await address.fill('javascript:alert(1)');
+			await page.keyboard.press('Enter');
+			await expect(address).toHaveAttribute('aria-invalid', 'true');
+			await expect(field.locator('a')).toHaveCount(0);
+		});
+
+		test('a code block keeps room beside its code', async ({ page }) => {
+			await load(page);
+			const code = textbox(page, 'Rich comment').locator('pre');
+			await expect(code).toHaveCSS(
+				'padding-left',
+				config.name.startsWith('touch') ? '12px' : '8px'
+			);
+		});
+
 		test('Enter sends the chat, Shift+Enter breaks the line, and the box empties', async ({
 			page
 		}) => {
@@ -230,7 +440,18 @@ for (const config of configs) {
 			await page.keyboard.press('Shift+Enter');
 			await page.keyboard.type('segunda');
 			await expect(page.getByTestId('submits')).toHaveText('0');
-			await page.keyboard.press('Enter');
+			if (config.name.startsWith('touch')) {
+				// A phone's keyboard has no Shift+Enter: Enter starts a line, and the button sends.
+				await page.keyboard.press('Enter');
+				await page.keyboard.type('tercera');
+				// Shift+Enter, from a hardware keyboard, breaks the line; Enter starts the next.
+				await expect(field.locator('p')).toHaveCount(2);
+				await expect(page.getByTestId('submits')).toHaveText('0');
+				await field
+					.locator('xpath=ancestor::*[@data-composer-root][1]')
+					.getByRole('button', { name: 'Send' })
+					.tap();
+			} else await page.keyboard.press('Enter');
 			await expect(page.getByTestId('submits')).toHaveText('1');
 			await expect(page.getByTestId('sent')).toContainText('Primera línea');
 			await expect(page.getByTestId('sent')).toContainText('segunda');
@@ -282,7 +503,8 @@ for (const config of configs) {
 			await cdp.send('Input.insertText', { text: '日本' });
 			await expect(field).toHaveText('日本');
 			await expect(page.getByTestId('submits')).toHaveText('0');
-			await page.keyboard.press('Enter');
+			// On a phone Enter starts a line: the key that sends there is a hardware keyboard's.
+			await page.keyboard.press(config.name.startsWith('touch') ? 'ControlOrMeta+Enter' : 'Enter');
 			await expect(page.getByTestId('submits')).toHaveText('1');
 			await expect(page.getByTestId('sent')).toHaveText('日本');
 		});

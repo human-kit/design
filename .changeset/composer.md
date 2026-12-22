@@ -9,7 +9,9 @@ Composer: a rich-text box for a message or a comment, on `@human-kit/ui/composer
 - Every box inside the frame (a button, a code block, an image, a file) sits 4px in, the room a panel leaves around its rows, with the frame's corner less 4px, so its corners run parallel to the frame's. The bar's send button shows it: the same gap to the right edge as to the bottom one, and the toolbar's first icon starts about where the text does.
 - Mention chips are the Mention's own token, written by the schema, so the server draws them as the editor does.
 - Images upload through `upload` and show as tiles with their progress, a retry and a cross; long names are cut in the middle.
-- `Composer.Send` waits while there is nothing to send or a file is on its way. `docked` lifts a chat composer above a phone's keyboard. It stands as large as the toolbar's buttons, box and corner, with nothing painted outside its box at rest.
+- `Composer.Send` and the key that sends wait while the text is blank, a file is on its way or one has failed, and a line under the files says why. `getSendBlock` is the same rule for a button of your own.
+- With `submitOn="enter"`, Enter starts a line on a phone, where there is no Shift+Enter.
+- A dropped file lands from anywhere in the box. A bare domain given to the link editor is saved with `https://`. `docked` lifts a chat composer above a phone's keyboard. It stands as large as the toolbar's buttons, box and corner, with nothing painted outside its box at rest.
 - `Composer.Prose` draws a value read-only, on the server, with no editor.
 - New labels for the toolbar, the link editor, the files and the send button.
 

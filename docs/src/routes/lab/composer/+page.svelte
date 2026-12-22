@@ -54,12 +54,20 @@ pnpm build
 	// Uploads that a test can hold open (`?upload=hold`) to look at their progress, or that end in
 	// a moment. The URL stands in for what a server would return.
 	let hold = false;
+	// `?upload=fail` refuses each file once: its retry goes through.
+	let fail = false;
+	const failed = new WeakSet<File>();
 	let release: (() => void)[] = [];
 	function upload(
 		file: File,
 		{ onProgress, signal }: { onProgress: (p: number) => void; signal: AbortSignal }
 	) {
 		return new Promise<string>((resolve, reject) => {
+			if (fail && !failed.has(file)) {
+				failed.add(file);
+				reject(new Error('refused'));
+				return;
+			}
 			let progress = 0;
 			const finish = () => resolve(URL.createObjectURL(file));
 			const timer = setInterval(() => {
@@ -112,6 +120,7 @@ pnpm build
 		docked = params.has('docked');
 		toolbar = params.get('toolbar') ?? toolbar;
 		hold = params.get('upload') === 'hold';
+		fail = params.get('upload') === 'fail';
 		Object.assign(window, {
 			finishUploads: () => {
 				for (const done of release) done();

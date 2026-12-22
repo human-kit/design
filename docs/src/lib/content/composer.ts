@@ -53,9 +53,10 @@ export const doc: ComponentDoc = {
 	},
 	guidelines: [
 		'Use the composer where a message carries formatting, mentions or images: a chat, a comment, a reply. For plain text, the textarea is lighter; for mentions alone, `Mention.Textarea`.',
-		'In a chat, put the toolbar in `Composer.Bar` beside the send button and use `submitOn="enter"`. In a comment box or a longer note, put it above the text and use `"mod+enter"`, so Enter keeps starting paragraphs.',
+		'In a chat, put the toolbar in `Composer.Bar` beside the send button and use `submitOn="enter"`. In a comment box or a longer note, put it above the text and use `"mod+enter"`, so Enter keeps starting paragraphs. On a phone, whose keyboard has no Shift+Enter, `"enter"` leaves Enter to start a line and `Composer.Send` sends: keep it in the box.',
 		'Keep the toolbar short. `Composer.Formats` gives the kit’s set; for fewer, write the `Composer.Toggle`s you need, and leave a format out of the schema with `exclude` so a paste cannot bring it back either.',
 		'Clear the composer yourself in `onSubmit`, with `clear()` on the context, once the message is accepted: a failed send keeps the text.',
+		'The key and `Composer.Send` wait while the text is blank, while a file uploads and while one has failed, so clearing never loses a file. `Composer.Attachments` says why, and is where a failed one is retried or removed. For a send button of your own, ask `getSendBlock(context)`.',
 		'Render the composer on the server, with the page. Its text is editable from the first paint, and what is typed before the editor mounts is kept: it becomes the value, undo takes it back and the caret stays at its end. A composer imported later on the client has no server copy, so those keys are lost.',
 		'Store the value as it is (ProseMirror JSON) or as Markdown. Show a sent message with `Composer.Prose`, not with a read-only composer: it needs no editor.',
 		'On a phone, give the chat’s composer `docked` when it sits at the foot of a full-height column: it rides up above the keyboard by a margin, so the thread above gives up the room and its last message stays in view. Its text never grows past 40% of what the keyboard leaves.',
@@ -64,7 +65,8 @@ export const doc: ComponentDoc = {
 	keyboard: [
 		{
 			keys: '`Enter`',
-			description: 'Sends with `submitOn="enter"`; otherwise starts a new paragraph or list item.'
+			description:
+				'Sends with `submitOn="enter"`, except on a phone or a tablet; otherwise starts a new paragraph or list item.'
 		},
 		{
 			keys: '`Shift+Enter`',
@@ -278,7 +280,7 @@ export const doc: ComponentDoc = {
 		},
 		{
 			part: 'Composer.Attachments',
-			note: 'The files as tiles under the text: the picture, the name cut in the middle, the size or the progress, a retry after an error, and a cross. Hidden while there are none.',
+			note: 'The files as tiles under the text: the picture, the name cut in the middle, the size or the progress, a retry after an error, and a cross. Hidden while there are none. Under them, a line says why the send button waits. A row with more than fits fades at its end and takes the mouse wheel.',
 			props: [
 				{
 					name: 'aria-label',
@@ -290,7 +292,7 @@ export const doc: ComponentDoc = {
 		},
 		{
 			part: 'Composer.Bar',
-			note: 'The row at the foot: a `Composer.Toolbar` takes its room and scrolls, `Composer.Actions` holds the buttons at its end. `Composer.UploadTrigger` opens the file picker; `Composer.Send` sends, off while there is nothing to send or a file is on its way.',
+			note: 'The row at the foot: a `Composer.Toolbar` takes its room and scrolls, `Composer.Actions` holds the buttons at its end. `Composer.UploadTrigger` opens the file picker; `Composer.Send` sends, off while the text is blank, or a file is on its way or has failed.',
 			props: [
 				{
 					name: 'class',
