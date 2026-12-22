@@ -299,6 +299,31 @@ for (const config of configs) {
 			await expect(note).toHaveText('');
 		});
 
+		test('an inline upload that fails can be retried or removed without the files part', async ({
+			page
+		}) => {
+			await load(page, '?inline&upload=fail');
+			const field = textbox(page, 'Message');
+			const root = rootOf(field);
+			const send = root.getByRole('button', { name: 'Send' });
+			const list = root.getByRole('list', { name: 'Attachments' });
+			await field.click();
+			await page.keyboard.type('El estudio');
+			await expect(list).toHaveCount(0);
+
+			await attach(page, root, 'a.png');
+			await expect(send).toHaveAttribute('aria-disabled', 'true');
+			await root.getByRole('button', { name: 'Remove a.png' }).click();
+			await expect(list).toHaveCount(0);
+			await expect(send).not.toHaveAttribute('aria-disabled', 'true');
+
+			await attach(page, root, 'b.png');
+			await root.getByRole('button', { name: 'Retry b.png' }).click();
+			await expect(field.locator('img:not(.ProseMirror-separator)')).toHaveCount(1);
+			await expect(list).toHaveCount(0);
+			await expect(send).not.toHaveAttribute('aria-disabled', 'true');
+		});
+
 		test('removing files by key moves the focus to the next, then to the text', async ({
 			page
 		}) => {

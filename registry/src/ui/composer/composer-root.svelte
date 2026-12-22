@@ -3,6 +3,7 @@
 	import { untrack, type ComponentProps } from 'svelte';
 	import { trackVisualViewport } from '@registry/lib/visual-viewport';
 	import { getMentionStyle } from '@registry/ui/mention/mention-context';
+	import Attachments from './composer-attachments.svelte';
 	import { setComposerRow, setComposerStyle, type ComposerRow } from './composer-context';
 	import { createKitSchema } from './composer-schema';
 	import { getSendBlock } from './composer-send-block';
@@ -53,9 +54,15 @@
 	let linking = $state(false);
 
 	const noteId = $props.id();
+	// The `Composer.Attachments` among the parts.
+	let fileRows = $state(0);
 
 	setComposerStyle({
 		noteId,
+		showFiles() {
+			untrack(() => fileRows++);
+			return () => untrack(() => fileRows--);
+		},
 		get variant() {
 			return variant;
 		},
@@ -172,6 +179,13 @@
 >
 	{#snippet children(composer)}
 		{@render parts?.(composer)}
+		<!-- A failed file holds Send back: with no row of files among the parts (`inline` needs
+		     none while all goes well), one comes up to retry or remove it. -->
+		{#if fileRows === 0 && composer.attachments.some((file) => file.status === 'error')}
+			<div data-composer-fallback="">
+				<Attachments />
+			</div>
+		{/if}
 		{#if loose.editor}
 			<div data-open={loose.open || undefined} class={styles.loose()}>
 				<div class="min-h-0 min-w-0 overflow-hidden">{@render loose.editor()}</div>

@@ -280,7 +280,7 @@ export const doc: ComponentDoc = {
 		},
 		{
 			part: 'Composer.Attachments',
-			note: 'The files as tiles under the text: the picture, the name cut in the middle, the size or the progress, a retry after an error, and a cross. Hidden while there are none. Under them, a line says why the send button waits. A row with more than fits fades at its end and takes the mouse wheel.',
+			note: 'The files as tiles under the text: the picture, the name cut in the middle, the size or the progress, a retry after an error, and a cross. Hidden while there are none. Under them, a line says why the send button waits. Without this part, one comes up at the foot when an upload fails. A row with more than fits fades at its end and takes the mouse wheel.',
 			props: [
 				{
 					name: 'aria-label',

@@ -35,6 +35,10 @@
 		if (element) return cutRow(element);
 	});
 
+	$effect(() => {
+		if (element && !element.closest('[data-composer-fallback]')) return look.showFiles?.();
+	});
+
 	// A failure is said at once; an upload only once it has taken a moment, so a quick one does
 	// not make the box jump.
 	const block = $derived(getSendBlock(composer));

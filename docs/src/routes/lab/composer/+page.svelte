@@ -111,6 +111,8 @@ pnpm build
 	// `?toolbar=top` puts the chat's toolbar above its text, with only the buttons in the bar;
 	// `?toolbar=loose` leaves it out, with the link button straight under the composer.
 	let toolbar = $state('bottom');
+	// `?inline` puts the chat's images in its text, with no `Composer.Attachments`.
+	let inline = $state(false);
 	let hydrated = $state(false);
 	onMount(() => {
 		const params = new URLSearchParams(location.search);
@@ -118,6 +120,7 @@ pnpm build
 		size = (params.get('size') as ComposerSize) ?? size;
 		submitOn = (params.get('submitOn') as ComposerSubmitOn) ?? submitOn;
 		docked = params.has('docked');
+		inline = params.has('inline');
 		toolbar = params.get('toolbar') ?? toolbar;
 		hold = params.get('upload') === 'hold';
 		fail = params.get('upload') === 'fail';
@@ -158,6 +161,7 @@ pnpm build
 			{submitOn}
 			{docked}
 			{upload}
+			attachmentMode={inline ? 'inline' : 'attachments'}
 			placeholder="Message #general"
 			onSubmit={send}
 		>
@@ -168,7 +172,9 @@ pnpm build
 			{/if}
 			<Composer.Content aria-label="Message" maxRows={8} />
 			<Composer.Mention />
-			<Composer.Attachments />
+			{#if !inline}
+				<Composer.Attachments />
+			{/if}
 			{#if toolbar === 'loose'}
 				<Composer.Link />
 			{/if}
