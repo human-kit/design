@@ -23,6 +23,7 @@ const sections: [label: string, names: string[]][] = [
 			'settings-list',
 			'slider',
 			'switch',
+			'tags-input',
 			'textarea',
 			'toggle',
 			'toggle-group'

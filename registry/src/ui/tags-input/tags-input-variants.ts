@@ -1,0 +1,101 @@
+import { tv, type VariantProps } from '@registry/lib/utils';
+import { field, fieldSize } from '@registry/lib/field-recipe';
+import { chip } from '@registry/lib/chip-recipe';
+
+/**
+ * A field of the family whose box grows by a line when its tags wrap: at one line it is as tall
+ * as an input of the same size.
+ */
+export const tagsInputVariants = tv({
+	slots: {
+		root: 'group/tags flex w-full min-w-0 flex-col',
+		control: [
+			'flex w-full min-w-0 cursor-text items-start gap-0.5 p-0.5',
+			field.box.within,
+			'data-invalid:shadow-invalid data-invalid:focus-within:shadow-invalid-focus'
+		],
+		content: 'flex min-w-0 flex-1 flex-wrap items-center gap-0.5',
+		// The chips wrap in the same lines as the text field.
+		list: 'contents',
+		tag: chip.base,
+		tagText: 'truncate',
+		remove: chip.remove,
+		edit: 'min-w-[2ch] field-sizing-content max-w-full bg-transparent text-ink outline-hidden',
+		// With no chips it is first, and its text starts where an input's does: see the sizes.
+		input: [
+			'w-8 min-w-0 flex-1 bg-transparent text-ellipsis text-ink outline-hidden placeholder:text-ink-subtle',
+			'data-disabled:cursor-not-allowed data-readonly:cursor-default',
+			// The placeholder asks for the first tag; beside the chips it would read as one more.
+			'group-has-[[data-tags-input-tag]]/tags:placeholder:text-transparent'
+		],
+		clear: [
+			'grid shrink-0 cursor-pointer place-items-center text-ink-muted outline-hidden',
+			'transition-ink hovered:bg-hover hovered:text-ink data-pressed:bg-ink/8',
+			// Gone while there is nothing to clear; its room stays, so the chips do not move.
+			'data-disabled:pointer-events-none data-disabled:invisible [&_svg]:pointer-events-none'
+		],
+		message: 'mt-1 text-small text-danger-ink'
+	},
+	variants: {
+		variant: {
+			default: { control: field.looks.within.default, tag: chip.look.default },
+			filled: { control: field.looks.within.filled, tag: chip.look.filled },
+			ghost: { control: field.looks.within.ghost, tag: chip.look.ghost },
+			underline: {
+				control: [
+					field.looks.within.underline,
+					// The line takes 1px of the height, so the chips give it back.
+					'px-0 pb-px',
+					'data-invalid:border-danger-solid data-invalid:shadow-none data-invalid:focus-within:shadow-invalid-focus-line'
+				],
+				tag: chip.look.underline
+			}
+		},
+		size: {
+			sm: {
+				control: ['min-h-[var(--control-height-sm,1.5rem)]', fieldSize.face.sm],
+				tag: chip.size.sm,
+				remove: chip.removeSize.sm,
+				input: [
+					fieldSize.inline.sm,
+					'first:ps-1 first:touch:ps-1.5',
+					'h-[calc(var(--control-height-sm,1.5rem)-4px)]'
+				],
+				clear: fieldSize.addon.sm
+			},
+			default: {
+				control: ['min-h-[var(--control-height,1.625rem)]', fieldSize.face.default],
+				tag: chip.size.default,
+				remove: chip.removeSize.default,
+				input: [
+					fieldSize.inline.default,
+					'first:ps-1.5 first:touch:ps-2',
+					'h-[calc(var(--control-height,1.625rem)-4px)]'
+				],
+				clear: fieldSize.addon.default
+			},
+			lg: {
+				control: ['min-h-[var(--control-height-lg,1.875rem)]', fieldSize.face.lg],
+				tag: chip.size.lg,
+				remove: chip.removeSize.lg,
+				input: [
+					fieldSize.inline.lg,
+					'first:ps-2 first:touch:ps-2.5',
+					'h-[calc(var(--control-height-lg,1.875rem)-4px)]'
+				],
+				clear: fieldSize.addon.lg
+			}
+		}
+	},
+	// An underline has no side room for the text to take from: it starts where an input's does, at
+	// the start of the line under a mouse, and at the input's inset on touch.
+	compoundVariants: [
+		{ variant: 'underline', size: 'sm', class: { input: 'first:ps-0 first:touch:ps-2' } },
+		{ variant: 'underline', size: 'default', class: { input: 'first:ps-0 first:touch:ps-2.5' } },
+		{ variant: 'underline', size: 'lg', class: { input: 'first:ps-0 first:touch:ps-3' } }
+	],
+	defaultVariants: { variant: 'default', size: 'default' }
+});
+
+export type TagsInputVariant = NonNullable<VariantProps<typeof tagsInputVariants>['variant']>;
+export type TagsInputSize = NonNullable<VariantProps<typeof tagsInputVariants>['size']>;
