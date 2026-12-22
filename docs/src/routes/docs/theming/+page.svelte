@@ -95,6 +95,11 @@
 			<code>add theme</code> can bring it up to date.
 		</p>
 		<CodeBlock code={override} label="Token override" />
+		<p>
+			A plain <code>:root</code> rule is enough: your value holds under a mouse and under a finger,
+			and inside a <code>data-density</code> subtree. On touch the light theme draws its own inks and
+			primary a step apart, and only for the tokens you leave as they are.
+		</p>
 	</section>
 
 	<section>
