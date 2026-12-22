@@ -1413,6 +1413,45 @@
 	}
 }
 
+/*
+ * A scroller that draws its own bar, thin and in the kit's grey, as ScrollArea's thumb is: for
+ * the ones a ScrollArea cannot wrap. Only for a mouse, so a phone keeps its overlay bar.
+ */
+@utility scroll-thin {
+	@media (pointer: fine) {
+		&::-webkit-scrollbar {
+			width: 0.625rem;
+			height: 0.625rem;
+		}
+
+		&::-webkit-scrollbar-track {
+			margin: 0.25rem;
+			background: transparent;
+		}
+
+		&::-webkit-scrollbar-corner {
+			background: transparent;
+		}
+
+		&::-webkit-scrollbar-thumb {
+			border: 2px solid transparent;
+			border-radius: 9999px;
+			background-color: color-mix(in oklab, var(--color-ink) 22%, transparent);
+			background-clip: padding-box;
+		}
+
+		&::-webkit-scrollbar-thumb:hover {
+			background-color: color-mix(in oklab, var(--color-ink) 40%, transparent);
+		}
+
+		/* The standard properties switch the ones above off, so only where those do not exist. */
+		@supports not selector(::-webkit-scrollbar) {
+			scrollbar-width: thin;
+			scrollbar-color: color-mix(in oklab, var(--color-ink) 22%, transparent) transparent;
+		}
+	}
+}
+
 @utility scroll-fade-y {
 	--scroll-fade-size: 1.5rem;
 	mask-image: linear-gradient(

@@ -1,0 +1,42 @@
+<script lang="ts">
+	import { getSchedulerClasses } from './context';
+	import { schedulerEventVariants } from './scheduler-event-variants';
+	import type { SchedulerEvent } from './types';
+	import { badgeDotClass, badgeToneClass } from '@registry/ui/badge/badge-variants';
+	import { Scheduler as SchedulerPrimitive } from '@human-kit/ui/scheduler';
+	import type { ComponentProps } from 'svelte';
+
+	type Props = Omit<ComponentProps<typeof SchedulerPrimitive.Event>, 'class'> & { class?: string };
+
+	let { item, class: className, children, ...restProps }: Props = $props();
+
+	const read = getSchedulerClasses();
+	const classes = $derived(read());
+	const tone = $derived((item.event as SchedulerEvent).tone ?? 'blue');
+	const layout = $derived(
+		item.view === 'agenda' ? 'row' : item.view === 'month' || item.bar ? 'bar' : 'block'
+	);
+	const styles = $derived(schedulerEventVariants({ layout }));
+</script>
+
+<SchedulerPrimitive.Event
+	{item}
+	class={styles.base({
+		class: [layout !== 'row' && badgeToneClass(tone, 'default'), classes?.event, className]
+	})}
+	{...restProps}
+>
+	{#if layout === 'row'}
+		<span class={styles.dot({ class: badgeDotClass(tone) })} aria-hidden="true"></span>
+	{:else if !item.continuesBefore || layout === 'block'}
+		<span class={styles.stripe({ class: badgeDotClass(tone) })} aria-hidden="true"></span>
+	{/if}
+	<span class={styles.content()}>
+		{#if children}
+			{@render children()}
+		{:else}
+			<span class={styles.title({ class: classes?.eventTitle })}>{item.event.title}</span>
+			<span class={styles.time({ class: classes?.eventTime })}>{item.timeText}</span>
+		{/if}
+	</span>
+</SchedulerPrimitive.Event>
