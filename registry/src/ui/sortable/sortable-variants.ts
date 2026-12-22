@@ -41,6 +41,8 @@ export const sortableVariants = tv({
 			'data-disabled:text-ink-muted',
 			// Carried by the keyboard, the row stands on its own panel above the rest.
 			'data-dragging:bg-overlay data-dragging:shadow-md not-has-[[data-sortable-handle]]:data-dragging:data-focus-visible:shadow-[var(--shadow-md),var(--shadow-focus)]',
+			// On its way to its place it passes over other rows: a ground, over the hover's too.
+			'data-settling:bg-overlay!',
 			drag.carried,
 			drag.transition,
 			drag.placeholder,

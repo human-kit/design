@@ -167,7 +167,8 @@ function settle(node: HTMLElement, dx: number, dy: number, lifted: Pose | null, 
 	}
 	const tilt = lifted ? lifted.angle - degreesOf(restRotate) : 0;
 	if (!lifted && Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
-	// It passes over its neighbours on its way, not under them.
+	// It passes over its neighbours on its way, not under them. A part that is see-through at rest
+	// takes a ground of its own meanwhile, so the two do not read through each other.
 	const from: Keyframe = {
 		transform: `translate(${dx}px, ${dy}px) rotate(${tilt}deg)`,
 		zIndex: '10'
@@ -177,7 +178,108 @@ function settle(node: HTMLElement, dx: number, dy: number, lifted: Pose | null, 
 		from.boxShadow = lifted.shadow;
 		to.boxShadow = restingShadow(restShadow, lifted.shadow);
 	}
-	settleWith(node, [from, to], { duration: SETTLE_MS, easing: springOf(node) });
+	const animation = settleWith(node, [from, to], { duration: SETTLE_MS, easing: springOf(node) });
+	node.setAttribute('data-settling', '');
+	const landed = () => {
+		if (!settling(node)) node.removeAttribute('data-settling');
+	};
+	animation.addEventListener('finish', landed);
+	animation.addEventListener('cancel', landed);
+	return animation;
+}
+
+/** How much of what shows of an item a clipping box may cut before the item needs a stand-in. */
+const CLIP_SHARE = 0.25;
+
+/**
+ * Whether a box around `node` that clips what it holds would cut a good part of `rect`, of what
+ * of it is on the screen.
+ */
+function clipped(node: Element, rect: DOMRect) {
+	const { body, documentElement } = node.ownerDocument;
+	const area = (width: number, height: number) => Math.max(0, width) * Math.max(0, height);
+	const left = Math.max(rect.left, 0);
+	const top = Math.max(rect.top, 0);
+	const right = Math.min(rect.right, documentElement.clientWidth);
+	const bottom = Math.min(rect.bottom, documentElement.clientHeight);
+	const seen = area(right - left, bottom - top);
+	for (let box = node.parentElement; box && box !== body; box = box.parentElement) {
+		const { overflowX, overflowY, contentVisibility, contain } = getComputedStyle(box);
+		const clips =
+			overflowX !== 'visible' ||
+			overflowY !== 'visible' ||
+			contentVisibility === 'auto' ||
+			/paint|strict|content/.test(contain ?? '');
+		if (!clips) continue;
+		const bounds = box.getBoundingClientRect();
+		const kept = area(
+			Math.min(right, bounds.right) - Math.max(left, bounds.left),
+			Math.min(bottom, bounds.bottom) - Math.max(top, bounds.top)
+		);
+		if (kept < seen * (1 - CLIP_SHARE)) return true;
+	}
+	return false;
+}
+
+/** The stand-ins that settle in place of an item, by that item. */
+const stands = new WeakMap<HTMLElement, HTMLElement>();
+
+/**
+ * An item let go outside what clips it (a board scrolls, so it clips) would vanish there and
+ * slide in from the edge. A stand-in under the body settles in its place, where nothing cuts it,
+ * and the item shows once it has landed.
+ */
+function settleOver(
+	container: HTMLElement,
+	node: HTMLElement,
+	dx: number,
+	dy: number,
+	lifted: Pose | null
+) {
+	const doc = node.ownerDocument;
+	const scope = overlayScope(container);
+	const layer = doc.createElement('div');
+	layer.setAttribute('aria-hidden', 'true');
+	layer.setAttribute('data-drag-stand-in', '');
+	layer.inert = true;
+	if (scope.dark) layer.className = 'dark';
+	if (scope.density) layer.dataset.density = scope.density;
+	layer.style.cssText = 'position:fixed;z-index:50;pointer-events:none;display:grid';
+	// Follows the item: the focus that returns to it, or the user, may scroll meanwhile.
+	const place = () => {
+		const { left, top, width, height } = node.getBoundingClientRect();
+		Object.assign(layer.style, {
+			left: `${left}px`,
+			top: `${top}px`,
+			width: `${width}px`,
+			height: `${height}px`
+		});
+	};
+	const stand = cloneItem(node);
+	place();
+	layer.append(stand);
+	doc.body.append(layer);
+	const flight = settle(stand, dx, dy, lifted, false);
+	if (!flight) return layer.remove();
+	stands.set(node, stand);
+	const hidden = node.animate([{ opacity: 0 }, { opacity: 0 }], {
+		duration: SETTLE_MS,
+		id: SETTLE_ID
+	});
+	const follow = () => {
+		if (!layer.isConnected) return;
+		place();
+		requestAnimationFrame(follow);
+	};
+	requestAnimationFrame(follow);
+	const land = () => {
+		layer.remove();
+		if (stands.get(node) === stand) stands.delete(node);
+	};
+	for (const animation of [flight, hidden]) {
+		animation.addEventListener('finish', land);
+		animation.addEventListener('cancel', land);
+	}
 }
 /**
  * Where the copy under the pointer takes its look from, now that it is drawn under the body: the
@@ -241,7 +343,10 @@ export function slideOnDrop(
 			const dx = from.left + from.width / 2 - (to.left + to.width / 2);
 			const dy = from.top + from.height / 2 - (to.top + to.height / 2);
 			if (key === draggedKey) {
-				settle(node, dx, dy, lifted, reduced);
+				const start = new DOMRect(to.x + dx, to.y + dy, to.width, to.height);
+				if (!reduced && clipped(node, start) && !clipped(node, to)) {
+					settleOver(container, node, dx, dy, lifted);
+				} else settle(node, dx, dy, lifted, reduced);
 				continue;
 			}
 			if (Math.abs(dx) < 1 && Math.abs(dy) < 1) continue;
@@ -268,7 +373,8 @@ const COPY_DROPPED = [
 	'data-focused',
 	'data-focus-visible',
 	'data-pressed',
-	'data-drop-position'
+	'data-drop-position',
+	'data-settling'
 ];
 
 /**
@@ -323,19 +429,25 @@ export function copyOf(source: HTMLElement | null | undefined) {
  */
 function pickUpMidSettle(source: HTMLElement, copy: HTMLElement) {
 	if (reducedMotion()) return;
-	const pose = settlingPose(source);
+	// What is on the screen: the item, or the stand-in that flies for it.
+	const drawn = stands.get(source) ?? source;
+	const pose = settlingPose(drawn);
+	const at = drawn.getBoundingClientRect();
 	const box = source.getBoundingClientRect();
+	const dx = at.x + at.width / 2 - (box.x + box.width / 2);
+	const dy = at.y + at.height / 2 - (box.y + box.height / 2);
+	// The copy takes over from the stand-in.
+	if (drawn !== source) settling(source)?.cancel();
 	const width = source.offsetWidth;
 	const height = source.offsetHeight;
 	copy.style.width = `${width}px`;
 	copy.style.height = `${height}px`;
 	copy.style.margin = `${(box.height - height) / 2}px ${(box.width - width) / 2}px`;
 	copy.style.transition = 'none';
-	copy.animate([{ rotate: `${pose.angle}deg`, boxShadow: pose.shadow }, {}], {
-		duration: SETTLE_MS,
-		easing: springOf(copy),
-		id: SETTLE_ID
-	});
+	copy.animate(
+		[{ translate: `${dx}px ${dy}px`, rotate: `${pose.angle}deg`, boxShadow: pose.shadow }, {}],
+		{ duration: SETTLE_MS, easing: springOf(copy), id: SETTLE_ID }
+	);
 }
 
 /** The item element with this key in `container`, outside the overlay. */

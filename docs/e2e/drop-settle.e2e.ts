@@ -270,3 +270,65 @@ test('a card picked up again while it settles goes on from where it stood', asyn
 	// The copy takes the tilt and the shadow over on the spring.
 	expect(after.copySettling).toBe(true);
 });
+
+// The board scrolls, so it clips: a card let go outside it vanished and slid in from its edge. A
+// stand-in under the body settles in its place, and the card shows once it has landed.
+for (const touch of [false, true]) {
+	test.describe(`let go outside the board by a ${touch ? 'finger' : 'mouse'}`, () => {
+		if (touch) test.use(phone);
+
+		test('a card settles in full view', async ({ page }) => {
+			await load(page);
+			const card = page.getByTestId('kanban').locator('[data-drag-key="card:rojas"]');
+			await card.scrollIntoViewIfNeeded();
+			const from = await centre(card);
+			const release = await carry(page, card, { x: from.x + 20, y: from.y - 160 }, touch);
+			// Read as it is added: its first frame, where the card was let go.
+			await page.evaluate(() => {
+				new MutationObserver((records, observer) => {
+					const layer = document.querySelector('[data-drag-stand-in]');
+					if (!layer) return;
+					observer.disconnect();
+					requestAnimationFrame(() => {
+						const board = document.querySelector('[data-testid="kanban"] [data-kanban-board]')!;
+						const card = board.querySelector('[data-drag-key="card:rojas"]')!;
+						(window as unknown as { stood: object }).stood = {
+							top: layer.firstElementChild!.getBoundingClientRect().top,
+							board: board.getBoundingClientRect().top,
+							card: getComputedStyle(card).opacity
+						};
+					});
+				}).observe(document.body, { childList: true });
+			});
+			await release();
+
+			const stood = () =>
+				page.evaluate(
+					() =>
+						(window as unknown as { stood?: { top: number; board: number; card: string } }).stood
+				);
+			await expect.poll(stood).toBeTruthy();
+			const drawn = (await stood())!;
+			// Above the board, where nothing cuts it, while the card itself does not show.
+			expect(drawn.top).toBeLessThan(drawn.board);
+			expect(drawn.card).toBe('0');
+
+			await expect(page.locator('[data-drag-stand-in]')).toHaveCount(0);
+			await expect(card).toHaveCSS('opacity', '1');
+		});
+	});
+}
+
+// A row of a list has no ground of its own at rest: on its way to its place it read through the
+// rows it passed over.
+test('a row settles on a ground of its own', async ({ page }) => {
+	await load(page);
+	const row = page.getByTestId('sortable').locator('[data-drag-key="ramirez"]');
+	const grip = row.locator('[data-sortable-handle]');
+	const from = await centre(grip);
+	const release = await carry(page, grip, { x: from.x, y: from.y + 52 }, false);
+	await release();
+	await expect(row).toHaveAttribute('data-settling', '');
+	await expect(row).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+	await expect(row).not.toHaveAttribute('data-settling');
+});
