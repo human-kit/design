@@ -2,7 +2,7 @@
 	import { Menu as MenuPrimitive, getMenuContext } from '@human-kit/ui/menu';
 	import { Drawer as DrawerPrimitive } from '@human-kit/ui/drawer';
 	import ChevronLeft from '@lucide/svelte/icons/chevron-left';
-	import { onDestroy, type ComponentProps } from 'svelte';
+	import { onDestroy, untrack, type ComponentProps } from 'svelte';
 	import { density } from '@registry/lib/density';
 	import { floatingPanel } from '@registry/lib/floating';
 	import { useLabels } from '@registry/lib/labels';
@@ -143,6 +143,30 @@
 		panel.addEventListener('transitionend', release);
 		if (Math.abs(current - to) < 0.5) release();
 	}
+	// A submenu left while its card is still sliding in slides back from where it is: the exit
+	// animation starts at the element's own transform, so it takes the frame on screen before the
+	// entrance is gone, ahead of the DOM update.
+	$effect.pre(() => {
+		if (!sheet || !isSubmenu || !menu) return;
+		const open = menu.isOpen;
+		const card = untrack(() => menu.contentRef);
+		if (!card) return;
+		if (open) card.style.transform = '';
+		else card.style.transform = getComputedStyle(card).transform;
+	});
+
+	// A row lights with the focus, which goes back to the row that opened a submenu. After a press
+	// on Back there is no key to carry on from, and a lit row reads as still pressed: the focus
+	// stays in the menu, on no row. A key press on Back keeps the row.
+	function unlightAfterPress(event: MouseEvent) {
+		if (event.detail === 0) return;
+		const parent = menu?.parent;
+		// Queued after the primitive's own frame, the one that returns the focus.
+		requestAnimationFrame(() => {
+			if (parent?.isOpen) parent.keyboardNav.focusContainer();
+		});
+	}
+
 	// Which way a submenu's sheet leaves: back to the side it came from, or down with the menu.
 	const leavesDown = $derived(isSubmenu && !menu?.parent?.isOpen);
 
@@ -198,6 +222,7 @@
 						textValue={backLabel ?? labels.back}
 						data-menu-back
 						onAction={() => menu?.close('submenu-back')}
+						onclick={unlightAfterPress}
 						class={sheetActionVariants({
 							tone: 'cancel',
 							class:

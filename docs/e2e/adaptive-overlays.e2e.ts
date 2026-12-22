@@ -193,6 +193,40 @@ test.describe('on a phone, at 390', () => {
 		await expect(action(page)).toHaveText('Last action: delete');
 	});
 
+	test('Back leaves a submenu from where it is, its row unlit', async ({ page }) => {
+		await load(page);
+		await page.getByRole('button', { name: 'Appointment', exact: true }).tap();
+		await rect(page.getByRole('menu'));
+		await page.getByRole('menuitem', { name: 'Send to' }).tap();
+		// Pressed while the card is still sliding in. In the page, frame by frame: a tap from the
+		// test would arrive after the slide is over.
+		const frames = await page.evaluate(
+			() =>
+				new Promise<{ before: number; after: number }>((done) => {
+					let before: number | undefined;
+					const tick = () => {
+						const card = document.querySelectorAll('[role="menu"]')[1];
+						const x = card?.getBoundingClientRect().x;
+						if (before !== undefined) return done({ before, after: x! });
+						if (x !== undefined && x < window.innerWidth * 0.8) {
+							before = x;
+							// `detail: 1`, a press: a key has 0.
+							card
+								.querySelector('[data-menu-back]')!
+								.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
+						}
+						requestAnimationFrame(tick);
+					};
+					tick();
+				})
+		);
+		// Back the way it came, without a step further in first.
+		expect(frames.after).toBeGreaterThanOrEqual(frames.before - 1);
+		await expect(page.getByRole('menu')).toHaveCount(1);
+		await expect(page.getByRole('menu')).toBeFocused();
+		await expect(page.locator('[data-highlighted]')).toHaveCount(0);
+	});
+
 	test('a submenu drills in within the sheet, with a way back', async ({ page }) => {
 		await load(page);
 		await page.getByRole('button', { name: 'Appointment', exact: true }).tap();
@@ -358,6 +392,13 @@ test.describe('on a phone, at 390', () => {
 		await expect(alert).toHaveAttribute('data-presentation', 'dialog');
 		const box = await rect(alert);
 		expect(Math.abs(box.top - (844 - box.bottom))).toBeLessThan(2);
+		// A tap outside is no answer. Escape still is.
+		await page.touchscreen.tap(195, 40);
+		await page.waitForTimeout(300);
+		await expect(alert).toBeVisible();
+		await expect(alert).toHaveAttribute('data-state', 'open');
+		await page.keyboard.press('Escape');
+		await expect(alert).toHaveCount(0);
 	});
 
 	test('a forced desktop form overrides auto', async ({ page }) => {
