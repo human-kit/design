@@ -58,7 +58,16 @@ const sections: [label: string, names: string[]][] = [
 	],
 	[
 		'Layout',
-		['accordion', 'collapsible', 'morph', 'overflow-row', 'resizable', 'scroll-area', 'separator']
+		[
+			'accordion',
+			'collapsible',
+			'morph',
+			'overflow-row',
+			'resizable',
+			'scroll-area',
+			'separator',
+			'toolbar'
+		]
 	],
 	[
 		'Data display',

@@ -463,6 +463,13 @@
 			"title": "Toggle Group",
 			"description": "Toggles side by side, one of them in or several, reached by the arrow keys."
 		},
+		"toolbar": {
+			"type": "registry:ui",
+			"title": "Toolbar",
+			"description": "A row of controls behind one stop of Tab, moved between with the arrows.",
+			"dependencies": ["@lucide/svelte"],
+			"registryDependencies": ["button", "toggle-group"]
+		},
 		"tooltip": {
 			"type": "registry:ui",
 			"title": "Tooltip",
