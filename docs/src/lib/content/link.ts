@@ -22,6 +22,7 @@ export const doc: ComponentDoc = {
 		}
 	},
 	guidelines: [
+		'It dims the moment it is pressed, and reaches a little past its words, more on touch, without moving the line.',
 		'Use a link to go somewhere, a page or a place on it. For an action that changes something, use a `Button.Root`, with `variant="link"` if it has to sit in a sentence.',
 		'Use `default` inside a paragraph. Use `muted` in captions, footers and metadata, where the words around it are muted too.',
 		'Make the linked words say where they go: "the consent guide", not "here" or "click this".',

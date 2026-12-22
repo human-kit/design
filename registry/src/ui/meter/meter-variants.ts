@@ -11,8 +11,22 @@ export type MeterStatus = 'optimum' | 'suboptimum' | 'critical';
  */
 export const meterStatusClasses = {
 	bar: 'data-[status=optimum]:bg-success-ink data-[status=suboptimum]:bg-warning-ink data-[status=critical]:bg-danger-ink',
-	ring: 'group-data-[status=optimum]/meter:stroke-success-ink group-data-[status=suboptimum]/meter:stroke-warning-ink group-data-[status=critical]/meter:stroke-danger-ink'
+	// On the drawing, as `color`: the track is the same colour, faint, and both cross together.
+	ring: 'group-data-[status=optimum]/meter:text-success-ink group-data-[status=suboptimum]/meter:text-warning-ink group-data-[status=critical]/meter:text-danger-ink'
 };
+
+/**
+ * The ring's box and stroke, in px: thick, as an activity ring, where Progress's is a line.
+ */
+export const METER_RINGS = {
+	sm: { box: 16, stroke: 3 },
+	default: { box: 20, stroke: 3.5 },
+	lg: { box: 32, stroke: 5 },
+	xl: { box: 48, stroke: 6 },
+	'2xl': { box: 112, stroke: 12 }
+} as const;
+
+export type MeterRingSize = keyof typeof METER_RINGS;
 
 /**
  * The value in words, with the status after it: a colour alone does not reach everyone. There is

@@ -33,7 +33,7 @@
 		orientation = 'vertical',
 		fade = false,
 		label,
-		visibility = 'auto',
+		visibility = 'scroll',
 		element = $bindable(null),
 		context = $bindable(),
 		class: className,

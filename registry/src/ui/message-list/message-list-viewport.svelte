@@ -46,7 +46,7 @@
 	}
 </script>
 
-<ScrollAreaPrimitive.Root viewport={node} visibility="auto" class={styles.area()}>
+<ScrollAreaPrimitive.Root viewport={node} visibility="scroll" class={styles.area()}>
 	<MessageListPrimitive.Viewport
 		bind:element={() => node, (next) => (element = node = next ?? null)}
 		class={styles.viewport({ class: [fade && styles.edged(), className] })}

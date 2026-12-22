@@ -1274,6 +1274,25 @@
 	}
 
 	/* A bar with no known end: a stretch of it crosses the track, again and again. */
+	/* TagsInput: the chip that already holds the typed text shakes once, as a wrong password. */
+	--animate-chip-shake: chip-shake 420ms var(--ease-out-cubic);
+	--shadow-chip-selected: inset 0 0 0 1.5px color-mix(in oklab, var(--color-ink) 45%, transparent);
+
+	@keyframes chip-shake {
+		20% {
+			transform: translateX(-5px);
+		}
+		40% {
+			transform: translateX(4px);
+		}
+		60% {
+			transform: translateX(-2.5px);
+		}
+		80% {
+			transform: translateX(1px);
+		}
+	}
+
 	--animate-progress-slide: progress-slide 1.6s var(--ease-move) infinite;
 
 	@keyframes progress-slide {
@@ -1317,6 +1336,23 @@
  * what says where the pointer is; a fill that fades lags behind the arrows on a list run through
  * by keyboard. The text and its icon easing into the darker ink is the polish.
  */
+/*
+ * Meter's fill, from 0 to 1, as one number for the bar, the steps and the ring: `--meter-to` is
+ * the value, `--meter-now` what script is drawing on the way there. The value is what paints
+ * first, script or not. The animation changes nothing: its clock tells the script whether the
+ * box was already painted.
+ */
+[data-meter-gauge] {
+	--meter-n: var(--meter-now, var(--meter-to));
+	animation: meter-painted 1ms forwards;
+}
+
+@keyframes meter-painted {
+	to {
+		--meter-painted: 1;
+	}
+}
+
 @utility transition-ink {
 	transition-property: color, fill, stroke;
 	transition-duration: 150ms;

@@ -6,6 +6,7 @@
 	} from './tags-input-variants';
 	import { TagsInput as TagsInputPrimitive } from '@human-kit/ui/tags-input';
 	import { useLabels } from '@registry/lib/labels';
+	import { chipMotion } from './motion';
 	import X from '@lucide/svelte/icons/x';
 	import type { ComponentProps, Snippet } from 'svelte';
 
@@ -53,11 +54,11 @@
 <TagsInputPrimitive.Root bind:value class={styles.root({ class: className })} {...restProps}>
 	{#snippet children({ rejection })}
 		<TagsInputPrimitive.Control class={styles.control()}>
-			<div class={styles.content()}>
+			<div class={styles.content()} {@attach chipMotion}>
 				<TagsInputPrimitive.Tags class={styles.list()}>
 					{#snippet children({ item, index })}
 						<TagsInputPrimitive.Tag class={styles.tag()} editClass={styles.edit()}>
-							<span class={styles.tagText()}>
+							<span class={styles.tagText()} data-chip-text="">
 								{#if tag}{@render tag({ value: item.value, index })}{:else}{item.label}{/if}
 							</span>
 							<TagsInputPrimitive.TagRemove
@@ -67,8 +68,9 @@
 						</TagsInputPrimitive.Tag>
 					{/snippet}
 				</TagsInputPrimitive.Tags>
+				<!-- A blank one all the same: `:placeholder-shown` is how the empty field is known. -->
 				<TagsInputPrimitive.Input
-					{placeholder}
+					placeholder={placeholder || ' '}
 					aria-label={ariaLabel}
 					aria-labelledby={labelledBy}
 					aria-describedby={describedBy}
