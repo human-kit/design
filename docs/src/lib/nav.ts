@@ -58,6 +58,7 @@ const sections: [label: string, names: string[]][] = [
 			'description-list',
 			'kanban',
 			'kbd',
+			'scheduler',
 			'sortable',
 			'table',
 			'timeline',
