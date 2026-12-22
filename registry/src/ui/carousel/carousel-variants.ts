@@ -117,7 +117,7 @@ export const carouselVariants = tv({
 			},
 			parallax: {
 				item: [
-					'overflow-hidden rounded-[var(--panel-radius,0.75rem)]',
+					'overflow-hidden rounded-[var(--panel-radius,0.75rem)] *:rounded-[inherit]',
 					'[&_[data-carousel-media]]:[translate:calc(var(--carousel-slide-progress,0)*-35%)_0]',
 					'rtl:[&_[data-carousel-media]]:[translate:calc(var(--carousel-slide-progress,0)*35%)_0]',
 					'motion-reduce:[&_[data-carousel-media]]:[translate:none]!'
