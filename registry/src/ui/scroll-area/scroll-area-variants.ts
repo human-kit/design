@@ -11,11 +11,11 @@ import { tv } from '@registry/lib/utils';
 export const scrollAreaVariants = tv({
 	slots: {
 		// The box: sizing, corners and surface. A column, so a height on it holds the viewport.
-		root: 'flex min-h-0 min-w-0 flex-col',
+		root: 'flex min-h-0 min-w-0 flex-col rounded-[inherit]',
 		viewport:
 			'min-h-0 min-w-0 flex-1 rounded-[inherit] outline-hidden focus-visible:shadow-focus-inset focus-visible:mask-none',
 		// At least the scroller's height, so a layout on it can centre or stretch.
-		content: 'min-h-full',
+		content: 'min-h-full rounded-[inherit]',
 		// The padding holds the thumb off the edge, with more at the ends to clear a rounded corner.
 		// It comes at once and leaves slowly, as an indicator does; near a mouse, a faint track.
 		scrollbar: [

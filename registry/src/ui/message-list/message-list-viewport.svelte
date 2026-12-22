@@ -59,6 +59,6 @@
 		<ScrollEdge.Root side="top" more={above} {wash} blur={14} class={styles.edgeTop()} />
 		<ScrollEdge.Root side="bottom" more={below} {wash} blur={14} class={styles.edgeBottom()} />
 	{/if}
-	<!-- A finger has no use for a bar at rest: it shows while the list scrolls, as on a phone. -->
+	<!-- The kit's bar: it shows while the list scrolls, as on a phone. -->
 	<Scrollbar class={styles.bar()} />
 </ScrollAreaPrimitive.Root>

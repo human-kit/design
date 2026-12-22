@@ -20,7 +20,7 @@ export const messageListVariants = tv({
 		// A message brought to the top, the anchored question too, rests below the edge and not
 		// under it.
 		edged: 'scroll-pt-12',
-		bar: 'z-20 touch:opacity-0 touch:delay-500 touch:data-scrolling:opacity-100 touch:data-scrolling:delay-0 data-[orientation=vertical]:bottom-(--message-list-footer,0px)!',
+		bar: 'z-20 data-[orientation=vertical]:bottom-(--message-list-footer,0px)!',
 		footer: 'absolute inset-x-0 bottom-0 z-20',
 		viewport: [
 			'min-h-0 flex-1 scroll-pb-(--message-list-footer,0px) rounded-[inherit] outline-hidden focus-visible:shadow-focus-inset',
