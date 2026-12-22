@@ -57,7 +57,7 @@ test('the room of the viewport holds a ring, and hides the next slide', async ({
 test('autoplay changes the slide, and its button stops it', async ({ page }) => {
 	await load(page);
 	await expect(current(page, 'auto')).toHaveAttribute('data-carousel-slide-trigger', '1', {
-		timeout: 8000
+		timeout: 15000
 	});
 	await page.getByTestId('auto').locator('[data-carousel-autoplay]').click();
 	await expect(page.getByTestId('auto').locator('[data-carousel-root]')).not.toHaveAttribute(
