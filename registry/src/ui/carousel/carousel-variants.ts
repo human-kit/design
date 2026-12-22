@@ -31,7 +31,7 @@ export const carouselVariants = tv({
 		// The room round the slides keeps their shadows and focus rings from being clipped. It is
 		// less than the gap, so the next slide does not show in it.
 		viewport: [
-			'col-start-1 row-start-1 -m-2 scroll-p-2 rounded-[var(--panel-radius,0.75rem)] p-2 outline-hidden',
+			'col-start-1 row-start-1 -m-2 scroll-p-2 rounded-[calc(var(--panel-radius,0.75rem)+0.5rem)] p-2 outline-hidden',
 			'data-focus-visible:shadow-focus data-dragging:cursor-grabbing data-dragging:select-none'
 		],
 		item: 'relative min-w-0',
