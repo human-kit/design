@@ -15,7 +15,8 @@
 	onMount(() => (hydrated = true));
 
 	const row = 'border-line flex items-start gap-2 border-b px-3 py-1.5 last:border-b-0';
-	const rowLabel = 'text-ink-muted w-14 shrink-0 pt-[calc(var(--control-height,1.625rem)/2-0.625rem)]';
+	const rowLabel =
+		'text-ink-muted w-14 shrink-0 pt-[calc(var(--control-height,1.625rem)/2-0.625rem)]';
 </script>
 
 <main
@@ -44,9 +45,12 @@
 			>
 				{#snippet tag({ value })}
 					<span class="inline-flex items-center gap-1 align-middle">
-						<Avatar.Root name={value} size="sm"
+						<Avatar.Root
+							name={value}
+							size="sm"
 							decorative
-							class="touch:size-6 touch:*:text-[0.625rem] -ms-0.5 size-4.5 *:text-[0.5rem]" />{value}
+							class="touch:size-6 touch:*:text-[0.625rem] -ms-0.5 size-4.5 *:text-[0.5rem]"
+						/>{value}
 					</span>
 				{/snippet}
 			</TagsInput.Root>
@@ -64,7 +68,9 @@
 		</div>
 		<div class={row}>
 			<span class={rowLabel}>About</span>
-			<p class="min-w-0 flex-1 truncate ps-0.5 pt-[calc(var(--control-height,1.625rem)/2-0.625rem)]">
+			<p
+				class="min-w-0 flex-1 truncate ps-0.5 pt-[calc(var(--control-height,1.625rem)/2-0.625rem)]"
+			>
 				Camila Ríos, second transfer
 			</p>
 		</div>

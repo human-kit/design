@@ -110,13 +110,7 @@
 			optimum={0}
 			format={{ style: 'unit', unit: 'gigabyte' }}
 		/>
-		<Meter.Root
-			label="Freezer B, straws"
-			value={data.freezer}
-			low={60}
-			high={85}
-			optimum={20}
-		/>
+		<Meter.Root label="Freezer B, straws" value={data.freezer} low={60} high={85} optimum={20} />
 		<Meter.Root
 			label="Incubator hours booked"
 			value={data.incubator}

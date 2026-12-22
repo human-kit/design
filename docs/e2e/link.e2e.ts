@@ -50,3 +50,17 @@ test('no errors in the console', async ({ page }) => {
 	await load(page);
 	expect(errors).toEqual([]);
 });
+
+test('it dims while pressed, and reaches past its words', async ({ page }) => {
+	await load(page);
+	const plain = link(page, 'Plain');
+	const box = (await plain.boundingBox())!;
+	const line = await plain.evaluate((node) => parseFloat(getComputedStyle(node).lineHeight));
+	expect(box.height).toBeGreaterThan(line);
+	await page.mouse.move(box.x + 5, box.y + 1);
+	await page.mouse.down();
+	await expect(plain).toHaveCSS('opacity', '0.45');
+	await page.mouse.move(0, 0);
+	await page.mouse.up();
+	await expect(plain).toHaveCSS('opacity', '1');
+});

@@ -81,3 +81,37 @@ test('no errors in the console', async ({ page }) => {
 	await load(page);
 	expect(errors).toEqual([]);
 });
+
+const count = (page: Page, id: string) => page.getByTestId(id).locator('[data-meter-count]');
+const drawn = (page: Page, id: string) =>
+	page
+		.getByTestId(id)
+		.locator('[data-meter-gauge]')
+		.evaluate((node) => Number(getComputedStyle(node).getPropertyValue('--meter-now')));
+
+test('seen, it fills and counts up to the value, and moves on to a new one', async ({ page }) => {
+	await load(page);
+	await expect.poll(() => drawn(page, 'judged')).toBe(0.95);
+	await expect(count(page, 'judged')).toHaveText('95%');
+	await page.getByRole('button', { name: 'Free space' }).click();
+	// Between the two on the way.
+	await expect.poll(() => drawn(page, 'judged')).toBeLessThan(0.95);
+	await expect.poll(() => drawn(page, 'judged')).toBe(0.4);
+	await expect(count(page, 'judged')).toHaveText('40%');
+});
+
+test('with less motion, or no script, the value is simply there', async ({ page, browser }) => {
+	await page.emulateMedia({ reducedMotion: 'reduce' });
+	await load(page);
+	await expect(count(page, 'judged')).toHaveText('95%');
+	await expect(count(page, 'judged')).toHaveCSS('opacity', '1');
+	const still = await browser.newPage({ javaScriptEnabled: false });
+	await still.goto(page.url());
+	await expect(count(still, 'judged')).toHaveText('95%');
+	await expect(count(still, 'judged')).toHaveCSS('opacity', '1');
+	const track = (await still.getByTestId('judged').locator('[data-meter-track]').boundingBox())!;
+	const bar = (await still.getByTestId('judged').locator('[data-meter-indicator]').boundingBox())!;
+	// The fill is its whole width, slid in by the share still to go.
+	expect(bar.x + bar.width - track.x).toBeCloseTo(track.width * 0.95, 0);
+	await still.close();
+});

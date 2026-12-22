@@ -47,7 +47,12 @@
 		<h1 class="text-title font-semibold tracking-tight">Today</h1>
 	</header>
 
-	<ScrollArea.Root label="Clinics" fade orientation="horizontal" contentClass="flex gap-2 px-px pt-1 pb-3">
+	<ScrollArea.Root
+		label="Clinics"
+		fade
+		orientation="horizontal"
+		contentClass="flex gap-2 px-px pt-1 pb-3"
+	>
 		{#each cities as city, i (city)}
 			<span
 				class={[

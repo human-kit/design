@@ -11,10 +11,12 @@ const viewport = (page: Page, name: string) => page.getByRole('region', { name }
 const bar = (page: Page, id: string, orientation = 'vertical') =>
 	page.getByTestId(id).locator(`[data-scroll-area-scrollbar][data-orientation="${orientation}"]`);
 
-test('a region that overflows takes the focus and shows a bar', async ({ page }) => {
+test('a region that overflows takes the focus and has a bar for when it scrolls', async ({
+	page
+}) => {
 	await load(page);
 	await expect(viewport(page, 'Patients')).toHaveAttribute('tabindex', '0');
-	await expect(bar(page, 'tall')).toHaveCSS('opacity', '1');
+	await expect(bar(page, 'tall')).toHaveCSS('opacity', '0');
 	await expect(bar(page, 'short')).toHaveCSS('visibility', 'hidden');
 	await expect(viewport(page, 'Notes')).not.toHaveAttribute('tabindex');
 	await viewport(page, 'Patients').focus();
@@ -40,6 +42,7 @@ test('a row lays out by its content class and scrolls sideways', async ({ page }
 	await load(page);
 	const row = viewport(page, 'Days');
 	expect(await row.evaluate((node) => node.scrollWidth > node.clientWidth)).toBe(true);
+	await row.evaluate((node) => (node.scrollLeft = 40));
 	await expect(bar(page, 'wide', 'horizontal')).toHaveCSS('opacity', '1');
 });
 
@@ -67,4 +70,39 @@ test('no errors in the console', async ({ page }) => {
 	page.on('pageerror', (error) => errors.push(error.message));
 	await load(page);
 	expect(errors).toEqual([]);
+});
+
+const clip = (page: Page, id: string) =>
+	bar(page, id)
+		.locator('[data-scroll-area-thumb]')
+		.evaluate((node) => getComputedStyle(node).clipPath);
+
+test('the thumb shows while scrolling and fades at rest', async ({ page }) => {
+	await load(page);
+	await viewport(page, 'Patients').evaluate((node) => (node.scrollTop = 30));
+	await expect(bar(page, 'tall')).toHaveCSS('opacity', '1');
+	await expect(bar(page, 'tall')).toHaveCSS('opacity', '0', { timeout: 3000 });
+});
+
+test('a mouse near the edge brings the bar, wider', async ({ page }) => {
+	await load(page);
+	const area = (await viewport(page, 'Patients').boundingBox())!;
+	const slim = await clip(page, 'tall');
+	await page.mouse.move(area.x + area.width - 6, area.y + 40);
+	await expect(bar(page, 'tall')).toHaveAttribute('data-near');
+	await expect(bar(page, 'tall')).toHaveCSS('opacity', '1');
+	await expect.poll(() => clip(page, 'tall')).not.toBe(slim);
+	await page.mouse.move(area.x + 20, area.y + 40);
+	await expect(bar(page, 'tall')).not.toHaveAttribute('data-near');
+});
+
+test('a wheel against the end shrinks the thumb, and it springs back', async ({ page }) => {
+	await load(page);
+	const area = (await viewport(page, 'Patients').boundingBox())!;
+	await page.mouse.move(area.x + 40, area.y + 40);
+	const rest = await clip(page, 'tall');
+	for (let i = 0; i < 6; i++) await page.mouse.wheel(0, -60);
+	await expect(bar(page, 'tall')).toHaveAttribute('data-pulled');
+	expect(await clip(page, 'tall')).not.toBe(rest);
+	await expect(bar(page, 'tall')).not.toHaveAttribute('data-pulled');
 });

@@ -15,6 +15,10 @@
 	const styles = scrollAreaVariants();
 </script>
 
-<ScrollAreaPrimitive.Scrollbar class={styles.scrollbar({ class: className })} {...restProps} {@attach thumbMotion}>
+<ScrollAreaPrimitive.Scrollbar
+	class={styles.scrollbar({ class: className })}
+	{...restProps}
+	{@attach thumbMotion}
+>
 	<ScrollAreaPrimitive.Thumb class={styles.thumb()} />
 </ScrollAreaPrimitive.Scrollbar>

@@ -40,7 +40,8 @@ export function chipMotion(content: HTMLElement) {
 		};
 	};
 
-	// The two axes run apart so that a second change takes each over with its speed.
+	// The two axes run apart, each on its own property (a spring writes its end as it starts, so
+	// two of them cannot share one), and a second change takes each over with its speed.
 	function slide(node: HTMLElement, dx: number, dy: number) {
 		for (const [id, delta] of [
 			['x', dx],
@@ -54,11 +55,10 @@ export function chipMotion(content: HTMLElement) {
 				from: delta + (flight?.value ?? 0),
 				velocity: flight?.velocity ?? 0,
 				to: 0,
-				style: (value) => {
-					const other = springOf(node, id === 'x' ? 'y' : 'x')?.read().value ?? 0;
-					const [x, y] = id === 'x' ? [value, other] : [other, value];
-					return { translate: x || y ? `${x}px ${y}px` : 'none' };
-				}
+				style: (value): Record<string, string> =>
+					id === 'x'
+						? { translate: value ? `${value}px 0` : 'none' }
+						: { transform: value ? `translateY(${value}px)` : 'none' }
 			});
 		}
 	}
@@ -93,10 +93,12 @@ export function chipMotion(content: HTMLElement) {
 				{ backgroundColor: ['transparent', style.backgroundColor] },
 				{ duration: 220, easing: 'ease-out' }
 			);
-			chip.querySelector('button')?.animate(
-				{ scale: [0.3, 1], opacity: [0, 1] },
-				{ duration, easing, delay: 70, fill: 'backwards' }
-			);
+			chip
+				.querySelector('button')
+				?.animate(
+					{ scale: [0.3, 1], opacity: [0, 1] },
+					{ duration, easing, delay: 70, fill: 'backwards' }
+				);
 			return;
 		}
 		// Pasted or set from outside: it pops where it lands, one after the other.
@@ -156,6 +158,7 @@ export function chipMotion(content: HTMLElement) {
 				springOf(node, 'x')?.stop();
 				springOf(node, 'y')?.stop();
 				node.style.translate = '';
+				node.style.transform = '';
 			} else if (before) slide(node, before.x - now.x, before.y - now.y);
 			else if (node.matches(CHIP)) born(node, order++);
 		}
@@ -189,4 +192,3 @@ export function chipMotion(content: HTMLElement) {
 			content.removeEventListener(type, remember, true);
 	};
 }
-
