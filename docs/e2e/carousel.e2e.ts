@@ -128,3 +128,67 @@ test('no errors in the console', async ({ page }) => {
 	await next(page, 'one').click();
 	expect(errors).toEqual([]);
 });
+
+test('past an end a mouse stretches the slides like rubber, and they spring back', async ({
+	page
+}) => {
+	await page.goto('/lab/carousel');
+	await page.locator('main[data-hydrated]').waitFor();
+	const carousel = page.getByTestId('one');
+	const view = carousel.locator('[data-carousel-viewport]');
+	const slide = view.locator('[data-carousel-item] > *').first();
+	await view.scrollIntoViewIfNeeded();
+	const rest = (await slide.boundingBox())!.x;
+	const box = (await view.boundingBox())!;
+	const y = box.y + box.height / 2;
+	await page.mouse.move(box.x + 40, y);
+	await page.mouse.down();
+	await page.mouse.move(box.x + 240, y, { steps: 8 });
+	const pulled = (await slide.boundingBox())!.x - rest;
+	// It follows, but less than the pointer, and the window keeps round corners.
+	expect(pulled).toBeGreaterThan(30);
+	expect(pulled).toBeLessThan(150);
+	await expect(view).toHaveAttribute('style', /clip-path: inset\(.*round/);
+	expect(await view.evaluate((node) => node.scrollLeft)).toBeLessThan(1);
+	await page.mouse.up();
+	await expect.poll(async () => (await slide.boundingBox())!.x).toBeCloseTo(rest, 0);
+	await expect(view).not.toHaveAttribute('style', /clip-path/);
+});
+
+test('the ring of the thumbnails is as far along as the slides are', async ({ page }) => {
+	await page.goto('/lab/carousel');
+	await page.locator('main[data-hydrated]').waitFor();
+	const carousel = page.getByTestId('thumbs');
+	const strip = carousel.locator('[data-ring-ready]');
+	const view = carousel.locator('[data-carousel-viewport]');
+	await view.scrollIntoViewIfNeeded();
+	const thumbs = carousel.locator('[data-carousel-slide-trigger]');
+	const step = (await thumbs.nth(1).boundingBox())!.x - (await thumbs.first().boundingBox())!.x;
+	const items = view.locator('[data-carousel-item]');
+	const stride = (await items.nth(1).boundingBox())!.x - (await items.first().boundingBox())!.x;
+	// The ring's place: the computed translate is a length, or a calc that a box of its own resolves.
+	const ring = () =>
+		strip.evaluate((node) => {
+			const probe = document.createElement('i');
+			probe.style.cssText = `position:absolute;translate:${getComputedStyle(node, '::after').translate}`;
+			node.append(probe);
+			const x = parseFloat(getComputedStyle(probe).translate) || 0;
+			probe.remove();
+			return x;
+		});
+	// Held part of the way to the second slide by a mouse.
+	const box = (await view.boundingBox())!;
+	const y = box.y + box.height / 2;
+	await page.mouse.move(box.x + box.width - 40, y);
+	await page.mouse.down();
+	await page.mouse.move(box.x + box.width - 40 - stride * 0.4, y, { steps: 10 });
+	await expect.poll(() => view.evaluate((node) => node.scrollLeft)).toBeGreaterThan(stride / 4);
+	await expect
+		.poll(async () => {
+			const scrolled = await view.evaluate((node) => node.scrollLeft);
+			return Math.abs((await ring()) - (scrolled / stride) * step);
+		})
+		.toBeLessThan(2);
+	expect(await ring()).toBeGreaterThan(step / 5);
+	await page.mouse.up();
+});
