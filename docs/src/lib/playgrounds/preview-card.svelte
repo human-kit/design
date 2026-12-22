@@ -29,7 +29,7 @@
 <PreviewCard.Root${values.disabled ? ' disabled' : ''}>
 	<PreviewCard.Trigger href="/doctors/lucia">Lucía Fernández</PreviewCard.Trigger>
 	<PreviewCard.Content placement="${values.placement}">
-		{#snippet children()}Gynaecologist, Rosario{/snippet}
+		Gynaecologist, Rosario
 	</PreviewCard.Content>
 </PreviewCard.Root>`;
 	}
@@ -42,7 +42,7 @@
 			<PreviewCard.Content
 				placement={values.placement as 'bottom-start' | 'bottom' | 'top-start' | 'top'}
 			>
-				{#snippet children()}Gynaecologist, Rosario{/snippet}
+				Gynaecologist, Rosario
 			</PreviewCard.Content>
 		</PreviewCard.Root>
 	{/snippet}
