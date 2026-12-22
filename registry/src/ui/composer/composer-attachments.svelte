@@ -1,5 +1,9 @@
 <script lang="ts">
-	import { Composer as ComposerPrimitive, type ComposerAttachment } from '@human-kit/ui/composer';
+	import {
+		Composer as ComposerPrimitive,
+		getComposerContext,
+		type ComposerAttachment
+	} from '@human-kit/ui/composer';
 	import type { ComponentProps } from 'svelte';
 	import X from '@lucide/svelte/icons/x';
 	import RotateCw from '@lucide/svelte/icons/rotate-cw';
@@ -9,6 +13,8 @@
 	import { middleTruncate, splitMiddle } from '@registry/lib/middle-truncate';
 	import { cn } from '@registry/lib/utils';
 	import { getComposerStyle } from './composer-context';
+	import { cutRow } from './composer-scroll';
+	import { getSendBlock } from './composer-send-block';
 	import { composerVariants } from './composer-variants';
 
 	type Props = Omit<ComponentProps<typeof ComposerPrimitive.Attachments>, 'children'>;
@@ -23,6 +29,39 @@
 	const labels = useLabels();
 	const look = getComposerStyle();
 	const styles = $derived(composerVariants({ variant: look.variant, size: look.size }));
+	const composer = getComposerContext();
+
+	$effect(() => {
+		if (element) return cutRow(element);
+	});
+
+	// A failure is said at once; an upload only once it has taken a moment, so a quick one does
+	// not make the box jump.
+	const block = $derived(getSendBlock(composer));
+	const uploading = $derived(block === 'uploading');
+	let slow = $state(false);
+	$effect(() => {
+		if (!uploading) return;
+		const timer = setTimeout(() => (slow = true), 400);
+		return () => {
+			clearTimeout(timer);
+			slow = false;
+		};
+	});
+	const note = $derived(
+		block === 'failed' ? labels.sendNeedsRetry : slow ? labels.sendAfterUpload : undefined
+	);
+
+	// The button pressed leaves with its tile (a retry with the failure): the focus it had, from
+	// the keyboard, moves first to a button that stays, or to the text.
+	function leave(event: Event, tile: 'own' | 'other') {
+		const item = (event.currentTarget as Element).closest('[role=listitem]');
+		if (!item?.contains(document.activeElement)) return;
+		const next = tile === 'own' ? item : (item.nextElementSibling ?? item.previousElementSibling);
+		const button = next?.querySelector<HTMLElement>('[data-composer-remove]');
+		if (button) button.focus();
+		else composer.focus();
+	}
 
 	function detail(file: ComposerAttachment) {
 		if (file.status === 'error') return labels.uploadFailed;
@@ -76,7 +115,10 @@
 						variant="ghost"
 						size="icon-xs"
 						aria-label={labels.retryUpload(file.name)}
-						onclick={() => retry(file.id)}
+						onclick={(event: MouseEvent) => {
+							leave(event, 'own');
+							retry(file.id);
+						}}
 					>
 						<RotateCw aria-hidden="true" />
 					</Button.Root>
@@ -85,7 +127,11 @@
 					variant="ghost"
 					size="icon-xs"
 					aria-label={labels.removeFile(file.name)}
-					onclick={() => remove(file.id)}
+					data-composer-remove=""
+					onclick={(event: MouseEvent) => {
+						leave(event, 'other');
+						remove(file.id);
+					}}
 				>
 					<X aria-hidden="true" />
 				</Button.Root>
@@ -104,3 +150,13 @@
 		{/each}
 	{/snippet}
 </ComposerPrimitive.Attachments>
+<!-- Always there, so a screen reader hears what appears in it. -->
+<p
+	id={look.noteId}
+	role="status"
+	class={note ? styles.note() : 'sr-only'}
+	data-composer-note=""
+	data-failed={block === 'failed' || undefined}
+>
+	{note}
+</p>

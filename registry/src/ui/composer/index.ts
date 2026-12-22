@@ -21,6 +21,7 @@ import {
 	type ComposerVariant
 } from './composer-variants';
 import { createKitSchema, type KitSchemaOptions } from './composer-schema';
+import { getSendBlock, type ComposerSendBlock } from './composer-send-block';
 
 export {
 	Root,
@@ -42,6 +43,8 @@ export {
 	composerControlClass,
 	composerSendClass,
 	createKitSchema,
+	getSendBlock,
+	type ComposerSendBlock,
 	type ComposerSize,
 	type ComposerVariant,
 	type KitSchemaOptions

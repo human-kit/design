@@ -28,6 +28,11 @@
 	const styles = $derived(composerVariants({ variant: look.variant, size: look.size }));
 	// The name `Composer.Content` paints.
 	const HIGHLIGHT = 'human-kit-composer-link';
+	// `human-kit.com/docs`, `www.clinica.com.ar:8080`: dotted labels with no scheme and no path
+	// before them. A file's name (`guia.pdf`) is left as the relative address it may be.
+	const DOMAIN = /^(?:[\p{L}\p{N}-]+\.)+(\p{L}{2,})(?::\d+)?(?:[/?#]\S*)?$/u;
+	const FILE =
+		/^(?:html?|php|aspx?|pdf|png|jpe?g|gif|svg|webp|txt|json|xml|csv|css|js|md|docx?|xlsx?|zip)$/i;
 
 	let open = $state(false);
 	let href = $state('');
@@ -150,8 +155,14 @@
 		setOpen(false);
 	}
 
+	/** Without a scheme a domain would be stored as a relative address. */
+	function withScheme(url: string) {
+		const ending = DOMAIN.exec(url)?.[1];
+		return ending && !FILE.test(ending) ? `https://${url}` : url;
+	}
+
 	function save() {
-		const url = href.trim();
+		const url = withScheme(href.trim());
 		if (!url) {
 			if (editing) composer.removeLink();
 			close();

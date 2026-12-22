@@ -108,6 +108,9 @@ export type Labels = {
 	attachments: string;
 	uploading: (name: string) => string;
 	uploadFailed: string;
+	/** Under the files, while the send button waits for them. */
+	sendAfterUpload: string;
+	sendNeedsRetry: string;
 	retryUpload: (name: string) => string;
 	/** The composer's send button. */
 	send: string;
@@ -179,6 +182,8 @@ export const defaultLabels: Labels = {
 	attachments: 'Attachments',
 	uploading: (name) => `Uploading ${name}`,
 	uploadFailed: 'Upload failed',
+	sendAfterUpload: 'You can send once the upload finishes.',
+	sendNeedsRetry: 'Retry or remove the failed file to send.',
 	retryUpload: (name) => `Retry ${name}`,
 	send: 'Send'
 };

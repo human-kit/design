@@ -5,6 +5,7 @@
 	import { getMentionStyle } from '@registry/ui/mention/mention-context';
 	import { setComposerRow, setComposerStyle, type ComposerRow } from './composer-context';
 	import { createKitSchema } from './composer-schema';
+	import { getSendBlock } from './composer-send-block';
 	import { composerVariants, type ComposerSize, type ComposerVariant } from './composer-variants';
 
 	type Props = ComponentProps<typeof ComposerPrimitive.Root> & {
@@ -33,6 +34,8 @@
 		schema,
 		value = $bindable(),
 		context = $bindable(),
+		submitOn,
+		onSubmit,
 		element = $bindable(null),
 		class: className,
 		children: parts,
@@ -49,7 +52,10 @@
 
 	let linking = $state(false);
 
+	const noteId = $props.id();
+
 	setComposerStyle({
+		noteId,
 		get variant() {
 			return variant;
 		},
@@ -70,6 +76,76 @@
 
 	const styles = $derived(composerVariants({ variant, size }));
 
+	// Workaround for @human-kit/ui: `submit()` calls `onSubmit` for a blank text and while a file
+	// uploads or has failed, and clearing then loses the file. Both the button and the key stop here.
+	const send = $derived(
+		onSubmit &&
+			((detail: Parameters<typeof onSubmit>[0]) => {
+				if (context && !getSendBlock(context as ComposerContext)) onSubmit(detail);
+			})
+	);
+
+	// A phone's keyboard has no Shift+Enter, so there Enter starts a line and the button sends.
+	let coarse = $state(false);
+	$effect(() => {
+		const query = matchMedia('(pointer: coarse)');
+		const read = () => (coarse = query.matches);
+		read();
+		query.addEventListener('change', read);
+		return () => query.removeEventListener('change', read);
+	});
+
+	// What is pressed between the buttons and on the files: not a place for the focus to go.
+	const GAPS = [
+		'[data-composer-root]',
+		'[data-composer-bar]',
+		'[data-composer-bar] > *',
+		'[data-composer-attachments]',
+		'[data-composer-attachments] *',
+		'[data-composer-note]',
+		'[role=toolbar]',
+		'[role=toolbar] > *'
+	].join(', ');
+
+	function keepFocus(event: MouseEvent) {
+		const target = event.target as Element;
+		if (target.matches('input, textarea, select, [contenteditable], [tabindex]:not(button)'))
+			return;
+		if (target.matches(GAPS)) event.preventDefault();
+	}
+
+	// Workaround for @human-kit/ui: only the text takes a dropped file; anywhere else in the box
+	// the browser opens it, and the message is lost.
+	function takes(event: DragEvent) {
+		const composer = context as ComposerContext | undefined;
+		return event.dataTransfer?.types.includes('Files') && composer?.canUpload ? composer : null;
+	}
+
+	function onDragover(event: DragEvent) {
+		if (takes(event)) event.preventDefault();
+	}
+
+	function onDrop(event: DragEvent) {
+		const composer = takes(event);
+		// A drop on the text is the editor's, which has taken it already.
+		if (!composer || event.defaultPrevented) return;
+		event.preventDefault();
+		composer.uploadFiles([...(event.dataTransfer?.files ?? [])]);
+	}
+
+	$effect(() => {
+		const node = element;
+		if (!node) return;
+		node.addEventListener('mousedown', keepFocus);
+		node.addEventListener('dragover', onDragover);
+		node.addEventListener('drop', onDrop);
+		return () => {
+			node.removeEventListener('mousedown', keepFocus);
+			node.removeEventListener('dragover', onDragover);
+			node.removeEventListener('drop', onDrop);
+		};
+	});
+
 	// The link editor of a button in no bar and no toolbar: a row of its own at the foot.
 	const loose = $state<ComposerRow>({ editor: null, open: false, root: true });
 	setComposerRow(loose);
@@ -87,6 +163,8 @@
 	bind:context
 	bind:element
 	schema={kitSchema}
+	submitOn={coarse && submitOn === 'enter' ? 'mod+enter' : submitOn}
+	onSubmit={send}
 	class={styles.root({ class: className })}
 	data-invalid={invalid || undefined}
 	data-docked={docked || undefined}

@@ -7,7 +7,7 @@
 	let posted = $state(0);
 
 	function post() {
-		if (!composer || composer.isEmpty) return;
+		if (!composer || Composer.getSendBlock(composer)) return;
 		posted += 1;
 		composer.clear();
 	}
@@ -27,6 +27,8 @@
 	</Composer.Root>
 	<div class="flex items-center gap-3">
 		{#if posted > 0}<span class="text-small text-ink-muted" role="status">Posted</span>{/if}
-		<Button.Root disabled={composer?.isEmpty ?? true} onclick={post}>Comment</Button.Root>
+		<Button.Root disabled={!composer || Composer.getSendBlock(composer) !== null} onclick={post}
+			>Comment</Button.Root
+		>
 	</div>
 </div>

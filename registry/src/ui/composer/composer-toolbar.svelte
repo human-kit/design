@@ -8,6 +8,7 @@
 		setComposerRow,
 		type ComposerRow
 	} from './composer-context';
+	import { cutRow } from './composer-scroll';
 	import { composerVariants } from './composer-variants';
 
 	let {
@@ -26,6 +27,10 @@
 	const bar = outer !== undefined && !outer.root;
 	const row = $state<ComposerRow>({ editor: null, open: false });
 	if (!bar) setComposerRow(row);
+
+	$effect(() => {
+		if (element) return cutRow(element);
+	});
 </script>
 
 <!--

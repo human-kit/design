@@ -45,10 +45,10 @@ const prose = [
  * (4px) from the frame's edge, as the buttons and the files do: the text's inset less that room.
  */
 const proseSize = {
-	sm: '[&_pre]:-mx-0.5 touch:[&_pre]:-mx-1 [&_pre]:px-0.5 touch:[&_pre]:px-1 [&_pre]:rounded-[calc(var(--control-radius-sm,0.375rem)-4px)] [&_img:not(.ProseMirror-separator)]:-ms-0.5 touch:[&_img:not(.ProseMirror-separator)]:-ms-1 [&_img:not(.ProseMirror-separator)]:max-w-[calc(100%+0.25rem)] touch:[&_img:not(.ProseMirror-separator)]:max-w-[calc(100%+0.5rem)] [&_img:not(.ProseMirror-separator)]:rounded-[calc(var(--control-radius-sm,0.375rem)-4px)]',
+	sm: '[&_pre]:-mx-0.5 touch:[&_pre]:-mx-1 [&_pre]:px-1.5 touch:[&_pre]:px-2.5 [&_pre]:rounded-[calc(var(--control-radius-sm,0.375rem)-4px)] [&_img:not(.ProseMirror-separator)]:-ms-0.5 touch:[&_img:not(.ProseMirror-separator)]:-ms-1 [&_img:not(.ProseMirror-separator)]:max-w-[calc(100%+0.25rem)] touch:[&_img:not(.ProseMirror-separator)]:max-w-[calc(100%+0.5rem)] [&_img:not(.ProseMirror-separator)]:rounded-[calc(var(--control-radius-sm,0.375rem)-4px)]',
 	default:
-		'[&_pre]:-mx-1 touch:[&_pre]:-mx-1.5 [&_pre]:px-1 touch:[&_pre]:px-1.5 [&_pre]:rounded-[calc(var(--control-radius,0.5rem)-4px)] [&_img:not(.ProseMirror-separator)]:-ms-1 touch:[&_img:not(.ProseMirror-separator)]:-ms-1.5 [&_img:not(.ProseMirror-separator)]:max-w-[calc(100%+0.5rem)] touch:[&_img:not(.ProseMirror-separator)]:max-w-[calc(100%+0.75rem)] [&_img:not(.ProseMirror-separator)]:rounded-[calc(var(--control-radius,0.5rem)-4px)]',
-	lg: '[&_pre]:-mx-1.5 touch:[&_pre]:-mx-2 [&_pre]:px-1.5 touch:[&_pre]:px-2 [&_pre]:rounded-[calc(var(--control-radius,0.5rem)-4px)] [&_img:not(.ProseMirror-separator)]:-ms-1.5 touch:[&_img:not(.ProseMirror-separator)]:-ms-2 [&_img:not(.ProseMirror-separator)]:max-w-[calc(100%+0.75rem)] touch:[&_img:not(.ProseMirror-separator)]:max-w-[calc(100%+1rem)] [&_img:not(.ProseMirror-separator)]:rounded-[calc(var(--control-radius,0.5rem)-4px)]'
+		'[&_pre]:-mx-1 touch:[&_pre]:-mx-1.5 [&_pre]:px-2 touch:[&_pre]:px-3 [&_pre]:rounded-[calc(var(--control-radius,0.5rem)-4px)] [&_img:not(.ProseMirror-separator)]:-ms-1 touch:[&_img:not(.ProseMirror-separator)]:-ms-1.5 [&_img:not(.ProseMirror-separator)]:max-w-[calc(100%+0.5rem)] touch:[&_img:not(.ProseMirror-separator)]:max-w-[calc(100%+0.75rem)] [&_img:not(.ProseMirror-separator)]:rounded-[calc(var(--control-radius,0.5rem)-4px)]',
+	lg: '[&_pre]:-mx-1.5 touch:[&_pre]:-mx-2 [&_pre]:px-2.5 touch:[&_pre]:px-3.5 [&_pre]:rounded-[calc(var(--control-radius,0.5rem)-4px)] [&_img:not(.ProseMirror-separator)]:-ms-1.5 touch:[&_img:not(.ProseMirror-separator)]:-ms-2 [&_img:not(.ProseMirror-separator)]:max-w-[calc(100%+0.75rem)] touch:[&_img:not(.ProseMirror-separator)]:max-w-[calc(100%+1rem)] [&_img:not(.ProseMirror-separator)]:rounded-[calc(var(--control-radius,0.5rem)-4px)]'
 } as const;
 
 /**
@@ -56,6 +56,16 @@ const proseSize = {
  * leaves around its rows, at every size and density. The text's own inset is the field's.
  */
 const composerInset = '[--composer-inset:0.25rem]';
+
+/**
+ * A row with more past an edge fades out there (`data-cut-start`, `data-cut-end`, set by
+ * `cutRow`): wide enough that a whole button is seen half gone, and a focused one stops clear of it.
+ */
+const cutFade = [
+	'scroll-px-10',
+	'ltr:data-cut-start:mask-l-from-[calc(100%-2.5rem)] ltr:data-cut-end:mask-r-from-[calc(100%-2.5rem)]',
+	'rtl:data-cut-start:mask-r-from-[calc(100%-2.5rem)] rtl:data-cut-end:mask-l-from-[calc(100%-2.5rem)]'
+].join(' ');
 
 /**
  * A rich-text field for a message or a comment: the field family's box, its four looks and its
@@ -89,7 +99,8 @@ export const composerVariants = tv({
 			'[[data-docked]_&]:max-h-[min(calc(var(--composer-max-rows,10)*1lh),calc(var(--visual-viewport-height,100dvh)*0.4))]',
 			prose,
 			// The placeholder, drawn by the empty paragraph; it floats, so the caret stays at its start.
-			'[&_p[data-placeholder]]:before:pointer-events-none [&_p[data-placeholder]]:before:float-start [&_p[data-placeholder]]:before:h-0 [&_p[data-placeholder]]:before:text-ink-subtle [&_p[data-placeholder]]:before:content-[attr(data-placeholder)]',
+			// One line, cut with an ellipsis: a long one would wrap out of the box.
+			'[&_p[data-placeholder]]:relative [&_p[data-placeholder]]:before:pointer-events-none [&_p[data-placeholder]]:before:absolute [&_p[data-placeholder]]:before:inset-x-0 [&_p[data-placeholder]]:before:top-0 [&_p[data-placeholder]]:before:truncate [&_p[data-placeholder]]:before:text-ink-subtle [&_p[data-placeholder]]:before:content-[attr(data-placeholder)]',
 			// The editor's own marks after a chip or an image that ends a line stay inline, and a
 			// break around an image on its own line adds no empty line over or under it.
 			'[&_img.ProseMirror-separator]:inline [&_img.ProseMirror-separator:has(+img:not(.ProseMirror-separator))]:hidden [&_img:not(.ProseMirror-separator)+img.ProseMirror-separator]:hidden [&_img:not(.ProseMirror-separator)+img.ProseMirror-separator+br]:hidden',
@@ -104,9 +115,7 @@ export const composerVariants = tv({
 		toolbar: [
 			'flex min-w-0 shrink-0 flex-nowrap items-center gap-0.5 overflow-x-auto p-(--composer-inset) [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
 			'[[data-composer-bar]>&]:-m-(--composer-inset) [[data-composer-bar]>&]:flex-1',
-			// A row cut by the edge, or by the buttons at the end of the bar, fades out rather than
-			// stopping short; the room at its end lets the last button out of the fade once scrolled to.
-			'pe-5 mask-r-from-[calc(100%-1.25rem)] rtl:mask-r-from-100% rtl:mask-l-from-[calc(100%-1.25rem)]'
+			cutFade
 		],
 		// A button of the toolbar: the toggle's look, at the size of a field's button. In, it
 		// takes the hover's grey and the full ink. Its focus ring is drawn inside it, as the row
@@ -157,8 +166,11 @@ export const composerVariants = tv({
 		// The files: a row of tiles that scrolls sideways, at the inset.
 		attachments: [
 			'flex min-w-0 shrink-0 gap-1 overflow-x-auto p-(--composer-inset) [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
-			'data-empty:hidden'
+			'data-empty:hidden',
+			cutFade
 		],
+		// Why the send button waits, on the text's inset.
+		note: 'text-caption text-ink-muted data-failed:text-danger-ink',
 		// A file: its picture, its name cut in the middle, its size or its progress, and a cross.
 		attachment: [
 			'group relative flex w-48 shrink-0 items-center gap-2 overflow-hidden bg-surface p-0.5 pe-1 shadow-[inset_0_0_0_1px_var(--color-line)] touch:w-56',
@@ -190,13 +202,15 @@ export const composerVariants = tv({
 				toolbar: 'ps-0 [[data-composer-bar]>&]:ms-0',
 				bar: 'px-0',
 				link: 'px-0',
-				attachments: 'px-0'
+				attachments: 'px-0',
+				note: 'px-0!'
 			}
 		},
 		size: {
 			sm: {
 				root: [fieldSize.face.sm, composerInset],
 				content: [fieldSize.inline.sm, fieldSize.block.sm, proseSize.sm],
+				note: fieldSize.inline.sm,
 				attachment: 'rounded-[calc(var(--control-radius-sm,0.375rem)-var(--composer-inset))]',
 				thumb: 'rounded-[calc(var(--control-radius-sm,0.375rem)-var(--composer-inset)-2px)]',
 				prose: ['text-small leading-4 touch:text-heading touch:leading-5', proseSize.sm]
@@ -204,6 +218,7 @@ export const composerVariants = tv({
 			default: {
 				root: [fieldSize.face.default, composerInset],
 				content: [fieldSize.inline.default, fieldSize.block.default, proseSize.default],
+				note: fieldSize.inline.default,
 				attachment: 'rounded-[calc(var(--control-radius,0.5rem)-var(--composer-inset))]',
 				thumb: 'rounded-[calc(var(--control-radius,0.5rem)-var(--composer-inset)-2px)]',
 				prose: ['text-body leading-5 touch:text-heading', proseSize.default]
@@ -211,6 +226,7 @@ export const composerVariants = tv({
 			lg: {
 				root: [fieldSize.face.lg, composerInset],
 				content: [fieldSize.inline.lg, fieldSize.block.lg, proseSize.lg],
+				note: fieldSize.inline.lg,
 				attachment: 'rounded-[calc(var(--control-radius,0.5rem)-var(--composer-inset))]',
 				thumb: 'rounded-[calc(var(--control-radius,0.5rem)-var(--composer-inset)-2px)]',
 				prose: ['text-heading leading-6', proseSize.lg]

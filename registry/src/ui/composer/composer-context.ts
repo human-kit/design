@@ -8,6 +8,8 @@ export type ComposerStyleContext = {
 	readonly variant: ComposerVariant;
 	readonly size: ComposerSize;
 	readonly invalid: boolean;
+	/** The id of the line that says why the send button waits. */
+	readonly noteId?: string;
 	/** Set by `Composer.Link` while it is in the toolbar: opens its editor (Mod+K). */
 	openLink: (() => void) | null;
 	/** The link editor is open: the focus is in the composer, though not in its text. */
