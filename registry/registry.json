@@ -252,6 +252,11 @@
 			"title": "Nav List",
 			"description": "The links of a sidebar, in groups, each with its icon and a count, the current page marked."
 		},
+		"navigation-menu": {
+			"type": "registry:ui",
+			"title": "Navigation Menu",
+			"description": "The navigation of a site: links, and names that open a panel of links which slides from one to the next."
+		},
 		"number-field": {
 			"type": "registry:ui",
 			"title": "Number Field",

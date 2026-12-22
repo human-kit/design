@@ -1385,6 +1385,29 @@
 		touch-action: manipulation;
 	}
 
+	/*
+	 * A navigation menu with no script: nothing opens a panel, so the pointer or the focus on its
+	 * name shows it, under the name. It is here, in the base layer, to beat the `[hidden]` rule of
+	 * the reset, which no utility can.
+	 */
+	@media (scripting: none) {
+		li[data-navigation-menu-item] {
+			position: relative;
+		}
+
+		li[data-navigation-menu-item]:is(:hover, :focus-within) > [data-navigation-menu-content] {
+			position: absolute !important;
+			top: 100%;
+			left: 0;
+			z-index: 50;
+			display: flex !important;
+			padding: var(--panel-pad, 0.25rem);
+			border-radius: var(--panel-radius, 0.75rem);
+			background-color: var(--color-overlay);
+			box-shadow: var(--shadow-lg);
+		}
+	}
+
 	body {
 		background-color: var(--color-canvas);
 		letter-spacing: var(--tracking, normal);
