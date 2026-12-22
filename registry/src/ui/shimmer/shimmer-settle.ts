@@ -18,7 +18,9 @@ export type Part = {
 	opacity: number;
 };
 
-const PARTS = '[data-shimmer-text],[data-shimmer-label],[data-shimmer-elapsed]';
+// `data-shimmer-part` is for a mark that follows the words, such as a chevron: it crosses with
+// them only when they move it.
+const PARTS = '[data-shimmer-text],[data-shimmer-label],[data-shimmer-elapsed],[data-shimmer-part]';
 const FADE = 'shimmer-fade';
 const PASSES = new Set(['shimmer-sweep', 'shimmer-pulse', 'spin']);
 
@@ -72,8 +74,16 @@ export function crossfadeParts(root: HTMLElement, before: Part[]) {
 	// stays where its words were on screen rather than going along.
 	const box = root.getBoundingClientRect();
 	for (const { element, copy, x, y, width, opacity } of before) {
+		const stayed = Math.abs(element.getBoundingClientRect().left - x) < 0.5;
+		if (element.hasAttribute('data-shimmer-part') && stayed) continue;
 		// A copy for the eye: out of the flow, out of the Morph and away from a screen reader.
-		for (const name of ['data-shimmer-text', 'data-shimmer-label', 'data-shimmer-elapsed', 'id'])
+		for (const name of [
+			'data-shimmer-text',
+			'data-shimmer-label',
+			'data-shimmer-elapsed',
+			'data-shimmer-part',
+			'id'
+		])
 			copy.removeAttribute(name);
 		copy.setAttribute('aria-hidden', 'true');
 		copy.dataset.leaving = '';

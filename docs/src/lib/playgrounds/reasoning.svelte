@@ -7,8 +7,8 @@
 	const controls: Control[] = [
 		{ type: 'choice', name: 'variant', options: ['ghost', 'outline', 'filled'], default: 'ghost' },
 		{ type: 'choice', name: 'size', options: ['sm', 'default', 'lg'], default: 'default' },
-		{ type: 'boolean', name: 'streaming', default: false },
-		{ type: 'boolean', name: 'open', default: true },
+		{ type: 'boolean', name: 'streaming', default: false, own: true },
+		{ type: 'boolean', name: 'open', default: true, own: true },
 		// Not props: what the content holds.
 		{ type: 'boolean', name: 'steps', default: true },
 		{ type: 'boolean', name: 'error', default: false, when: (values) => values.steps === true },

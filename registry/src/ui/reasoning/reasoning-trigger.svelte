@@ -91,6 +91,8 @@
 			<Shimmer.Text>{state.streaming ? (state.label ?? thinkingLabel) : doneLabel}</Shimmer.Text>
 			<Shimmer.Elapsed {startedAt} {endedAt} />
 		{/if}
-		<ChevronDown class={styles.chevron()} aria-hidden="true" />
+		<!-- Part of the line's crossfade when the words change its place: left alone, it jumped onto
+		     the old words as they faded. -->
+		<ChevronDown class={styles.chevron()} aria-hidden="true" data-shimmer-part />
 	{/snippet}
 </ReasoningPrimitive.Trigger>
