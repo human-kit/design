@@ -16,6 +16,8 @@ const arrow = [
 	'col-start-1 row-start-1 m-1 self-center',
 	// At its end an arrow would only cover the slide: it goes, but shows to a keyboard that is on it.
 	'data-disabled:pointer-events-none data-disabled:opacity-0 data-disabled:data-focus-visible:opacity-45',
+	// It lets go of the pointer a moment late: quick taps to the end must not land on the slide.
+	'data-disabled:[transition:opacity_150ms,pointer-events_0s_linear_700ms_allow-discrete]',
 	// With all of the slides in view there is nowhere to go.
 	'[[data-carousel-root]:not([data-has-overflow-x],[data-has-overflow-y])>&]:hidden',
 	'[[data-orientation=vertical]>&]:justify-self-center'
