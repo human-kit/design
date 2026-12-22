@@ -20,10 +20,11 @@ export const schedulerVariants = tv({
 		],
 		toolbar: timeline.toolbar,
 		heading: timeline.heading,
-		timeGrid: 'h-128 min-h-0 rounded-[inherit] outline-hidden focus-visible:shadow-focus-inset',
+		timeGrid:
+			'scroll-thin h-128 min-h-0 rounded-[inherit] outline-hidden focus-visible:shadow-focus-inset',
 		monthGrid: 'min-w-0',
 		agenda:
-			'min-h-0 overflow-y-auto rounded-[inherit] outline-hidden [&:not(:has(>*))]:p-8 [&:not(:has(>*))]:text-center [&:not(:has(>*))]:text-ink-muted'
+			'scroll-thin min-h-0 overflow-y-auto rounded-[inherit] outline-hidden [&:not(:has(>*))]:p-8 [&:not(:has(>*))]:text-center [&:not(:has(>*))]:text-ink-muted'
 	},
 	variants: {
 		variant: {

@@ -19,7 +19,7 @@ export const ganttVariants = tv({
 		],
 		toolbar: timeline.toolbar,
 		heading: timeline.heading,
-		chart: 'max-h-128 min-h-0 rounded-[inherit] outline-hidden focus-visible:shadow-focus-inset'
+		chart: 'scroll-thin max-h-128 min-h-0 rounded-[inherit] outline-hidden focus-visible:shadow-focus-inset'
 	},
 	variants: {
 		variant: {
