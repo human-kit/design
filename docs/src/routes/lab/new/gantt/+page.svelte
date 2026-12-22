@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { LocaleProvider } from '@human-kit/ui/locale-provider';
 	import { onMount } from 'svelte';
 	import * as Gantt from '@registry/ui/gantt';
 	import * as ToggleGroup from '@registry/ui/toggle-group';
@@ -29,35 +30,37 @@
 		<a class="text-ink-muted py-2 pe-2" href="/lab/new">← All</a>
 		<h1 class="text-heading font-medium">Gantt</h1>
 	</header>
-	<Gantt.Root
-		defaultDate={moved('2026-03-09')}
-		bind:tasks
-		{scale}
-		{dependencies}
-		scales={['day', 'week', 'month']}
-		onScaleChange={(next) => (scale = next as typeof scale)}
-		firstDayOfWeek="mon"
-		class="w-full"
-	>
-		<Gantt.Header>
-			<span class="me-auto ps-2 font-medium">Embryology lab</span>
-			<ToggleGroup.Root
-				variant="segment"
-				class="@max-md/toolbar:order-last @max-md/toolbar:w-full @max-md/toolbar:*:flex-1"
-				size="sm"
-				selectionMode="single"
-				aria-label="Scale"
-				value={[scale]}
-				onChange={(value) => value[0] && (scale = value[0] as typeof scale)}
-			>
-				<ToggleGroup.Item value="day">Day</ToggleGroup.Item>
-				<ToggleGroup.Item value="week">Week</ToggleGroup.Item>
-				<ToggleGroup.Item value="month">Month</ToggleGroup.Item>
-			</ToggleGroup.Root>
-			<Gantt.TriggerToday />
-			<Gantt.TriggerZoomOut />
-			<Gantt.TriggerZoomIn />
-		</Gantt.Header>
-		<Gantt.Chart nowLabel />
-	</Gantt.Root>
+	<LocaleProvider locale="en-US">
+		<Gantt.Root
+			defaultDate={moved('2026-03-02')}
+			bind:tasks
+			{scale}
+			{dependencies}
+			scales={['day', 'week', 'month']}
+			onScaleChange={(next) => (scale = next as typeof scale)}
+			firstDayOfWeek="mon"
+			class="w-full"
+		>
+			<Gantt.Header>
+				<span class="me-auto ps-2 font-medium">Embryology lab</span>
+				<ToggleGroup.Root
+					variant="segment"
+					class="@max-md/toolbar:order-last @max-md/toolbar:w-full @max-md/toolbar:*:flex-1"
+					size="sm"
+					selectionMode="single"
+					aria-label="Scale"
+					value={[scale]}
+					onChange={(value) => value[0] && (scale = value[0] as typeof scale)}
+				>
+					<ToggleGroup.Item value="day">Day</ToggleGroup.Item>
+					<ToggleGroup.Item value="week">Week</ToggleGroup.Item>
+					<ToggleGroup.Item value="month">Month</ToggleGroup.Item>
+				</ToggleGroup.Root>
+				<Gantt.TriggerToday />
+				<Gantt.TriggerZoomOut />
+				<Gantt.TriggerZoomIn />
+			</Gantt.Header>
+			<Gantt.Chart nowLabel />
+		</Gantt.Root>
+	</LocaleProvider>
 </main>
