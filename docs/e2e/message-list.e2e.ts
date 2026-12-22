@@ -106,11 +106,20 @@ test('a sent message rises whole from the field, and the answer comes after it l
 	const { root, field } = await chat(page);
 	await field.scrollIntoViewIfNeeded();
 	const from = (await field.boundingBox())!.y;
+	// Read as it appears: a busy machine is already part of the way up by the next question.
+	await root.evaluate((node) => {
+		new MutationObserver((_, watch) => {
+			const bubble = node.querySelector('[data-message-flight] > *');
+			if (!bubble) return;
+			node.setAttribute('data-takeoff', String(bubble.getBoundingClientRect().y));
+			watch.disconnect();
+		}).observe(node, { childList: true, subtree: true });
+	});
 	await field.press('Enter');
 	const flight = root.locator('[data-message-flight]');
 	// In the top layer, so neither the list nor the field cuts it, and it starts down at the field.
 	expect(await flight.evaluate((node) => node.matches(':popover-open'))).toBe(true);
-	expect((await flight.locator('> *').boundingBox())!.y).toBeGreaterThan(from - 30);
+	expect(Number(await root.getAttribute('data-takeoff'))).toBeGreaterThan(from - 30);
 	await expect(root.getByText('Writing…')).toHaveCount(0);
 	await expect(flight).toHaveCount(0);
 	await expect(
