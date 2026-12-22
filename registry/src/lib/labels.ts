@@ -58,6 +58,9 @@ export type Labels = {
 	opensInNewTab: string;
 	/** The chip that holds the items an overflow row hides: "3 more". */
 	more: string;
+	/** A message list: the button down to the end, alone and with messages not seen yet. */
+	scrollToLatest: string;
+	newMessages: (count: number) => string;
 	/** The landmark of the pagination, its two arrows, and the name of a page. */
 	pagination: string;
 	previousPage: string;
@@ -116,6 +119,8 @@ export const defaultLabels: Labels = {
 	removeFile: (name) => `Remove ${name}`,
 	opensInNewTab: '(opens in a new tab)',
 	more: 'more',
+	scrollToLatest: 'Scroll to the latest message',
+	newMessages: (count) => (count === 1 ? '1 new message' : `${count} new messages`),
 	pagination: 'Pagination',
 	previousPage: 'Previous page',
 	nextPage: 'Next page',

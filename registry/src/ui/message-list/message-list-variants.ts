@@ -1,0 +1,81 @@
+import { tv, type VariantProps } from '@registry/lib/utils';
+
+/**
+ * A chat's transcript. A message of the user sits at the end on a grey bubble; the others'
+ * run as plain text across the column, as an answer does. Consecutive messages of one author
+ * stand closer and their bubbles' touching corners tighten, so they read as one turn.
+ */
+export const messageListVariants = tv({
+	slots: {
+		root: 'relative flex min-h-0 min-w-0 flex-col',
+		area: 'flex min-h-0 flex-1 flex-col',
+		viewport: [
+			'min-h-0 flex-1 outline-hidden focus-visible:shadow-focus-inset',
+			// The kit's bar takes over at hydration: hidden before it, so the text does not move.
+			'[@media(scripting:enabled)]:[scrollbar-width:none]'
+		],
+		content: 'px-3 pb-3',
+		item: 'group/message flex w-full flex-col outline-hidden',
+		header: 'flex items-baseline gap-2 pb-1 text-[length:var(--control-text-sm,0.75rem)]/[var(--control-leading-sm,1.125rem)] text-ink-muted',
+		body: [
+			'max-w-full min-w-0 rounded-[var(--control-radius,0.5rem)] text-ink wrap-break-word',
+			'text-[length:var(--row-text,0.8125rem)]/[var(--row-leading,1.25rem)]',
+			'group-data-focus-visible/message:shadow-focus'
+		],
+		date: 'flex items-center gap-3 pt-4 pb-1 text-[length:var(--control-text-sm,0.75rem)]/[var(--control-leading-sm,1.125rem)] text-ink-muted select-none before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line',
+		latest: [
+			'absolute bottom-2 left-1/2 z-2 -translate-x-1/2 tabular-nums',
+			'transition-[opacity,translate] duration-200 ease-(--ease-out-strong) motion-reduce:transition-none',
+			'starting:translate-y-1 starting:opacity-0'
+		]
+	},
+	variants: {
+		variant: {
+			plain: {},
+			filled: { body: 'max-w-[85%] bg-hover px-3 py-1.5 touch:py-2' },
+			outline: { body: 'max-w-[85%] bg-surface px-3 py-1.5 shadow-sm touch:py-2' }
+		},
+		own: { true: { item: 'items-end' }, false: { item: 'items-start' } },
+		// Where the message stands in a run of one author's.
+		group: {
+			single: { item: 'pt-3' },
+			start: { item: 'pt-3' },
+			middle: { item: 'pt-0.5' },
+			end: { item: 'pt-0.5' }
+		},
+		fade: {
+			// The list counts its scroll from the end, so the edges come from the area's variables.
+			true: {
+				viewport:
+					'mask-[linear-gradient(to_bottom,transparent,black_min(var(--scroll-area-overflow-y-start,0px),1.5rem),black_calc(100%_-_min(var(--scroll-area-overflow-y-end,0px),1.5rem)),transparent)]'
+			},
+			false: {}
+		}
+	},
+	compoundVariants: [
+		// The corners between two bubbles of one run, on the author's side.
+		{ variant: ['filled', 'outline'], own: true, group: ['middle', 'end'], class: { body: 'rounded-se-sm' } },
+		{ variant: ['filled', 'outline'], own: true, group: ['start', 'middle'], class: { body: 'rounded-ee-sm' } },
+		{ variant: ['filled', 'outline'], own: false, group: ['middle', 'end'], class: { body: 'rounded-ss-sm' } },
+		{ variant: ['filled', 'outline'], own: false, group: ['start', 'middle'], class: { body: 'rounded-es-sm' } }
+	],
+	defaultVariants: { variant: 'plain', own: false, group: 'single', fade: false }
+});
+
+export type MessageVariant = NonNullable<VariantProps<typeof messageListVariants>['variant']>;
+export type MessageGroup = NonNullable<VariantProps<typeof messageListVariants>['group']>;
+
+/**
+ * Where `items[index]` stands among its neighbours. Read from the data and not from the page, so
+ * it holds while the list keeps only some messages rendered.
+ */
+export function messageGroup<T>(
+	items: readonly T[],
+	index: number,
+	together: (previous: T, next: T) => boolean
+): MessageGroup {
+	const before = index > 0 && together(items[index - 1], items[index]);
+	const after = index < items.length - 1 && together(items[index], items[index + 1]);
+	if (before) return after ? 'middle' : 'end';
+	return after ? 'start' : 'single';
+}

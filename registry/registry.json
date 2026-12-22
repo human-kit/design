@@ -242,6 +242,11 @@
 			"title": "Menu",
 			"description": "A list of actions that opens from a button or a right click."
 		},
+		"message-list": {
+			"type": "registry:ui",
+			"title": "Message List",
+			"description": "A chat's transcript: virtualized, following the latest message, with dates and turns."
+		},
 		"morph": {
 			"type": "registry:ui",
 			"title": "Morph",
