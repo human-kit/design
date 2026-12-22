@@ -91,8 +91,15 @@ export const toggleGroupVariants = tv({
 			variant: 'outline',
 			orientation: 'vertical',
 			class: {
-				item: 'first:rounded-t-[var(--control-radius,0.5rem)] last:rounded-b-[var(--control-radius,0.5rem)]'
+				root: 'rounded-[var(--stack-radius,0.5rem)]',
+				item: 'first:rounded-t-[var(--stack-radius,0.5rem)] last:rounded-b-[var(--stack-radius,0.5rem)]'
 			}
+		},
+		// A rail that stacks its chips is not a pill: its ends run parallel to the chips'.
+		{
+			variant: 'segment',
+			orientation: 'vertical',
+			class: { root: 'rounded-[var(--stack-radius,0.5rem)]' }
 		},
 		// A chip is 4px shorter than its toggle, for the rail around it.
 		{ variant: 'segment', size: 'sm', class: { item: density.inset.sm } },

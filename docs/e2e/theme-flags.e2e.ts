@@ -73,6 +73,34 @@ test.describe('pill', () => {
 		});
 		expect(radius).toBe('8px');
 	});
+
+	test("what is taller than one line stops at a one-line field's corner", async ({ page }) => {
+		await open(page);
+		await applyFlags(page, 'pill');
+		const radii = await page.evaluate(() =>
+			[
+				...document.querySelectorAll('[data-showcase=tall] :is(textarea, [role=group])'),
+				document.querySelector('[data-showcase=tall] button')!
+			].map((element) => getComputedStyle(element).borderTopLeftRadius)
+		);
+		// Half the 26px of a field, not 9999px: a textarea and both vertical groups. Their items
+		// keep the outer corner, or stay concentric inside the rail.
+		expect(radii.slice(0, 3)).toEqual(['13px', '13px', '13px']);
+		expect(parseFloat(radii[3])).toBeLessThanOrEqual(13);
+	});
+
+	test('a card of two lines is not a stadium', async ({ page }) => {
+		await openDocs(page, '/docs/components/kanban');
+		await applyFlags(page, 'pill');
+		const card = page.locator('[data-sortable-item] [data-sortable-item]').first();
+		const { radius, height } = await card.evaluate((element) => ({
+			radius: parseFloat(getComputedStyle(element).borderTopLeftRadius),
+			height: element.getBoundingClientRect().height
+		}));
+		// Half a one-line row.
+		expect(radius).toBe(12);
+		expect(height).toBeGreaterThan(2 * radius);
+	});
 });
 
 test.describe('squircle', () => {

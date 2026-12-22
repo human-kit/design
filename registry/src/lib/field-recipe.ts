@@ -152,7 +152,8 @@ const looks = {
  */
 const listSearch = lines(
 	'mx-[var(--panel-pad,0.25rem)] mt-[var(--panel-pad,0.25rem)] mb-[var(--panel-pad,0.25rem)] flex shrink-0 items-center gap-[calc(var(--row-gap,0.5rem)-2px)] touch:text-heading',
-	'rounded-[var(--row-radius,0.5rem)] px-[var(--row-px,0.375rem)]',
+	// Under the pill flag a full pill, as every field: a row's corner stops short of its height.
+	'rounded-[max(var(--row-radius,0.5rem),var(--pill-radius,0px))] px-[var(--row-px,0.375rem)]',
 	density.control.default,
 	'transition-[box-shadow,background-color] duration-150 ease-out',
 	looks.within.filled,

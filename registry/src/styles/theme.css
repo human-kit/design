@@ -783,12 +783,16 @@
  * colours are: a custom property that reads another is resolved where it is declared, thus each
  * of them has to resolve it again with its own switches and its own density.
  *
- * Pill. A control's corner is half its height: 9999px, which the browser scales down to it. What
- * sits inside a pill (an addon button, a stepper, a field's segment, a chip on a rail) reads the
+ * Pill. A control's corner is half its height: 9999px, which the browser scales down to it. A box
+ * that stacks lines or controls (a textarea, a vertical group or rail) is not one: at 9999px its
+ * ends would be domes that swallow the text, thus `--stack-radius` stops at half a one-line
+ * control's height, the corner of the field beside it. What sits inside a pill (an addon button, a stepper, a field's segment, a chip on a rail) reads the
  * pill's radius less its room, still a pill, thus the corners stay concentric. Panels do not turn
  * into pills: a panel takes the corner that makes its rows pills too, half a row and the room
  * around it (16px in compact, 22px on touch), so a row of a menu, a list or a nav reads as the
  * button that opened it, and stays concentric with its panel. A card and a dialog take the same.
+ * A row's corner is that number and not 9999px: a row of one line is a pill all the same, and one
+ * that holds two (a kanban card, an option with its description) keeps a corner that fits it.
  *
  * Squircle. `corner-shape: superellipse(1.7)`: a superellipse of exponent 2^1.7, about 3.25. A
  * squircle corner of the same radius as a round one cuts less of the box: along the diagonal it
@@ -802,7 +806,7 @@
  *
  * Pill and squircle together: what is a pill stays a true pill, round (a superellipse at half the
  * height draws a lozenge), and the rest takes the squircle. `--control-corner-k` is the corner a
- * control and a row take.
+ * control and a row take; a pill row is round, thus its radius is not scaled.
  */
 :root,
 [data-density],
@@ -827,11 +831,19 @@
 		calc(var(--control-corner-sm) * var(--corner-scale)),
 		var(--pill-radius)
 	);
+	--stack-radius: min(
+		var(--control-radius),
+		calc(var(--control-height, 1.625rem) / 2 * var(--corner-scale))
+	);
+	--stack-radius-sm: min(
+		var(--control-radius-sm),
+		calc(var(--control-height-sm, 1.5rem) / 2 * var(--corner-scale))
+	);
 	--panel-round: max(var(--panel-corner), var(--pill) * (var(--row-height) / 2 + var(--panel-pad)));
 	--panel-radius: calc(var(--panel-round) * var(--corner-scale));
-	--row-radius: max(
-		calc((var(--panel-round) - var(--panel-pad)) * var(--corner-scale)),
-		var(--pill-radius)
+	--row-radius: calc(
+		(var(--panel-round) - var(--panel-pad)) *
+			(var(--corner-scale) + (1 - var(--corner-scale)) * var(--pill))
 	);
 }
 

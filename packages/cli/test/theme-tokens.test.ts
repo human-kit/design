@@ -58,9 +58,10 @@ const flags = block(':root,\n[data-density],\n[data-shape],');
 
 describe('the flags block', () => {
 	it("derives a row's corner from its panel's, less the room between them, scaled alike", () => {
+		// Under the pill flag it stays unscaled and never 9999px: a row of two lines is no stadium.
 		expect(flags.get('--panel-radius')).toBe('calc(var(--panel-round) * var(--corner-scale))');
 		expect(flags.get('--row-radius')?.replace(/\s+/g, ' ')).toBe(
-			'max( calc((var(--panel-round) - var(--panel-pad)) * var(--corner-scale)), var(--pill-radius) )'
+			'calc( (var(--panel-round) - var(--panel-pad)) * (var(--corner-scale) + (1 - var(--corner-scale)) * var(--pill)) )'
 		);
 	});
 

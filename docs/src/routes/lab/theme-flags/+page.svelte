@@ -27,6 +27,7 @@
 	import * as Popover from '@registry/ui/popover';
 	import * as SearchField from '@registry/ui/search-field';
 	import * as Select from '@registry/ui/select';
+	import * as Textarea from '@registry/ui/textarea';
 	import * as Toggle from '@registry/ui/toggle';
 	import * as ToggleGroup from '@registry/ui/toggle-group';
 	import Plate from '$lib/landing/plate.svelte';
@@ -117,6 +118,25 @@
 			>
 		</div>
 		<Pagination.Root bind:page count={12} />
+	</section>
+
+	<!-- What is taller than one line: under the pill flag it stops at a one-line field's corner. -->
+	<section class="flex flex-wrap items-start gap-4" data-showcase="tall">
+		<Textarea.Root aria-label="Notes" placeholder="Notes of the visit" class="w-64" />
+		{#each ['outline', 'segment'] as const as variant (variant)}
+			<ToggleGroup.Root
+				{variant}
+				orientation="vertical"
+				selectionMode="single"
+				disallowEmptySelection
+				defaultValue={['day']}
+				aria-label="View, {variant}"
+			>
+				<ToggleGroup.Item value="day">Day</ToggleGroup.Item>
+				<ToggleGroup.Item value="week">Week</ToggleGroup.Item>
+				<ToggleGroup.Item value="month">Month</ToggleGroup.Item>
+			</ToggleGroup.Root>
+		{/each}
 	</section>
 
 	<!-- The triggers sit above the plate, not on it: the menu and the dialog open over the busy
