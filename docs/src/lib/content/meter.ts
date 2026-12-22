@@ -28,7 +28,7 @@ export const doc: ComponentDoc = {
 		}
 	},
 	guidelines: [
-		'A meter fills from empty the first time it is seen, the number counting with it, and moves to a new value with a spring. The server draws the final value, and with reduced motion it is simply there.',
+		'A meter that scrolls or navigates into view fills from empty, the number counting with it, and moves to a new value with a spring. One that the server already painted on screen stays as it is: the value is readable from the first paint. With reduced motion nothing moves.',
 		'Use a meter for a measurement that stands as it is: storage in use, a battery, the strength of a password. For a task that is moving to an end, use `Progress`.',
 		'Say in `label` what is measured, and give `format` to show the value in its unit.',
 		'Give `low`, `high` and `optimum` only when a value can be good or bad. A plain share of a whole stays in the primary.',

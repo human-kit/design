@@ -12,11 +12,24 @@ type Gauge = { now: number; velocity: number };
 // Kept across re-runs of the attachment, so a new value takes over from where the last one was.
 const gauges = new WeakMap<Element, Gauge>();
 
+/** Whether the box has been on screen with the value the server drew. */
+function shown(node: HTMLElement) {
+	// Still loading, the page may paint the server's value at any moment.
+	if (document.readyState !== 'complete') return true;
+	// Its style has run for a while, unlike one mounted in this same task: see theme.css.
+	return node.getAnimations().some((animation) => Number(animation.currentTime) > 0);
+}
+
+function onScreen(node: HTMLElement) {
+	const { top, bottom, left, right, height } = node.getBoundingClientRect();
+	return height > 0 && bottom > 0 && right > 0 && top < innerHeight && left < innerWidth;
+}
+
 /**
- * On the box around a meter's fill: it fills from empty the first time it is seen, and a new
- * value moves it on with a spring, keeping its speed. One number drives the bar, the steps or
- * the ring (`--meter-now`) and the count beside it, so they never drift apart. The server draws
- * the final value; theme.css holds it empty until it is seen, only where script runs.
+ * On the box around a meter's fill: one that comes into view fills from empty, and a new value
+ * moves it on with a spring, keeping its speed. One number drives the bar, the steps or the ring
+ * (`--meter-now`) and the count beside it, so they never drift apart. The server draws the final
+ * value, and what is already on screen with it is left alone: a value once read is not taken back.
  */
 export function gaugeMotion({ fill, count }: GaugeTarget) {
 	return (node: HTMLElement) => {
@@ -30,11 +43,6 @@ export function gaugeMotion({ fill, count }: GaugeTarget) {
 			// The text node is Svelte's: change what it says, never the node.
 			if (text) text.nodeValue = count(Math.max(0, Math.min(1, value)));
 		};
-		const show = () => {
-			node.setAttribute('data-seen', '');
-			root?.setAttribute('data-seen', '');
-		};
-
 		const run = (gauge: Gauge) => {
 			const from = gauge.now - fill;
 			const velocity = gauge.velocity;
@@ -58,25 +66,25 @@ export function gaugeMotion({ fill, count }: GaugeTarget) {
 			frame = requestAnimationFrame(step);
 		};
 
-		node.setAttribute('data-watched', '');
-		root?.setAttribute('data-watched', '');
-
 		const known = gauges.get(node);
-		if (known) run(known);
-		else {
-			seenBy = new IntersectionObserver(
-				([entry]) => {
-					if (!entry.isIntersecting) return;
-					seenBy?.disconnect();
-					const gauge = { now: 0, velocity: 0 };
-					gauges.set(node, gauge);
-					show();
-					run(gauge);
-				},
-				{ threshold: 0.6 }
-			);
-			seenBy.observe(node);
-		}
+		if (!known && !reducedMotion()) {
+			if (shown(node) && onScreen(node)) gauges.set(node, { now: fill, velocity: 0 });
+			else {
+				// Out of sight, or not painted yet: empty it, and fill it when it is seen.
+				write(0);
+				seenBy = new IntersectionObserver(
+					([entry]) => {
+						if (!entry.isIntersecting) return;
+						seenBy?.disconnect();
+						const gauge = { now: 0, velocity: 0 };
+						gauges.set(node, gauge);
+						run(gauge);
+					},
+					{ threshold: 0.6 }
+				);
+				seenBy.observe(node);
+			}
+		} else if (known) run(known);
 
 		return () => {
 			cancelAnimationFrame(frame);

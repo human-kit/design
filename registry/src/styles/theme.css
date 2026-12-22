@@ -1338,38 +1338,18 @@
  */
 /*
  * Meter's fill, from 0 to 1, as one number for the bar, the steps and the ring: `--meter-to` is
- * the value, `--meter-now` what script is drawing on the way there. Where script runs and motion
- * is welcome, it is held empty until it is first seen, and let go after a while if the script
- * never comes.
+ * the value, `--meter-now` what script is drawing on the way there. The value is what paints
+ * first, script or not. The animation changes nothing: its clock tells the script whether the
+ * box was already painted.
  */
 [data-meter-gauge] {
 	--meter-n: var(--meter-now, var(--meter-to));
+	animation: meter-painted 1ms forwards;
 }
 
-@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-	[data-meter-gauge]:not([data-seen]) {
-		--meter-n: 0;
-	}
-
-	[data-meter-root]:not([data-seen]) [data-meter-count] {
-		opacity: 0;
-	}
-
-	/* Only where nothing watches it: once script does, it waits however long it takes. */
-	[data-meter-gauge]:not([data-seen], [data-watched]),
-	[data-meter-root]:not([data-seen], [data-watched]) [data-meter-count] {
-		animation: meter-unheld 1ms 5s forwards;
-	}
-}
-
-[data-meter-count] {
-	transition: opacity 200ms ease-out;
-}
-
-@keyframes meter-unheld {
+@keyframes meter-painted {
 	to {
-		--meter-n: var(--meter-to);
-		opacity: 1;
+		--meter-painted: 1;
 	}
 }
 

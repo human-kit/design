@@ -87,9 +87,9 @@ const drawn = (page: Page, id: string) =>
 	page
 		.getByTestId(id)
 		.locator('[data-meter-gauge]')
-		.evaluate((node) => Number(getComputedStyle(node).getPropertyValue('--meter-now')));
+		.evaluate((node) => Number(getComputedStyle(node).getPropertyValue('--meter-n')));
 
-test('seen, it fills and counts up to the value, and moves on to a new one', async ({ page }) => {
+test('it counts its way to a new value', async ({ page }) => {
 	await load(page);
 	await expect.poll(() => drawn(page, 'judged')).toBe(0.95);
 	await expect(count(page, 'judged')).toHaveText('95%');
@@ -98,6 +98,46 @@ test('seen, it fills and counts up to the value, and moves on to a new one', asy
 	await expect.poll(() => drawn(page, 'judged')).toBeLessThan(0.95);
 	await expect.poll(() => drawn(page, 'judged')).toBe(0.4);
 	await expect(count(page, 'judged')).toHaveText('40%');
+});
+
+test('what was painted stays, however late the script is', async ({ page }) => {
+	await page.route('**/*', async (route) => {
+		if (route.request().resourceType() === 'script')
+			await new Promise((resolve) => setTimeout(resolve, 600));
+		await route.continue();
+	});
+	await page.addInitScript(() => {
+		const read = ((window as unknown as { read: string[] }).read = [] as string[]);
+		const look = () => {
+			const text = document.querySelector('[data-testid="judged"] [data-meter-count]')?.textContent;
+			if (text && read.at(-1) !== text) read.push(text);
+			requestAnimationFrame(look);
+		};
+		look();
+	});
+	await page.goto('/lab/meter', { waitUntil: 'commit' });
+	await expect(count(page, 'judged')).toHaveText('95%');
+	await expect(count(page, 'judged')).toHaveCSS('opacity', '1');
+	expect(await drawn(page, 'judged')).toBe(0.95);
+	await page.locator('main[data-hydrated]').waitFor();
+	await page.waitForTimeout(300);
+	expect(await page.evaluate(() => (window as unknown as { read: string[] }).read)).toEqual([
+		'95%'
+	]);
+});
+
+test('one below the fold fills when it is seen', async ({ page }) => {
+	await page.setViewportSize({ width: 800, height: 120 });
+	await load(page);
+	const id = await page
+		.locator('[data-meter-root]')
+		.evaluateAll(
+			(list) =>
+				list.findLast((node) => node.getBoundingClientRect().top > innerHeight)!.dataset.testid!
+		);
+	await expect.poll(() => drawn(page, id)).toBe(0);
+	await page.getByTestId(id).scrollIntoViewIfNeeded();
+	await expect.poll(() => drawn(page, id)).toBeGreaterThan(0.1);
 });
 
 test('with less motion, or no script, the value is simply there', async ({ page, browser }) => {
