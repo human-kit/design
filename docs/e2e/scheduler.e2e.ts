@@ -63,3 +63,25 @@ test('no errors in the console', async ({ page }) => {
 	for (const view of ['week', 'month', 'agenda']) await load(page, `?view=${view}`);
 	expect(errors).toEqual([]);
 });
+
+test('on a phone the day title is short and the header keeps its height', async ({ page }) => {
+	await page.setViewportSize({ width: 390, height: 844 });
+	const heading = page.locator('[data-scheduler-heading]');
+	const short = page.locator('[data-scheduler-short-heading]');
+	const heights: number[] = [];
+	for (const view of ['week', 'month', 'agenda', 'day']) {
+		await load(page, `?view=${view}`);
+		heights.push((await heading.locator('..').boundingBox())!.height);
+	}
+	expect(new Set(heights).size).toBe(1);
+	await expect(short).toHaveText('Mon, Mar 9');
+	await expect(short).toBeVisible();
+	// The full date stays for a screen reader.
+	await expect(heading).toContainText('Monday');
+});
+
+test('a narrow event cuts no word in the middle of a letter', async ({ page }) => {
+	await load(page);
+	const title = event(page, /^Consultation/).locator('.lab-title');
+	await expect(title).toHaveCSS('text-overflow', 'ellipsis');
+});
