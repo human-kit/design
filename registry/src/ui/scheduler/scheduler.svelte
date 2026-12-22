@@ -17,7 +17,7 @@
 		SchedulerView
 	} from '@human-kit/ui/scheduler';
 	import { getLocaleContext } from '@human-kit/ui/locale-provider';
-	import { tick, untrack, type Snippet } from 'svelte';
+	import { onMount, tick, untrack, type Snippet } from 'svelte';
 	import { readable } from 'svelte/store';
 
 	type Props = Omit<SchedulerRootProps<T>, 'class' | 'classes'> & {
@@ -45,6 +45,7 @@
 		onEventPress,
 		onViewChange,
 		onDateChange,
+		days,
 		...restProps
 	}: Props = $props();
 
@@ -60,9 +61,28 @@
 
 	let aimed = $state<string>();
 
+	// Unknown in server HTML, where CSS alone tells a phone apart.
+	let narrow = $state<boolean>();
+	onMount(() => {
+		const query = matchMedia('(max-width: 639px)');
+		const read = () => (narrow = query.matches);
+		read();
+		query.addEventListener('change', read);
+		return () => query.removeEventListener('change', read);
+	});
+	// Seven columns of a phone cut every name: its week is three days, paged by the finger.
+	const shownDays = $derived(
+		days ?? (narrow && !(restProps.resources as unknown[] | undefined)?.length ? 3 : 7)
+	);
+
 	// What a neighbour page takes over: everything that draws, nothing that answers.
 	const page = $derived.by(() => {
-		const own: Record<string, unknown> = { ...restProps, events, classes: merged };
+		const own: Record<string, unknown> = {
+			...restProps,
+			days: shownDays,
+			events,
+			classes: merged
+		};
 		for (const key of ['id', 'onRangeChange', 'onCreate', 'onMorePress', 'canChange']) {
 			delete own[key];
 		}
@@ -75,6 +95,9 @@
 		page,
 		event: shownEvent as unknown as Snippet<[SchedulerItem]>,
 		aimed,
+		narrow,
+		opened: open ? opened?.id : undefined,
+		press: press as (event: never, details: SchedulerPressDetails) => void,
 		aim: (next) => (aimed = next),
 		setDate,
 		setView
@@ -110,15 +133,17 @@
 		if (day) touched = { box: day.getBoundingClientRect(), time: performance.now() };
 	}
 
-	// Under a finger a month is read, not edited: any press on a day opens it, its thin bars
-	// included. A new event is made in the day, or by holding.
+	// Under a finger a month is read, not edited. On a phone a tap picks the day, listed under
+	// the month, and a second one opens it; on a wider touch screen the first tap opens it.
 	function openDay(event: MouseEvent) {
-		const target = event.target as Element;
-		const day = target.closest<HTMLElement>('[data-scheduler-day]');
-		if (pointerType !== 'touch' || !day) return;
+		const day = (event.target as Element).closest<HTMLElement>('[data-scheduler-day]');
+		const phone = matchMedia('(max-width: 639px)').matches;
+		if (!day || (!phone && pointerType !== 'touch')) return;
 		event.preventDefault();
-		setDate(day.dataset.schedulerDay!);
-		setView('day');
+		const next = day.dataset.schedulerDay!;
+		const picked = next === (date?.toString() ?? today(restProps.timeZone));
+		setDate(next);
+		if (!phone || picked) setView('day');
 	}
 
 	let previous: SchedulerView | undefined;
@@ -162,7 +187,14 @@
 		bind:date
 		bind:view
 		bind:element
-		class={styles.root({ class: className })}
+		days={shownDays}
+		class={styles.root({
+			class: [
+				!!(restProps.resources as unknown[] | undefined)?.length &&
+					'max-sm:[--scheduler-column-width:9rem]',
+				className
+			]
+		})}
 		classes={merged}
 		event={shownEvent}
 		onEventPress={press}

@@ -4,7 +4,7 @@
 	import { pager } from './pager';
 	import { springEasing, reducedMotion } from '@registry/lib/motion';
 	import { Scheduler as SchedulerPrimitive } from '@human-kit/ui/scheduler';
-	import { onMount, tick, untrack, type Snippet } from 'svelte';
+	import { tick, untrack, type Snippet } from 'svelte';
 
 	// Around a view: pages it under a finger, and slides it in after an arrow or a tap.
 	type Props = {
@@ -15,9 +15,11 @@
 		neighbour: Snippet;
 		/** What stands over the view and stays put as it pages. */
 		top?: Snippet;
+		/** What stands under it, inside what a change of view zooms. */
+		bottom?: Snippet;
 	};
 
-	let { shown, children, neighbour, top }: Props = $props();
+	let { shown, children, neighbour, top, bottom }: Props = $props();
 
 	const shell = getSchedulerShell();
 
@@ -31,7 +33,12 @@
 	];
 
 	let host: HTMLDivElement;
-	let peeking = $state(false);
+	// The view whose neighbours are drawn. A change of view draws one page, not three.
+	let peeked = $state<string>();
+	const peeking = $derived(peeked === shell().view);
+	// One neighbour a turn: two at once would be a long task under the next tap.
+	let second = $state(false);
+	const pages = $derived(second ? [-1, 1] : [1]);
 	let paged = false;
 
 	const current = $derived(shell().date?.toString() ?? today(shell().timeZone));
@@ -47,8 +54,9 @@
 		);
 
 	async function prepare() {
-		if (peeking) return;
-		peeking = true;
+		if (peeking && second) return;
+		peeked = shell().view;
+		second = true;
 		await tick();
 	}
 
@@ -61,11 +69,25 @@
 		await tick();
 	}
 
-	// On a phone the neighbours are drawn ahead, so the first swipe starts at once.
-	onMount(() => {
-		if (!matchMedia('(pointer: coarse)').matches) return;
-		const idle = window.requestIdleCallback ?? ((run: () => void) => window.setTimeout(run, 200));
-		idle(() => (peeking = true));
+	// On a phone the neighbours are drawn ahead, once the view has settled, so the first swipe
+	// starts at once.
+	$effect(() => {
+		const view = shell().view;
+		if (!shown || !matchMedia('(pointer: coarse)').matches) return;
+		const idle = window.requestIdleCallback ?? ((run: () => void) => run());
+		const first = window.setTimeout(
+			() =>
+				idle(() => {
+					second = false;
+					peeked = view;
+				}),
+			450
+		);
+		const then = window.setTimeout(() => idle(() => (second = true)), 800);
+		return () => {
+			window.clearTimeout(first);
+			window.clearTimeout(then);
+		};
 	});
 
 	// A date that changed by any other way comes in from the side it lies on.
@@ -79,6 +101,8 @@
 			return;
 		}
 		if (!shown || !before || before.view !== next.view || before.date === next.date) return;
+		// Another day of the month in view moves nothing.
+		if (next.view === 'month' && before.date.slice(0, 7) === next.date.slice(0, 7)) return;
 		if (reducedMotion()) return;
 		const side =
 			(next.date > before.date ? 1 : -1) * (getComputedStyle(host).direction === 'rtl' ? -1 : 1);
@@ -109,7 +133,7 @@
 	>
 		{@render children()}
 		{#if peeking && shown}
-			{#each [-1, 1] as step (step)}
+			{#each pages as step (step)}
 				<div class={PEEK} data-scheduler-peek inert aria-hidden="true">
 					<div class="size-full" data-scheduler-peek-page={step}>
 						<SchedulerPrimitive.Root
@@ -126,4 +150,5 @@
 			{/each}
 		{/if}
 	</div>
+	{@render bottom?.()}
 </div>

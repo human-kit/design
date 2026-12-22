@@ -216,12 +216,20 @@ export function pager(options: PagerOptions) {
 			}
 		}
 
+		// A flick left to the browser starts a fling, and the next tap only stops it: the finger
+		// that pages keeps its moves.
+		const touchMove = (event: TouchEvent) => {
+			if (locked && pointer !== null && event.cancelable) event.preventDefault();
+		};
+
 		const owner = host.ownerDocument.defaultView!;
+		host.addEventListener('touchmove', touchMove, { passive: false });
 		host.addEventListener('pointerdown', down);
 		owner.addEventListener('pointermove', move);
 		owner.addEventListener('pointerup', up);
 		owner.addEventListener('pointercancel', up);
 		return () => {
+			host.removeEventListener('touchmove', touchMove);
 			host.removeEventListener('pointerdown', down);
 			owner.removeEventListener('pointermove', move);
 			owner.removeEventListener('pointerup', up);

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { getSchedulerShell } from './context';
+	import { format } from './formats';
 	import { timeline } from '@registry/lib/timeline-recipe';
 	import { pressable } from '@registry/lib/motion';
 	import { getLocaleContext } from '@human-kit/ui/locale-provider';
@@ -14,9 +15,7 @@
 	const locale = getLocaleContext()?.locale ?? readable(undefined);
 
 	const text = (options: Intl.DateTimeFormatOptions) =>
-		new Intl.DateTimeFormat($locale, { ...options, timeZone: 'UTC' }).format(
-			new Date(column.date.toString())
-		);
+		format(new Date(column.date.toString()), $locale, { ...options, timeZone: 'UTC' });
 
 	function open() {
 		shell().setDate(column.date.toString());

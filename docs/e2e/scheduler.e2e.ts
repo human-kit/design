@@ -131,11 +131,38 @@ test.describe('under a finger', () => {
 		await expect(heading).toHaveText('Tue, Mar 10');
 	});
 
-	test('a tap on a day of the month opens it', async ({ page }) => {
+	test('the month shows dots, lists the day tapped and opens it on a second tap', async ({
+		page
+	}) => {
 		await load(page, '?view=month');
-		await page.locator('[data-scheduler-day="2026-03-18"]').first().tap();
-		await expect(page.locator('[data-scheduler-short-heading]')).toHaveText('Wed, Mar 18');
+		const day = page.locator('[data-scheduler-day="2026-03-10"]').first();
+		await expect(day.locator('[data-scheduler-dots] > *').first()).toBeVisible();
+		await expect(day.locator('[data-scheduler-event]').first()).toBeHidden();
+		const list = page.locator('[data-scheduler-day-list]');
+		await day.tap();
+		await expect(list).toHaveAttribute('data-scheduler-day-list', '2026-03-10');
+		await expect(list.locator('[data-scheduler-event]').first()).toBeVisible();
+		await expect(page.locator('[data-scheduler-month-grid]').first()).toBeVisible();
+		await day.tap();
+		await expect(page.locator('[data-scheduler-short-heading]')).toHaveText('Tue, Mar 10');
 		await expect(page.locator('[data-scheduler-leaving]')).toHaveCount(0);
+	});
+
+	test('the week is three days, and a swipe takes the next three', async ({ page }) => {
+		await load(page, '?view=week');
+		const headers = page.locator('[data-scheduler-column-header]:not([data-scheduler-peek] *)');
+		await expect(headers).toHaveCount(3);
+		const first = await headers.first().getAttribute('data-scheduler-column-header');
+		await own(page, /Consultation/).waitFor();
+		await page.waitForTimeout(400);
+		const { drag } = await finger(page);
+		await drag([330, 500], [-240, 0]);
+		await expect(headers.first()).not.toHaveAttribute('data-scheduler-column-header', first!);
+		// The tap right after a swipe is heard.
+		await page.waitForTimeout(500);
+		const second = await headers.first().getAttribute('data-scheduler-column-header');
+		await page.getByRole('button', { name: 'Today' }).tap();
+		await expect(headers.first()).not.toHaveAttribute('data-scheduler-column-header', second!);
 	});
 
 	test('the strip picks a day of the week', async ({ page }) => {
@@ -150,6 +177,12 @@ test.describe('under a finger', () => {
 		await own(page, /Consultation/).tap();
 		const dialog = page.getByRole('dialog');
 		await expect(dialog).toContainText('Consultation');
+		// It is marked where it is, under what overlaps it.
+		const selected = page.locator('[data-scheduler-event][data-selected]');
+		await expect(selected).toHaveCount(1);
+		expect(await selected.evaluate((node) => Number(getComputedStyle(node).zIndex))).toBeLessThan(
+			10
+		);
 		await dialog.getByRole('button', { name: 'Done' }).tap();
 		await expect(dialog).toBeHidden();
 	});
@@ -182,4 +215,17 @@ test('a change of view leaves nothing of the last one behind', async ({ page }) 
 	await page.locator('[data-scheduler-column-header="2026-03-11"] button').click();
 	await expect(page.locator('[data-scheduler-time-grid][data-view="day"]')).toBeVisible();
 	await expect(page.locator('[data-scheduler-leaving]')).toHaveCount(0);
+});
+
+test('a zoom turned round half way ends clean', async ({ page }) => {
+	await page.goto('/lab/new/scheduler?view=month');
+	await page.locator('main[data-hydrated]').waitFor();
+	await page.locator('[data-scheduler-day][data-today] [data-scheduler-day-label]').first().click();
+	await page.waitForTimeout(80);
+	await page.locator('button', { hasText: /^Month$/ }).click();
+	await expect(page.locator('[data-scheduler-month-grid]').first()).toBeVisible();
+	await expect(page.locator('[data-scheduler-leaving]')).toHaveCount(0);
+	const host = page.locator('[data-scheduler-host]').first();
+	await expect(host).toHaveCSS('transform', 'none');
+	await expect(host).toHaveCSS('clip-path', 'none');
 });

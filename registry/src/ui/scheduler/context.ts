@@ -2,6 +2,7 @@ import { getContext, setContext, type Snippet } from 'svelte';
 import type {
 	SchedulerClasses,
 	SchedulerItem,
+	SchedulerPressDetails,
 	SchedulerRootProps,
 	SchedulerView
 } from '@human-kit/ui/scheduler';
@@ -20,6 +21,11 @@ export type Shell = {
 	/** The date a page in flight is heading to, for what is drawn outside it. */
 	aimed?: string;
 	aim: (date: string | undefined) => void;
+	/** Whether the screen is a phone's. Unknown in server HTML. */
+	narrow?: boolean;
+	/** The event whose detail is open. */
+	opened?: unknown;
+	press: (event: never, details: SchedulerPressDetails) => void;
 	setDate: (date: string) => void;
 	setView: (view: SchedulerView) => void;
 };

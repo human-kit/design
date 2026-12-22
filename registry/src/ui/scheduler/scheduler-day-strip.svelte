@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { getSchedulerShell } from './context';
+	import { format } from './formats';
 	import { formatDay, localeFirstDay, parseDay, today, weekStart, weekdayIndex } from './dates';
 	import { timeline } from '@registry/lib/timeline-recipe';
 	import { pressable } from '@registry/lib/motion';
@@ -30,10 +31,19 @@
 	const picked = $derived(current ? days.indexOf(current) : -1);
 
 	const text = (date: string, options: Intl.DateTimeFormatOptions) =>
-		new Intl.DateTimeFormat($locale, { ...options, timeZone: 'UTC' }).format(new Date(date));
+		format(new Date(date), $locale, { ...options, timeZone: 'UTC' });
 
 	// A swipe along the strip goes a week.
 	let swipe: number | null = null;
+	// A sideways finger keeps its moves: left to the browser, it would fling and eat the next tap.
+	function holdFling(node: HTMLElement) {
+		const move = (event: TouchEvent) => {
+			const dx = swipe === null ? 0 : Math.abs(event.touches[0].clientX - swipe);
+			if (dx > 8 && event.cancelable) event.preventDefault();
+		};
+		node.addEventListener('touchmove', move, { passive: false });
+		return () => node.removeEventListener('touchmove', move);
+	}
 	function release(event: PointerEvent) {
 		if (swipe === null || !current) return;
 		const distance = event.clientX - swipe;
@@ -49,6 +59,7 @@
 	role="group"
 	aria-label="Week"
 	data-scheduler-strip
+	{@attach holdFling}
 	onpointerdown={(event) => (swipe = event.clientX)}
 	onpointerup={release}
 	onpointercancel={() => (swipe = null)}

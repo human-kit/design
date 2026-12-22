@@ -13,9 +13,8 @@ export const schedulerVariants = tv({
 		root: [
 			'group/scheduler relative flex min-w-0 flex-col text-body text-ink data-dragging:cursor-grabbing data-dragging:select-none',
 			// The geometry, grown for a finger so an event stays easy to hit.
-			// On a phone the seven days fit the width, so a swipe turns the week. With a column per
-			// resource there is no fitting them: the grid scrolls sideways.
-			'max-sm:has-[[data-scheduler-resource-header]]:[--scheduler-column-width:9rem]',
+			// On a phone the days fit the width, so a swipe turns them. With a column per resource
+			// there is no fitting them: the grid scrolls sideways (the root says when).
 			'max-sm:[--scheduler-axis-width:3rem]! max-sm:[--scheduler-slot-height:2rem]',
 			'[--scheduler-axis-width:3.5rem] [--scheduler-day-label-height:2rem] [--scheduler-event-height:1.5rem] [--scheduler-slot-height:1.5rem]',
 			'touch:[--scheduler-axis-width:4rem] touch:[--scheduler-day-label-height:2.25rem] touch:[--scheduler-event-height:2rem] touch:[--scheduler-resize-size:0.625rem] touch:[--scheduler-slot-height:2rem]'
@@ -28,8 +27,12 @@ export const schedulerVariants = tv({
 		timeGrid:
 			'scroll-thin h-128 min-h-0 rounded-[inherit] outline-hidden focus-visible:shadow-focus-inset',
 		// Under a finger a month is read whole: thin bars, and a day is the target.
-		monthGrid:
-			'min-w-0 max-sm:[--scheduler-event-gap:2px] max-sm:[--scheduler-event-height:1.0625rem]!',
+		monthGrid: [
+			'min-w-0',
+			// No room for names: a day holds dots, and the day picked is listed under the month.
+			'max-sm:[--scheduler-event-height:0px]! max-sm:[--scheduler-event-gap:0px] max-sm:[--scheduler-day-label-height:2.75rem]!',
+			'max-sm:[&_[data-scheduler-event]]:hidden max-sm:[&_[data-scheduler-more]]:hidden'
+		],
 		agenda:
 			'scroll-thin min-h-0 overflow-y-auto rounded-[inherit] outline-hidden [&:not(:has(>*))]:p-8 [&:not(:has(>*))]:text-center [&:not(:has(>*))]:text-ink-muted'
 	},
@@ -78,7 +81,7 @@ export const schedulerClasses = {
 	// The line between days is painted, not a border: a bar's width counts in whole cells.
 	day: "group/day outline-hidden before:pointer-events-none before:absolute before:inset-y-0 before:start-0 before:w-px before:bg-line/60 before:content-[''] first:before:hidden max-sm:before:hidden hover:bg-hover focus-visible:shadow-focus-inset data-focus-visible:shadow-focus-inset data-outside-month:text-ink-subtle sm:data-weekend:not-hover:bg-ink/2",
 	// Today's number sits in a filled circle.
-	dayLabel: `relative mx-1 mt-1 h-6 min-w-6 cursor-pointer rounded-full text-center leading-6 ${small} tabular-nums transition-[background-color,scale] duration-150 active:scale-90 group-data-today/day:bg-primary group-data-today/day:font-semibold group-data-today/day:text-on-primary not-group-data-today/day:hover:bg-hover max-sm:start-1/2 max-sm:mx-0 max-sm:-translate-x-1/2`,
+	dayLabel: `relative mx-1 mt-1 h-6 min-w-6 cursor-pointer rounded-full text-center leading-6 ${small} tabular-nums transition-[background-color,scale] duration-150 active:scale-90 group-data-today/day:bg-primary group-data-today/day:font-semibold group-data-today/day:text-on-primary not-group-data-today/day:hover:bg-hover max-sm:start-1/2 max-sm:mx-0 max-sm:h-7 max-sm:min-w-7 max-sm:-translate-x-1/2 max-sm:leading-7 max-sm:group-data-current/day:not-group-data-today/day:bg-ink/10 max-sm:group-data-current/day:font-semibold`,
 	more: `${radius} cursor-pointer truncate px-1.5 text-start max-sm:px-0 max-sm:text-center ${caption} font-medium text-ink-muted outline-hidden hover:bg-hover hover:text-ink data-focus-visible:shadow-focus`,
 	agendaDay:
 		'flex flex-col gap-0.5 border-b border-line p-[var(--panel-pad,0.25rem)] last:border-b-0',
