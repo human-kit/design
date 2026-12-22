@@ -252,6 +252,12 @@
 			"title": "Listbox",
 			"description": "A list on the page to pick one row or several, with the keyboard or the pointer."
 		},
+		"menubar": {
+			"type": "registry:ui",
+			"title": "Menubar",
+			"description": "A row of menus, as at the top of a desktop application.",
+			"registryDependencies": ["button", "menu"]
+		},
 		"menu": {
 			"type": "registry:ui",
 			"title": "Menu",
