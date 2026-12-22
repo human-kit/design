@@ -60,36 +60,59 @@
 				<Dialog.Title>New supplier</Dialog.Title>
 				<Dialog.Description>It shows up in purchase orders right away.</Dialog.Description>
 			</Dialog.Header>
+			<!-- A form around the body and the footer, as one writes it to submit with its button. -->
+			<form onsubmit={(event) => event.preventDefault()}>
+				<Dialog.Body>
+					<Field.Root label="Legal name" required>
+						{#snippet children(control)}
+							<Input.Root {...control} placeholder="Laboratorio Andino S.A." />
+						{/snippet}
+					</Field.Root>
+					<Field.Root label="CUIT">
+						{#snippet children(control)}
+							<Input.Root {...control} placeholder="30-71234567-9" />
+						{/snippet}
+					</Field.Root>
+					<Field.Root label="Email" description="Where purchase orders are sent.">
+						{#snippet children(control)}
+							<Input.Root {...control} type="email" placeholder="compras@andino.com.ar" />
+						{/snippet}
+					</Field.Root>
+					<Field.Root label="Phone">
+						{#snippet children(control)}
+							<Input.Root {...control} type="tel" placeholder="+54 11 4567-8901" />
+						{/snippet}
+					</Field.Root>
+					<Field.Root label="Address">
+						{#snippet children(control)}
+							<Input.Root {...control} placeholder="Av. Corrientes 1234, CABA" />
+						{/snippet}
+					</Field.Root>
+				</Dialog.Body>
+				<Dialog.Footer>
+					<Dialog.Close class={buttonVariants({ variant: 'outline' })}>Cancel</Dialog.Close>
+					<Dialog.Close class={buttonVariants({})}>Save supplier</Dialog.Close>
+				</Dialog.Footer>
+			</form>
+		</Dialog.Content>
+	</Dialog.Root>
+
+	<Dialog.Root>
+		<Dialog.Trigger class={buttonVariants({ variant: 'outline' })}>Rename the record</Dialog.Trigger>
+		<Dialog.Content>
+			<Dialog.Header>
+				<Dialog.Title>Rename the record</Dialog.Title>
+			</Dialog.Header>
 			<Dialog.Body>
-				<Field.Root label="Legal name" required>
+				<Field.Root label="Record name">
 					{#snippet children(control)}
-						<Input.Root {...control} placeholder="Laboratorio Andino S.A." />
-					{/snippet}
-				</Field.Root>
-				<Field.Root label="CUIT">
-					{#snippet children(control)}
-						<Input.Root {...control} placeholder="30-71234567-9" />
-					{/snippet}
-				</Field.Root>
-				<Field.Root label="Email" description="Where purchase orders are sent.">
-					{#snippet children(control)}
-						<Input.Root {...control} type="email" placeholder="compras@andino.com.ar" />
-					{/snippet}
-				</Field.Root>
-				<Field.Root label="Phone">
-					{#snippet children(control)}
-						<Input.Root {...control} type="tel" placeholder="+54 11 4567-8901" />
-					{/snippet}
-				</Field.Root>
-				<Field.Root label="Address">
-					{#snippet children(control)}
-						<Input.Root {...control} placeholder="Av. Corrientes 1234, CABA" />
+						<Input.Root {...control} placeholder="HC-00012" />
 					{/snippet}
 				</Field.Root>
 			</Dialog.Body>
 			<Dialog.Footer>
 				<Dialog.Close class={buttonVariants({ variant: 'outline' })}>Cancel</Dialog.Close>
-				<Dialog.Close class={buttonVariants({})}>Save supplier</Dialog.Close>
+				<Dialog.Close class={buttonVariants({})}>Save name</Dialog.Close>
 			</Dialog.Footer>
 		</Dialog.Content>
 	</Dialog.Root>
