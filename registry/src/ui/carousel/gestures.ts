@@ -9,7 +9,8 @@ export function rubberEnds(viewport: HTMLElement) {
 		if (event.pointerType !== 'mouse' || event.button !== 0) return;
 		const vertical = viewport.dataset.orientation === 'vertical';
 		const axis = vertical ? 'y' : 'x';
-		const items = Array.from(viewport.querySelectorAll<HTMLElement>('[data-carousel-item]'));
+		// What is in the slides moves, not the slides: the browser would snap to where they are drawn.
+		const items = Array.from(viewport.querySelectorAll<HTMLElement>('[data-carousel-item] > *'));
 		const size = vertical ? viewport.clientHeight : viewport.clientWidth;
 		// Toward the start of a right-to-left row is to the left.
 		const forward = !vertical && getComputedStyle(viewport).direction === 'rtl' ? -1 : 1;
