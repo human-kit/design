@@ -1118,18 +1118,6 @@
 		1
 	);
 
-	/* The current dot of a carousel fills with the time of its slide. */
-	--animate-carousel-time: carousel-time var(--carousel-autoplay-interval, 5s) linear forwards;
-
-	@keyframes carousel-time {
-		from {
-			scale: 0 1;
-		}
-		to {
-			scale: 1;
-		}
-	}
-
 	/* A bar with no known end: a stretch of it crosses the track, again and again. */
 	--animate-progress-slide: progress-slide 1.6s var(--ease-move) infinite;
 
@@ -1153,6 +1141,18 @@
 			opacity: 0;
 			translate: 0 6px;
 			scale: 0.95;
+		}
+	}
+
+	/* The current dot of a carousel fills with the time of its slide. */
+	--animate-carousel-time: carousel-time var(--carousel-autoplay-interval, 5s) linear forwards;
+
+	@keyframes carousel-time {
+		from {
+			scale: 0 1;
+		}
+		to {
+			scale: 1;
 		}
 	}
 }
