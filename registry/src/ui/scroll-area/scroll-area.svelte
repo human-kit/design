@@ -10,7 +10,8 @@
 	import type { ComponentProps } from 'svelte';
 	import type { HTMLAttributes } from 'svelte/elements';
 
-	type Props = Omit<HTMLAttributes<HTMLDivElement>, 'class'> & {
+	type Props = Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'style'> & {
+		style?: string;
 		/** Classes for the area. Padding and layout go to the content, the rest to the box. */
 		class?: string;
 		/** Classes for the content inside the scroller, for what `class` cannot tell apart. */
