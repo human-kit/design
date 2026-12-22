@@ -1,8 +1,14 @@
 <script lang="ts" generics="Payload = unknown">
-	import { popoverPanel } from '@registry/ui/popover/popover-panel';
+	import { getPreviewCardKit } from './context';
+	import { dragAway } from './motion';
+	import { grow, material, springBox } from '@registry/lib/material';
+	import { floatingPanel } from '@registry/lib/floating';
+	import { reducedMotion, springOf, springTo } from '@registry/lib/motion';
 	import { cn } from '@registry/lib/utils';
 	import { PreviewCard as PreviewCardPrimitive } from '@human-kit/ui/preview-card';
+	import { Portal } from '@human-kit/ui/portal';
 	import type { ComponentProps, Snippet } from 'svelte';
+	import { fade } from 'svelte/transition';
 
 	type Props = Omit<ComponentProps<typeof PreviewCardPrimitive.Content>, 'class' | 'children'> & {
 		class?: string;
@@ -13,29 +19,113 @@
 	let {
 		class: className,
 		placement = 'bottom-start',
-		offset = 6,
+		offset = 8,
 		element = $bindable(null),
 		children: content,
 		...restProps
 	}: Props = $props();
+
+	const kit = getPreviewCardKit();
+
+	// The card travels only when it moves to another link, never while it follows a scroll.
+	let movedAt = 0;
+	let shown: HTMLElement | null | undefined;
+	$effect.pre(() => {
+		const trigger = kit?.open ? kit.trigger : null;
+		if (trigger && shown && trigger !== shown) movedAt = performance.now();
+		shown = trigger;
+	});
+	const travelling = () => performance.now() - movedAt < 300;
+
+	// The tap that ends the hold lands on the curtain, which was not there when it began.
+	let pressed = false;
+
+	$effect(() => {
+		if (kit) kit.card = element;
+	});
+	$effect(() => {
+		if (kit && !kit.open) kit.peek = false;
+	});
+
+	// Another link's card is taller or shorter: the box takes the new height on the spring.
+	function sizeWith(body: HTMLElement) {
+		const card = body.parentElement!;
+		let height = body.offsetHeight;
+		const sized = new ResizeObserver(() => {
+			const before = height;
+			height = body.offsetHeight;
+			if (before === height || !travelling()) return;
+			const style = getComputedStyle(card);
+			const room = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
+			const run = springTo(card, {
+				id: 'height',
+				from: springOf(card, 'height')?.read().value ?? before + room,
+				to: height + room,
+				spring: 'snappy',
+				style: (value) => ({ height: `${value}px` })
+			});
+			void run.finished.then(() => card.style.removeProperty('height'));
+		});
+		sized.observe(body);
+		return () => sized.disconnect();
+	}
+
+	// Words that change under a card come into focus, as the card did.
+	const sharpen = (node: Element, { duration }: { duration: number }) => ({
+		duration: reducedMotion() ? 0 : duration,
+		css: (t: number) => `opacity: ${t}; filter: blur(${(1 - t) * 4}px)`
+	});
 </script>
 
+{#if kit?.peek && kit.open}
+	<!-- Behind a peeked card the page steps back. A press on it lets the card go. -->
+	<Portal>
+		<div
+			aria-hidden="true"
+			data-preview-card-curtain
+			class="fixed inset-0 z-40 bg-black/25 backdrop-blur-[6px]"
+			transition:fade|global={{ duration: reducedMotion() ? 0 : 200 }}
+			onpointerdown={() => (pressed = true)}
+			onclick={() => {
+				if (pressed) kit.open = false;
+				pressed = false;
+			}}
+		></div>
+	</Portal>
+{/if}
+
 <!--
-	The popover's panel. Between the links of one text it does not close and open again: it
-	slides to the next one.
+	A translucent card that grows out of its link, from soft to sharp. Between the links of one
+	text it does not close and open again: it travels to the next one and its words cross over.
 -->
 <PreviewCardPrimitive.Content
 	bind:element
 	{placement}
 	{offset}
 	class={cn(
-		popoverPanel,
-		'data-switching:transition-[top,left] data-switching:duration-200 data-switching:ease-(--ease-out-strong) motion-reduce:transition-none!',
+		'text-body text-ink z-50 w-72 overflow-hidden rounded-[calc(var(--panel-radius,0.75rem)+0.5rem)] p-[var(--overlay-px,0.75rem)] shadow-xl outline-hidden [--panel-max-width:calc(100vw-1rem)]',
+		material,
+		grow,
+		kit?.peek && 'touch-none select-none',
+		floatingPanel,
 		className
 	)}
+	{@attach springBox(travelling)}
+	{@attach kit ? dragAway(kit) : undefined}
 	{...restProps}
 >
 	{#snippet children({ payload }: { payload: unknown })}
-		{@render content?.({ payload: payload as Payload })}
+		<div class="grid" {@attach sizeWith}>
+			{#key kit?.trigger}
+				{@const data = payload as Payload}
+				<div
+					class="col-start-1 row-start-1 min-w-0 self-start"
+					in:sharpen={{ duration: 220 }}
+					out:sharpen={{ duration: 120 }}
+				>
+					{@render content?.({ payload: data })}
+				</div>
+			{/key}
+		</div>
 	{/snippet}
 </PreviewCardPrimitive.Content>
