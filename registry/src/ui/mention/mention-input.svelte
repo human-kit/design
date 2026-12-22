@@ -1,7 +1,9 @@
 <script lang="ts">
-	import { Mention as MentionPrimitive } from '@human-kit/ui/mention';
+	import { Mention as MentionPrimitive, useMentionContext } from '@human-kit/ui/mention';
 	import type { ComponentProps } from 'svelte';
 	import { cn } from '@registry/lib/utils';
+	import { revealCaret } from './mention-caret';
+	import { getMentionStyle } from './mention-context';
 	import Highlight from './mention-highlight.svelte';
 	import { useSelectedToken } from './mention-selection.svelte';
 	import { mentionVariants, type MentionSize, type MentionVariant } from './mention-variants';
@@ -33,6 +35,14 @@
 
 	const styles = $derived(mentionVariants({ variant, size, multiline: false }));
 	const selected = useSelectedToken(() => element);
+	const ctx = useMentionContext('Mention.Input');
+	const style = getMentionStyle();
+
+	$effect(() =>
+		style.onPick(() => {
+			if (element) revealCaret(element, () => ctx.controller.adapter?.getCaretRect(0) ?? null);
+		})
+	);
 </script>
 
 <div

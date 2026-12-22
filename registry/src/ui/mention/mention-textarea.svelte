@@ -2,6 +2,8 @@
 	import { Mention as MentionPrimitive, useMentionContext } from '@human-kit/ui/mention';
 	import { untrack, type ComponentProps } from 'svelte';
 	import { cn } from '@registry/lib/utils';
+	import { revealCaret } from './mention-caret';
+	import { getMentionStyle } from './mention-context';
 	import Highlight from './mention-highlight.svelte';
 	import { useSelectedToken } from './mention-selection.svelte';
 	import { mentionVariants, type MentionSize, type MentionVariant } from './mention-variants';
@@ -42,6 +44,13 @@
 	const styles = $derived(mentionVariants({ variant, size, multiline: true }));
 	const selected = useSelectedToken(() => element);
 	const ctx = useMentionContext('Mention.Textarea');
+	const style = getMentionStyle();
+
+	$effect(() =>
+		style.onPick(() => {
+			if (element) revealCaret(element, () => ctx.controller.adapter?.getCaretRect(0) ?? null);
+		})
+	);
 
 	// The box is fitted to its text on each change, and at once when the size changes the line.
 	// Until the client runs it stands at `minRows` lines, the height the fitting starts from.
