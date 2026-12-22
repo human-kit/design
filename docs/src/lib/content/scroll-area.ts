@@ -14,6 +14,7 @@ const usage = `<script lang="ts">
 export const doc: ComponentDoc = {
 	usage,
 	guidelines: [
+		'The thumb shows while scrolling and fades at rest. A mouse near the edge brings it back, wider, to be taken; pulled past an end it shrinks against it.',
 		'Use it for a part of the screen that holds more than its box: a list in a panel, a sidebar, the body of a dialog. Let the page itself scroll as the browser does.',
 		'Give it a height, or put it in a flex box that sets one: it scrolls only when something holds it smaller than its content.',
 		'Turn `fade` on where the cut would read as the end of the list, as a list with no edge of its own. It fades only an edge that the content goes on past.',
@@ -80,7 +81,7 @@ export const doc: ComponentDoc = {
 				{
 					name: 'visibility',
 					type: "'auto' | 'hover' | 'scroll' | 'always'",
-					default: "'auto'",
+					default: "'scroll'",
 					description:
 						'When the bar shows: while there is more, under the pointer or while scrolling, only while scrolling, or always.'
 				}
