@@ -67,7 +67,12 @@
 			<PanelLeft aria-hidden="true" class="rtl:-scale-x-100" />
 		</Button.Root>
 	</div>
-	<ScrollArea.Root id={contentId} class={styles.content()} fade>
+	<ScrollArea.Root
+		id={contentId}
+		class={styles.content()}
+		contentClass={styles.contentInner()}
+		fade
+	>
 		{@render children?.()}
 	</ScrollArea.Root>
 	{#if footer}<div class={styles.footer()}>{@render footer()}</div>{/if}

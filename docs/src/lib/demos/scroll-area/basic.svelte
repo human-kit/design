@@ -8,7 +8,7 @@
 </script>
 
 <div class="bg-surface w-72 rounded-xl shadow-sm">
-	<ScrollArea.Root label="Visit notes" fade class="h-48 p-3">
+	<ScrollArea.Root label="Visit notes" fade class="h-48" contentClass="p-3">
 		<ul class="text-body text-ink-muted flex flex-col gap-1.5">
 			{#each notes as note (note)}<li>{note}</li>{/each}
 		</ul>

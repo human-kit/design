@@ -21,12 +21,24 @@ export const doc: ComponentDoc = {
 		'Keep one scrolling region per direction in a view. A region inside a region traps the wheel.'
 	],
 	accessibility: [
-		"It keeps the browser's own scrolling: the wheel, touch, the scrollbar and the keyboard work as they do on the page.",
+		"It keeps the browser's own scrolling: the wheel, touch and the keyboard work as they do on the page. The bar is drawn over the content and hidden from assistive technology, which reads the scroller itself.",
 		'While its content overflows it takes the focus, so the arrow keys and `Page Up` and `Page Down` scroll it. With nothing to scroll it is no stop for `Tab`.',
 		'Give `label` and it becomes a `role="region"` with that name, so a screen reader can find it and say what the focus landed on.',
 		'The focus ring is drawn inside its edge, where an outer ring would be cut by its own box.'
 	],
 	api: [
+		{
+			part: 'ScrollArea.Scrollbar',
+			note: 'The bar and its thumb, for a `ScrollArea.Root` of `@human-kit/ui` that follows another scroller.',
+			props: [
+				{
+					name: 'orientation',
+					type: "'vertical' | 'horizontal'",
+					default: "'vertical'",
+					description: 'The axis it shows.'
+				}
+			]
+		},
 		{
 			part: 'ScrollArea.Root',
 			note: 'Plus every attribute of a `<div>`.',
@@ -51,12 +63,24 @@ export const doc: ComponentDoc = {
 				{
 					name: 'element',
 					type: 'HTMLDivElement | null',
-					description: 'The scrolling element, to scroll it from code. Bindable.'
+					description: 'The scrolling element, to scroll it from code. Bindable. Other attributes go to it too.'
 				},
 				{
 					name: 'class',
 					type: 'string',
-					description: 'Classes for the scrolling element: its height and its padding.'
+					description: 'Classes for the box: its height, corners and surface.'
+				},
+				{
+					name: 'contentClass',
+					type: 'string',
+					description: 'Classes for the content inside the scroller: its padding and layout.'
+				},
+				{
+					name: 'visibility',
+					type: "'auto' | 'hover' | 'scroll' | 'always'",
+					default: "'auto'",
+					description:
+						'When the bar shows: while there is more, under the pointer or while scrolling, only while scrolling, or always.'
 				}
 			]
 		}

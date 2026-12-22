@@ -62,7 +62,8 @@
 
 <ScrollArea.Root
 	label="Visit notes"${props(values, controls, ['fade'])}${fade}
-	class="${height}text-body text-ink-muted p-3"
+	class="${height}text-body text-ink-muted"
+	contentClass="p-3"
 >
 	${content[orientation]}
 </ScrollArea.Root>`;
@@ -77,7 +78,8 @@
 				label="Visit notes"
 				{orientation}
 				fade={values.fade as boolean}
-				class="{heights[orientation]} text-body text-ink-muted p-3"
+				class="{heights[orientation]} text-body text-ink-muted"
+				contentClass="p-3"
 			>
 				{#if orientation === 'vertical'}
 					<ul class="flex flex-col gap-1.5">
