@@ -65,7 +65,7 @@
 {:else}
 	<ReasoningPrimitive.StepTrigger
 		bind:element
-		class={styles.stepTrigger({ class: className })}
+		class={styles.stepTrigger({ class: [tone.trigger(), className] })}
 		tabindex={mounted && step && !step.openable ? -1 : undefined}
 		{...restProps}
 	>

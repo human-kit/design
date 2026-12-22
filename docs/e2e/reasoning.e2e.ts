@@ -119,6 +119,20 @@ for (const device of devices) {
 			await expect(step).toHaveAttribute('data-status', 'done', { timeout: 5000 });
 		});
 
+		test("a failed step's words are all there beside Retry", async ({ page }) => {
+			const { root } = demo(page, 'REFEPS');
+			const step = root
+				.locator('[data-reasoning-step]')
+				.filter({ hasText: 'Querying the REFEPS registry' });
+			const label = step.locator('[data-reasoning-step-label]');
+			const cut = () =>
+				label.evaluate(
+					(node) =>
+						node.scrollWidth > node.clientWidth + 1 || node.scrollHeight > node.clientHeight + 1
+				);
+			await expect.poll(cut).toBe(false);
+		});
+
 		test('the sources open on their list', async ({ page }) => {
 			const { root } = demo(page, 'pneumococcal');
 			const sources = root.locator('[data-reasoning-sources-trigger]');

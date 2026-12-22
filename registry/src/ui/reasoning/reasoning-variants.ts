@@ -264,6 +264,7 @@ export const reasoningVariants = tv({
  */
 export const reasoningStatus = tv({
 	slots: {
+		trigger: '',
 		label: '',
 		mark: '',
 		sign: ''
@@ -275,7 +276,10 @@ export const reasoningStatus = tv({
 			running: { label: '', mark: 'text-ink-muted' },
 			done: { label: 'not-data-active:text-ink-muted', mark: '' },
 			error: {
-				label: 'not-data-active:text-danger-ink',
+				// A failed step shares its row with Retry: on a phone its words take a second line
+				// rather than be cut. The row grows, its first line still level with the mark.
+				trigger: 'h-auto min-h-(--reasoning-row) py-[calc((var(--reasoning-row)-1lh)/2)]',
+				label: 'line-clamp-2 whitespace-normal not-data-active:text-danger-ink',
 				mark: 'text-danger-ink',
 				sign: 'text-danger-ink'
 			}
