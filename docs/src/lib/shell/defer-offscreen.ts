@@ -14,6 +14,8 @@ import type { Action } from 'svelte/action';
  */
 export const deferOffscreen: Action = (node) => {
 	if (typeof CSS === 'undefined' || !CSS.supports('content-visibility', 'auto')) return;
+	// WebKit leaves a scroll timeline inside a skipped block behind: its edges would never show.
+	if (node.querySelector('[data-scroll-edge]')) return;
 	// Two frames: the demos' own first measures (a table fitting its columns, a demo holding its
 	// tallest height) have run, so the height taken is the one the block keeps.
 	let frame = requestAnimationFrame(() => {
