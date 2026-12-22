@@ -6,12 +6,94 @@ export type NavGroup = { label: string; items: NavItem[] };
 
 /** The sections of the sidebar. A component that no section names lands in "More", at the end. */
 const sections: [label: string, names: string[]][] = [
-	['Form', ['button', 'checkbox', 'checkbox-group', 'dropzone', 'field', 'input', 'number-field', 'pin-input', 'radio-group', 'rating', 'search-field', 'settings-list', 'slider', 'switch', 'tags-input', 'textarea', 'toggle', 'toggle-group']],
-	['Pickers', ['autocomplete', 'calendar', 'clock', 'color-picker', 'combobox', 'date-picker', 'date-range-picker', 'listbox', 'select', 'time-picker', 'transfer-list']],
-	['Overlays', ['command-palette', 'dialog', 'drawer', 'menu', 'menubar', 'popover', 'preview-card', 'toast', 'tooltip']],
-	['Navigation', ['breadcrumbs', 'link', 'nav-list', 'navigation-menu', 'pagination', 'stepper', 'tabs']],
-	['Layout', ['accordion', 'collapsible', 'morph', 'overflow-row', 'resizable', 'scroll-area', 'separator', 'toolbar']],
-	['Data display', ['avatar', 'badge', 'carousel', 'description-list', 'gantt', 'kanban', 'kbd', 'message-list', 'scheduler', 'sortable', 'table', 'timeline', 'tree']],
+	[
+		'Form',
+		[
+			'button',
+			'checkbox',
+			'checkbox-group',
+			'dropzone',
+			'field',
+			'input',
+			'number-field',
+			'pin-input',
+			'radio-group',
+			'rating',
+			'search-field',
+			'settings-list',
+			'slider',
+			'switch',
+			'tags-input',
+			'textarea',
+			'toggle',
+			'toggle-group'
+		]
+	],
+	[
+		'Pickers',
+		[
+			'autocomplete',
+			'calendar',
+			'clock',
+			'color-picker',
+			'combobox',
+			'date-picker',
+			'date-range-picker',
+			'listbox',
+			'select',
+			'time-picker',
+			'transfer-list'
+		]
+	],
+	[
+		'Overlays',
+		[
+			'command-palette',
+			'dialog',
+			'drawer',
+			'menu',
+			'menubar',
+			'popover',
+			'preview-card',
+			'toast',
+			'tooltip'
+		]
+	],
+	[
+		'Navigation',
+		['breadcrumbs', 'link', 'nav-list', 'navigation-menu', 'pagination', 'stepper', 'tabs']
+	],
+	[
+		'Layout',
+		[
+			'accordion',
+			'collapsible',
+			'morph',
+			'overflow-row',
+			'resizable',
+			'scroll-area',
+			'separator',
+			'toolbar'
+		]
+	],
+	[
+		'Data display',
+		[
+			'avatar',
+			'badge',
+			'carousel',
+			'description-list',
+			'gantt',
+			'kanban',
+			'kbd',
+			'message-list',
+			'scheduler',
+			'sortable',
+			'table',
+			'timeline',
+			'tree'
+		]
+	],
 	['Feedback', ['alert', 'empty-state', 'meter', 'progress', 'spinner']]
 ];
 
