@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { ganttVariants } from './gantt-variants';
+	import { cn } from '@registry/lib/utils';
 	import type { HTMLAttributes } from 'svelte/elements';
 
 	// The row over the chart: a title, the zoom and whatever else the app puts there.
@@ -10,4 +11,7 @@
 	const styles = ganttVariants();
 </script>
 
-<div class={styles.toolbar({ class: className })} {...restProps}>{@render children?.()}</div>
+<!-- A container, so what it holds can change by the width of this row. -->
+<div class={styles.toolbar({ class: cn('@container/toolbar', className) })} {...restProps}>
+	{@render children?.()}
+</div>

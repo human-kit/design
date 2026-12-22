@@ -88,8 +88,8 @@ export const doc: ComponentDoc = {
 			]
 		},
 		{
-			part: 'Gantt.Header, TriggerZoomIn, TriggerZoomOut, TriggerToday, Bar, Toggle',
-			note: 'The row over the chart, its buttons, and the parts for your own bar or row.',
+			part: 'Gantt.Header, TriggerZoomIn, TriggerZoomOut, TriggerToday, TriggerMore, Bar, Toggle',
+			note: 'The row over the chart, its buttons, and the parts for your own bar or row. `TriggerMore` puts today and the zoom in one menu, for a narrow toolbar.',
 			props: []
 		}
 	]

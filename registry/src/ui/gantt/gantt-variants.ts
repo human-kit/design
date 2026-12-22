@@ -20,7 +20,9 @@ export const ganttVariants = tv({
 		toolbar: timeline.toolbar,
 		heading: timeline.heading,
 		chart:
-			'group/chart scroll-thin touch-pan-x touch-pan-y max-h-128 min-h-0 rounded-[inherit] outline-hidden focus-visible:shadow-focus-inset'
+			// The units are drawn whole, so the last one runs past the end: cut there, or it would
+			// make the chart scroll into a strip with no rows.
+			'[&_[data-gantt-body]]:overflow-x-clip [&_[data-gantt-header]]:overflow-x-clip group/chart scroll-thin touch-pan-x touch-pan-y max-h-128 min-h-0 rounded-[inherit] outline-hidden focus-visible:shadow-focus-inset'
 	},
 	variants: {
 		variant: {

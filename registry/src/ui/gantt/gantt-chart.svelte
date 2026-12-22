@@ -5,6 +5,7 @@
 	import { fold, RAIL, swipeNames } from './fold';
 	import { ganttVariants } from './gantt-variants';
 	import { rows } from './rows';
+	import { titles } from './titles';
 	import { zoom } from './zoom';
 	import type { GanttTask } from './types';
 	import ChevronsLeft from '@lucide/svelte/icons/chevrons-left';
@@ -69,6 +70,7 @@
 		style="{folded ? `--gantt-label-width:${RAIL}rem;` : ''}{style}"
 		{...restProps}
 		{@attach rows}
+		{@attach titles}
 		{@attach zoom((direction) => kit?.zoom(direction))}
 		{@attach swipeNames(setFolded)}
 	>

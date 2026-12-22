@@ -100,6 +100,14 @@ test('a drag moves a task and leaves no copy of it', async ({ page }) => {
 test.describe('on a phone', () => {
 	test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 
+	test('the toolbar is one row, with today and the zoom behind a menu', async ({ page }) => {
+		await page.goto('/lab/new/gantt');
+		await page.locator('main[data-hydrated]').waitFor();
+		await page.getByRole('button', { name: 'View options' }).tap();
+		await page.getByRole('menuitem', { name: 'Zoom out' }).tap();
+		await expect(page.locator('[data-gantt-root]')).toHaveAttribute('data-scale', 'month');
+	});
+
 	test('the names fold to a rail and come back', async ({ page }) => {
 		await load(page);
 		const names = page.locator('[data-gantt-label-header]');
@@ -119,4 +127,34 @@ test.describe('on a phone', () => {
 		await toggle.tap();
 		await expect(page.getByRole('rowheader', { name: 'Floor plan' })).toBeVisible();
 	});
+});
+
+test('a long title stays beside the names, and a narrow one leaves with its bar', async ({
+	page
+}) => {
+	await load(page);
+	const chart = page.locator('[data-gantt-chart]');
+	const names = (await page.locator('[data-gantt-label-header]').boundingBox())!;
+	const titles = page.locator('[data-gantt-bar] [data-gantt-bar-title]');
+	await chart.evaluate((node) => (node.scrollLeft += 200));
+	// No title that shows starts under the names.
+	await expect
+		.poll(() =>
+			titles.evaluateAll(
+				(all, edge) =>
+					all.filter((title) => {
+						const box = title.getBoundingClientRect();
+						const bar = title.parentElement!.getBoundingClientRect();
+						return (
+							getComputedStyle(title).visibility === 'visible' &&
+							box.width > 0 &&
+							box.left < edge - 1 &&
+							box.right > edge + 1 &&
+							bar.right > box.right - 1
+						);
+					}).length,
+				names.x + names.width
+			)
+		)
+		.toBe(0);
 });

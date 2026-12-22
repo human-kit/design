@@ -42,23 +42,26 @@
 			class="w-full"
 		>
 			<Gantt.Header>
-				<span class="me-auto ps-2 font-medium">Embryology lab</span>
+				<span class="me-auto min-w-0 truncate ps-2 font-medium">Embryology lab</span>
 				<ToggleGroup.Root
 					variant="segment"
-					class="@max-md/toolbar:order-last @max-md/toolbar:w-full @max-md/toolbar:*:flex-1"
 					size="sm"
 					selectionMode="single"
 					aria-label="Scale"
 					value={[scale]}
 					onChange={(value) => value[0] && (scale = value[0] as typeof scale)}
 				>
-					<ToggleGroup.Item value="day">Day</ToggleGroup.Item>
-					<ToggleGroup.Item value="week">Week</ToggleGroup.Item>
-					<ToggleGroup.Item value="month">Month</ToggleGroup.Item>
+					{#each ['day', 'week', 'month'] as const as name (name)}
+						<ToggleGroup.Item value={name} class="capitalize" aria-label={name}>
+							<span class="@max-md/toolbar:hidden">{name}</span>
+							<span class="hidden min-w-4 @max-md/toolbar:inline">{name[0]}</span>
+						</ToggleGroup.Item>
+					{/each}
 				</ToggleGroup.Root>
-				<Gantt.TriggerToday />
-				<Gantt.TriggerZoomOut />
-				<Gantt.TriggerZoomIn />
+				<Gantt.TriggerToday class="@max-md/toolbar:hidden" />
+				<Gantt.TriggerZoomOut class="@max-md/toolbar:hidden" />
+				<Gantt.TriggerZoomIn class="@max-md/toolbar:hidden" />
+				<span class="hidden @max-md/toolbar:contents"><Gantt.TriggerMore /></span>
 			</Gantt.Header>
 			<Gantt.Chart nowLabel />
 		</Gantt.Root>
