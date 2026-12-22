@@ -12,19 +12,28 @@ const previous = (page: Page, id: string) =>
 const current = (page: Page, id: string) =>
 	page.getByTestId(id).locator('[data-carousel-slide-trigger][data-current]');
 
-test('a side that cuts a slide off blurs it, and only that side', async ({ page }) => {
+test('only a slide really cut at a side is blurred, inside its own shape', async ({ page }) => {
 	await page.goto('/docs/components/carousel');
 	const root = page.locator('[aria-label="Clinics"]').first();
+	const viewport = root.locator('[data-carousel-viewport]');
 	const edge = (side: string) => root.locator(`[data-scroll-edge="${side}"]`);
 	// The docs page says false until it is hydrated, which takes long on a cold dev server.
-	await expect(edge('right')).toHaveAttribute('data-more', 'true', { timeout: 30_000 });
+	await expect(edge('right')).toHaveAttribute('data-more', 'true', { timeout: 60_000 });
 	await expect(edge('left')).toHaveAttribute('data-more', 'false');
-	const [view, right] = await Promise.all([
-		root.locator('[data-carousel-viewport]').boundingBox(),
-		edge('right').locator('[data-wash]').boundingBox()
-	]);
-	expect(Math.abs(view!.x + view!.width - right!.x - right!.width)).toBeLessThan(1);
-	expect(Math.abs(view!.height - right!.height)).toBeLessThan(1);
+	// At rest on the second slide the first is out of view: nothing is cut at the start.
+	await root.locator('[data-carousel-slide-trigger="1"]').click();
+	await expect
+		.poll(() => viewport.evaluate((node) => Math.round(node.scrollLeft)))
+		.toBeGreaterThan(100);
+	await page.waitForTimeout(600);
+	await expect(edge('left')).toHaveAttribute('data-more', 'false');
+	// Part way, the first is cut: its effect ends where the slide does.
+	await viewport.evaluate((node) => {
+		node.style.scrollSnapType = 'none';
+		node.scrollBy({ left: -60, behavior: 'instant' });
+	});
+	await expect(edge('left')).toHaveAttribute('data-more', 'true');
+	await expect(edge('left').locator('[data-pane="4"]')).toHaveCSS('clip-path', /^inset\(.*round/);
 });
 
 test('the arrows and the dots move the slides', async ({ page }) => {

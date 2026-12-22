@@ -12,24 +12,62 @@
 	const styles = getCarouselStyles();
 	const edges = getCarouselEdges();
 
-	// Which sides cut a slide off. The viewport says it from its start, the edges stand by side.
+	// Which sides really cut a slide: one aligned to a side, or out past it, is not cut.
 	let left = $state(false);
 	let right = $state(false);
 	function watchSides(viewport: HTMLElement) {
-		const read = () => {
-			const horizontal = viewport.dataset.orientation === 'horizontal';
-			const rtl = getComputedStyle(viewport).direction === 'rtl';
-			const start = horizontal && viewport.hasAttribute('data-overflow-x-start');
-			const end = horizontal && viewport.hasAttribute('data-overflow-x-end');
-			left = rtl ? end : start;
-			right = rtl ? start : end;
-		};
-		const changed = new MutationObserver(read);
+		let frame = 0;
+		// The effect of a side is cut to the shape of the slide it cuts, corners and all: the
+		// slide beside it stays sharp, and no colour spreads past the slide.
+		function shape(side: 'left' | 'right', edge: number) {
+			const box = viewport.parentElement!.querySelector(`:scope > [data-scroll-edge="${side}"]`);
+			const effect = box?.querySelector<HTMLElement>('[data-scroll-edge-effect]');
+			if (!box || !effect) return false;
+			let clip = 'inset(50%)';
+			let cut = false;
+			for (const slide of viewport.querySelectorAll('[data-carousel-item] > *')) {
+				const rect = slide.getBoundingClientRect();
+				if (rect.left > edge - 1 || rect.right < edge + 1) continue;
+				const to = effect.getBoundingClientRect();
+				const inset = [
+					rect.top - to.top,
+					to.right - rect.right,
+					to.bottom - rect.bottom,
+					rect.left - to.left
+				];
+				const round = getComputedStyle(slide).borderRadius;
+				clip = `inset(${inset.map((px) => `${px}px`).join(' ')} round ${round})`;
+				cut = true;
+				break;
+			}
+			(box as HTMLElement).style.setProperty('--edge-clip', clip);
+			return cut;
+		}
+		function read() {
+			frame = 0;
+			if (viewport.dataset.orientation !== 'horizontal') return void (left = right = false);
+			const view = viewport.getBoundingClientRect();
+			left = shape('left', view.left);
+			right = shape('right', view.right);
+		}
+		const later = () => (frame ||= requestAnimationFrame(read));
+		viewport.addEventListener('scroll', later, { passive: true });
+		const resized = new ResizeObserver(later);
+		resized.observe(viewport);
+		// Slides that come, go or are moved by their style, as a pull past an end does.
+		const changed = new MutationObserver(later);
 		changed.observe(viewport, {
-			attributeFilter: ['data-overflow-x-start', 'data-overflow-x-end', 'data-orientation']
+			subtree: true,
+			childList: true,
+			attributeFilter: ['style', 'data-orientation']
 		});
-		read();
-		return () => changed.disconnect();
+		later();
+		return () => {
+			cancelAnimationFrame(frame);
+			viewport.removeEventListener('scroll', later);
+			resized.disconnect();
+			changed.disconnect();
+		};
 	}
 </script>
 
@@ -37,7 +75,7 @@
 	bind:element
 	class={styles().viewport({ class: className })}
 	{@attach rubberEnds}
-	{@attach watchSides}
+	{@attach edges().fade && watchSides}
 	{...restProps}
 />
 {#if edges().fade}
