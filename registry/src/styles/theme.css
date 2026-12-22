@@ -1347,6 +1347,43 @@
 	animation: meter-painted 1ms forwards;
 }
 
+/* The number on its way, painted over the real one, which stays in the text unseen. */
+[data-meter-count][data-drawing] {
+	position: relative;
+	-webkit-text-fill-color: transparent;
+}
+
+[data-meter-count][data-drawing]::after {
+	content: attr(data-drawing) / '';
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	translate: -50% -50%;
+	white-space: nowrap;
+	-webkit-text-fill-color: currentColor;
+}
+
+/* At the end of a line it counts against that end. */
+[data-meter-count='end'][data-drawing]::after {
+	inset-inline: auto 0;
+	translate: 0 -50%;
+}
+
+/* Paper has no later: the value, whether it was seen or not. */
+@media print {
+	[data-meter-gauge] {
+		--meter-n: var(--meter-to);
+	}
+
+	[data-meter-count][data-drawing] {
+		-webkit-text-fill-color: currentColor;
+	}
+
+	[data-meter-count][data-drawing]::after {
+		content: none;
+	}
+}
+
 @keyframes meter-painted {
 	to {
 		--meter-painted: 1;
