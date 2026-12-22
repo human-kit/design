@@ -1,5 +1,6 @@
 <script lang="ts" generics="T">
 	import { messageListVariants } from './message-list-variants';
+	import { swipeTimes } from './motion';
 	import { Scrollbar } from '@registry/ui/scroll-area';
 	import { MessageList as MessageListPrimitive } from '@human-kit/ui/message-list';
 	import type { MessageListViewportProps } from '@human-kit/ui/message-list';
@@ -30,6 +31,7 @@
 		class={styles.viewport({ class: className })}
 		contentClass={styles.content({ class: contentClass })}
 		{...restProps}
+		{@attach swipeTimes}
 	/>
 	<Scrollbar />
 </ScrollAreaPrimitive.Root>

@@ -21,6 +21,9 @@
 	// at the top.
 	let covered = $state(false);
 
+	// It shows while the list is scrolled, and leaves once it rests.
+	let scrolling = $state(false);
+
 	$effect(() => {
 		// The viewport is the list's other child: its own reference is not reactive.
 		const viewport = element?.parentElement?.querySelector<HTMLElement>('[role="feed"]');
@@ -29,6 +32,13 @@
 		void list?.firstVisibleKey;
 
 		let frame = 0;
+		let rest: ReturnType<typeof setTimeout>;
+		const moved = () => {
+			scrolling = true;
+			clearTimeout(rest);
+			rest = setTimeout(() => (scrolling = false), 1200);
+			schedule();
+		};
 		function check() {
 			const top = viewport!.getBoundingClientRect().top;
 			const height = element!.offsetHeight;
@@ -42,14 +52,17 @@
 			frame = requestAnimationFrame(check);
 		};
 		schedule();
-		viewport.addEventListener('scroll', schedule, { passive: true });
+		viewport.addEventListener('scroll', moved, { passive: true });
 		return () => {
 			cancelAnimationFrame(frame);
-			viewport.removeEventListener('scroll', schedule);
+			clearTimeout(rest);
+			viewport.removeEventListener('scroll', moved);
 		};
 	});
 
-	const hidden = $derived(covered || !list || list.atBottom || list.firstVisibleKey === undefined);
+	const hidden = $derived(
+		!scrolling || covered || !list || list.atBottom || list.firstVisibleKey === undefined
+	);
 </script>
 
 <!-- The rules in the list name the days to a screen reader: this one is for the eye. -->

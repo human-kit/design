@@ -17,15 +17,14 @@
 	const styles = messageListVariants();
 </script>
 
-<!-- A round arrow; with messages the user has not seen, a pill that counts them. -->
+<!-- A round arrow, with a count on it of the messages not seen. -->
 <MessageListPrimitive.ScrollToLatest
 	bind:element
 	class={buttonVariants({
 		variant: 'outline',
 		class: styles.latest({
 			class: [
-				'bg-overlay rounded-full',
-				'not-data-unread:aspect-square not-data-unread:px-0',
+				'bg-overlay/80 aspect-square rounded-full px-0 backdrop-blur-xl backdrop-saturate-150',
 				className
 			]
 		})
@@ -35,7 +34,10 @@
 	{#snippet children({ unread }: { unread: number })}
 		<ArrowDown aria-hidden="true" />
 		{#if unread}
-			<span>{labels.newMessages(unread)}</span>
+			{#key unread}
+				<span class={styles.badge()} data-count={unread} aria-hidden="true"></span>
+			{/key}
+			<span class="sr-only">{labels.newMessages(unread)}</span>
 		{:else}
 			<span class="sr-only">{labels.scrollToLatest}</span>
 		{/if}

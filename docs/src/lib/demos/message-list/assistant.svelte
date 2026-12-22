@@ -44,7 +44,10 @@
 			fade
 		>
 			{#snippet children(message)}
-				<MessageList.Item own={message.role === 'user'}>{message.text}</MessageList.Item>
+				<MessageList.Item
+					own={message.role === 'user'}
+					variant={message.role === 'user' ? 'filled' : 'plain'}>{message.text}</MessageList.Item
+				>
 			{/snippet}
 		</MessageList.Viewport>
 		<MessageList.ScrollToLatest />
