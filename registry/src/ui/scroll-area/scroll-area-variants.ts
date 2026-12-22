@@ -11,7 +11,7 @@ export const scrollAreaVariants = tv({
 		// The box: sizing, corners and surface. A column, so a height on it holds the viewport.
 		root: 'flex min-h-0 min-w-0 flex-col',
 		viewport: [
-			'min-h-0 min-w-0 flex-1 rounded-[inherit] outline-hidden focus-visible:shadow-focus-inset',
+			'min-h-0 min-w-0 flex-1 rounded-[inherit] outline-hidden focus-visible:shadow-focus-inset focus-visible:mask-none',
 			// Workaround: the primitive hides the native bar in the server's HTML, and with no script
 			// there is no other one.
 			'[@media(scripting:none)]:[scrollbar-width:thin]!'
