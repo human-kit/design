@@ -26,8 +26,9 @@ async function toggle(page: Page) {
 			if (performance.now() - start < 500) requestAnimationFrame(sample);
 		};
 		sample();
+		// Pressed from inside: a press sent over the wire can land after the frames are read.
+		(node as HTMLElement).click();
 	});
-	await button.click();
 	await page.waitForTimeout(650);
 	return page.evaluate(() => (window as unknown as { foldFrames: Frame[] }).foldFrames);
 }
@@ -76,5 +77,38 @@ test('with reduced motion the rows fold at once', async ({ page }) => {
 	await open(page);
 	const frames = await toggle(page);
 	expect(eased(frames.map((frame) => frame.height)).between).toBe(0);
+	await expect(page.locator('table[data-fold-ghost]')).toHaveCount(0);
+});
+
+test('a wide table stays where it was scrolled while its rows fold', async ({ page }) => {
+	await page.setViewportSize({ width: 390, height: 844 });
+	await open(page);
+	const button = page.getByRole('button', { name: 'Embryos of IVF-318' });
+	const places = await button.evaluate(async (node) => {
+		const frame = node.closest('table')!.parentElement!;
+		frame.scrollLeft = 30;
+		const seen: number[] = [];
+		const start = performance.now();
+		(node as HTMLElement).click();
+		await new Promise<void>((done) => {
+			const sample = () => {
+				seen.push(Math.round(frame.scrollLeft));
+				if (performance.now() - start < 350) requestAnimationFrame(sample);
+				else done();
+			};
+			requestAnimationFrame(sample);
+		});
+		return [...new Set(seen)];
+	});
+	expect(places).toEqual([30]);
+});
+
+test('the rows of the first group fade out too', async ({ page }) => {
+	await open(page);
+	const header = page.getByText('Dr. Ruiz').last();
+	await header.scrollIntoViewIfNeeded();
+	await header.click();
+	// No row above them has all the columns to measure the copy by.
+	await expect(page.locator('table[data-fold-ghost] tbody tr')).toHaveCount(3);
 	await expect(page.locator('table[data-fold-ghost]')).toHaveCount(0);
 });

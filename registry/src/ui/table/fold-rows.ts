@@ -9,9 +9,9 @@
  *   where they stood, since the rows themselves are already out of the table;
  * - the frame eases its height, so what sits under the table does not jump.
  *
- * All on the disclosure's clock, 200ms ease-out. Only rows marked `data-fold-row` start it: a
- * sort, a filter or a page of other rows changes the table at once, as before. A change made
- * while the last one still plays carries on from where the rows are.
+ * All on the disclosure's clock, 200ms ease-out. Only rows marked `data-fold-row` that come or go
+ * start it: any other change, rows changing places in a sort included, is drawn at once, as
+ * before. A change made while the last one still plays carries on from where the rows are.
  */
 
 const timing = { duration: 200, easing: 'ease-out' } as const;
@@ -23,21 +23,21 @@ const isFoldRow = (node: Node): node is HTMLTableRowElement =>
 
 /**
  * Draws the rows that left where they stood, fading out, under the rows that slide over them.
- * `still` is a row that did not move, the measure of where the others were and of the columns.
+ * A row is positioned, thus its `offsetTop` is its place in the frame, scrolled or not.
  */
 function ghost(
 	frame: HTMLElement,
 	gone: HTMLTableRowElement[],
-	tops: Map<HTMLTableRowElement, number>,
-	still: HTMLTableRowElement
+	tops: Map<HTMLTableRowElement, number>
 ) {
-	const table = still.closest('table');
-	if (!table) return;
-	const box = frame.getBoundingClientRect();
-	const place = still.getBoundingClientRect();
-	const widths = [...still.cells].map((cell) => cell.getBoundingClientRect().width);
+	const table = frame.querySelector<HTMLTableElement>('table:not([data-fold-ghost])');
 	const first = Math.min(...gone.map((row) => tops.get(row) ?? Infinity));
-	if (!Number.isFinite(first)) return;
+	if (!table || !Number.isFinite(first)) return;
+	// The columns, read off a row that has them all: a section row is one cell across.
+	const full = [...table.rows].reduce((most, row) =>
+		row.cells.length > most.cells.length ? row : most
+	);
+	const widths = [...full.cells].map((cell) => cell.getBoundingClientRect().width);
 
 	const copy = document.createElement('table');
 	copy.className = table.className;
@@ -48,8 +48,8 @@ function ghost(
 		position: 'absolute',
 		pointerEvents: 'none',
 		tableLayout: 'fixed',
-		left: `${table.getBoundingClientRect().left - box.left + frame.scrollLeft}px`,
-		top: `${place.top - box.top + frame.scrollTop + first - (tops.get(still) ?? 0)}px`,
+		left: `${table.offsetLeft}px`,
+		top: `${first}px`,
 		width: `${table.getBoundingClientRect().width}px`
 	});
 	const body = document.createElement('tbody');
@@ -87,25 +87,31 @@ export function foldRows(frame: HTMLElement) {
 	snapshot();
 
 	// The observer reports after the layout: by then the mutation below has read the old height.
+	// Places move with no row added or gone too: a table that was hidden when it mounted, or one
+	// whose rows grew. They are read again then, or the next fold would slide from stale ones.
 	const resized = new ResizeObserver(() => {
 		frameHeight = frame.getBoundingClientRect().height;
+		snapshot();
 	});
 	resized.observe(frame);
+	const table = frame.querySelector('table');
+	if (table) resized.observe(table);
 
 	const changed = new MutationObserver((records) => {
 		// The copy of the rows that left is this module's own doing.
 		records = records.filter((record) => record.target !== frame);
-		const folds = records.some(
-			(record) => [...record.addedNodes].some(isFoldRow) || [...record.removedNodes].some(isFoldRow)
+		// A row that changes places is removed and added at once: it neither came nor went.
+		const gone = records.flatMap((record) =>
+			[...record.removedNodes].filter(isFoldRow).filter((row) => !row.isConnected)
 		);
-		if (!folds || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+		const came = records.some((record) =>
+			[...record.addedNodes].some((node) => isFoldRow(node) && !tops.has(node))
+		);
+		if ((gone.length === 0 && !came) || matchMedia('(prefers-reduced-motion: reduce)').matches) {
 			snapshot();
 			return;
 		}
-
-		const gone = records.flatMap((record) => [...record.removedNodes].filter(isFoldRow));
-		const still = rows().find((row) => tops.get(row) === row.offsetTop && row.cells.length > 1);
-		if (gone.length > 0 && still) ghost(frame, gone, tops, still);
+		if (gone.length > 0) ghost(frame, gone, tops);
 
 		const fromHeight = frameHeight;
 		for (const animation of frame.getAnimations()) {
@@ -145,10 +151,12 @@ export function foldRows(frame: HTMLElement) {
 		}
 
 		if (Math.abs(toHeight - fromHeight) > 0.5) {
+			// Down only, and `hidden`: the frame stays the box that scrolls, so a wide table keeps the
+			// place it was scrolled to. With `clip` it went back to the start for those 200ms.
 			frame.animate(
 				[
-					{ height: `${fromHeight}px`, overflow: 'clip' },
-					{ height: `${toHeight}px`, overflow: 'clip' }
+					{ height: `${fromHeight}px`, overflowY: 'hidden' },
+					{ height: `${toHeight}px`, overflowY: 'hidden' }
 				],
 				{ ...timing, id: FRAME }
 			);
