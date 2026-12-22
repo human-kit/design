@@ -166,32 +166,29 @@ test('the ring of the thumbnails is as far along as the slides are', async ({ pa
 	const step = (await thumbs.nth(1).boundingBox())!.x - (await thumbs.first().boundingBox())!.x;
 	const items = view.locator('[data-carousel-item]');
 	const stride = (await items.nth(1).boundingBox())!.x - (await items.first().boundingBox())!.x;
-	// A third of the way to the second slide, held there: no snap in the meantime.
-	await view.evaluate((node, to) => {
-		node.style.scrollSnapType = 'none';
-		node.scrollLeft = to;
-	}, stride / 3);
-	await expect
-		.poll(async () =>
-			parseFloat(await strip.evaluate((node) => getComputedStyle(node, '::after').translate))
-		)
-		.not.toBeNaN();
+	// The ring's place: the computed translate is a length, or a calc that a box of its own resolves.
+	const ring = () =>
+		strip.evaluate((node) => {
+			const probe = document.createElement('i');
+			probe.style.cssText = `position:absolute;translate:${getComputedStyle(node, '::after').translate}`;
+			node.append(probe);
+			const x = parseFloat(getComputedStyle(probe).translate) || 0;
+			probe.remove();
+			return x;
+		});
+	// Held part of the way to the second slide by a mouse.
+	const box = (await view.boundingBox())!;
+	const y = box.y + box.height / 2;
+	await page.mouse.move(box.x + box.width - 40, y);
+	await page.mouse.down();
+	await page.mouse.move(box.x + box.width - 40 - stride * 0.4, y, { steps: 10 });
+	await expect.poll(() => view.evaluate((node) => node.scrollLeft)).toBeGreaterThan(stride / 4);
 	await expect
 		.poll(async () => {
-			const translate = await strip.evaluate((node) => getComputedStyle(node, '::after').translate);
 			const scrolled = await view.evaluate((node) => node.scrollLeft);
-			// Chromium keeps the calc: resolve it on a box of its own.
-			const x = await strip.evaluate((node, value) => {
-				const probe = document.createElement('i');
-				probe.style.cssText = `position:absolute;translate:${value}`;
-				node.append(probe);
-				const resolved = new DOMMatrix(
-					`translate(${getComputedStyle(probe).translate.split(' ')[0]})`
-				).m41;
-				probe.remove();
-				return resolved;
-			}, translate);
-			return Math.abs(x - (scrolled / stride) * step);
+			return Math.abs((await ring()) - (scrolled / stride) * step);
 		})
 		.toBeLessThan(2);
+	expect(await ring()).toBeGreaterThan(step / 5);
+	await page.mouse.up();
 });
