@@ -38,7 +38,7 @@ export const doc: ComponentDoc = {
 		'Give each event a `title`. A `tone` of the badge colours it; blue without one.',
 		'Give `onCreate` for the reader to select empty time.',
 		'Change the geometry with its CSS variables on the root: `--scheduler-slot-height`, `--scheduler-event-height`, `--scheduler-column-width`, `--scheduler-day-label-height` and `--scheduler-axis-width`.',
-		'On a phone, give `--scheduler-column-width` so a week scrolls sideways and its events stay readable.'
+		'On a phone the week scrolls sideways, at 9rem a day. Where events often overlap, open the day view there: set `--scheduler-column-width` to change the width.'
 	],
 	accessibility: [
 		'The events are one stop for `Tab`, and the arrows move between them. `Enter` presses one and `Space` picks it up, to move with the arrows and to resize with `Shift`.',

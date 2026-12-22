@@ -23,21 +23,27 @@ export const schedulerEventVariants = tv({
 			block: {
 				base: 'min-h-4.5 overflow-hidden [container-type:size] touch:min-h-6',
 				content:
-					'h-full flex-col ps-2.5 pe-1 pt-0.5 [@container(max-height:2.25rem)]:flex-row [@container(max-height:2.25rem)]:items-center [@container(max-height:2.25rem)]:gap-1.5 [@container(max-height:2.25rem)]:pt-0',
-				title: 'shrink-0 [@container(max-height:2.25rem)]:shrink',
+					'h-full flex-col ps-2.5 pe-1 pt-0.5 [@container(max-width:5rem)]:ps-2 [@container(max-width:5rem)]:pe-0.5 [@container(max-height:2.25rem)]:flex-row [@container(max-height:2.25rem)]:items-center [@container(max-height:2.25rem)]:gap-1.5 [@container(max-height:2.25rem)]:pt-0',
+				// A narrow block gives all of itself to the title, wrapped and cut at a whole line.
+				title:
+					'shrink-0 [@container(max-height:2.25rem)]:shrink [@container(max-width:5rem)]:max-h-[max(1lh,round(down,100cqh_-_0.125rem,1lh))] [@container(max-width:5rem)]:text-clip [@container(max-width:5rem)]:whitespace-normal [@container(max-width:5rem)]:[overflow-wrap:anywhere]',
 				// Beside the title only where both fit.
-				time: '[@container(max-height:2.25rem)_and_(max-width:13rem)]:hidden'
+				time: '[@container(max-height:2.25rem)_and_(max-width:13rem)]:hidden [@container(max-width:5rem)]:hidden'
 			},
 			// A bar across days: one line.
 			bar: {
-				base: 'mx-px overflow-hidden data-continues-after:me-0 data-continues-before:ms-0',
+				// In the month a bar is positioned by its width: a side that goes on takes one more pixel
+				// from the padding to reach the edge of the week.
+				base: 'mx-px overflow-hidden data-continues-after:me-0 data-continues-before:ms-0 data-[view=month]:me-0 data-[view=month]:data-continues-after:box-content data-[view=month]:data-continues-after:pe-px data-[view=month]:data-continues-before:box-content data-[view=month]:data-continues-before:pe-px',
 				content: 'h-full items-center gap-1.5 ps-2.5 pe-1',
 				time: 'hidden'
 			},
 			row: {
-				base: 'flex min-h-[var(--row-height,1.5rem)] items-center gap-2 rounded-[var(--row-radius,0.5rem)] px-2 hover:bg-hover',
+				base: 'flex min-h-[var(--row-height,1.5rem)] items-start gap-2 py-[calc((var(--row-height,1.5rem)-var(--row-leading,1.25rem))/2)] leading-[var(--row-leading,1.25rem)] rounded-[var(--row-radius,0.5rem)] px-2 hover:bg-hover',
 				content: 'flex-1 items-baseline gap-3',
 				title: 'order-2 flex-1',
+				// On the first line of a time that wraps.
+				dot: 'mt-[calc((var(--row-leading,1.25rem)-0.375rem)/2)]',
 				time: 'order-1 w-44 shrink-0 whitespace-normal text-ink-muted opacity-100 max-sm:w-28'
 			}
 		}

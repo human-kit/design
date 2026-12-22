@@ -14,9 +14,10 @@ export const schedulerVariants = tv({
 		root: [
 			'group/scheduler flex min-w-0 flex-col text-body text-ink data-dragging:cursor-grabbing data-dragging:select-none',
 			// The geometry, grown for a finger so an event stays easy to hit.
-			'max-sm:[--scheduler-column-width:6.5rem]',
+			// On a phone the week scrolls sideways, with room for events side by side.
+			'max-sm:[--scheduler-column-width:9rem]',
 			'[--scheduler-axis-width:3.5rem] [--scheduler-day-label-height:2rem] [--scheduler-event-height:1.5rem] [--scheduler-slot-height:1.5rem]',
-			'touch:[--scheduler-day-label-height:2.25rem] touch:[--scheduler-event-height:2rem] touch:[--scheduler-resize-size:0.625rem] touch:[--scheduler-slot-height:2rem]'
+			'touch:[--scheduler-axis-width:4rem] touch:[--scheduler-day-label-height:2.25rem] touch:[--scheduler-event-height:2rem] touch:[--scheduler-resize-size:0.625rem] touch:[--scheduler-slot-height:2rem]'
 		],
 		toolbar:
 			'flex flex-wrap items-center gap-1 border-b border-line p-[calc(var(--panel-pad,0.25rem)+2px)]',
@@ -50,7 +51,7 @@ export const schedulerClasses = {
 	// Today carries the calendar's dot, under the day.
 	columnHeader: `relative flex h-8 items-center justify-center gap-1 ${small} text-ink-muted first-letter:uppercase data-today:font-medium data-today:text-ink data-today:after:absolute data-today:after:bottom-0.5 data-today:after:start-1/2 data-today:after:size-1 data-today:after:-translate-x-1/2 data-today:after:rounded-full data-today:after:bg-primary data-today:after:content-['']`,
 	resourceHeader: `flex h-8 items-center justify-center truncate border-s border-line px-2 ${small} font-medium`,
-	allDayRow: 'border-t border-line',
+	allDayRow: 'gap-y-[var(--scheduler-event-gap,1px)] border-t border-line',
 	allDayCell: 'border-s border-line data-weekend:bg-ink/2 not-in-data-readonly:hover:bg-hover',
 	allDayLabel: `sticky! start-0 z-2 flex items-center justify-end bg-surface pe-2 text-end ${caption} text-ink-subtle`,
 	axis: 'bg-surface',
@@ -61,13 +62,14 @@ export const schedulerClasses = {
 		'bg-ink/4 data-blocked:bg-transparent data-blocked:bg-[repeating-linear-gradient(135deg,transparent_0_5px,var(--line)_5px_6px)]',
 	clockChange: 'bg-ink/8',
 	now: "z-1 h-px bg-primary before:absolute before:-start-[3px] before:-top-[3px] before:size-1.75 before:rounded-full before:bg-primary before:content-['']",
-	nowLabel: `z-1 mx-1 -translate-y-1/2 rounded-full bg-primary text-center ${caption} font-medium text-on-primary tabular-nums`,
+	nowLabel: `z-1 mx-0.5 -translate-y-1/2 rounded-full bg-primary text-center whitespace-nowrap ${caption} font-medium text-on-primary tabular-nums`,
 	hover: `${radius} bg-hover`,
 	selection: `${radius} cursor-default overflow-hidden bg-ink/10 px-1.5 text-start ${caption} text-ink outline-hidden data-focused:shadow-focus data-invalid:bg-danger-soft data-invalid:text-danger-ink`,
 	weekdays: 'border-b border-line',
 	weekday: `py-1.5 text-center ${caption} text-ink-subtle first-letter:uppercase`,
 	week: 'border-b border-line last:border-b-0',
-	day: 'group/day border-s border-line outline-hidden first:border-s-0 hover:bg-hover focus-visible:shadow-focus-inset data-focus-visible:shadow-focus-inset data-outside-month:text-ink-subtle data-weekend:not-hover:bg-ink/2',
+	// The line between days is painted, not a border: a bar's width counts in whole cells.
+	day: "group/day outline-hidden before:pointer-events-none before:absolute before:inset-y-0 before:start-0 before:w-px before:bg-line before:content-[''] first:before:hidden hover:bg-hover focus-visible:shadow-focus-inset data-focus-visible:shadow-focus-inset data-outside-month:text-ink-subtle data-weekend:not-hover:bg-ink/2",
 	dayLabel: `relative inline-flex h-(--scheduler-day-label-height) min-w-8 cursor-pointer items-center justify-center px-2 ${small} tabular-nums group-data-today/day:font-medium group-data-today/day:text-ink group-data-today/day:after:absolute group-data-today/day:after:bottom-0.5 group-data-today/day:after:start-1/2 group-data-today/day:after:size-1 group-data-today/day:after:-translate-x-1/2 group-data-today/day:after:rounded-full group-data-today/day:after:bg-primary group-data-today/day:after:content-['']`,
 	more: `${radius} cursor-pointer truncate px-1.5 text-start ${caption} font-medium text-ink-muted outline-hidden hover:bg-hover hover:text-ink data-focus-visible:shadow-focus`,
 	agendaDay:
