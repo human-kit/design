@@ -94,7 +94,8 @@ export function swipeTimes(viewport: HTMLElement) {
 			start.x = event.touches[0].clientX;
 			return;
 		}
-		if (locked !== 'x') return;
+		// A scroll already under way keeps the touch.
+		if (locked !== 'x' || !event.cancelable) return;
 		event.preventDefault();
 		const toward = getComputedStyle(viewport).direction === 'rtl' ? 1 : -1;
 		const pulled = Math.max(0, dx * toward);

@@ -35,7 +35,12 @@
 	]);
 
 	const together = (a: Message, b: Message) => a.own === b.own && a.day === b.day;
-	const now = () => new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
+	const now = () =>
+		new Date().toLocaleTimeString('es-AR', {
+			hour: '2-digit',
+			minute: '2-digit',
+			hourCycle: 'h23'
+		});
 
 	let draft = $state('');
 	const answers = ['Perfect, thank you.', 'I will note it in her history.', 'See you there.'];
@@ -79,7 +84,6 @@
 			items={messages}
 			isOwn={(message) => message.own}
 			aria-label="Lucía Fernández"
-			fade
 		>
 			{#snippet children(message, index)}
 				{#if index === 0 || messages[index - 1].day !== message.day}
@@ -108,7 +112,7 @@
 	<!-- A pill to write in, and a round button that comes up once there is something to send. -->
 	<form class="flex px-2 pt-1 pb-2" onsubmit={send}>
 		<div
-			class="bg-surface-sunken has-focus-visible:shadow-focus flex min-w-0 flex-1 items-center gap-1 rounded-full py-1 ps-3.5 pe-1"
+			class="bg-surface-sunken flex min-w-0 flex-1 items-center gap-1 rounded-full py-1 ps-3.5 pe-1 has-focus-visible:shadow-[0_0_0_1px_var(--color-ink-subtle)]"
 		>
 			<input
 				bind:value={draft}
