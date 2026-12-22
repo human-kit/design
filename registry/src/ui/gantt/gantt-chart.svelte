@@ -1,4 +1,5 @@
 <script lang="ts" generics="T extends GanttTask = GanttTask, R extends GanttRow = GanttRow">
+	import { getGanttKit } from './context';
 	import Bar from './gantt-bar.svelte';
 	import Toggle from './gantt-toggle.svelte';
 	import { ganttVariants } from './gantt-variants';
@@ -16,6 +17,7 @@
 		...restProps
 	}: Props = $props();
 
+	const kit = getGanttKit();
 	const styles = ganttVariants();
 </script>
 
@@ -34,7 +36,7 @@
 			<span
 				class="flex h-(--gantt-row-height,2.5rem) items-center ps-[calc(var(--gantt-level)*var(--gantt-indent,1rem))]"
 			>
-				<Toggle {row} />
+				{#if kit?.grouped}<Toggle {row} />{/if}
 				<span class={['truncate', row.expandable && 'font-medium']}>{row.title}</span>
 			</span>
 		{/if}

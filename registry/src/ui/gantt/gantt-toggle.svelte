@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { getGanttClasses } from './context';
+	import { getGanttKit } from './context';
 	import { ganttClasses } from './gantt-variants';
 	import { cn } from '@registry/lib/utils';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
@@ -10,12 +10,12 @@
 
 	let { row, class: className, children, ...restProps }: Props = $props();
 
-	const read = getGanttClasses();
+	const kit = getGanttKit();
 </script>
 
 <GanttPrimitive.Toggle
 	{row}
-	class={cn(ganttClasses.toggle, read()?.toggle, className)}
+	class={cn(ganttClasses.toggle, kit?.classes?.toggle, className)}
 	{...restProps}
 >
 	{#if children}

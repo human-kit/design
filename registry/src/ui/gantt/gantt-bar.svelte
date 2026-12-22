@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { getGanttClasses } from './context';
+	import { getGanttKit } from './context';
 	import { ganttClasses } from './gantt-variants';
 	import type { GanttTask } from './types';
 	import { cn } from '@registry/lib/utils';
@@ -11,12 +11,12 @@
 
 	let { item, class: className, ...restProps }: Props = $props();
 
-	const read = getGanttClasses();
+	const kit = getGanttKit();
 	const tone = $derived((item.task as GanttTask).tone ?? 'blue');
 </script>
 
 <GanttPrimitive.Bar
 	{item}
-	class={cn(ganttClasses.bar, badgeToneClass(tone, 'default'), read()?.bar, className)}
+	class={cn(ganttClasses.bar, badgeToneClass(tone, 'default'), kit?.classes?.bar, className)}
 	{...restProps}
 />

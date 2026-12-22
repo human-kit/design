@@ -3,6 +3,12 @@ import type { GanttClasses } from '@human-kit/ui/gantt';
 
 const KEY = Symbol('human-kit.gantt');
 
-export const setGanttClasses = (read: () => GanttClasses | undefined) => setContext(KEY, read);
-export const getGanttClasses = () =>
-	getContext<(() => GanttClasses | undefined) | undefined>(KEY) ?? (() => undefined);
+type GanttContext = {
+	/** The classes of the consumer. */
+	readonly classes: GanttClasses | undefined;
+	/** A row is inside another, so the names leave room for the toggle. */
+	readonly grouped: boolean;
+};
+
+export const setGanttKit = (context: GanttContext) => setContext(KEY, context);
+export const getGanttKit = () => getContext<GanttContext | undefined>(KEY);

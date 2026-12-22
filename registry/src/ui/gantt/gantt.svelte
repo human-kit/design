@@ -1,6 +1,12 @@
 <script lang="ts" generics="T extends GanttTask = GanttTask, R extends GanttRow = GanttRow">
-	import { setGanttClasses } from './context';
-	import { ganttClasses, ganttVariants, type GanttVariant } from './gantt-variants';
+	import { setGanttKit } from './context';
+	import {
+		ganttClasses,
+		ganttVariants,
+		groupedLabelHeader,
+		narrowTitle,
+		type GanttVariant
+	} from './gantt-variants';
 	import type { GanttTask } from './types';
 	import { cn } from '@registry/lib/utils';
 	import { Gantt as GanttPrimitive } from '@human-kit/ui/gantt';
@@ -20,10 +26,21 @@
 		scale = $bindable('day'),
 		expandedKeys = $bindable(),
 		element = $bindable(null),
+		rows,
 		...restProps
 	}: Props = $props();
 
-	setGanttClasses(() => classes);
+	// From the data, not from the page: only the rows on the screen are there.
+	const grouped = $derived((rows ?? tasks).some(({ parentId }) => parentId != null));
+
+	setGanttKit({
+		get classes() {
+			return classes;
+		},
+		get grouped() {
+			return grouped;
+		}
+	});
 
 	// The primitive joins classes without merging them, so a consumer's are merged here. A bar and
 	// a toggle merge on their own part, where a class of that part has to win too.
@@ -33,6 +50,16 @@
 			const name = key as keyof GanttClasses;
 			if (name !== 'bar' && name !== 'toggle') result[name] = cn(value, classes?.[name]);
 		}
+		result.labelHeader = cn(
+			ganttClasses.labelHeader,
+			grouped && groupedLabelHeader,
+			classes?.labelHeader
+		);
+		result.barTitle = cn(
+			ganttClasses.barTitle,
+			narrowTitle[rows ? 'onDemand' : 'beside'],
+			classes?.barTitle
+		);
 		return result;
 	});
 	const styles = $derived(ganttVariants({ variant }));
@@ -43,6 +70,7 @@
 	bind:scale
 	bind:expandedKeys
 	bind:element
+	{rows}
 	class={styles.root({ class: className })}
 	classes={merged}
 	{...restProps}
