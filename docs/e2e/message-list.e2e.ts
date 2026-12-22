@@ -155,3 +155,36 @@ test.describe('with a finger', () => {
 		await expect.poll(async () => (await last.boundingBox())!.x).toBeCloseTo(box.x, 0);
 	});
 });
+
+test('the edges blur only where the messages go on', async ({ page }) => {
+	await load(page);
+	const edge = (side: string) => page.locator(`[data-scroll-edge="${side}"]`);
+	await expect(edge('top')).toHaveAttribute('data-more', 'true');
+	await expect(edge('bottom')).toHaveAttribute('data-more', 'false');
+	await scrollUp(page, 600);
+	await expect(edge('bottom')).toHaveAttribute('data-more', 'true');
+	await expect(edge('bottom').locator('[data-wash]')).toHaveCSS('opacity', '1');
+});
+
+test('the composer floats over the list and the last message rests clear of it', async ({
+	page
+}) => {
+	const { root, field } = await chat(page);
+	const last = root.getByRole('article').last().locator('[data-message-body]');
+	const clear = async () => {
+		const [bubble, footer] = await Promise.all([
+			last.boundingBox(),
+			root.locator('[data-message-list-footer]').boundingBox()
+		]);
+		return footer!.y - (bubble!.y + bubble!.height);
+	};
+	const list = (await root.getByRole('feed').boundingBox())!;
+	const footer = (await root.locator('[data-message-list-footer]').boundingBox())!;
+	expect(list.y + list.height).toBeGreaterThan(footer.y + footer.height - 1);
+	await expect.poll(clear).toBeGreaterThanOrEqual(0);
+	// Three lines make the box taller, and the list makes room for them.
+	const one = (await field.boundingBox())!.height;
+	await field.fill('One\ntwo\nthree');
+	expect((await field.boundingBox())!.height).toBeGreaterThan(one + 30);
+	await expect.poll(clear).toBeGreaterThanOrEqual(0);
+});

@@ -41,7 +41,6 @@
 			anchor="start"
 			{streaming}
 			aria-label="Assistant"
-			fade
 		>
 			{#snippet children(message)}
 				<MessageList.Item
