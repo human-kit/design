@@ -37,7 +37,7 @@ function ghost(
 	const full = [...table.rows].reduce((most, row) =>
 		row.cells.length > most.cells.length ? row : most
 	);
-	const widths = [...full.cells].map((cell) => cell.getBoundingClientRect().width);
+	const widths = [...full.cells].map((cell) => cell.offsetWidth);
 
 	const copy = document.createElement('table');
 	copy.className = table.className;
@@ -50,7 +50,7 @@ function ghost(
 		tableLayout: 'fixed',
 		left: `${table.offsetLeft}px`,
 		top: `${first}px`,
-		width: `${table.getBoundingClientRect().width}px`
+		width: `${table.offsetWidth}px`
 	});
 	const body = document.createElement('tbody');
 	for (const row of gone) {
@@ -76,7 +76,8 @@ export function foldRows(frame: HTMLElement) {
 
 	// Where each row stood in the layout, and how tall the frame was, before the change.
 	let tops = new Map<HTMLTableRowElement, number>();
-	let frameHeight = frame.getBoundingClientRect().height;
+	// The layout's height, not the drawn one: a table in a dialog still growing is drawn short.
+	let frameHeight = frame.offsetHeight;
 
 	const rows = () => [
 		...frame.querySelectorAll<HTMLTableRowElement>('table:not([data-fold-ghost]) > tbody > tr')
@@ -90,7 +91,7 @@ export function foldRows(frame: HTMLElement) {
 	// Places move with no row added or gone too: a table that was hidden when it mounted, or one
 	// whose rows grew. They are read again then, or the next fold would slide from stale ones.
 	const resized = new ResizeObserver(() => {
-		frameHeight = frame.getBoundingClientRect().height;
+		frameHeight = frame.offsetHeight;
 		snapshot();
 	});
 	resized.observe(frame);
@@ -117,7 +118,7 @@ export function foldRows(frame: HTMLElement) {
 		for (const animation of frame.getAnimations()) {
 			if (animation.id === FRAME) animation.cancel();
 		}
-		const toHeight = frame.getBoundingClientRect().height;
+		const toHeight = frame.offsetHeight;
 
 		for (const row of rows()) {
 			// A row still sliding from the last change: how far it is from its place right now.

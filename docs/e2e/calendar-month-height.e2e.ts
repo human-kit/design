@@ -122,3 +122,36 @@ test('a month step taken during the fade carries on from where the days are', as
 	expect(after.length).toBeGreaterThan(3);
 	expect(Math.min(...after)).toBeGreaterThan(0.45);
 });
+
+// Inside a date picker the height was read while the popover still grew from 98%, so the first
+// step between two months of the same size dipped the calendar by 4px and grew it back.
+test('the first step in a date picker leaves a height that does not change alone', async ({
+	page
+}) => {
+	await page.goto('/docs/components/date-picker');
+	await page.waitForFunction(() => 'hydrated' in document.documentElement.dataset);
+	await page.locator('article .doc-block button[aria-haspopup]').first().click();
+	const panel = page.getByRole('dialog').last();
+	await expect(panel).not.toHaveAttribute('data-entering');
+	const heights = await panel
+		.getByRole('button', { name: 'Previous month' })
+		.evaluate(async (button) => {
+			const root = button.closest<HTMLElement>('[role="dialog"]')!;
+			const seen = [root.offsetHeight];
+			const start = performance.now();
+			(button as HTMLElement).click();
+			await new Promise<void>((done) => {
+				const sample = () => {
+					seen.push(root.offsetHeight);
+					if (performance.now() - start < 350) requestAnimationFrame(sample);
+					else done();
+				};
+				requestAnimationFrame(sample);
+			});
+			return seen;
+		});
+	// Whatever the two months measure, no frame stands outside them.
+	const ends = [heights[0], heights[heights.length - 1]];
+	expect(Math.min(...heights)).toBeGreaterThanOrEqual(Math.min(...ends) - 1);
+	expect(Math.max(...heights)).toBeLessThanOrEqual(Math.max(...ends) + 1);
+});

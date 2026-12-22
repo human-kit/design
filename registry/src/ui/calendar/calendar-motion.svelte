@@ -16,14 +16,16 @@
 	// The height the month stood at before it changed: kept as the root resizes, since by the
 	// time an effect of this component runs the calendar has already drawn the new month. It
 	// follows a height still easing too, so a second step starts from where the first one was.
+	// The layout's height, not the drawn one: inside a popover still growing from 98% the drawn
+	// one is short, and nothing reports when the scale ends, so the first step eased from there.
 	let known: number | null = null;
 
 	$effect(() => {
 		const root = mark?.parentElement;
 		if (!root || typeof ResizeObserver === 'undefined') return;
-		known = root.getBoundingClientRect().height;
+		known = root.offsetHeight;
 		const observer = new ResizeObserver(() => {
-			known = root.getBoundingClientRect().height;
+			known = root.offsetHeight;
 		});
 		observer.observe(root);
 		return () => observer.disconnect();
@@ -42,7 +44,7 @@
 		for (const animation of root.getAnimations()) {
 			if (animation.id === 'calendar-height') animation.cancel();
 		}
-		const next = root.getBoundingClientRect().height;
+		const next = root.offsetHeight;
 		const dir = getComputedStyle(root).direction === 'rtl' ? -1 : 1;
 		const side = (now > previous ? 1 : -1) * dir;
 		for (const body of root.querySelectorAll('tbody')) {
