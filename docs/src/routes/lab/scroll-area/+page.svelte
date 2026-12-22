@@ -24,7 +24,7 @@
 
 <main class="flex w-80 flex-col gap-4 p-8" data-hydrated={hydrated || undefined}>
 	<div class="bg-surface rounded-xl shadow-sm" data-testid="tall">
-		<ScrollArea.Root label="Patients" fade class="h-40 rounded-xl" contentClass="p-3">
+		<ScrollArea.Root label="Patients" fade class="h-40 rounded-xl p-3">
 			<ul class="text-body flex flex-col gap-1.5">
 				{#each patients as name (name)}<li>{name}</li>{/each}
 			</ul>

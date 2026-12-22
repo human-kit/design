@@ -23,6 +23,19 @@ test('a region that overflows takes the focus and shows a bar', async ({ page })
 	await expect(viewport(page, 'Patients')).toHaveAttribute('data-overflow-y-start');
 });
 
+test('a padding on the area pads the content, and the old attributes stay', async ({ page }) => {
+	await load(page);
+	const region = viewport(page, 'Patients');
+	await expect(region).toHaveCSS('padding-top', '0px');
+	await expect(region.locator('[data-scroll-area-content]')).toHaveCSS('padding-top', '12px');
+	await expect(region).toHaveAttribute('data-more-end', 'true');
+	await expect(region).not.toHaveAttribute('data-more-start');
+	await region.focus();
+	await page.keyboard.press('End');
+	await expect(region).toHaveAttribute('data-more-start', 'true');
+	await expect(region).not.toHaveAttribute('data-more-end');
+});
+
 test('a row lays out by its content class and scrolls sideways', async ({ page }) => {
 	await load(page);
 	const row = viewport(page, 'Days');
@@ -39,9 +52,9 @@ test('the bar does not move the content when the page hydrates', async ({ page, 
 	const served = await still.getByTestId('tall').locator('li').first().boundingBox();
 	expect(served!.width).toBeLessThanOrEqual(hydrated!.width);
 	// With no script the browser's own bar is there.
-	await expect(still.getByRole('region', { name: 'Patients' })).toHaveCSS(
+	await expect(still.getByRole('region', { name: 'Patients' })).not.toHaveCSS(
 		'scrollbar-width',
-		'thin'
+		'none'
 	);
 	await still.close();
 });

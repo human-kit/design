@@ -18,8 +18,7 @@ export const sidebarVariants = tv({
 		brand:
 			'flex min-w-0 flex-1 items-center gap-2 truncate font-medium text-ink group-data-[collapsed=true]/sidebar:hidden',
 		// 4px of room round the links, so a focus ring is not cut by the scrolling edge.
-		content: '-mx-1 min-h-0 flex-1',
-		contentInner: 'flex flex-col px-1 py-0.5',
+		content: '-mx-1 flex min-h-0 flex-1 flex-col px-1 py-0.5',
 		footer: 'flex shrink-0 flex-col gap-1 border-t border-line pt-2'
 	}
 });

@@ -10,12 +10,10 @@ export const scrollAreaVariants = tv({
 	slots: {
 		// The box: sizing, corners and surface. A column, so a height on it holds the viewport.
 		root: 'flex min-h-0 min-w-0 flex-col',
-		viewport: [
+		viewport:
 			'min-h-0 min-w-0 flex-1 rounded-[inherit] outline-hidden focus-visible:shadow-focus-inset focus-visible:mask-none',
-			// Workaround: the primitive hides the native bar in the server's HTML, and with no script
-			// there is no other one.
-			'[@media(scripting:none)]:[scrollbar-width:thin]!'
-		],
+		// At least the scroller's height, so a layout on it can centre or stretch.
+		content: 'min-h-full',
 		// The padding holds the thumb off the edge, with more at the ends to clear a rounded corner.
 		scrollbar: [
 			'z-1 flex p-0.5 data-[orientation=vertical]:py-1 data-[orientation=horizontal]:px-1 touch:data-[orientation=vertical]:py-1.5 touch:data-[orientation=horizontal]:px-1.5 transition-opacity duration-150 motion-reduce:transition-none',
@@ -58,3 +56,29 @@ export const scrollAreaVariants = tv({
 });
 
 export type ScrollAreaOrientation = 'vertical' | 'horizontal' | 'both';
+
+// What lays out the children, and what only works on the element that scrolls. Variants such as
+// `sm:` are read past; `*:` and `[&>…]` point at the children whatever follows them.
+const CONTENT =
+	/^-?(p[xytrblse]?-|gap-|space-[xy]-|divide-|grid-|columns-|items-|justify-(?!self)|content-|place-(items|content)-|flex$|grid$|flex-(row|col|wrap|nowrap))/;
+const VIEWPORT = /^-?(scroll-|snap-(x|y|both|none|mandatory|proximity)$|overscroll-)/;
+
+/**
+ * Splits one `class` between the box, the scroller and the content inside it, so a padding or a
+ * layout written on the area lands on the element that holds the children.
+ */
+export function splitScrollAreaClass(value = '') {
+	const box: string[] = [];
+	const viewport: string[] = [];
+	const content: string[] = [];
+	for (const name of value.split(/\s+/).filter(Boolean)) {
+		const utility = name
+			.split(/:(?![^[]*\])/)
+			.at(-1)!
+			.replace(/^!|!$/g, '');
+		if (/^\*{1,2}:|\[&[>_ ]/.test(name) || CONTENT.test(utility)) content.push(name);
+		else if (VIEWPORT.test(utility)) viewport.push(name);
+		else box.push(name);
+	}
+	return { box: box.join(' '), viewport: viewport.join(' '), content: content.join(' ') };
+}

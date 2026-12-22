@@ -69,12 +69,13 @@ export const doc: ComponentDoc = {
 				{
 					name: 'class',
 					type: 'string',
-					description: 'Classes for the box: its height, corners and surface.'
+					description:
+						'Classes for the area: its height and surface, and its padding and layout, which go to the content.'
 				},
 				{
 					name: 'contentClass',
 					type: 'string',
-					description: 'Classes for the content inside the scroller: its padding and layout.'
+					description: 'Classes for the content inside the scroller, past what `class` sends there.'
 				},
 				{
 					name: 'visibility',
