@@ -91,9 +91,7 @@ for (const mode of ['covers', 'resizes'] as const) {
 			['New supplier', 'Address', 'Save supplier'],
 			['Rename the record', 'Record name', 'Save name']
 		]) {
-			test(`${dialog}: the footer and the field typed in stay whole above it`, async ({
-				page
-			}) => {
+			test(`${dialog}: the footer and the field typed in stay whole above it`, async ({ page }) => {
 				await load(page);
 				await page.getByRole('button', { name: dialog }).click();
 				const sheet = page.getByRole('dialog', { name: dialog });

@@ -98,7 +98,8 @@
 	</Dialog.Root>
 
 	<Dialog.Root>
-		<Dialog.Trigger class={buttonVariants({ variant: 'outline' })}>Rename the record</Dialog.Trigger>
+		<Dialog.Trigger class={buttonVariants({ variant: 'outline' })}>Rename the record</Dialog.Trigger
+		>
 		<Dialog.Content>
 			<Dialog.Header>
 				<Dialog.Title>Rename the record</Dialog.Title>
