@@ -206,8 +206,8 @@ export function trackVelocity() {
 
 /**
  * On the parent of siblings that make room: when one enters, leaves, moves or grows, the others
- * slide to their new places instead of jumping (FLIP). They move by `translate`, so do not use it
- * on the children for anything else.
+ * slide to their new places instead of jumping (FLIP). They move by `translate` across and by
+ * `transform` down, so do not use those on the children for anything else.
  */
 export function makeRoom({ spring = 'default' }: { spring?: SpringName } = {}) {
 	return (parent: HTMLElement) => {
@@ -235,7 +235,7 @@ export function makeRoom({ spring = 'default' }: { spring?: SpringName } = {}) {
 						from: delta + (flight?.value ?? 0),
 						velocity: flight?.velocity ?? 0,
 						to: 0,
-						style: (value) => axisStyle(node, axis, value)
+						style: (value) => axisStyle(axis, value)
 					});
 				}
 			}
@@ -254,12 +254,12 @@ export function makeRoom({ spring = 'default' }: { spring?: SpringName } = {}) {
 	};
 }
 
-// The two axes run apart, each on its own variable, into one `translate`.
-function axisStyle(node: HTMLElement, axis: 'x' | 'y', value: number) {
-	const other = springOf(node, axis === 'x' ? 'y' : 'x')?.read().value ?? 0;
-	const [x, y] = axis === 'x' ? [value, other] : [other, value];
-	return { translate: x || y ? `${x}px ${y}px` : 'none' };
-}
+// A property for each axis: two springs writing one would freeze each other's value in their
+// keyframes.
+const axisStyle = (axis: 'x' | 'y', value: number): Record<string, string> =>
+	axis === 'x'
+		? { translate: value ? `${value}px` : 'none' }
+		: { transform: value ? `translateY(${value}px)` : 'none' };
 
 /**
  * On a pill that sits under the chosen item of a row: it travels there and takes its size. The
