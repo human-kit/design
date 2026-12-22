@@ -66,6 +66,15 @@ test('the thumbnails start where the slide does, with room for the ring', async 
 	expect(room).toBeGreaterThanOrEqual(4);
 });
 
+test('an arrow that reaches its end still takes the next quick tap', async ({ page }) => {
+	await load(page);
+	const arrow = next(page, 'one');
+	for (let i = 0; i < 5; i++) await arrow.click();
+	await expect(arrow).toHaveAttribute('aria-disabled', 'true');
+	await expect(arrow).toHaveCSS('pointer-events', 'auto');
+	await expect(arrow).toHaveCSS('pointer-events', 'none');
+});
+
 test('autoplay changes the slide, and its button stops it', async ({ page }) => {
 	await load(page);
 	await expect(current(page, 'auto')).toHaveAttribute('data-carousel-slide-trigger', '1', {
