@@ -16,9 +16,13 @@
 	}: Props = $props();
 </script>
 
-<!-- A ghost button that stays pressed while its menu is open. -->
+<!-- A ghost button that stays on, filled and in full ink, while its menu is open. -->
 <MenubarPrimitive.Trigger
 	bind:element
-	class={buttonVariants({ variant: 'ghost', size, class: className })}
+	class={buttonVariants({
+		variant: 'ghost',
+		size,
+		class: ['data-[state=open]:bg-hover data-[state=open]:text-ink', className]
+	})}
 	{...restProps}
 />

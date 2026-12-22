@@ -26,6 +26,18 @@ test('the first menu arrives with its motion, the next one swaps without it', as
 	await expect(page.getByRole('menu')).toHaveCSS('animation-name', 'none');
 });
 
+test('the open menu stands off the edge of the bar, its name on', async ({ page }) => {
+	await load(page);
+	await name(page, 'Record').click();
+	const bar = (await page.getByRole('menubar').boundingBox())!;
+	const panel = page.getByRole('menu');
+	await expect
+		.poll(async () => (await panel.boundingBox())!.y - (bar.y + bar.height))
+		.toBeCloseTo(4, 0);
+	const ink = await name(page, 'Record').evaluate((node) => getComputedStyle(node).color);
+	expect(ink).not.toBe(await name(page, 'View').evaluate((node) => getComputedStyle(node).color));
+});
+
 test('the arrows go on from the rows of one menu to the next', async ({ page }) => {
 	await load(page);
 	await name(page, 'Record').focus();

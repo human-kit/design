@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { setMenubarKit } from './context';
 	import { menubarVariants, type MenubarVariant } from './menubar-variants';
 	import { Menubar as MenubarPrimitive } from '@human-kit/ui/menubar';
 	import type { ComponentProps } from 'svelte';
@@ -15,6 +16,12 @@
 		element = $bindable(null),
 		...restProps
 	}: Props = $props();
+
+	setMenubarKit({
+		get element() {
+			return element;
+		}
+	});
 </script>
 
 <MenubarPrimitive.Root
