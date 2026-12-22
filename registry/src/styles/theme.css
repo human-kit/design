@@ -1390,8 +1390,13 @@
 		--pane-blur: var(--scroll-edge-blur, 8px);
 	}
 
+	/* `--scroll-edge-wash` thins the wash, for content whose colour should reach the edge. */
 	[data-scroll-edge-effect] > [data-wash] {
-		background-color: var(--scroll-edge-color, var(--canvas));
+		background-color: color-mix(
+			in srgb,
+			var(--scroll-edge-color, var(--canvas)) calc(var(--scroll-edge-wash, 1) * 100%),
+			transparent
+		);
 		mask-image: linear-gradient(
 			var(--scroll-edge-to),
 			rgb(0 0 0 / 0.92),
@@ -1474,9 +1479,22 @@
 		}
 	}
 
+	/* Told by its owner (`more`), not read from a scroll: it eases in and out. */
+	[data-scroll-edge][data-told] > [data-scroll-edge-effect] > * {
+		animation: none;
+		transition:
+			opacity 250ms ease,
+			visibility 250ms ease;
+	}
+	[data-scroll-edge][data-told][data-more='true'] > [data-scroll-edge-effect] > * {
+		opacity: 1;
+		visibility: visible;
+	}
+
 	/* The wash alone, held further in, where there is no blur to keep the controls readable. */
 	@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
 		[data-scroll-edge-effect] > [data-wash] {
+			background-color: var(--scroll-edge-color, var(--canvas));
 			mask-image: linear-gradient(
 				var(--scroll-edge-to),
 				black 45%,
@@ -1492,6 +1510,7 @@
 			display: none;
 		}
 		[data-scroll-edge-effect] > [data-wash] {
+			background-color: var(--scroll-edge-color, var(--canvas));
 			mask-image: linear-gradient(
 				var(--scroll-edge-to),
 				black 45%,
