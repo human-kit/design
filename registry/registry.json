@@ -314,6 +314,12 @@
 			"title": "Popover",
 			"description": "A small panel that opens from a button, for a few fields or a closer look."
 		},
+		"preview-card": {
+			"type": "registry:ui",
+			"title": "Preview Card",
+			"description": "A card about where a link leads, on hover or keyboard focus.",
+			"registryDependencies": ["popover"]
+		},
 		"progress": {
 			"type": "registry:ui",
 			"title": "Progress",

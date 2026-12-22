@@ -47,6 +47,7 @@ const sections: [label: string, names: string[]][] = [
 	[
 		'Overlays',
 		['command-palette', 'dialog', 'drawer', 'menu', 'menubar', 'popover', 'toast', 'tooltip']
+		['command-palette', 'dialog', 'drawer', 'menu', 'popover', 'preview-card', 'toast', 'tooltip']
 	],
 	['Navigation', ['breadcrumbs', 'link', 'nav-list', 'pagination', 'stepper', 'tabs']],
 	['Overlays', ['command-palette', 'dialog', 'drawer', 'menu', 'popover', 'toast', 'tooltip']],
