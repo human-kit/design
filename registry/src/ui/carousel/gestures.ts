@@ -59,6 +59,8 @@ export function rubberEnds(viewport: HTMLElement) {
 		window.addEventListener('pointerup', up);
 		window.addEventListener('pointercancel', up);
 	};
+	// Scroll anchoring follows what is drawn aside, and would scroll the pull away.
+	viewport.style.overflowAnchor = 'none';
 	viewport.addEventListener('pointerdown', down);
 	return () => viewport.removeEventListener('pointerdown', down);
 }
