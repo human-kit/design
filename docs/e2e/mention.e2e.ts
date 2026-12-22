@@ -513,6 +513,116 @@ for (const config of configs) {
 	});
 }
 
+for (const config of configs) {
+	test.describe(`${config.name}, the panel as it works`, () => {
+		test.use(config.use);
+
+		const open = '[data-mention-popup][data-state=open]';
+
+		/** Puts a field's bottom `room` pixels above the screen's. */
+		async function lower(field: Locator, room: number) {
+			await field.evaluate((element, room) => {
+				const bottom = element.getBoundingClientRect().bottom;
+				window.scrollBy({ top: bottom - (innerHeight - room), behavior: 'instant' });
+			}, room);
+		}
+
+		test('the rows stay in the panel while it fades out', async ({ page }) => {
+			await load(page);
+			await page.getByRole('textbox', { name: 'Empty comment' }).click();
+			await page.keyboard.type('@');
+			await expect(page.locator(open)).toBeVisible();
+			// What the panel shows on each frame from the moment it starts to leave.
+			await page.locator(open).evaluate((popup: HTMLElement) => {
+				const seen: string[] = [];
+				Object.assign(window, { seen });
+				new MutationObserver((_, observer) => {
+					if (popup.dataset.state !== 'closed') return;
+					observer.disconnect();
+					requestAnimationFrame(() => seen.push(popup.innerText));
+				}).observe(popup, { attributes: true });
+			});
+			await page.keyboard.press('Escape');
+			await expect(page.locator('[data-mention-popup]')).toHaveCount(0);
+			const seen = await page.evaluate(() => (window as unknown as { seen: string[] }).seen);
+			expect(seen[0]).toContain('Lucía Fernández');
+			// The picture of the rows is not offered as options.
+			await page.keyboard.press('Backspace');
+			await page.keyboard.type('@');
+			await expect(page.getByRole('option')).toHaveCount(4);
+			await expect(page.locator('[data-mention-ghost]')).toHaveCount(0);
+		});
+
+		test('the panel keeps its side while the rows narrow and widen', async ({ page }) => {
+			await load(page);
+			const field = page.getByLabel('Single line');
+			await lower(field, 90);
+			await field.click();
+			await page.keyboard.type('@');
+			const popup = page.locator(open);
+			const list = popup.getByRole('listbox');
+			await expect(popup).toHaveAttribute('data-placement', 'top');
+			await page.keyboard.type('so');
+			await expect(popup.getByRole('option')).toHaveCount(1);
+			await expect(popup).toHaveAttribute('data-placement', 'top');
+			await page.keyboard.press('Backspace');
+			await page.keyboard.press('Backspace');
+			await expect(popup.getByRole('option')).toHaveCount(4);
+			await expect(popup).toHaveAttribute('data-placement', 'top');
+			// All four rows in sight, none squeezed out, and the field's box left clear.
+			await expect
+				.poll(() => list.evaluate((element) => element.scrollHeight - element.clientHeight))
+				.toBe(0);
+			const box = (await field.locator('xpath=..').boundingBox())!;
+			await expect
+				.poll(async () => {
+					const panel = (await popup.boundingBox())!;
+					return panel.y + panel.height;
+				})
+				.toBeLessThanOrEqual(box.y);
+		});
+
+		test('a new search keeps the rows in place, and a failed one draws no empty panel', async ({
+			page
+		}) => {
+			await load(page);
+			const field = page.getByLabel('Remote search');
+			await field.click();
+			await page.keyboard.type('@');
+			const popup = page.locator(open);
+			await expect(popup.locator('[data-mention-loading]')).toBeVisible();
+			await expect(popup.getByRole('option')).toHaveCount(4);
+			const first = (await popup.getByRole('option').first().boundingBox())!;
+			await page.keyboard.type('a');
+			await expect(popup).toHaveAttribute('data-loading', /.*/);
+			await expect(popup.locator('[data-mention-loading]')).toBeHidden();
+			expect((await popup.getByRole('option').first().boundingBox())!.y).toBeCloseTo(first.y, 0);
+			await expect(popup).not.toHaveAttribute('data-loading', /.*/);
+
+			await field.fill('');
+			await page.keyboard.type('!');
+			await expect(popup).toHaveAttribute('data-error', /.*/);
+			await expect(popup).toBeHidden();
+		});
+
+		test('a pick at the end of a long line brings the name into sight', async ({ page }) => {
+			await load(page);
+			const field = page.getByLabel('Single line');
+			await field.click();
+			await page.keyboard.type('A long line that runs well past the end of its box, so @tom');
+			await page.keyboard.press('Enter');
+			await expect(field).toHaveValue(/@Tomás Acosta $/);
+			await expect
+				.poll(() =>
+					field.evaluate(
+						(element) => element.scrollWidth - element.clientWidth - element.scrollLeft
+					)
+				)
+				.toBeLessThanOrEqual(1);
+		});
+	});
+}
+
 test.describe('on a phone with the keyboard up', () => {
 	test.use(configs[1].use);
 
