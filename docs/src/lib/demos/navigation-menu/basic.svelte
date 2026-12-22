@@ -1,6 +1,5 @@
 <script lang="ts">
 	import * as NavigationMenu from '@registry/ui/navigation-menu';
-	import Baby from '@lucide/svelte/icons/baby';
 	import FlaskConical from '@lucide/svelte/icons/flask-conical';
 	import Snowflake from '@lucide/svelte/icons/snowflake';
 	import Dna from '@lucide/svelte/icons/dna';
@@ -21,10 +20,38 @@
 						description="45 minutes, in Rosario or online."
 					>
 						{#snippet media()}
+							<!-- A blastocyst, day five: drawn in the theme's tones, so it turns with the dark. -->
 							<span
-								class="bg-ink/6 mb-auto grid min-h-20 place-items-center rounded-[calc(var(--control-radius,0.5rem)-2px)]"
+								class="mb-auto block h-24 overflow-hidden rounded-[calc(var(--control-radius,0.5rem)-2px)] bg-[linear-gradient(135deg,var(--tone-violet-soft),var(--tone-pink-soft)_55%,var(--tone-amber-soft))]"
 							>
-								<Baby class="size-8" aria-hidden="true" />
+								<svg
+									viewBox="0 0 160 96"
+									preserveAspectRatio="xMidYMid meet"
+									class="size-full"
+									aria-hidden="true"
+								>
+									<circle cx="80" cy="48" r="40" fill="var(--tone-violet-solid)" opacity="0.12" />
+									<circle
+										cx="80"
+										cy="48"
+										r="34"
+										fill="none"
+										stroke="var(--tone-violet-solid)"
+										stroke-width="3"
+										opacity="0.45"
+									/>
+									<g fill="var(--tone-pink-solid)">
+										<circle cx="92" cy="40" r="13" opacity="0.55" />
+										<circle cx="84" cy="56" r="10" opacity="0.4" />
+										<circle cx="99" cy="54" r="7" opacity="0.6" />
+									</g>
+									<g fill="none" stroke="var(--tone-violet-solid)" stroke-width="1.5" opacity="0.5">
+										<circle cx="62" cy="36" r="9" />
+										<circle cx="58" cy="55" r="11" />
+										<circle cx="73" cy="70" r="7" />
+										<circle cx="76" cy="27" r="7" />
+									</g>
+								</svg>
 							</span>
 						{/snippet}
 						First visit
