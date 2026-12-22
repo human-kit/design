@@ -94,9 +94,9 @@ export const carouselVariants = tv({
 		],
 		// Over the sides of the viewport, under the arrows: the blur a cut slide goes into.
 		edgeStart:
-			'relative z-[1] col-start-1 row-start-1 -my-2 -ml-2 justify-self-start [--scroll-edge-size:3rem] [--scroll-edge-wash:0.3]',
+			'relative z-[1] col-start-1 row-start-1 -my-2 -ml-2 justify-self-start [--scroll-edge-size:2.5rem] [--scroll-edge-wash:0.3]',
 		edgeEnd:
-			'relative z-[1] col-start-1 row-start-1 -my-2 -mr-2 justify-self-end [--scroll-edge-size:3rem] [--scroll-edge-wash:0.3]',
+			'relative z-[1] col-start-1 row-start-1 -my-2 -mr-2 justify-self-end [--scroll-edge-size:2.5rem] [--scroll-edge-wash:0.3]',
 		status: ['justify-self-center text-ink-muted tabular-nums', density.text.meta]
 	},
 	variants: {
