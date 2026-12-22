@@ -45,7 +45,7 @@
 	class={styles.item({
 		class: [
 			fresh &&
-				'animate-in duration-200 ease-(--ease-out-strong) fade-in slide-in-from-bottom-1 motion-reduce:animate-none',
+				'animate-in fade-in slide-in-from-bottom-1 duration-200 ease-(--ease-out-strong) motion-reduce:animate-none',
 			className
 		]
 	})}

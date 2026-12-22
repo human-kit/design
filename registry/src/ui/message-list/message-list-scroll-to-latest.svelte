@@ -23,7 +23,11 @@
 	class={buttonVariants({
 		variant: 'outline',
 		class: styles.latest({
-			class: ['rounded-full bg-overlay', 'not-data-unread:aspect-square not-data-unread:px-0', className]
+			class: [
+				'bg-overlay rounded-full',
+				'not-data-unread:aspect-square not-data-unread:px-0',
+				className
+			]
 		})
 	})}
 	{...restProps}

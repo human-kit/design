@@ -16,7 +16,8 @@ export const messageListVariants = tv({
 		],
 		content: 'px-3 pb-3',
 		item: 'group/message flex w-full flex-col outline-hidden',
-		header: 'flex items-baseline gap-2 pb-1 text-[length:var(--control-text-sm,0.75rem)]/[var(--control-leading-sm,1.125rem)] text-ink-muted',
+		header:
+			'flex items-baseline gap-2 pb-1 text-[length:var(--control-text-sm,0.75rem)]/[var(--control-leading-sm,1.125rem)] text-ink-muted',
 		body: [
 			'max-w-full min-w-0 rounded-[var(--control-radius,0.5rem)] text-ink wrap-break-word',
 			'text-[length:var(--row-text,0.8125rem)]/[var(--row-leading,1.25rem)]',
@@ -55,10 +56,30 @@ export const messageListVariants = tv({
 	},
 	compoundVariants: [
 		// The corners between two bubbles of one run, on the author's side.
-		{ variant: ['filled', 'outline'], own: true, group: ['middle', 'end'], class: { body: 'rounded-se-sm' } },
-		{ variant: ['filled', 'outline'], own: true, group: ['start', 'middle'], class: { body: 'rounded-ee-sm' } },
-		{ variant: ['filled', 'outline'], own: false, group: ['middle', 'end'], class: { body: 'rounded-ss-sm' } },
-		{ variant: ['filled', 'outline'], own: false, group: ['start', 'middle'], class: { body: 'rounded-es-sm' } }
+		{
+			variant: ['filled', 'outline'],
+			own: true,
+			group: ['middle', 'end'],
+			class: { body: 'rounded-se-sm' }
+		},
+		{
+			variant: ['filled', 'outline'],
+			own: true,
+			group: ['start', 'middle'],
+			class: { body: 'rounded-ee-sm' }
+		},
+		{
+			variant: ['filled', 'outline'],
+			own: false,
+			group: ['middle', 'end'],
+			class: { body: 'rounded-ss-sm' }
+		},
+		{
+			variant: ['filled', 'outline'],
+			own: false,
+			group: ['start', 'middle'],
+			class: { body: 'rounded-es-sm' }
+		}
 	],
 	defaultVariants: { variant: 'plain', own: false, group: 'single', fade: false }
 });

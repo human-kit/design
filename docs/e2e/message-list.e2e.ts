@@ -10,7 +10,9 @@ async function load(page: Page) {
 
 const feed = (page: Page) => page.getByRole('feed', { name: 'Chat' });
 const message = (page: Page, id: number) =>
-	feed(page).getByRole('article').filter({ hasText: `Message ${id}:` });
+	feed(page)
+		.getByRole('article')
+		.filter({ hasText: `Message ${id}:` });
 const latest = (page: Page) => page.locator('[data-message-list-scroll-to-latest]');
 /** A column-reverse scroller counts from the end, downwards. */
 const scrollUp = (page: Page, distance: number) =>
