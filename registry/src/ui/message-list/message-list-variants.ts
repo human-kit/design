@@ -17,6 +17,9 @@ export const messageListVariants = tv({
 		edgeTop: 'absolute inset-x-0 top-0 [--scroll-edge-size:3rem] [--scroll-edge-wash:0.3]',
 		edgeBottom:
 			'absolute inset-x-0 bottom-0 [--scroll-edge-size:calc(var(--message-list-footer,0px)+2.5rem)] [--scroll-edge-wash:0.3]',
+		// A message brought to the top, the anchored question too, rests below the edge and not
+		// under it.
+		edged: 'scroll-pt-12',
 		bar: 'z-20 touch:opacity-0 touch:delay-500 touch:data-scrolling:opacity-100 touch:data-scrolling:delay-0 data-[orientation=vertical]:bottom-(--message-list-footer,0px)!',
 		footer: 'absolute inset-x-0 bottom-0 z-20',
 		viewport: [

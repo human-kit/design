@@ -49,7 +49,7 @@
 <ScrollAreaPrimitive.Root viewport={node} visibility="auto" class={styles.area()}>
 	<MessageListPrimitive.Viewport
 		bind:element={() => node, (next) => (element = node = next ?? null)}
-		class={styles.viewport({ class: className })}
+		class={styles.viewport({ class: [fade && styles.edged(), className] })}
 		contentClass={styles.content({ class: contentClass })}
 		{...restProps}
 		{@attach swipeTimes}
