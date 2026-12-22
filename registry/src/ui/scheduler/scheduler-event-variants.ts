@@ -73,8 +73,8 @@ export const schedulerEventVariants = tv({
 					// The preview is the slot it would take: quiet, and it glides between steps.
 					'data-preview:opacity-45 data-preview:shadow-none data-preview:transition-[top,height,opacity] data-preview:duration-(--duration-spring-snappy) data-preview:ease-spring-snappy motion-reduce:data-preview:transition-none',
 					// The copy under the finger: off the page, in full.
-					'data-scheduler-lifted:shadow-xl data-scheduler-lifted:opacity-100 data-scheduler-lifted:transition-none!',
-					'in-data-scheduler-lifting:data-preview:*:invisible in-data-scheduler-lifting:data-dragging:opacity-25'
+					'data-lifted:shadow-xl data-lifted:opacity-100 data-lifted:transition-none!',
+					'in-data-lifting:data-preview:*:invisible in-data-lifting:data-dragging:opacity-25'
 				]
 			}
 		},

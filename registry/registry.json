@@ -456,6 +456,11 @@
 			"title": "Timeline Recipe",
 			"description": "What the Scheduler and the Gantt share: the card, the row of controls, the drag states and the mark of the current time."
 		},
+		"lift": {
+			"type": "registry:lib",
+			"title": "Lift",
+			"description": "A dragged event or task comes off the page, follows the pointer and springs into its place."
+		},
 		"gantt": {
 			"type": "registry:ui",
 			"title": "Gantt",
@@ -465,7 +470,9 @@
 			],
 			"registryDependencies": [
 				"badge",
-				"button"
+				"button",
+				"lift",
+				"motion"
 			]
 		},
 		"scheduler": {
@@ -479,6 +486,8 @@
 				"badge",
 				"button",
 				"drawer",
+				"lift",
+				"motion",
 				"popover"
 			]
 		},

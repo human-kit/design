@@ -1,20 +1,32 @@
 import { reducedMotion, springTo, trackVelocity, type SpringRun } from '@registry/lib/motion';
 import { tick } from 'svelte';
 
-const EVENT = '[data-scheduler-event]:not([data-preview])';
+export type LiftOptions = {
+	/** What can be picked up, as a selector. */
+	item: string;
+	/** The attribute that names an item, the same on each of its parts. */
+	key: string;
+	/** A press here resizes and lifts nothing. */
+	resize: string;
+	/** Copies of the items that are not the page's own. */
+	ignore?: string;
+};
 
 /**
- * An event picked up by a pointer comes off the page and stays under it 1:1, while the
+ * For the views of time. An event or a task picked up by a pointer comes off the page and stays under it 1:1, while the
  * primitive's preview shows the slot it would take. Let go, it springs into its place with the
  * speed it had. `onLift` tells a press that lifted from a press that opens.
  */
-export function lift(onLift: () => void) {
+export function lift(options: LiftOptions, onLift?: () => void) {
+	const { key, resize, ignore = ':not(*)' } = options;
+	const ITEM = `${options.item}:not([data-preview])`;
+	const PREVIEW = `${options.item}[data-preview]`;
 	return (root: HTMLElement) => {
 		let pressed: { id: number; x: number; y: number; event: HTMLElement } | null = null;
 		let last = { x: 0, y: 0 };
 		let held: {
 			node: HTMLElement;
-			eventId: string;
+			key: string;
 			box: DOMRect;
 			from: { x: number; y: number };
 		} | null = null;
@@ -23,8 +35,8 @@ export function lift(onLift: () => void) {
 		// The copy says the time of the slot under it, as the preview does.
 		let said = '';
 		const retell = () => {
-			const preview = root.querySelector<HTMLElement>(
-				'[data-scheduler-event][data-preview]:not([data-scheduler-peek] *)'
+			const preview = Array.from(root.querySelectorAll<HTMLElement>(PREVIEW)).find(
+				(found) => !found.closest(ignore)
 			);
 			if (!held || !preview || preview.textContent === said) return;
 			said = preview.textContent ?? '';
@@ -50,25 +62,25 @@ export function lift(onLift: () => void) {
 				'tabindex',
 				'aria-label',
 				'aria-describedby',
-				'data-scheduler-event',
+				options.item.slice(1, -1),
 				'data-dragging'
 			]) {
 				node.removeAttribute(name);
 			}
-			node.setAttribute('data-scheduler-lifted', '');
+			node.setAttribute('data-lifted', '');
 			node.setAttribute('aria-hidden', 'true');
 			// In the top layer: no parent's transform or clip can hold it.
 			node.setAttribute('popover', 'manual');
-			node.style.cssText = `position:fixed;inset:auto;margin:0;border:0;padding:0;left:${box.x}px;top:${box.y}px;width:${box.width}px;height:${box.height}px;pointer-events:none;`;
+			node.style.cssText += `;position:fixed;inset:auto;margin:0;border:0;padding:0;left:${box.x}px;top:${box.y}px;width:${box.width}px;height:${box.height}px;pointer-events:none;`;
 			root.append(node);
 			node.showPopover?.();
-			held = { node, eventId: event.dataset.eventId!, box, from: { x: pressed.x, y: pressed.y } };
+			held = { node, key: event.getAttribute(key)!, box, from: { x: pressed.x, y: pressed.y } };
 			follow();
 			said = event.textContent ?? '';
 			// The slot it would take is a plain box while the copy is in the air.
-			root.dataset.schedulerLifting = '';
+			root.dataset.lifting = '';
 			told.observe(root, { childList: true, subtree: true, characterData: true });
-			onLift();
+			onLift?.();
 			navigator.vibrate?.(8);
 			if (reducedMotion()) return;
 			// A small box can grow more than a large one before it reads as a jump.
@@ -88,7 +100,7 @@ export function lift(onLift: () => void) {
 			if (!item) return;
 			held = null;
 			told.disconnect();
-			delete root.dataset.schedulerLifting;
+			delete root.dataset.lifting;
 			const velocity = { x: speed.x.get(), y: speed.y.get() };
 			const at = { x: last.x - item.from.x, y: last.y - item.from.y };
 			await tick();
@@ -98,8 +110,8 @@ export function lift(onLift: () => void) {
 				const rect = found.getBoundingClientRect();
 				return Math.hypot(rect.x - box.x - at.x, rect.y - box.y - at.y);
 			};
-			const places = Array.from(root.querySelectorAll<HTMLElement>(EVENT)).filter(
-				(found) => found.dataset.eventId === item.eventId && !found.closest('[data-scheduler-peek]')
+			const places = Array.from(root.querySelectorAll<HTMLElement>(ITEM)).filter(
+				(found) => found.getAttribute(key) === item.key && !found.closest(ignore)
 			);
 			// Measured where they will be, not on their way there.
 			for (const place of places) {
@@ -153,12 +165,10 @@ export function lift(onLift: () => void) {
 
 		const down = (event: PointerEvent) => {
 			const target = event.target as Element;
-			const found = target.closest<HTMLElement>(EVENT);
+			const found = target.closest<HTMLElement>(ITEM);
 			last = { x: event.clientX, y: event.clientY };
 			pressed =
-				found && !target.closest('[data-scheduler-resize]')
-					? { id: event.pointerId, ...last, event: found }
-					: null;
+				found && !target.closest(resize) ? { id: event.pointerId, ...last, event: found } : null;
 			speed.x.reset();
 			speed.y.reset();
 		};

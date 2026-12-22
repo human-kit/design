@@ -33,11 +33,13 @@ export const doc: ComponentDoc = {
 		'Give `timeZone` when tasks have a time and a server renders the page.',
 		'Give `defaultDate` for the chart to open somewhere else than today.',
 		'Change the geometry with its CSS variables on the root: `--gantt-row-height`, `--gantt-bar-height`, `--gantt-summary-height`, `--gantt-unit-height`, `--gantt-label-width`, `--gantt-indent` and `--gantt-resize-size`.',
-		'Keep your own classes for a part in `classes`: they merge with the kit’s.'
+		'Keep your own classes for a part in `classes`: they merge with the kit’s.',
+		'On a phone the column of names folds to a rail, with its button or a swipe along the names. A pinch on the chart changes the scale about the fingers, thus the chart does not take the browser’s own pinch.'
 	],
 	accessibility: [
 		'The chart is a tree grid with one stop for `Tab`. The arrows move between rows and tasks, `Enter` presses a task and `Space` picks it up, to move with the arrows and to resize with `Shift`.',
-		'Each task says its title, its dates, its progress and what it depends on. A live region tells each move and refused change.'
+		'Each task says its title, its dates, its progress and what it depends on. A live region tells each move and refused change.',
+		'A swipe and a pinch have their buttons. With reduced motion nothing slides or stretches.'
 	],
 	api: [
 		{

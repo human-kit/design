@@ -1,7 +1,7 @@
 <script lang="ts" generics="T extends SchedulerEvent = SchedulerEvent">
 	import { setSchedulerClasses, setSchedulerShell } from './context';
 	import { today } from './dates';
-	import { lift } from './lift';
+	import { lift } from '@registry/lib/lift';
 	import Detail from './scheduler-detail.svelte';
 	import Event from './scheduler-event.svelte';
 	import { schedulerClasses, schedulerVariants, type SchedulerVariant } from './scheduler-variants';
@@ -169,7 +169,15 @@
 		{onViewChange}
 		{onDateChange}
 		{...restProps}
-		{@attach lift(() => (lifted = true))}
+		{@attach lift(
+			{
+				item: '[data-scheduler-event]',
+				key: 'data-event-id',
+				resize: '[data-scheduler-resize]',
+				ignore: '[data-scheduler-peek]'
+			},
+			() => (lifted = true)
+		)}
 	>
 		{@render children?.()}
 	</SchedulerPrimitive.Root>
