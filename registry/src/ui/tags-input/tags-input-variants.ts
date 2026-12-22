@@ -14,12 +14,27 @@ export const tagsInputVariants = tv({
 			field.box.within,
 			'data-invalid:shadow-invalid data-invalid:focus-within:shadow-invalid-focus'
 		],
-		content: 'flex min-w-0 flex-1 flex-wrap items-center gap-0.5',
+		// The chips' places are measured from here.
+		content: 'relative flex min-w-0 flex-1 flex-wrap items-center gap-0.5',
 		// The chips wrap in the same lines as the text field.
 		list: 'contents',
-		tag: chip.base,
+		tag: [
+			chip.base,
+			// The selected chip stands up out of the row, ringed in ink, before a second key takes it.
+			'transition-[scale,background-color,box-shadow] duration-(--duration-spring-snappy) ease-spring-snappy',
+			'data-focused:z-1 data-focused:scale-105 data-focused:bg-ink/14 data-focused:shadow-chip-selected',
+			// It answers the finger on its button before the button lets go.
+			'motion-safe:has-[button:active]:scale-95',
+			// Born from script (motion.ts); it leaves where it stood, smaller.
+			'data-entering:animate-none data-exiting:zoom-out-50 data-exiting:blur-out-[2px] data-exiting:animation-duration-[160ms] data-exiting:ease-(--ease-out-strong)',
+			'data-duplicate:animate-chip-shake'
+		],
 		tagText: 'truncate',
-		remove: chip.remove,
+		remove: [
+			chip.remove,
+			'transition-[scale,color,background-color] duration-(--duration-spring-snappy) ease-spring-snappy motion-safe:active:scale-80 motion-safe:active:duration-75',
+			'in-data-focused:text-ink'
+		],
 		edit: 'min-w-[2ch] field-sizing-content max-w-full bg-transparent text-ink outline-hidden',
 		// With no chips it is first, and its text starts where an input's does: see the sizes.
 		input: [
@@ -30,9 +45,9 @@ export const tagsInputVariants = tv({
 		],
 		clear: [
 			'grid shrink-0 cursor-pointer place-items-center text-ink-muted outline-hidden',
-			'transition-ink hovered:bg-hover hovered:text-ink data-pressed:bg-ink/8',
+			'transition-[color,background-color,scale,opacity,visibility] duration-150 hovered:bg-hover hovered:text-ink data-pressed:bg-ink/8 motion-safe:active:scale-90',
 			// Gone while there is nothing to clear; its room stays, so the chips do not move.
-			'data-disabled:pointer-events-none data-disabled:invisible [&_svg]:pointer-events-none'
+			'data-disabled:pointer-events-none data-disabled:invisible data-disabled:scale-50 data-disabled:opacity-0 [&_svg]:pointer-events-none'
 		],
 		message: 'mt-1 text-small text-danger-ink'
 	},
