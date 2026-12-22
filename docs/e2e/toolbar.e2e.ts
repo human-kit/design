@@ -30,19 +30,36 @@ test('a control of a disabled group looks off and does nothing', async ({ page }
 	await expect(page.locator('output')).toHaveText('0');
 });
 
-test('a number field in a disabled toolbar looks off and its steppers do nothing', async ({
-	page
-}) => {
-	await load(page);
-	const input = page.getByRole('spinbutton', { name: 'Copies' });
-	const box = page.getByRole('group').filter({ has: input }).last();
-	await expect(box).toHaveCSS('opacity', '0.45');
-	const { x, y, width, height } = (await box.boundingBox())!;
-	// Past the minus and the plus, at the start of the box.
-	await page.mouse.click(x + height * 1.5, y + height / 2);
-	await page.mouse.click(x + height / 2, y + height / 2);
-	await expect(input).toHaveValue('2');
-	expect(width).toBeGreaterThan(height * 2);
+for (const scope of ['toolbar', 'group']) {
+	test(`the fields of a disabled ${scope} look off and keep their value`, async ({ page }) => {
+		await load(page);
+		const row = page.getByTestId(scope);
+		const copies = row.getByRole('spinbutton', { name: 'Copies' });
+		for (const box of [
+			row.locator('[data-search-field-root]'),
+			row.locator('[data-number-field-group]')
+		]) {
+			await expect(box).toHaveCSS('opacity', '0.45');
+		}
+		await row.getByRole('button', { name: 'Increment' }).click({ force: true });
+		await row.getByRole('button', { name: 'Clear search' }).click({ force: true });
+		await copies.click({ force: true });
+		await page.keyboard.press('ArrowUp');
+		await page.mouse.wheel(0, -100);
+		await expect(copies).toHaveValue('2');
+		await expect(row.getByRole('searchbox', { name: 'Search' })).toHaveValue('FIV');
+	});
+}
+
+test.describe('with a finger', () => {
+	test.use({ hasTouch: true });
+
+	test('a tap on a disabled stepper does nothing', async ({ page }) => {
+		await load(page);
+		const row = page.getByTestId('toolbar');
+		await row.getByRole('button', { name: 'Increment' }).tap({ force: true });
+		await expect(row.getByRole('spinbutton', { name: 'Copies' })).toHaveValue('2');
+	});
 });
 
 test('no errors in the console', async ({ page }) => {

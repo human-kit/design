@@ -1,11 +1,14 @@
 import { tv, type VariantProps } from '@registry/lib/utils';
 
 /**
- * A field's steppers are not controls of the toolbar, so nothing marks them as off: the box
- * around a disabled input looks and acts off as a whole.
+ * The toolbar marks the controls, not the box a composite field draws round them: the box of a
+ * search field, a number field or a date picker dims with them.
  */
-const DISABLED_FIELD =
-	'[&[data-disabled]_[role=group]:has(>input[data-disabled])]:pointer-events-none [&[data-disabled]_[role=group]:has(>input[data-disabled])]:opacity-45';
+const DISABLED_FIELDS = [
+	'[&[data-disabled]_[data-search-field-root]:has(>input[data-disabled])]:opacity-45',
+	'[&[data-disabled]_[data-number-field-group]:has(>input[data-disabled])]:opacity-45',
+	'[&[data-disabled]_div:has(>[role=group]>[data-date-picker-segment][data-disabled])]:opacity-45'
+];
 
 /**
  * A row of controls behind one stop of `Tab`: the arrows move between them. `ghost` is the
@@ -17,11 +20,11 @@ export const toolbarVariants = tv({
 		root: [
 			'flex w-fit max-w-full flex-wrap items-center gap-0.5',
 			'data-[orientation=vertical]:flex-col data-[orientation=vertical]:items-stretch',
-			DISABLED_FIELD
+			DISABLED_FIELDS
 		],
 		group: [
 			'flex items-center gap-0.5 data-[orientation=vertical]:flex-col data-[orientation=vertical]:items-stretch',
-			DISABLED_FIELD
+			DISABLED_FIELDS
 		],
 		separator: [
 			'shrink-0 bg-line',

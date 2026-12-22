@@ -6,6 +6,10 @@
 	import * as Button from '@registry/ui/button';
 	import * as ToggleGroup from '@registry/ui/toggle-group';
 	import * as NumberField from '@registry/ui/number-field';
+	import * as DatePicker from '@registry/ui/date-picker';
+	import * as SearchField from '@registry/ui/search-field';
+	import * as Select from '@registry/ui/select';
+	import * as Input from '@registry/ui/input';
 
 	let hydrated = $state(false);
 	let presses = $state(0);
@@ -25,9 +29,20 @@
 		</Toolbar.Group>
 	</Toolbar.Root>
 	<button type="button">After</button>
-	<!-- The steppers are not items of the toolbar: they look off with their field. -->
-	<Toolbar.Root aria-label="Order" disabled>
-		<NumberField.Root aria-label="Copies" value={2} />
-	</Toolbar.Root>
+	<!-- Every kind of field, off as a whole and in a group that is off. -->
+	{#each ['toolbar', 'group', 'on'] as scope (scope)}
+		<Toolbar.Root aria-label="Order by {scope}" disabled={scope === 'toolbar'} data-testid={scope}>
+			<Toolbar.Group aria-label="Fields" disabled={scope === 'group'} class="flex-wrap gap-2">
+				<Input.Root aria-label="Patient" value="Martina" class="w-28" />
+				<SearchField.Root aria-label="Search" value="FIV" class="w-32" />
+				<NumberField.Root aria-label="Copies" value={2} class="w-24" />
+				<DatePicker.Root aria-label="Day" value="2026-12-22" class="w-40" />
+				<Select.Root items={[{ id: 'ars', label: 'Pesos' }]} value="ars" class="w-28">
+					<Select.Trigger aria-label="Currency" />
+					<Select.Content><Select.Item id="ars">Pesos</Select.Item></Select.Content>
+				</Select.Root>
+			</Toolbar.Group>
+		</Toolbar.Root>
+	{/each}
 	<output>{presses}</output>
 </main>

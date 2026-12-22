@@ -28,7 +28,7 @@ export const numberFieldVariants = tv({
 		],
 		stepper: [
 			'shrink-0 cursor-pointer text-ink-muted outline-hidden transition-ink hovered:text-ink',
-			'data-disabled:cursor-not-allowed data-disabled:text-ink-subtle',
+			'data-disabled:pointer-events-none data-disabled:cursor-not-allowed data-disabled:text-ink-subtle',
 			'data-readonly:hidden [&_svg]:pointer-events-none'
 		],
 		// The fill of a split stepper. A press sinks it, as it does a field's other buttons: a
