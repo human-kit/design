@@ -19,11 +19,16 @@
 	<h1 class="text-heading font-medium">New components</h1>
 	<ul class="divide-line bg-surface flex flex-col divide-y rounded-xl shadow-sm">
 		{#each parts as part (part.slug)}
-			<li>
-				<a class="flex min-h-11 flex-col justify-center px-3 py-2" href="/lab/new/{part.slug}">
+			<li class="flex items-stretch">
+				<a class="flex min-h-14 min-w-0 flex-1 flex-col justify-center px-3 py-2" href="/docs/components/{part.slug}">
 					<span class="text-ink">{part.name}</span>
 					<span class="text-small text-ink-muted">{part.about}</span>
 				</a>
+				<a
+					class="text-small text-ink-muted border-line flex min-w-16 items-center justify-center border-s px-3"
+					href="/lab/new/{part.slug}"
+					aria-label="{part.name}, full page">Full page</a
+				>
 			</li>
 		{/each}
 	</ul>

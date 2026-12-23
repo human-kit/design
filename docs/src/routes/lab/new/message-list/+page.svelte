@@ -1,21 +1,20 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import Chat from '$lib/demos/message-list/basic.svelte';
+	import Screen from '$lib/demos/message-list/screen.svelte';
 
 	let hydrated = $state(false);
-	onMount(() => (hydrated = true));
+	onMount(() => {
+		hydrated = true;
+	});
 </script>
 
 <main
 	class="text-body text-ink mx-auto flex w-full max-w-md flex-col gap-3 p-3"
 	data-hydrated={hydrated || undefined}
 >
-	<header class="flex items-center gap-3">
-		<a class="text-ink-muted py-2 pe-2" href="/lab/new">← All</a>
-		<h1 class="text-heading font-medium">Message List</h1>
-	</header>
-	<p class="text-ink-muted">
-		Send something. With a finger, swipe the messages left to see the times.
+	<p class="text-small text-ink-muted flex justify-between">
+		<a class="py-2 pe-3" href="/lab/new">← All</a>
+		<a class="py-2 ps-3" href="/docs/components/message-list">Docs</a>
 	</p>
-	<div class="[&>div]:h-[calc(100dvh-9rem)]"><Chat /></div>
+	<div class="[&>div]:h-[calc(100dvh-5rem)]"><Screen /></div>
 </main>
