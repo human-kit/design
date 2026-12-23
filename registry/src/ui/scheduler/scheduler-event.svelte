@@ -45,6 +45,7 @@
 				<span class={styles.title({ class: classes?.eventTitle })}>{item.event.title}</span>
 			{:else}
 				<span class={styles.title({ class: classes?.eventTitle })} {@attach wholeWords}>
+					<!-- eslint-disable-next-line svelte/no-useless-mustaches -- a bare space here is trimmed -->
 					{#each words as word, index (index)}<span class="inline-block">{word}</span>{' '}{/each}
 				</span>
 			{/if}
