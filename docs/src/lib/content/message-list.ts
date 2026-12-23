@@ -17,11 +17,6 @@ const usage = `<script lang="ts">
 export const doc: ComponentDoc = {
 	usage,
 	examples: {
-		basic: {
-			title: 'Turns and days',
-			description:
-				'`messageGroup` says where a message stands in a run of one author: the run sits closer, its header shows once and the touching corners tighten. A `DateSeparator` goes in the same snippet, before the message that opens a day.'
-		},
 		assistant: {
 			title: 'An answer that streams',
 			description:

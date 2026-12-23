@@ -14,11 +14,6 @@ export const doc: ComponentDoc = {
 			title: 'Where you are, and not available',
 			description:
 				'`current` marks the link to the page or step being shown: full ink, a full line and `aria-current`. `disabled` takes the address away and leaves the words in the quiet ink.'
-		},
-		muted: {
-			title: 'Among quiet words',
-			description:
-				'`variant="muted"` takes the grey of a caption or a footer, and its line shows only under the pointer. Use it where a full link in each line would be louder than the text around it.'
 		}
 	},
 	guidelines: [

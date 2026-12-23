@@ -16,13 +16,6 @@ const usage = `<script lang="ts">
 
 export const doc: ComponentDoc = {
 	usage,
-	examples: {
-		basic: {
-			title: 'Three menus',
-			description:
-				'Once a menu is open, the pointer or the arrows go from one to the next, and the panels swap without an entrance.'
-		}
-	},
 	guidelines: [
 		'Name the bar with `aria-label`.',
 		'Pressing a name opens its menu at once: dragged onto a row and released, it chooses it.',

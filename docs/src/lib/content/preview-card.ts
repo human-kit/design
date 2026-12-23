@@ -16,13 +16,6 @@ const usage = `<script lang="ts">
 
 export const doc: ComponentDoc = {
 	usage,
-	examples: {
-		basic: {
-			title: 'One card, several links',
-			description:
-				'Give each link a `payload`. The card travels from one link to the next, takes the new height and crosses the words over.'
-		}
-	},
 	guidelines: [
 		'A finger that holds a link peeks at the card, the page dimmed behind; a tap follows the link. Dragged away, the card is dismissed.',
 		'A hold is not discoverable: what the card says must also be on the page of the link.',

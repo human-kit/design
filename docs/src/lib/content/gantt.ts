@@ -17,11 +17,6 @@ const usage = `<script lang="ts">
 export const doc: ComponentDoc = {
 	usage,
 	examples: {
-		basic: {
-			title: 'A project',
-			description:
-				'Tasks in groups, with progress, a milestone and dependencies. A line is dashed and red where a task starts before the one it waits for ends.'
-		},
 		rows: {
 			title: 'Shared rows',
 			description:

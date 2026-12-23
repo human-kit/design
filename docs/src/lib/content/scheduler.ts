@@ -17,11 +17,6 @@ const usage = `<script lang="ts">
 export const doc: ComponentDoc = {
 	usage,
 	examples: {
-		basic: {
-			title: 'Four views',
-			description:
-				'Drag an event to move it, pull its edge to resize it, and drag over empty time to add one. Each view draws only when it is the `view` of the root.'
-		},
 		resources: {
 			title: 'A column for each room',
 			description:

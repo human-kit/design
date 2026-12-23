@@ -16,11 +16,6 @@ export const doc: ComponentDoc = {
 			description:
 				'`low` and `high` cut the range in three, and `optimum` says which part is the good one, as in the HTML `<meter>`. The fill takes its colour from that. With no bound it is the primary.'
 		},
-		segments: {
-			title: 'Steps',
-			description:
-				'`segments` splits the track into equal steps, filled in turn, as the strength of a password.'
-		},
 		sizes: {
 			title: 'A ring',
 			description:
