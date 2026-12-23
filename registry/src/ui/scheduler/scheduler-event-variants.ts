@@ -67,6 +67,20 @@ export const schedulerEventVariants = tv({
 		}
 	},
 	compoundVariants: [
+		// A phone's days side by side, as iOS draws them: a step smaller, the name down as many
+		// lines as fit, the time after it if there is room, and the accent on the narrowest too.
+		{
+			layout: 'block',
+			class: {
+				content:
+					'max-sm:[@container(max-width:8rem)]:flex-col! max-sm:[@container(max-width:8rem)]:items-stretch! max-sm:[@container(max-width:8rem)]:justify-start! max-sm:[@container(max-width:8rem)]:gap-0! max-sm:[@container(max-width:8rem)]:ps-1.5! max-sm:[@container(max-width:8rem)]:pe-0.5! max-sm:[@container(max-width:8rem)]:pt-0.5!',
+				title:
+					'max-sm:[@container(max-width:8rem)]:shrink-0! max-sm:[@container(max-width:8rem)]:whitespace-normal! max-sm:[@container(max-width:8rem)]:text-[0.6875rem]! max-sm:[@container(max-width:8rem)]:leading-[0.8125rem]! max-sm:[@container(max-width:8rem)]:tracking-tight! max-sm:[@container(max-width:8rem)]:max-h-[max(1lh,round(down,100cqh_-_0.125rem,1lh))]!',
+				time: 'max-sm:[@container(max-width:8rem)]:block! max-sm:[@container(max-width:8rem)]:shrink-0! max-sm:[@container(max-width:8rem)]:text-[0.625rem]! max-sm:[@container(max-width:8rem)]:leading-[0.8125rem]!',
+				stripe:
+					'max-sm:[@container(max-width:8rem)]:block! max-sm:[@container(max-width:8rem)]:start-0.5!'
+			}
+		},
 		{
 			layout: ['block', 'bar'],
 			class: {

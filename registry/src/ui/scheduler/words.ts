@@ -31,7 +31,10 @@ function flush() {
 		for (const part of title.children) (part as HTMLElement).style.display = '';
 		title.style.maxWidth = '';
 		const time = title.nextElementSibling as HTMLElement | null;
-		if (time) time.style.maxWidth = '';
+		if (time) {
+			time.style.maxWidth = '';
+			time.style.display = '';
+		}
 	}
 	const writes = titles.map((title) => {
 		const box = title.closest<HTMLElement>('[data-scheduler-event]')!;
@@ -50,12 +53,19 @@ function flush() {
 		const wide = width
 			? (Array.from(title.children) as HTMLElement[]).filter((part) => part.offsetWidth > width + 1)
 			: [];
-		return { lines, wide };
+		return { title, time, box, lines, wide };
 	});
 	for (const { lines, wide } of writes) {
 		for (const [line, width] of lines) line.style.maxWidth = `${width}px`;
 		for (const part of wide) part.style.display = 'none';
 	}
+	// The time comes last: under a name, it stays only where the whole of both shows.
+	const late = writes.filter(({ title, time, box }) => {
+		if (!time || getComputedStyle(title).whiteSpace !== 'normal') return false;
+		const cut = title.scrollHeight > title.clientHeight + 1;
+		return cut || time.getBoundingClientRect().bottom > box.getBoundingClientRect().bottom;
+	});
+	for (const { time } of late) time!.style.setProperty('display', 'none', 'important');
 }
 
 export function wholeWords(title: HTMLElement) {
