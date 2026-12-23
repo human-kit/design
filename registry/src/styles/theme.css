@@ -1596,6 +1596,47 @@
 }
 
 /*
+ * The same glass on a layer behind what a box holds, for a box with a surface opened inside it (the
+ * menu's card of an action sheet, under its submenu): a `backdrop-filter` on the box itself would
+ * make it the frame of every absolute child. The box keeps one child, and sits above its siblings.
+ */
+@utility glass-behind {
+	@container style(--glass: 1) {
+		&:is(.glass-behind) {
+			display: grid;
+			grid-template-rows: minmax(0, 1fr);
+			z-index: 1;
+			background-color: transparent;
+			--ink-muted: var(--glass-ink-muted);
+			--ink-subtle: var(--glass-ink-subtle);
+			--line: color-mix(in oklab, var(--ink) 10%, transparent);
+			--line-strong: color-mix(in oklab, var(--ink) 16%, transparent);
+			--surface-muted: var(--surface-sunken);
+
+			& > * {
+				grid-area: 1 / 1;
+			}
+
+			&::before {
+				content: '';
+				grid-area: 1 / 1;
+				z-index: -1;
+				border-radius: inherit;
+				corner-shape: inherit;
+				background-color: color-mix(
+					in oklab,
+					var(--glass-base, var(--overlay)) var(--glass-opacity),
+					transparent
+				);
+				-webkit-backdrop-filter: var(--glass-filter);
+				backdrop-filter: var(--glass-filter);
+				box-shadow: inset 0 0 0 1px var(--glass-rim);
+			}
+		}
+	}
+}
+
+/*
  * One layer of glass at a time. A surface that opens while another is open (a submenu beside its
  * menu, a select's list in a dialog) and a toast stacked behind the front one are drawn solid: a
  * blur over a blur costs a second pass of all it covers and frosts nothing more. Each overlay
@@ -1604,6 +1645,12 @@
 @layer utilities {
 	:where([data-hk-portal]:has(.glass)) ~ [data-hk-portal] .glass.glass,
 	.glass ~ .glass.glass {
+		background-color: var(--glass-base, var(--overlay));
+		-webkit-backdrop-filter: none;
+		backdrop-filter: none;
+	}
+
+	:where([data-hk-portal]:has(.glass)) ~ [data-hk-portal] .glass-behind.glass-behind::before {
 		background-color: var(--glass-base, var(--overlay));
 		-webkit-backdrop-filter: none;
 		backdrop-filter: none;

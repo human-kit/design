@@ -204,7 +204,9 @@
 		class={cn(
 			sheetFrame.surface,
 			'min-h-0 shrink',
-			isSubmenu && 'h-full',
+			// A submenu's card covers the other, thus it stays solid. The glass of the menu's goes on a
+			// layer behind its rows: a filter on the card itself would hold the submenu inside it.
+			isSubmenu ? 'h-full' : 'glass-behind',
 			'[--row-height:var(--control-height,1.625rem)] [&_[data-menu-shortcut]]:hidden',
 			// No pointer rests on a row of a sheet, thus no row waits quiet for one: each is in full
 			// ink, its icon a step lighter, as a lit row. A danger row keeps its own.
@@ -282,7 +284,7 @@
 			showCloseButton={false}
 			grabBar={false}
 			aria-label={title || undefined}
-			class="overflow-visible rounded-none bg-transparent shadow-none"
+			bare
 		>
 			<MenuPrimitive.Content
 				positioning={false}
@@ -307,7 +309,7 @@
 				<div
 					role="none"
 					data-menu-cancel-card
-					class={cn(sheetFrame.surface, 'shrink-0 p-[var(--panel-pad,0.25rem)]')}
+					class={cn(sheetFrame.surface, 'glass shrink-0 p-[var(--panel-pad,0.25rem)]')}
 				>
 					<MenuPrimitive.Item
 						textValue={cancelLabel ?? labels.cancel}

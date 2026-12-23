@@ -18,8 +18,6 @@ export const drawerContentVariants = tv({
 		sheetFrame.edges,
 		sheetFrame.surface,
 		overlayForm,
-		// The frosted material, where its flag is on.
-		'glass',
 		// Its place: the snap point, the drag and, while it comes and goes, 28px outward.
 		'[translate:calc(var(--drawer-swipe-movement-x)+var(--snap-x,0px)+var(--away-x,0px))_calc(var(--drawer-swipe-movement-y)+var(--snap-y,0px)+var(--away-y,0px))]',
 		'data-starting-style:[--away-x:var(--from-x,0px)] data-starting-style:[--away-y:var(--from-y,0px)] data-starting-style:opacity-0',
@@ -37,6 +35,12 @@ export const drawerContentVariants = tv({
 		'after:pointer-events-none after:absolute after:inset-0 after:z-20 after:rounded-[inherit] after:bg-(--fall) after:opacity-0 after:transition-opacity after:duration-260 data-nested-drawer-open:after:opacity-100'
 	],
 	variants: {
+		/** No surface of its own, for content that draws its own cards: the menu's action sheet. */
+		bare: {
+			// The frosted material, where its flag is on.
+			false: 'glass',
+			true: 'overflow-visible rounded-none bg-transparent shadow-none'
+		},
 		side: {
 			right: '[--from-x:28px] [--snap-x:var(--drawer-snap-point-offset)]',
 			left: '[--from-x:-28px] [--snap-x:var(--drawer-snap-point-offset)]',
@@ -74,7 +78,11 @@ export const drawerContentVariants = tv({
 		{ side: ['top', 'bottom'], size: 'md', class: 'sm:max-w-xl' },
 		{ side: ['top', 'bottom'], size: 'lg', class: 'sm:max-w-3xl' }
 	],
-	defaultVariants: { side: 'right', size: 'md' }
+	defaultVariants: {
+		bare: false,
+		side: 'right',
+		size: 'md'
+	}
 });
 
 export type DrawerSize = NonNullable<VariantProps<typeof drawerContentVariants>['size']>;

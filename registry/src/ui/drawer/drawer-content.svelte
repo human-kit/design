@@ -27,6 +27,8 @@
 		 * action sheet, has none: it is dragged by its cards.
 		 */
 		grabBar?: boolean;
+		/** No surface of its own, for content that draws its own cards, as that action sheet. */
+		bare?: boolean;
 	};
 
 	let {
@@ -37,6 +39,7 @@
 		showCloseButton = true,
 		closeLabel,
 		grabBar = true,
+		bare = false,
 		...restProps
 	}: Props = $props();
 
@@ -64,7 +67,7 @@
 		)}
 	/>
 	<DrawerPrimitive.Content
-		class={drawerContentVariants({ side, size, class: cn(className) })}
+		class={drawerContentVariants({ side, size, bare, class: cn(className) })}
 		{...restProps}
 	>
 		{#if side === 'bottom' && grabBar}
