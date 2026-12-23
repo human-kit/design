@@ -20,6 +20,11 @@ export type Control = (
 	when?: (values: Values) => boolean;
 	/** What the panel calls the row, when the prop's name would read poorly. */
 	title?: string;
+	/**
+	 * The component animates this change on its own, as the stop of a Shimmer: the preview is not
+	 * morphed, which would draw the two animations together.
+	 */
+	own?: boolean;
 };
 
 export type Values = Record<string, string | boolean>;
