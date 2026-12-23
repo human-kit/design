@@ -130,7 +130,8 @@ test.describe('squircle', () => {
 					) as unknown as Record<string, string>
 				).cornerTopLeftShape
 		);
-		expect(pill).toBe('round');
+		// The same corner, as Chromium 1248 and later writes it.
+		expect(['round', 'superellipse(1)']).toContain(pill);
 	});
 });
 

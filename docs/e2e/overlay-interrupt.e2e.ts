@@ -79,41 +79,30 @@ for (const panel of panels.filter((panel) => !['dialog', 'command palette'].incl
 		await page.waitForFunction(() => 'hydrated' in document.documentElement.dataset);
 		const trigger = page.locator(`article .doc-block ${panel.trigger}`).first();
 		await trigger.scrollIntoViewIfNeeded();
-		await slow(page, 0.1);
-		// The primitive gives a slowed exit only its own time on the wall clock, so on a busy
-		// machine the panel can be gone before the second press lands. That run says nothing:
-		// it is taken again, and one where the press found the panel still there is read.
-		let seen: number[] = [];
-		for (let attempt = 0; attempt < 5; attempt++) {
-			if ((await trigger.getAttribute('aria-expanded')) !== 'true') await trigger.click();
-			await page.waitForTimeout(1300);
-			await record(page);
-			await page.keyboard.press('Escape');
-			await page.waitForFunction(() => {
-				const seen = (window as unknown as { overlayFrames: number[] }).overlayFrames;
-				return seen.length > 0 && seen[seen.length - 1] < 0.95;
-			});
-			const gone = await page.evaluate(() => {
-				(window as unknown as { overlayGone: boolean }).overlayGone = false;
-				const panel = [...document.querySelectorAll('.bg-overlay')].pop();
-				const watch = () => {
-					if (!panel?.isConnected)
-						(window as unknown as { overlayGone: boolean }).overlayGone = true;
-					else requestAnimationFrame(watch);
-				};
-				watch();
-				return !panel;
-			});
-			await trigger.click();
-			const late =
-				gone ||
-				(await page.evaluate(() => (window as unknown as { overlayGone: boolean }).overlayGone));
-			await page.waitForTimeout(300);
-			seen = await frames(page);
-			if (!late) break;
-			seen = [];
-		}
-		expect(seen.length, 'a run where the press found the panel on its way out').toBeGreaterThan(3);
+		// Only the way out is stretched, not the playback rate: the primitive takes a leaving panel
+		// off after the panel's own computed time, on the wall clock, so a slowed clock leaves the
+		// second press 150ms to land. Stretched, it has seconds on any machine.
+		await page.addStyleTag({
+			content:
+				'.bg-overlay[data-exiting] { transition-duration: 20s !important; transition-timing-function: linear !important; }'
+		});
+		await trigger.click();
+		const open = page.locator('.bg-overlay').last();
+		await expect(open).toHaveCSS('opacity', '1');
+		await open.evaluate((element) => element.setAttribute('data-first', ''));
+		await record(page);
+		await page.keyboard.press('Escape');
+		await page.waitForFunction(() => {
+			const seen = (window as unknown as { overlayFrames: number[] }).overlayFrames;
+			return seen.length > 0 && seen[seen.length - 1] < 0.95;
+		});
+		await trigger.click();
+		// The same panel comes back, not another one in its place.
+		const back = page.locator('.bg-overlay[data-first]');
+		await expect(back).not.toHaveAttribute('data-exiting');
+		await expect(back).toHaveCSS('opacity', '1');
+		const seen = await frames(page);
+		expect(seen.length).toBeGreaterThan(3);
 		// Barely on its way out when it was called back: it is never near gone.
 		expect(Math.min(...seen)).toBeGreaterThan(0.5);
 	});

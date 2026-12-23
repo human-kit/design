@@ -207,6 +207,13 @@ export const doc: ComponentDoc = {
 					description: 'The name of the close button, read aloud.'
 				},
 				{
+					name: 'bare',
+					type: 'boolean',
+					default: 'false',
+					description:
+						'No surface of its own: no fill, shadow, corners or glass. For content that draws its own cards, as the menu’s action sheet does.'
+				},
+				{
 					name: 'initialFocus',
 					type: 'HTMLElement | string | (() => HTMLElement | null | undefined)',
 					description: 'What takes the focus when it opens, instead of the first control.'
