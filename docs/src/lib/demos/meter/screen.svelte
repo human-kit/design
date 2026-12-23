@@ -39,7 +39,7 @@
 <div class="text-body text-ink flex w-full max-w-2xl flex-col gap-4 text-left">
 	<header class="flex items-end justify-between gap-3">
 		<div class="flex flex-col gap-1">
-			<p class="text-title font-semibold tracking-tight">Rosario lab</p>
+			<p class="text-title font-semibold tracking-tight">Rosario</p>
 		</div>
 		<ToggleGroup.Root
 			selectionMode="single"
