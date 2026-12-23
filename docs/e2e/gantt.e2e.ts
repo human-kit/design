@@ -229,3 +229,22 @@ test('a title beside its bar stays beside it after a change of scale', async ({ 
 		await layer('[data-gantt-row] > [role="gridcell"]')
 	);
 });
+
+test('the plan of the server’s day is never seen to jump to today', async ({ browser }) => {
+	for (const script of [false, true]) {
+		const context = await browser.newContext({ javaScriptEnabled: script });
+		const page = await context.newPage();
+		// With script on but not here yet, as on a slow line.
+		await page.route('**/*', (route) =>
+			route.request().resourceType() === 'script' ? route.abort() : route.continue()
+		);
+		await page.goto('/docs/components/gantt', { waitUntil: 'domcontentloaded' });
+		const root = page.locator('.doc-block').first().locator('[data-gantt-root]');
+		await root.scrollIntoViewIfNeeded();
+		const held = root.locator('> *').first();
+		// Its room is kept either way; only without script is the day it was drawn for read.
+		expect((await root.boundingBox())!.height).toBeGreaterThan(200);
+		await expect(held).toHaveCSS('visibility', script ? 'hidden' : 'visible');
+		await context.close();
+	}
+});
