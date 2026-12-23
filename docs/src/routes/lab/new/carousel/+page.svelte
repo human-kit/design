@@ -1,5 +1,5 @@
-<!-- eslint-disable svelte/no-navigation-without-resolve -- preview only, plain addresses -->
 <script lang="ts">
+	/* eslint-disable svelte/no-navigation-without-resolve -- preview only, plain addresses */
 	import { onMount } from 'svelte';
 	import Screen from '$lib/demos/carousel/screen.svelte';
 
