@@ -7,7 +7,7 @@
 	<Dialog.Trigger class={buttonVariants({ variant: 'outline', intent: 'danger' })}>
 		Delete project
 	</Dialog.Trigger>
-	<Dialog.Content size="sm">
+	<Dialog.Content size="sm" role="alertdialog">
 		<Dialog.Header>
 			<Dialog.Title>Delete the project?</Dialog.Title>
 			<Dialog.Description>

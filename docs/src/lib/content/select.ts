@@ -39,12 +39,12 @@ export const doc: ComponentDoc = {
 		sheet: {
 			title: 'A sheet on a phone',
 			description:
-				'`sheet="touch"` on `Select.Content` opens the options in a sheet from the bottom of the screen on a touch device, and in the popover under a mouse. The sheet has a bar with the name of the field and a Done button, and rows as tall as a field, the check at their end. A swipe down, a press outside and Escape close it as the popover closes. Opt in for a form on a phone, where the popover would cover the next field. Try it with the phone mode of your browser.'
+				'On a phone the options open in a sheet from the bottom of the screen, by default: `presentation` on `Select.Content` is `auto`, a sheet on a phone and the popover under the field elsewhere. The sheet has a bar with the name of the field and a Done button, and rows as tall as a field, the check at their end. A swipe down, a press outside and Escape close it as the popover closes. `presentation="popover"` keeps the popover on a phone too, as the second select here does; `presentation="sheet"` opens the sheet everywhere. Try it with the phone mode of your browser.'
 		},
 		'sheet-bar': {
 			title: 'Your own sheet bar',
 			description:
-				'Among the options, `Select.SheetBar` replaces the bar of the sheet: `start` and `end` take a `Select.SheetAction` each, and the children the title, the name of the field when left out. Both actions close the sheet: `confirm` keeps the choice, `cancel` puts back the value the select had when the sheet opened. Give the root `closeOnSelect={false}`, so a choice waits for one of the two. `Select.SheetFooter` adds a footer under the list. They are drawn in the sheet only: in a popover, under a mouse with `sheet="touch"`, they draw nothing. Here `sheet="always"`, so the sheet opens under a mouse too.'
+				'Among the options, `Select.SheetBar` replaces the bar of the sheet: `start` and `end` take a `Select.SheetAction` each, and the children the title, the name of the field when left out. Both actions close the sheet: `confirm` keeps the choice, `cancel` puts back the value the select had when the sheet opened. Give the root `closeOnSelect={false}`, so a choice waits for one of the two. `Select.SheetFooter` adds a footer under the list. They are drawn in the sheet only: in a popover, under a mouse, they draw nothing. Here `presentation="sheet"`, so the sheet opens under a mouse too.'
 		},
 		inline: {
 			title: 'Inline',
@@ -70,7 +70,7 @@ export const doc: ComponentDoc = {
 		'Use `look="button"` in a toolbar or a dock, where the trigger sits among buttons, not fields.',
 		'Use `look="inline"` at the end of a row of a settings list: the value alone, with its chevron, named by the row.',
 		"Use `native` when the options are plain words and the phone's own picker is what people expect, as in a long form. Keep the kit's list when an option needs more than its text, or the sheet when the select should look the same on every phone.",
-		'Give `sheet="touch"` to a select in a form that people fill on a phone. Leave it off in a toolbar or a filter, where the popover keeps the list beside what it changes.',
+		'Keep the default sheet on a phone for a select in a form. Give `presentation="popover"` to one in a toolbar or a filter, where the popover keeps the list beside what it changes.',
 		'Keep the default bar of the sheet unless the choice must be confirmed: `Select.SheetBar` with Cancel and Done is for a value that changes something at once, as a price, where a wrong tap should be undone with one press.'
 	],
 	accessibility: [
@@ -226,10 +226,17 @@ export const doc: ComponentDoc = {
 					description: 'The gap between the trigger and the list, in px.'
 				},
 				{
+					name: 'presentation',
+					type: "'auto' | 'popover' | 'sheet'",
+					default: "'auto'",
+					description:
+						'How the options show: `auto` is a sheet from the bottom of the screen on a phone (a coarse pointer on a screen 40rem wide or 30rem tall at most) and the popover elsewhere. `popover` and `sheet` force one. Decided as the list opens.'
+				},
+				{
 					name: 'sheet',
 					type: "'touch' | 'always'",
 					description:
-						'Opens the options in a sheet from the bottom of the screen: `touch` on a touch device only (a coarse pointer, or `data-density="touch"`), `always` everywhere. Off by default.'
+						'Deprecated: use `presentation`. `always` is `presentation="sheet"`, and `touch` is the default `auto`.'
 				},
 				{
 					name: 'sheetTitle',

@@ -1,5 +1,6 @@
 import { tv, type VariantProps } from '@registry/lib/utils';
-import { viewportFit } from '@registry/lib/visual-viewport';
+import { overlayForm } from '@registry/lib/overlay-footer';
+import { sheetFrame } from '@registry/lib/presentation';
 
 /**
  * A card that floats 12px off the edge it hangs on, not a wall: it comes in sliding 28px
@@ -13,9 +14,10 @@ export const drawerContentVariants = tv({
 		// phone the margin is at least the safe area: the panel clears the rounded corners, the
 		// notch and the home bar. With a phone's keyboard up, the bottom margin rides on it: a sheet
 		// comes up above the keyboard and a side panel ends there, never taller than what is left.
-		'mr-[max(0.75rem,env(safe-area-inset-right))] ml-[max(0.75rem,env(safe-area-inset-left))]',
-		viewportFit.edges,
-		'flex flex-col overflow-hidden rounded-[var(--panel-radius,0.75rem)] bg-overlay text-body text-ink shadow-xl outline-hidden',
+		// The frame is every sheet's (`lib/presentation`).
+		sheetFrame.edges,
+		sheetFrame.surface,
+		overlayForm,
 		// Its place: the snap point, the drag and, while it comes and goes, 28px outward.
 		'[translate:calc(var(--drawer-swipe-movement-x)+var(--snap-x,0px)+var(--away-x,0px))_calc(var(--drawer-swipe-movement-y)+var(--snap-y,0px)+var(--away-y,0px))]',
 		'data-starting-style:[--away-x:var(--from-x,0px)] data-starting-style:[--away-y:var(--from-y,0px)] data-starting-style:opacity-0',
@@ -26,7 +28,11 @@ export const drawerContentVariants = tv({
 		'transition-[translate,opacity] ease-(--ease-out-quint) [transition-duration:max(180ms,calc(260ms*var(--drawer-swipe-strength,1)))]',
 		'data-exiting:ease-(--ease-out-cubic) data-exiting:[transition-duration:max(140ms,calc(180ms*var(--drawer-swipe-strength,1)))]',
 		'data-swiping:transition-none data-swiping:select-none',
-		'motion-reduce:[--from-x:0px] motion-reduce:[--from-y:0px]'
+		'motion-reduce:[--from-x:0px] motion-reduce:[--from-y:0px]',
+		// With a drawer opened over it, as a select's sheet over a form's, it steps back in the
+		// curtain's shade: the one over it has no curtain of its own, so the page is not darkened
+		// twice.
+		'after:pointer-events-none after:absolute after:inset-0 after:z-20 after:rounded-[inherit] after:bg-(--fall) after:opacity-0 after:transition-opacity after:duration-260 data-nested-drawer-open:after:opacity-100'
 	],
 	variants: {
 		side: {
@@ -36,12 +42,14 @@ export const drawerContentVariants = tv({
 			// blink. It travels the whole way from its edge instead, solid, on the drawer's curve,
 			// as a sheet that is pulled and let go. Reduced motion keeps only the fade.
 			bottom: [
-				'sm:mx-auto sm:w-[calc(100%-1.5rem)] [--from-y:calc(100%+0.75rem)] [--snap-y:var(--drawer-snap-point-offset)]',
+				sheetFrame.centred,
+				'[--from-y:calc(100%+0.75rem)] [--snap-y:var(--drawer-snap-point-offset)]',
 				'data-starting-style:opacity-100 data-exiting:opacity-100 motion-reduce:data-starting-style:opacity-0 motion-reduce:data-exiting:opacity-0',
 				'ease-(--ease-drawer) [transition-duration:max(220ms,calc(360ms*var(--drawer-swipe-strength,1)))] data-exiting:ease-(--ease-drawer) data-exiting:[transition-duration:max(200ms,calc(260ms*var(--drawer-swipe-strength,1)))]'
 			],
 			top: [
-				'sm:mx-auto sm:w-[calc(100%-1.5rem)] [--from-y:calc(-100%-0.75rem)] [--snap-y:var(--drawer-snap-point-offset)]',
+				sheetFrame.centred,
+				'[--from-y:calc(-100%-0.75rem)] [--snap-y:var(--drawer-snap-point-offset)]',
 				'data-starting-style:opacity-100 data-exiting:opacity-100 motion-reduce:data-starting-style:opacity-0 motion-reduce:data-exiting:opacity-0',
 				'ease-(--ease-drawer) [transition-duration:max(220ms,calc(360ms*var(--drawer-swipe-strength,1)))] data-exiting:ease-(--ease-drawer) data-exiting:[transition-duration:max(200ms,calc(260ms*var(--drawer-swipe-strength,1)))]'
 			]

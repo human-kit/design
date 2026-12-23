@@ -56,6 +56,11 @@
 			"title": "Overlay Footer",
 			"description": "The ledge under an overlay where its buttons live, in a row or stacked. Shared by the dialog's and the drawer's footer."
 		},
+		"presentation": {
+			"type": "registry:lib",
+			"title": "Presentation",
+			"description": "How an overlay shows: its desktop form or a sheet on a phone, decided as it opens, and the frame every sheet shares. Shared by Menu, Select, Popover, Dialog and Drawer."
+		},
 		"sheet-bar": {
 			"type": "registry:lib",
 			"title": "Sheet Bar",

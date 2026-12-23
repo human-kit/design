@@ -61,6 +61,16 @@ for (const touch of [false, true]) {
 				const panel = page.getByRole('dialog', { name: `${name} popover` });
 				await expect(panel).toBeVisible();
 				await expect(panel).not.toHaveAttribute('data-entering');
+				// On a phone the panel is a sheet, which slides up: measure it at rest.
+				await expect
+					.poll(() =>
+						panel.evaluate(
+							(node) =>
+								node.getAnimations({ subtree: true }).filter((a) => a.playState === 'running')
+									.length
+						)
+					)
+					.toBe(0);
 				await expectGap(
 					panel.getByRole('searchbox', { name: `${name} search` }),
 					panel.getByRole('listbox', { name: `${name} search results` })

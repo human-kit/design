@@ -181,7 +181,7 @@
 			/>
 			<Select.Root bind:value={province} items={provinces} aria-label="Provincia" class="w-full">
 				<Select.Trigger variant="filled" class="w-full" />
-				<Select.Content sheet="touch">
+				<Select.Content>
 					{#each provinces as option (option.id)}
 						<Select.Item id={option.id}>{option.label}</Select.Item>
 					{/each}
@@ -190,7 +190,7 @@
 			<!-- The same select as a full-width filled button: it looks like the field above. -->
 			<Select.Root bind:value={city} items={cities} aria-label="Ciudad" class="w-full">
 				<Select.Trigger look="button" variant="filled" class="w-full" />
-				<Select.Content sheet="touch">
+				<Select.Content>
 					{#each cities as option (option.id)}
 						<Select.Item id={option.id}>{option.label}</Select.Item>
 					{/each}
@@ -198,7 +198,7 @@
 			</Select.Root>
 			<Select.Root bind:value={province} items={provinces} aria-label="Provincia (botón)">
 				<Select.Trigger look="button" size="sm" />
-				<Select.Content sheet="touch">
+				<Select.Content>
 					{#each provinces as option (option.id)}
 						<Select.Item id={option.id}>{option.label}</Select.Item>
 					{/each}

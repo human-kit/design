@@ -64,9 +64,12 @@ test('a tab, the search, the doctors and the pages each change the table', async
 	await expect(plate.getByRole('combobox', { name: /Doctor/ })).toContainText('Dr. Vega');
 	await expect(count(plate)).not.toHaveText('1–7 of 28');
 	for (const row of await rows(plate).all()) await expect(row).toContainText('Dr. Vega');
+	// On a phone the options are in a sheet: it has to be gone before the next one opens.
+	await expect(page.getByRole('option')).toHaveCount(0);
 	await tap(page, plate.getByRole('combobox', { name: /Doctor/ }));
 	await tap(page, page.getByRole('option', { name: 'All doctors' }));
 	await expect(count(plate)).toHaveText('1–7 of 28');
+	await expect(page.getByRole('option')).toHaveCount(0);
 
 	const first = await rows(plate).first().textContent();
 	await tap(page, plate.getByRole('button', { name: 'Next page' }));
