@@ -14,8 +14,7 @@
 </script>
 
 <!--
-	The select's row: quiet at rest, up to ink under the pointer or the keyboard and while it is
-	chosen, the check at its far end so the text starts at the row's edge.
+	The select's row: full ink at rest, the fill under the pointer or the keyboard, the check at its far end so the text starts at the row's edge.
 -->
 <ComboboxPrimitive.Item
 	class={cn(
@@ -23,8 +22,8 @@
 		optionCheck.row,
 		'relative shrink-0 cursor-default rounded-[var(--row-radius,0.5rem)]',
 		density.text.row,
-		'text-ink-muted transition-ink outline-hidden select-none',
-		'data-focused:bg-hover data-focused:text-ink data-selected:text-ink',
+		'text-ink transition-ink outline-hidden select-none',
+		'data-focused:bg-hover',
 		'data-focus-visible:shadow-focus',
 		'data-disabled:pointer-events-none data-disabled:opacity-45',
 		'[&_svg]:pointer-events-none [&_svg]:size-[var(--icon-size-sm,0.875rem)] [&_svg]:shrink-0',

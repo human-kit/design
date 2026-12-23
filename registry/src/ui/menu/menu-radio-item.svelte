@@ -20,7 +20,7 @@
 		...restProps
 	}: Props = $props();
 
-	const styles = menuItemVariants({ checkable: true });
+	const styles = menuItemVariants();
 </script>
 
 <!-- One of the rows of a `Menu.RadioGroup`: choosing it turns the others off. Its check sits at

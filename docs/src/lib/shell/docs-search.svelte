@@ -214,7 +214,7 @@
 											<AutocompletePrimitive.Item
 												id={item.id}
 												textValue={item.parent ? `${item.parent} ${item.title}` : item.title}
-												class="text-body text-ink-muted transition-ink data-hovered:bg-hover data-hovered:text-ink data-focused:bg-hover data-focused:text-ink flex cursor-default items-center gap-1 rounded-lg px-2.5 py-1.5 outline-hidden select-none"
+												class="text-body text-ink transition-ink data-hovered:bg-hover data-focused:bg-hover flex cursor-default items-center gap-1 rounded-lg px-2.5 py-1.5 outline-hidden select-none"
 											>
 												{#if item.parent}
 													<span class="text-ink-muted shrink-0">{item.parent}</span>
@@ -223,7 +223,7 @@
 														aria-hidden="true"
 													/>
 												{/if}
-												<span class="text-ink min-w-0 truncate">{item.title}</span>
+												<span class="min-w-0 truncate">{item.title}</span>
 											</AutocompletePrimitive.Item>
 										{/each}
 									</div>

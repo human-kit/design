@@ -21,7 +21,7 @@
 		...restProps
 	}: Props = $props();
 
-	const styles = menuItemVariants({ checkable: true });
+	const styles = menuItemVariants();
 </script>
 
 <!--
