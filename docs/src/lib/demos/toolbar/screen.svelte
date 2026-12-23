@@ -23,12 +23,23 @@
 	let report = $state<HTMLElement>();
 	// A phone has no room for the selection's tools and the paragraph's at once.
 	let narrow = $state(false);
+	// The smallest ones have no room for alignment either, nor for the styles beside the
+	// selection's tools: those go to the menu.
+	let tiny = $state(false);
 	onMount(() => {
-		const query = matchMedia('(max-width: 639px)');
-		const measure = () => (narrow = query.matches);
+		const phone = matchMedia('(max-width: 639px)');
+		const small = matchMedia('(max-width: 389px)');
+		const measure = () => {
+			narrow = phone.matches;
+			tiny = small.matches;
+		};
 		measure();
-		query.addEventListener('change', measure);
-		return () => query.removeEventListener('change', measure);
+		phone.addEventListener('change', measure);
+		small.addEventListener('change', measure);
+		return () => {
+			phone.removeEventListener('change', measure);
+			small.removeEventListener('change', measure);
+		};
 	});
 
 	let style = $state<string[]>([]);
@@ -48,8 +59,27 @@
 		{ label: 'Undo', icon: Undo, onAction: () => (last = 'Undone') },
 		{ label: 'Redo', icon: Redo, onAction: () => (last = 'Redone') }
 	];
+	const toggle = (name: string) =>
+		(style = style.includes(name) ? style.filter((item) => item !== name) : [...style, name]);
+	const styles: Toolbar.ToolbarAction[] = [
+		{ label: 'Bold', icon: Bold, onAction: () => toggle('bold') },
+		{ label: 'Italic', icon: Italic, onAction: () => toggle('italic') },
+		{ label: 'Underline', icon: Underline, onAction: () => toggle('underline') }
+	];
+	const alignment: Toolbar.ToolbarAction[] = [
+		{ label: 'Align left', icon: Left, onAction: () => (align = ['left']) },
+		{ label: 'Align centre', icon: Center, onAction: () => (align = ['center']) }
+	];
 	const shownActions = $derived(
-		narrow ? [...actions.slice(0, -1), ...history, ...actions.slice(-1)] : actions
+		narrow
+			? [
+					...(tiny && selected ? styles : []),
+					...(tiny ? alignment : []),
+					...actions.slice(0, -1),
+					...history,
+					...actions.slice(-1)
+				]
+			: actions
 	);
 </script>
 
@@ -98,7 +128,9 @@
 	<div
 		class={[
 			'pointer-events-none inset-x-0 flex justify-center px-3',
-			page ? 'fixed bottom-[max(1rem,env(safe-area-inset-bottom))]' : 'absolute bottom-3'
+			page ? 'fixed bottom-[max(1rem,env(safe-area-inset-bottom))]' : 'absolute bottom-3',
+			// A phone's width goes to the bar.
+			'max-sm:px-2'
 		]}
 	>
 		<Toolbar.Root variant="outline" aria-label="Report" class="pointer-events-auto">
@@ -123,18 +155,21 @@
 				<Button.Root variant="ghost" size="icon" aria-label="Undo"><Undo /></Button.Root>
 				<Button.Root variant="ghost" size="icon" aria-label="Redo"><Redo /></Button.Root>
 			</Toolbar.Group>
-			<ToggleGroup.Root
-				selectionMode="multiple"
-				size="icon"
-				aria-label="Text style"
-				bind:value={style}
-			>
-				<ToggleGroup.Item value="bold" aria-label="Bold"><Bold /></ToggleGroup.Item>
-				<ToggleGroup.Item value="italic" aria-label="Italic"><Italic /></ToggleGroup.Item>
-				<ToggleGroup.Item value="underline" aria-label="Underline"><Underline /></ToggleGroup.Item>
-			</ToggleGroup.Root>
-			<Toolbar.Separator />
-			<Toolbar.Group pill aria-label="Alignment" collapsed={selected && narrow}>
+			<Toolbar.Group aria-label="Styles" collapsed={tiny && selected}>
+				<ToggleGroup.Root
+					selectionMode="multiple"
+					size="icon"
+					aria-label="Text style"
+					bind:value={style}
+				>
+					<ToggleGroup.Item value="bold" aria-label="Bold"><Bold /></ToggleGroup.Item>
+					<ToggleGroup.Item value="italic" aria-label="Italic"><Italic /></ToggleGroup.Item>
+					<ToggleGroup.Item value="underline" aria-label="Underline"><Underline /></ToggleGroup.Item
+					>
+				</ToggleGroup.Root>
+				<Toolbar.Separator />
+			</Toolbar.Group>
+			<Toolbar.Group pill aria-label="Alignment" collapsed={tiny || (selected && narrow)}>
 				<ToggleGroup.Root
 					selectionMode="single"
 					disallowEmptySelection
