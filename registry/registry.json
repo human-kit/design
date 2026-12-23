@@ -59,7 +59,7 @@
 		"material": {
 			"type": "registry:lib",
 			"title": "Material",
-			"description": "The translucent surface of what floats over the page, and how such a panel grows from its trigger."
+			"description": "The surface of what floats over the page, and how such a panel grows from its trigger and moves from one content to the next."
 		},
 		"sheet-bar": {
 			"type": "registry:lib",
