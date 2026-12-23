@@ -8,6 +8,7 @@
 		type GanttVariant
 	} from './gantt-variants';
 	import type { GanttTask } from './types';
+	import { lift } from '@registry/lib/lift';
 	import { cn } from '@registry/lib/utils';
 	import { Gantt as GanttPrimitive } from '@human-kit/ui/gantt';
 	import type { GanttClasses, GanttRootProps, GanttRow } from '@human-kit/ui/gantt';
@@ -39,6 +40,16 @@
 		},
 		get grouped() {
 			return grouped;
+		},
+		zoom(direction) {
+			const all = (['hour', 'day', 'week', 'month', 'quarter', 'year'] as const).filter(
+				(found) => !restProps.scales || restProps.scales.includes(found)
+			);
+			// The list goes from close to far: in is back along it.
+			const next = all[all.indexOf(scale) - direction];
+			if (!next) return;
+			scale = next;
+			restProps.onScaleChange?.(next);
 		}
 	});
 
@@ -74,4 +85,5 @@
 	class={styles.root({ class: className })}
 	classes={merged}
 	{...restProps}
+	{@attach lift({ item: '[data-gantt-bar]', key: 'data-task-id', resize: '[data-gantt-resize]' })}
 />

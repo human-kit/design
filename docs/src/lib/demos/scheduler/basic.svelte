@@ -1,4 +1,5 @@
 <script lang="ts">
+	import * as Button from '@registry/ui/button';
 	import * as Scheduler from '@registry/ui/scheduler';
 	import * as ToggleGroup from '@registry/ui/toggle-group';
 	import type { SchedulerChange, SchedulerView } from '@human-kit/ui/scheduler';
@@ -13,6 +14,19 @@
 	}
 </script>
 
+{#snippet detail({ event, close }: { event: Scheduler.SchedulerEvent; close: () => void })}
+	<Button.Root
+		variant="ghost"
+		class="text-danger-ink self-start"
+		onclick={() => {
+			events = events.filter((other) => other.id !== event.id);
+			close();
+		}}
+	>
+		Delete
+	</Button.Root>
+{/snippet}
+
 <Scheduler.Root
 	bind:events
 	bind:view
@@ -20,13 +34,15 @@
 	timeZone="America/Argentina/Buenos_Aires"
 	firstDayOfWeek="mon"
 	onCreate={create}
+	{detail}
 	class="w-full"
 >
 	<Scheduler.Header>
 		<Scheduler.Heading />
 		<!-- In a narrow card the views go under the date and its arrows. -->
 		<ToggleGroup.Root
-			class="@max-md/toolbar:order-last"
+			variant="segment"
+			class="@max-md/toolbar:order-last @max-md/toolbar:w-full @max-md/toolbar:*:flex-1"
 			selectionMode="single"
 			value={[view]}
 			onChange={(value) => value[0] && (view = value[0] as SchedulerView)}

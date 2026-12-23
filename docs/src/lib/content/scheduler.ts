@@ -38,11 +38,12 @@ export const doc: ComponentDoc = {
 		'Give each event a `title`. A `tone` of the badge colours it; blue without one.',
 		'Give `onCreate` for the reader to select empty time.',
 		'Change the geometry with its CSS variables on the root: `--scheduler-slot-height`, `--scheduler-event-height`, `--scheduler-column-width`, `--scheduler-day-label-height` and `--scheduler-axis-width`.',
-		'On a phone the week scrolls sideways, at 9rem a day. Where events often overlap, open the day view there: set `--scheduler-column-width` to change the width.'
+		'On a phone a week shows three days at a time, unless `days` says otherwise, and a month shows dots, with the events of the day tapped listed under it. With a column per resource the grid scrolls sideways at `--scheduler-column-width`, and a swipe scrolls it in place of turning the page.'
 	],
 	accessibility: [
 		'The events are one stop for `Tab`, and the arrows move between them. `Enter` presses one and `Space` picks it up, to move with the arrows and to resize with `Shift`.',
 		'A live region tells each move, drop and refused change.',
+		'A swipe and a zoom have their buttons: the arrows, the view control and the day headers. With reduced motion nothing slides or zooms.',
 		'The month is a grid of days. Today is marked with `aria-current`, not only with a colour.'
 	],
 	api: [
@@ -64,6 +65,12 @@ export const doc: ComponentDoc = {
 					description: 'The views alone, or on a card.'
 				},
 				{
+					name: 'detail',
+					type: 'Snippet<[{ event, close }]>',
+					description:
+						'What a pressed event shows under its title and time: a popover beside it, or a sheet on a phone.'
+				},
+				{
 					name: 'classes',
 					type: 'SchedulerClasses',
 					description: 'A class for each element, over the kit’s own.'
@@ -79,13 +86,19 @@ export const doc: ComponentDoc = {
 			part: 'Scheduler.TimeGrid',
 			note: 'The day and the week. 32rem high unless you say otherwise.',
 			props: [
-				{ name: 'scrollTime', type: 'string', default: "'08:00'", description: 'The first hour.' },
+				{ name: 'scrollTime', type: 'string', default: "'07:45'", description: 'The first hour.' },
 				{ name: 'hideAllDay', type: 'boolean', default: 'false', description: 'No all-day row.' },
 				{
 					name: 'nowLabel',
 					type: 'boolean | Snippet<[string]>',
-					default: 'false',
+					default: 'true',
 					description: 'The current time on the column of hours.'
+				},
+				{
+					name: 'dayStrip',
+					type: 'boolean',
+					default: 'true',
+					description: 'The week over the day view, to pick a day. Not with resources.'
 				}
 			]
 		},
