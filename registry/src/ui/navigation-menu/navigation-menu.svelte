@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { pushPanels } from './motion';
 	import NavigationMenuSheet from './navigation-menu-sheet.svelte';
 	import { springBox } from '@registry/lib/material';
 	import { navigationMenuVariants, type NavigationMenuVariant } from './navigation-menu-variants';
@@ -59,6 +60,7 @@
 	}}
 	class={styles.root({ class: className })}
 	{...restProps}
+	{@attach sheet ? undefined : pushPanels}
 >
 	{@render children?.()}
 	<!-- Behind the sheet's scrim it shows nothing, and measuring for it costs the first frames. -->

@@ -1,4 +1,4 @@
-import { springOf, springTo } from '@registry/lib/motion';
+import { reducedMotion, springOf, springTo } from '@registry/lib/motion';
 
 /**
  * The surface of what floats over the page: solid, and frosted glass where the theme's glass flag
@@ -29,6 +29,91 @@ export const rise = [
 	'*:animate-in *:fade-in-0 *:fill-mode-backwards',
 	'*:[animation-delay:50ms] *:animation-duration-[140ms] motion-reduce:*:animate-none'
 ].join(' ');
+
+const fades = new WeakMap<Element, Animation>();
+
+/** Gives an element back its own place and look. */
+export function settlePush(node: HTMLElement) {
+	springOf(node, 'push')?.stop();
+	node.style.removeProperty('translate');
+	node.style.removeProperty('opacity');
+	fades.get(node)?.cancel();
+}
+
+/** How far along its way a pushed element still is. */
+export const pushedBy = (node: Element) => springOf(node, 'push')?.read().value ?? 0;
+
+type Push = {
+	incoming: HTMLElement[];
+	outgoing: HTMLElement[];
+	/** Toward the right, or down: the new one comes from there. */
+	forward: boolean;
+	/** The size of each one along the way. */
+	sizeIn: number;
+	sizeOut: number;
+	axis?: 'x' | 'y';
+	/** Where the leaving one stands, when its own motion does not say. */
+	at?: number;
+};
+
+/**
+ * One panel's words pushed out by the next one's, side by side as one strip, so that two texts
+ * never lie on each other and the box is never empty. The one leaving goes a little faster,
+ * fading and blurring; the one arriving is sharp almost at once. A change of mind turns both from where
+ * they are.
+ */
+export function push({ incoming, outgoing, forward, sizeIn, sizeOut, axis = 'x', at = 0 }: Push) {
+	const sign = forward ? 1 : -1;
+	const travel = forward ? sizeOut : sizeIn;
+	const style = (value: number) => ({ translate: axis === 'x' ? `${value}px 0` : `0 ${value}px` });
+	// The new one starts right after the old one, wherever that is by now.
+	const start = at + (outgoing[0] ? pushedBy(outgoing[0]) : 0) + sign * travel;
+	const fade = (node: HTMLElement, frames: Keyframe[], duration: number) => {
+		fades.get(node)?.cancel();
+		fades.set(node, node.animate(frames, { duration, fill: 'forwards' }));
+	};
+	for (const node of incoming) {
+		const back = springOf(node, 'push') !== undefined;
+		const opacity = back ? getComputedStyle(node).opacity : '0.4';
+		springTo(node, {
+			id: 'push',
+			from: back ? undefined : start,
+			to: 0,
+			style,
+			spring: 'snappy'
+		});
+		fade(
+			node,
+			[
+				{ opacity, filter: 'blur(2px)' },
+				{ opacity: 1, filter: 'blur(0px)' }
+			],
+			90
+		);
+	}
+	for (const node of outgoing) {
+		if (reducedMotion()) {
+			fade(node, [{ opacity: 0 }, { opacity: 0 }], 1);
+			continue;
+		}
+		const opacity = getComputedStyle(node).opacity;
+		springTo(node, {
+			id: 'push',
+			from: pushedBy(node),
+			to: -sign * travel * 1.15,
+			style,
+			spring: 'snappy'
+		});
+		fade(
+			node,
+			[
+				{ opacity, filter: 'blur(0px)' },
+				{ opacity: 0, filter: 'blur(4px)' }
+			],
+			220
+		);
+	}
+}
 
 const SIDES = ['left', 'top', 'width', 'height'] as const;
 type Box = Partial<Record<(typeof SIDES)[number], number>>;

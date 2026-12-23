@@ -1,4 +1,5 @@
 import { isPhone } from '@registry/lib/presentation';
+import { push, pushedBy } from '@registry/lib/material';
 import { springOf, springTo } from '@registry/lib/motion';
 
 const TRIGGER = '[data-menubar-trigger]';
@@ -135,10 +136,14 @@ export function morphFrom(kit: { last?: DOMRectReadOnly | Box; panel?: HTMLEleme
 			if (moved) return;
 			moved = true;
 			if (!from || !panel.hasAttribute('data-switching')) return;
-			if (old && old !== panel) leave(old, panel, from.width);
+			// Where the last panel is by now, which may still be on its way.
+			const drift = old ? (springOf(old, 'x')?.read().value ?? 0) : 0;
+			if (old && old !== panel) {
+				pushRows(old, panel, box.left > from.left, from.width, box.width);
+			}
 			springTo(panel, {
 				id: 'x',
-				from: (from as Box).left - box.left,
+				from: (from as Box).left + drift - box.left,
 				to: 0,
 				style: (v) => ({ translate: `${v}px 0` }),
 				spring: 'snappy'
@@ -172,9 +177,15 @@ export function morphFrom(kit: { last?: DOMRectReadOnly | Box; panel?: HTMLEleme
 
 /**
  * The old menu is gone the moment the next one opens: a picture of its rows stays in the new
- * panel and fades while the new ones come in, so the panel is never empty on the way.
+ * panel and is pushed out by the new ones, so the panel is never empty on the way.
  */
-function leave(old: HTMLElement, panel: HTMLElement, width: number) {
+function pushRows(
+	old: HTMLElement,
+	panel: HTMLElement,
+	forward: boolean,
+	sizeOut: number,
+	sizeIn: number
+) {
 	const ghost = document.createElement('div');
 	const style = getComputedStyle(panel);
 	ghost.setAttribute('aria-hidden', 'true');
@@ -184,7 +195,7 @@ function leave(old: HTMLElement, panel: HTMLElement, width: number) {
 		position: 'absolute',
 		top: '0',
 		left: '0',
-		width: `${width}px`,
+		width: `${sizeOut}px`,
 		display: 'flex',
 		flexDirection: 'column',
 		gap: style.rowGap,
@@ -192,9 +203,14 @@ function leave(old: HTMLElement, panel: HTMLElement, width: number) {
 		pointerEvents: 'none',
 		animation: 'none'
 	});
-	for (const row of old.children) {
-		if (!row.hasAttribute('data-menubar-ghost')) ghost.append(row.cloneNode(true));
-	}
+	const rows = (of: HTMLElement) =>
+		[...of.children].filter(
+			(row): row is HTMLElement =>
+				row instanceof HTMLElement && !row.hasAttribute('data-menubar-ghost')
+		);
+	const before = rows(old);
+	const drift = before[0] ? pushedBy(before[0]) : 0;
+	for (const row of before) ghost.append(row.cloneNode(true));
 	// A picture, not rows: nothing may find them by name, role or id.
 	for (const node of ghost.querySelectorAll('*')) {
 		for (const { name } of [...node.attributes]) {
@@ -202,11 +218,27 @@ function leave(old: HTMLElement, panel: HTMLElement, width: number) {
 				node.removeAttribute(name);
 			}
 		}
-		if (node instanceof HTMLElement) node.style.animation = 'none';
+		if (node instanceof HTMLElement) {
+			node.style.animation = 'none';
+			node.style.removeProperty('translate');
+		}
 	}
 	panel.append(ghost);
-	const fade = ghost.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 130, fill: 'forwards' });
-	void fade.finished.finally(() => ghost.remove());
+	// The picture stands where the rows were.
+	ghost.style.left = `${drift}px`;
+	panel.style.overflow = 'clip';
+	const incoming = rows(panel);
+	// The push brings them in; their own arrival would dim them on the way.
+	for (const row of incoming) row.style.animation = 'none';
+	push({ incoming, outgoing: [ghost], forward, sizeIn, sizeOut, at: drift });
+	void Promise.all([ghost, ...incoming].map((node) => springOf(node, 'push')?.finished)).then(
+		() => {
+			ghost.remove();
+			if (!panel.querySelector(':scope > [data-menubar-ghost]')) {
+				panel.style.removeProperty('overflow');
+			}
+		}
+	);
 }
 
 type Box = { left: number; top: number; width: number; height: number };

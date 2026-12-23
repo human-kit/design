@@ -61,7 +61,7 @@
 {:else}
 	<!--
 		The panel of a menu. A move from one open menu to the next is not an arrival: the panel
-		travels from the last one to its place (`morphFrom`), its rows fading in.
+		travels from the last one to its place (`morphFrom`), its rows pushing the old ones out.
 	-->
 	<MenubarPrimitive.Content
 		offset={offset ?? gap}
@@ -69,8 +69,6 @@
 		class={cn(
 			menuPanel,
 			'data-switching:transition-none! data-switching:starting:scale-100! data-switching:starting:opacity-100!',
-			// The new rows cross the old ones, which are still on their way out.
-			'data-switching:*:[animation-delay:0ms]',
 			className
 		)}
 		{@attach bar && !menu?.parent ? morphFrom(bar) : undefined}

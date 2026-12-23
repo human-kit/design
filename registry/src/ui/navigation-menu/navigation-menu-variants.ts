@@ -35,20 +35,9 @@ export const navigationMenuVariants = tv({
 		],
 		content: [
 			'flex w-64 max-w-[calc(100vw-2rem)] flex-col gap-px outline-hidden',
-			// From one panel to the next the old one leaves as the new one comes, both to the side of
-			// the name. Transitions: a change of mind turns them back from where they are. The first
-			// panel comes with its box alone.
-			// The old one holds on while the new one comes up, so the panel is never empty.
-			'transition-[translate,opacity] [transition-duration:var(--duration-spring-snappy),120ms] [transition-timing-function:var(--ease-spring-snappy),ease-out]',
-			'data-exiting:[transition-duration:var(--duration-spring-snappy),160ms] data-exiting:[transition-timing-function:var(--ease-spring-snappy),linear]',
-			'data-switching:starting:opacity-0 data-switching:data-exiting:opacity-0',
-			'data-[activation-direction=right]:data-switching:starting:translate-x-24 data-[activation-direction=right]:data-switching:data-exiting:-translate-x-24',
-			'data-[activation-direction=left]:data-switching:starting:-translate-x-24 data-[activation-direction=left]:data-switching:data-exiting:translate-x-24',
-			'data-[activation-direction=down]:data-switching:starting:translate-y-12 data-[activation-direction=down]:data-switching:data-exiting:-translate-y-12',
-			'data-[activation-direction=up]:data-switching:starting:-translate-y-12 data-[activation-direction=up]:data-switching:data-exiting:translate-y-12',
-			'motion-reduce:translate-x-0! motion-reduce:translate-y-0!',
-			// In a sheet the pages slide already.
-			'in-data-[presentation=sheet]:translate-x-0! in-data-[presentation=sheet]:translate-y-0!',
+			// From one panel to the next both travel together (`pushPanels`). This keeps the one that
+			// leaves on screen for the way: the primitive waits for what CSS says is moving.
+			'data-switching:data-exiting:transition-[visibility] data-switching:data-exiting:duration-[400ms]',
 			// In a sheet, the width of the sheet.
 			'in-data-[presentation=sheet]:w-[calc(100vw-2.5rem)]! in-data-[presentation=sheet]:max-w-none! sm:in-data-[presentation=sheet]:w-[27rem]!'
 		],
