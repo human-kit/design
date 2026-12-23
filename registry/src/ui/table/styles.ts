@@ -109,7 +109,7 @@ export const tableVariants = tv({
 		// top: there its grey takes the corner of a row in a panel, set by the frame, so the two
 		// run parallel wherever the columns fall (6px stood inside a 13px corner on touch).
 		sort: [
-			'group/sort hit-area relative -mx-1 inline-flex h-6 cursor-pointer items-center gap-1 rounded-[var(--table-sort-radius,var(--radius-md))] px-1 outline-hidden',
+			'group/sort hit-area relative -mx-1 inline-flex h-6 cursor-pointer items-center gap-1 rounded-[max(var(--table-sort-radius,var(--radius-md)),var(--pill-radius,0px))] px-1 outline-hidden',
 			'transition-ink hover:bg-hover hover:text-ink data-sorted:text-ink in-[.text-end]:flex-row-reverse',
 			'data-focus-visible:shadow-focus focus-visible:shadow-focus',
 			'[&_svg]:size-3.5 [&_svg]:shrink-0'

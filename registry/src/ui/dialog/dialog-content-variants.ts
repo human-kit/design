@@ -11,7 +11,7 @@ export const dialogContentVariants = tv({
 		'relative flex w-[calc(100vw-2rem)] flex-col overflow-hidden',
 		viewportFit.centred,
 		overlayForm,
-		'rounded-[var(--panel-radius,0.75rem)] bg-overlay text-body text-ink shadow-xl outline-hidden',
+		'rounded-[var(--panel-radius,0.75rem)] bg-overlay glass text-body text-ink shadow-xl outline-hidden',
 		// Only opacity and scale move: a layout change while the panel enters does not animate.
 		overlayMotion.dialog
 	],

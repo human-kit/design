@@ -18,6 +18,8 @@ export const drawerContentVariants = tv({
 		sheetFrame.edges,
 		sheetFrame.surface,
 		overlayForm,
+		// The frosted material, where its flag is on.
+		'glass',
 		// Its place: the snap point, the drag and, while it comes and goes, 28px outward.
 		'[translate:calc(var(--drawer-swipe-movement-x)+var(--snap-x,0px)+var(--away-x,0px))_calc(var(--drawer-swipe-movement-y)+var(--snap-y,0px)+var(--away-y,0px))]',
 		'data-starting-style:[--away-x:var(--from-x,0px)] data-starting-style:[--away-y:var(--from-y,0px)] data-starting-style:opacity-0',

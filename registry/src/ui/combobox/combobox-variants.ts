@@ -29,7 +29,7 @@ export const comboboxVariants = tv({
 		chevron: 'transition-transform duration-150 motion-reduce:transition-none',
 		// The panel grows from the edge that faces the box, on the kit's overlay motion.
 		popover: [
-			'z-50 w-(--trigger-width) min-w-32 overflow-hidden rounded-[var(--panel-radius,0.75rem)] bg-overlay text-body text-ink shadow-lg outline-hidden',
+			'z-50 w-(--trigger-width) min-w-32 overflow-hidden rounded-[var(--panel-radius,0.75rem)] bg-overlay glass text-body text-ink shadow-lg outline-hidden',
 			overlayMotion.panel,
 			'data-[placement=bottom]:origin-top data-[placement=top]:origin-bottom'
 		],

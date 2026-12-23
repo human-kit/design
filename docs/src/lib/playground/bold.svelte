@@ -411,7 +411,7 @@
 			     sets it as wide as the widest. -->
 			<div
 				{@attach fitted}
-				class="bg-block-dock mb-4 hidden max-w-[calc(100%-2rem)] flex-wrap items-end justify-center gap-x-0.5 rounded-[calc(var(--radius-lg)+4px)] p-1 pt-1.5 whitespace-nowrap shadow-md md:flex"
+				class="bg-block-dock mb-4 hidden max-w-[calc(100%-2rem)] flex-wrap items-end justify-center gap-x-0.5 rounded-[calc(var(--radius-lg)+4px*var(--corner-scale,1))] p-1 pt-1.5 whitespace-nowrap shadow-md md:flex"
 			>
 				{#each choices as c, i (c.name)}
 					{#if i > 0}{@render dockBreak()}{/if}

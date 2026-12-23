@@ -206,7 +206,7 @@
 	<SelectPrimitive.Popover
 		data-presentation="popover"
 		class={cn(
-			'bg-overlay text-body text-ink w-(--trigger-width) min-w-32 overflow-hidden rounded-[var(--panel-radius,0.75rem)] shadow-lg',
+			'bg-overlay glass text-body text-ink w-(--trigger-width) min-w-32 overflow-hidden rounded-[var(--panel-radius,0.75rem)] shadow-lg',
 			overlayMotion.panel,
 			'data-[placement=bottom]:origin-top data-[placement=top]:origin-bottom',
 			className

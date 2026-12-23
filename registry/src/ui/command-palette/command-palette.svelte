@@ -182,7 +182,7 @@
 			class={cn(
 				'flex w-[calc(100vw-2rem)] max-w-136 flex-col self-start overflow-hidden',
 				viewportFit.high,
-				'bg-overlay text-body text-ink rounded-[var(--panel-radius,0.75rem)] shadow-xl outline-hidden',
+				'bg-overlay glass text-body text-ink rounded-[var(--panel-radius,0.75rem)] shadow-xl outline-hidden',
 				overlayMotion.dialog,
 				className
 			)}

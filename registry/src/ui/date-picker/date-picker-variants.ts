@@ -28,7 +28,7 @@ export const datePickerVariants = tv({
 		],
 		// The panel grows from the corner that faces the box.
 		popover: [
-			'z-50 overflow-hidden rounded-[var(--panel-radius,0.75rem)] bg-overlay text-body p-[calc(var(--panel-pad,0.25rem)+2px)] text-ink shadow-lg outline-hidden',
+			'z-50 overflow-hidden rounded-[var(--panel-radius,0.75rem)] bg-overlay glass text-body p-[calc(var(--panel-pad,0.25rem)+2px)] text-ink shadow-lg outline-hidden',
 			overlayMotion.panel,
 			'data-[placement=bottom-start]:origin-top-left data-[placement=bottom-end]:origin-top-right',
 			'data-[placement=top-start]:origin-bottom-left data-[placement=top-end]:origin-bottom-right',

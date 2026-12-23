@@ -31,7 +31,7 @@ export const timePickerVariants = tv({
 		],
 		// The panel grows from the corner that faces the box.
 		popover: [
-			'z-50 overflow-hidden rounded-[var(--panel-radius,0.75rem)] bg-overlay text-body p-[var(--panel-pad,0.25rem)] text-ink shadow-lg outline-hidden',
+			'z-50 overflow-hidden rounded-[var(--panel-radius,0.75rem)] bg-overlay glass text-body p-[var(--panel-pad,0.25rem)] text-ink shadow-lg outline-hidden',
 			overlayMotion.panel,
 			'data-[placement=bottom-start]:origin-top-left data-[placement=bottom-end]:origin-top-right',
 			'data-[placement=top-start]:origin-bottom-left data-[placement=top-end]:origin-bottom-right',
@@ -51,7 +51,7 @@ export const timePickerVariants = tv({
 		// its 36px on a touch device.
 		column: [
 			density.wheel,
-			'w-10 overflow-y-auto rounded-lg outline-hidden',
+			'w-10 overflow-y-auto rounded-[calc(var(--panel-radius,0.75rem)-var(--panel-pad,0.25rem)*var(--corner-scale,1))] outline-hidden',
 			'[scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
 		],
 		// No fill on the chosen row: the band already marks it. Ink and weight lift it.

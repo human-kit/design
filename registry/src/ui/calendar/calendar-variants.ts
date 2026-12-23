@@ -34,7 +34,7 @@ export const calendarVariants = tv({
 			density.text.label,
 			// The days sit 2px further in than a panel's rows, so their corner is a row's less 2px:
 			// the first and last of the month run parallel to the calendar's corner.
-			'relative grid cursor-default place-items-center rounded-[calc(var(--row-radius,0.5rem)-2px)] tabular-nums outline-hidden transition-ink',
+			'relative grid cursor-default place-items-center rounded-[max(calc(var(--row-radius,0.5rem)-2px*var(--corner-scale,1)),var(--pill-radius,0px))] tabular-nums outline-hidden transition-ink',
 			// A rule here wins by its number of states, not by its place: `hovered` lands after every
 			// `data-*` variant in the sheet, so a one-state hover grey once beat the chosen day's fill
 			// and left its white number on grey. Every rule that could meet another names enough states

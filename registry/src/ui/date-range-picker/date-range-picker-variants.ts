@@ -34,7 +34,7 @@ export const dateRangePickerVariants = tv({
 		// asked for there stack, taller than the room on either side of the box, thus it scrolls.
 		// The heading and the arrows are wider than a month's days there: the days fill the panel.
 		popover: [
-			'z-50 overflow-hidden rounded-[var(--panel-radius,0.75rem)] bg-overlay text-body p-[calc(var(--panel-pad,0.25rem)+2px)] text-ink shadow-lg outline-hidden touch:max-sm:overflow-y-auto touch:max-sm:[&_table]:w-full',
+			'z-50 overflow-hidden rounded-[var(--panel-radius,0.75rem)] bg-overlay glass text-body p-[calc(var(--panel-pad,0.25rem)+2px)] text-ink shadow-lg outline-hidden touch:max-sm:overflow-y-auto touch:max-sm:[&_table]:w-full',
 			overlayMotion.panel,
 			'data-[placement=bottom-start]:origin-top-left data-[placement=bottom-end]:origin-top-right',
 			'data-[placement=top-start]:origin-bottom-left data-[placement=top-end]:origin-bottom-right',
