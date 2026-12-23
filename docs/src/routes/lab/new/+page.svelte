@@ -20,7 +20,10 @@
 	<ul class="divide-line bg-surface flex flex-col divide-y rounded-xl shadow-sm">
 		{#each parts as part (part.slug)}
 			<li class="flex items-stretch">
-				<a class="flex min-h-14 min-w-0 flex-1 flex-col justify-center px-3 py-2" href="/docs/components/{part.slug}">
+				<a
+					class="flex min-h-14 min-w-0 flex-1 flex-col justify-center px-3 py-2"
+					href="/docs/components/{part.slug}"
+				>
 					<span class="text-ink">{part.name}</span>
 					<span class="text-small text-ink-muted">{part.about}</span>
 				</a>

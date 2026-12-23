@@ -9,7 +9,7 @@
 </script>
 
 <main
-	class="text-body text-ink mx-auto flex w-full max-w-md lg:max-w-6xl flex-col gap-3 p-3"
+	class="text-body text-ink mx-auto flex w-full max-w-md flex-col gap-3 p-3 lg:max-w-6xl"
 	data-hydrated={hydrated || undefined}
 >
 	<p class="text-small text-ink-muted flex justify-between">

@@ -13,7 +13,7 @@
 
 <main
 	data-material="glass"
-	class="text-body text-ink mx-auto flex w-full max-w-2xl flex-col gap-3 p-3 min-h-dvh pb-32"
+	class="text-body text-ink mx-auto flex min-h-dvh w-full max-w-2xl flex-col gap-3 p-3 pb-32"
 	data-hydrated={hydrated || undefined}
 >
 	<p class="text-small text-ink-muted flex justify-between">

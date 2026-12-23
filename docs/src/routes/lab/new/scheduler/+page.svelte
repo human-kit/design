@@ -16,7 +16,7 @@
 </script>
 
 <main
-	class="text-body text-ink mx-auto flex w-full max-w-md sm:max-w-3xl lg:max-w-6xl flex-col gap-3 p-3"
+	class="text-body text-ink mx-auto flex w-full max-w-md flex-col gap-3 p-3 sm:max-w-3xl lg:max-w-6xl"
 	data-hydrated={hydrated || undefined}
 >
 	<p class="text-small text-ink-muted flex justify-between">
