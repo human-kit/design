@@ -2,6 +2,7 @@
 	A fixture for the end-to-end tests, the screenshots and the frame timings of Scroll Edge, not
 	a page of the docs: a long inbox over the page's own scroll, the edges fixed to the viewport.
 	`?effect=off` keeps the controls and drops the effect, to time the one against the other.
+	`?size=` sets the reach of both edges.
 -->
 <script lang="ts">
 	import { onMount } from 'svelte';
@@ -40,8 +41,11 @@
 		)}`;
 
 	let effect = $state(true);
+	let size = $state<string>();
 	onMount(() => {
-		effect = new URLSearchParams(location.search).get('effect') !== 'off';
+		const query = new URLSearchParams(location.search);
+		effect = query.get('effect') !== 'off';
+		size = query.get('size') ?? undefined;
 	});
 </script>
 
@@ -80,6 +84,7 @@
 	{#if effect}
 		<ScrollEdge.Root
 			position="fixed"
+			{size}
 			class="mx-auto flex max-w-md items-center justify-between p-3"
 		>
 			{@render top()}
@@ -107,7 +112,7 @@
 	</ul>
 
 	{#if effect}
-		<ScrollEdge.Root position="fixed" side="bottom" class="flex justify-center p-3">
+		<ScrollEdge.Root position="fixed" side="bottom" {size} class="flex justify-center p-3">
 			{@render bottom()}
 		</ScrollEdge.Root>
 	{:else}

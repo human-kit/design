@@ -1360,33 +1360,38 @@
 		margin: 1px;
 	}
 
-	/* The panes: opaque up to `--from`, then eased away over the next 40% of the reach. */
+	/* The panes: opaque up to `--from`, then eased away over the next `--tail` of the reach. All of
+	   them are gone a little short of its end, so nothing past what an edge holds looks soft. */
 	[data-scroll-edge-effect] > [data-pane] {
 		-webkit-backdrop-filter: blur(var(--pane-blur));
 		backdrop-filter: blur(var(--pane-blur));
 		mask-image: linear-gradient(
 			var(--scroll-edge-to),
 			black var(--from),
-			rgb(0 0 0 / 0.84) calc(var(--from) + 10%),
-			rgb(0 0 0 / 0.5) calc(var(--from) + 20%),
-			rgb(0 0 0 / 0.16) calc(var(--from) + 30%),
-			transparent calc(var(--from) + 40%)
+			rgb(0 0 0 / 0.84) calc(var(--from) + var(--tail) * 0.25),
+			rgb(0 0 0 / 0.5) calc(var(--from) + var(--tail) * 0.5),
+			rgb(0 0 0 / 0.16) calc(var(--from) + var(--tail) * 0.75),
+			transparent calc(var(--from) + var(--tail))
 		);
 	}
 	[data-scroll-edge-effect] > [data-pane='1'] {
 		--from: 60%;
+		--tail: 38%;
 		--pane-blur: calc(var(--scroll-edge-blur, 8px) / 8);
 	}
 	[data-scroll-edge-effect] > [data-pane='2'] {
-		--from: 40%;
+		--from: 50%;
+		--tail: 42%;
 		--pane-blur: calc(var(--scroll-edge-blur, 8px) / 4);
 	}
 	[data-scroll-edge-effect] > [data-pane='3'] {
-		--from: 20%;
+		--from: 36%;
+		--tail: 46%;
 		--pane-blur: calc(var(--scroll-edge-blur, 8px) / 2);
 	}
 	[data-scroll-edge-effect] > [data-pane='4'] {
-		--from: 0%;
+		--from: 18%;
+		--tail: 52%;
 		--pane-blur: var(--scroll-edge-blur, 8px);
 	}
 
@@ -1395,15 +1400,14 @@
 		mask-image: linear-gradient(
 			var(--scroll-edge-to),
 			rgb(0 0 0 / 0.92),
-			rgb(0 0 0 / 0.89) 10%,
-			rgb(0 0 0 / 0.83) 20%,
-			rgb(0 0 0 / 0.74) 30%,
-			rgb(0 0 0 / 0.62) 40%,
-			rgb(0 0 0 / 0.47) 50%,
-			rgb(0 0 0 / 0.32) 60%,
-			rgb(0 0 0 / 0.19) 70%,
-			rgb(0 0 0 / 0.09) 80%,
-			rgb(0 0 0 / 0.025) 90%,
+			rgb(0 0 0 / 0.9) 12%,
+			rgb(0 0 0 / 0.85) 25%,
+			rgb(0 0 0 / 0.76) 38%,
+			rgb(0 0 0 / 0.63) 50%,
+			rgb(0 0 0 / 0.46) 62%,
+			rgb(0 0 0 / 0.27) 73%,
+			rgb(0 0 0 / 0.12) 83%,
+			rgb(0 0 0 / 0.03) 92%,
 			transparent
 		);
 	}

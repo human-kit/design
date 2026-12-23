@@ -22,8 +22,8 @@ const shown = (edge: Locator) =>
 const fixed = (page: Page, side: string) =>
 	page.locator(`[data-scroll-edge="${side}"][data-position="fixed"]`);
 
-async function lab(page: Page) {
-	await page.goto('/lab/scroll-edge');
+async function lab(page: Page, query = '') {
+	await page.goto(`/lab/scroll-edge${query}`);
 	await page.locator('html[data-hydrated]').waitFor({ state: 'attached' });
 }
 
@@ -92,6 +92,38 @@ test('a sideways row shows the edge it goes on past', async ({ page }) => {
 	await expect.poll(() => shown(right)).toBe(0);
 });
 
+test('the effect ends with what the edge holds, unless `size` says otherwise', async ({ page }) => {
+	const heights = (side: string) =>
+		fixed(page, side).evaluate((root) => [
+			root.getBoundingClientRect().height,
+			root.querySelector('[data-scroll-edge-effect]')!.getBoundingClientRect().height
+		]);
+
+	await lab(page);
+	for (const side of ['top', 'bottom']) {
+		const [box, reach] = await heights(side);
+		expect(box).toBeGreaterThan(0);
+		expect(reach).toBe(box);
+	}
+
+	// Shorter than what it holds, longer than it, and a share of it.
+	for (const [size, expected] of [
+		['2rem', () => 32],
+		['8rem', () => 128],
+		['50%', (box: number) => box / 2]
+	] as const) {
+		await lab(page, `?size=${encodeURIComponent(size)}`);
+		for (const side of ['top', 'bottom']) {
+			await expect
+				.poll(async () => {
+					const [box, reach] = await heights(side);
+					return reach - expected(box);
+				})
+				.toBe(0);
+		}
+	}
+});
+
 test('the pointer goes through the effect to the content, and reaches the controls', async ({
 	page
 }) => {
@@ -112,9 +144,9 @@ test('the pointer goes through the effect to the content, and reaches the contro
 
 	const button = (await page.getByRole('button', { name: 'Filter' }).boundingBox())!;
 	expect(await hit(button.x + button.width / 2, button.y + button.height / 2)).toBe('button');
-	// Beside the button, inside the bar; and under it, where only the effect reaches.
+	// Beside the button, inside the bar; and under the button, where the effect is still drawn.
 	expect(await hit(button.x + button.width + 20, button.y + button.height / 2)).toBe('content');
-	expect(await hit(20, button.y + button.height + 24)).toBe('content');
+	expect(await hit(20, button.y + button.height + 4)).toBe('content');
 
 	const effect = fixed(page, 'top').locator('[data-scroll-edge-effect]');
 	await expect(effect).toHaveAttribute('aria-hidden', 'true');

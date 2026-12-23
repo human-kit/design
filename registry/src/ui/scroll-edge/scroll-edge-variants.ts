@@ -33,7 +33,8 @@ export const scrollEdgeVariants = tv({
 		}
 	},
 	compoundVariants: [
-		// The reach is `size` from the edge, and never short of what the box holds.
+		// The reach is `size` from the edge, on top of the safe area. Unset, it is the box of what
+		// the edge holds, or 4rem with nothing in it.
 		{
 			side: ['top', 'bottom'],
 			holds: false,
@@ -46,8 +47,7 @@ export const scrollEdgeVariants = tv({
 			side: ['top', 'bottom'],
 			holds: true,
 			class: {
-				effect:
-					'h-[max(var(--scroll-edge-size,4rem)+var(--scroll-edge-safe,0px),100%+var(--scroll-edge-safe,0px)+1.5rem)]'
+				effect: 'h-[calc(var(--scroll-edge-size,100%)+var(--scroll-edge-safe,0px))]'
 			}
 		},
 		{
@@ -62,8 +62,7 @@ export const scrollEdgeVariants = tv({
 			side: ['left', 'right'],
 			holds: true,
 			class: {
-				effect:
-					'w-[max(var(--scroll-edge-size,4rem)+var(--scroll-edge-safe,0px),100%+var(--scroll-edge-safe,0px)+1.5rem)]'
+				effect: 'w-[calc(var(--scroll-edge-size,100%)+var(--scroll-edge-safe,0px))]'
 			}
 		},
 		{ side: ['top', 'bottom'], position: 'sticky', class: { effect: 'inset-x-0' } },

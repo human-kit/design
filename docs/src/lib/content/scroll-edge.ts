@@ -34,6 +34,7 @@ export const doc: ComponentDoc = {
 		'Use it where controls float over content that passes under them: a title and its buttons, a tab bar, a toolbar. Where a box only has to say that it goes on, use `fade` on `ScrollArea.Root`: it thins the content itself, and costs nothing.',
 		'Inside a scrolling box, place a `top` or `left` edge first and a `bottom` or `right` one last. With `position="fixed"` it stands on the edge of the viewport, over the scroll of the page.',
 		'Give the padding to the content, not to the scrolling box: a padded box stops a sticky edge short of its sides.',
+		'The effect ends where the box of the controls ends, so the padding of the root sets how soft the room around them is. Set `size` to reach further or less, as `size="80%"` or `size="6rem"`.',
 		'Lay the controls out on the root, as `class="flex justify-between p-3"`. The root lets the pointer through to the content, and its direct children take it.',
 		'Set `wash` to the surface it stands on: `canvas` for a page, `surface` for a card, `overlay` for a panel.',
 		'In a rounded box, a wrapper between the box and the edge passes the radius on with `rounded-[inherit]`, or the blur shows past the corners.',
@@ -66,15 +67,16 @@ export const doc: ComponentDoc = {
 				{
 					name: 'size',
 					type: 'string',
-					default: "'4rem'",
+					default: "'100%', or '4rem' with no children",
 					description:
-						'How far the effect reaches from the edge, a CSS length. With children it is never short of them and 1.5rem more.'
+						'How far the effect reaches from the edge, past the safe area: a CSS length, or a percentage of the box of what it holds. Unset, it ends with that box, padding included. Shorter or longer is taken as given.'
 				},
 				{
 					name: 'blur',
 					type: 'number',
 					default: '8',
-					description: 'The blur at the edge, in pixels. 0 leaves the wash alone.'
+					description:
+						'The blur at the edge, in pixels, easing to nothing before the end of the reach. 0 leaves the wash alone.'
 				},
 				{
 					name: 'wash',

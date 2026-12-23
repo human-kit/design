@@ -4,9 +4,11 @@
 	export const covers: string[] = [];
 
 	const controls: Control[] = [
-		{ type: 'choice', name: 'size', options: ['2rem', '4rem', '6rem'], default: '4rem' },
+		{ type: 'choice', name: 'size', options: ['auto', '2rem', '4rem', '6rem'], default: 'auto' },
 		{ type: 'choice', name: 'blur', options: ['0', '4', '8', '16'], default: '8' },
-		{ type: 'choice', name: 'wash', options: ['canvas', 'surface', 'overlay'], default: 'surface' }
+		{ type: 'choice', name: 'wash', options: ['canvas', 'surface', 'overlay'], default: 'surface' },
+		// A title held by the top edge: unset, `size` then follows its box.
+		{ type: 'boolean', name: 'title', default: false }
 	];
 </script>
 
@@ -40,10 +42,15 @@
 	};
 
 	function code(values: Values) {
-		const size = values.size === '4rem' ? '' : ` size="${values.size}"`;
+		const size = values.size === 'auto' ? '' : ` size="${values.size}"`;
 		const blur = values.blur === '8' ? '' : ` blur={${values.blur}}`;
 		const wash = values.wash === 'canvas' ? '' : ` wash="${values.wash}"`;
 		const edge = `${size}${blur}${wash}`;
+		const top = values.title
+			? `<ScrollEdge.Root class="px-4 py-3"${edge}>
+			<p class="font-semibold">Visits</p>
+		</ScrollEdge.Root>`
+			: `<ScrollEdge.Root${edge} />`;
 		// A closing script tag in this string would end this block, thus it is split.
 		return `<script lang="ts">
 	import * as ScrollArea from '$lib/components/ui/scroll-area';
@@ -52,7 +59,7 @@
 
 <div class="${surfaces[values.wash as string]} w-72 rounded-xl shadow-sm">
 	<ScrollArea.Root label="Visits" class="h-72">
-		<ScrollEdge.Root${edge} />
+		${top}
 		<ul class="px-4 py-2">
 			{#each visits as visit (visit.time)}
 				<li class="flex gap-3 py-1.5">{visit.time} {visit.name}</li>
@@ -67,13 +74,20 @@
 <Playground {controls} {code}>
 	{#snippet preview(values)}
 		{@const edge = {
-			size: values.size as string,
+			size: values.size === 'auto' ? undefined : (values.size as string),
 			blur: Number(values.blur),
 			wash: values.wash as ScrollEdgeWash
 		}}
 		<div class="w-72 rounded-xl shadow-sm {surfaces[edge.wash]}">
 			<ScrollArea.Root label="Visits" class="h-72">
-				<ScrollEdge.Root {...edge} />
+				<!-- Two tags, not an `if` inside one: an edge with no children takes no room. -->
+				{#if values.title}
+					<ScrollEdge.Root class="px-4 py-3" {...edge}>
+						<p class="text-body text-ink font-semibold">Visits</p>
+					</ScrollEdge.Root>
+				{:else}
+					<ScrollEdge.Root {...edge} />
+				{/if}
 				<ul class="text-body text-ink px-4 py-2">
 					{#each visits as visit (visit.time)}
 						<li class="flex gap-3 py-1.5">

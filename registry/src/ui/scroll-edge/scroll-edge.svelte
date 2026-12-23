@@ -17,7 +17,10 @@
 		 * `bottom` and `right`. `fixed` stands on the viewport's edge, over the page's scroll.
 		 */
 		position?: ScrollEdgePosition;
-		/** How far the effect reaches from the edge, a CSS length. Never short of what it holds. */
+		/**
+		 * How far the effect reaches from the edge, a CSS length or a percentage of the box of what
+		 * it holds. Unset: that box (`100%`), or `4rem` with no children.
+		 */
 		size?: string;
 		/** The blur at the edge, in px. 0 leaves the wash alone. */
 		blur?: number;
