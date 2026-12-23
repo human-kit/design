@@ -19,6 +19,7 @@
 		item.view === 'agenda' ? 'row' : item.view === 'month' || item.bar ? 'bar' : 'block'
 	);
 	const styles = $derived(schedulerEventVariants({ layout }));
+	const start = $derived(item.timeText.split(/\s*[–-]\s*/)[0]);
 	const words = $derived(item.event.title?.split(' ') ?? []);
 	const selected = $derived(layout !== 'row' && shell?.().opened === item.event.id);
 </script>
@@ -47,7 +48,16 @@
 					{#each words as word, index (index)}<span class="inline-block">{word}</span>{' '}{/each}
 				</span>
 			{/if}
-			<span class={styles.time({ class: classes?.eventTime })}>{item.timeText}</span>
+			<span class={styles.time({ class: classes?.eventTime })}>
+				{#if layout === 'block'}
+					<!-- A narrow column has room for the start alone. -->
+					<span class="max-sm:[@container(max-width:8rem)]:hidden">{item.timeText}</span><span
+						class="hidden max-sm:[@container(max-width:8rem)]:inline">{start}</span
+					>
+				{:else}
+					{item.timeText}
+				{/if}
+			</span>
 		{/if}
 	</span>
 </SchedulerPrimitive.Event>
