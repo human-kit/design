@@ -1546,6 +1546,211 @@
 }
 
 /*
+ * Scroll edge (`ScrollEdge`): content that passes under floating controls blurs more the closer
+ * it gets to the edge, under a wash of the surface it stands on.
+ *
+ * The blur is four panes stacked, each blurring what the ones before it drew: the radius doubles
+ * from one to the next and each mask reaches less far than the last, so the sum grows from
+ * nothing with no step. The wash is one flat colour under an eased mask, so no grey creeps into
+ * it and it has no line where it starts.
+ *
+ * The panes fade in with the scroll, each on its own. An opacity, a mask or a filter on any box
+ * around them would make that box the backdrop root, and they would blur nothing.
+ */
+@keyframes scroll-edge-in {
+	from {
+		opacity: 0;
+		visibility: hidden;
+	}
+	to {
+		opacity: 1;
+		visibility: visible;
+	}
+}
+
+@layer components {
+	[data-scroll-edge='top'] {
+		--scroll-edge-to: to bottom;
+	}
+	[data-scroll-edge='bottom'] {
+		--scroll-edge-to: to top;
+	}
+	[data-scroll-edge='left'] {
+		--scroll-edge-to: to right;
+	}
+	[data-scroll-edge='right'] {
+		--scroll-edge-to: to left;
+	}
+
+	/* Each pane takes the radius of what holds the edge: Chrome lets a backdrop blur spill over
+	   the rounded clip of a box around it. */
+	[data-scroll-edge-effect] > * {
+		position: absolute;
+		inset: 0;
+		border-radius: inherit;
+		opacity: 0;
+		visibility: hidden;
+	}
+
+	/* A scrolling box draws its focus ring just inside its edge: the effect stands clear of the line. */
+	:focus-visible [data-scroll-edge-effect] {
+		margin: 1px;
+	}
+
+	/* The panes: opaque up to `--from`, then eased away over the next `--tail` of the reach. All of
+	   them are gone a little short of its end, so nothing past what an edge holds looks soft. */
+	[data-scroll-edge-effect] > [data-pane] {
+		-webkit-backdrop-filter: blur(var(--pane-blur));
+		backdrop-filter: blur(var(--pane-blur));
+		mask-image: linear-gradient(
+			var(--scroll-edge-to),
+			black var(--from),
+			rgb(0 0 0 / 0.84) calc(var(--from) + var(--tail) * 0.25),
+			rgb(0 0 0 / 0.5) calc(var(--from) + var(--tail) * 0.5),
+			rgb(0 0 0 / 0.16) calc(var(--from) + var(--tail) * 0.75),
+			transparent calc(var(--from) + var(--tail))
+		);
+	}
+	[data-scroll-edge-effect] > [data-pane='1'] {
+		--from: 60%;
+		--tail: 38%;
+		--pane-blur: calc(var(--scroll-edge-blur, 8px) / 8);
+	}
+	[data-scroll-edge-effect] > [data-pane='2'] {
+		--from: 50%;
+		--tail: 42%;
+		--pane-blur: calc(var(--scroll-edge-blur, 8px) / 4);
+	}
+	[data-scroll-edge-effect] > [data-pane='3'] {
+		--from: 36%;
+		--tail: 46%;
+		--pane-blur: calc(var(--scroll-edge-blur, 8px) / 2);
+	}
+	[data-scroll-edge-effect] > [data-pane='4'] {
+		--from: 18%;
+		--tail: 52%;
+		--pane-blur: var(--scroll-edge-blur, 8px);
+	}
+
+	[data-scroll-edge-effect] > [data-wash] {
+		background-color: var(--scroll-edge-color, var(--canvas));
+		mask-image: linear-gradient(
+			var(--scroll-edge-to),
+			rgb(0 0 0 / 0.92),
+			rgb(0 0 0 / 0.9) 12%,
+			rgb(0 0 0 / 0.85) 25%,
+			rgb(0 0 0 / 0.76) 38%,
+			rgb(0 0 0 / 0.63) 50%,
+			rgb(0 0 0 / 0.46) 62%,
+			rgb(0 0 0 / 0.27) 73%,
+			rgb(0 0 0 / 0.12) 83%,
+			rgb(0 0 0 / 0.03) 92%,
+			transparent
+		);
+	}
+
+	/*
+	 * Shown only while the content goes on past its edge: the scroll drives it over its last 2rem,
+	 * so it is at nothing exactly at the end, and a region with nothing to scroll has no timeline
+	 * and stays clear. `nearest` is what scrolls around a sticky edge; a fixed one reads the page.
+	 * A region that stops overflowing keeps its last value in Chrome, so the component says so
+	 * (`data-more='false'`) and the animation is dropped.
+	 */
+	@supports (animation-timeline: scroll()) {
+		[data-scroll-edge] > [data-scroll-edge-effect] > * {
+			animation: scroll-edge-in linear both;
+			animation-timeline: scroll(nearest y);
+			animation-range: 0 2rem;
+		}
+		[data-scroll-edge='bottom'] > [data-scroll-edge-effect] > * {
+			animation-direction: reverse;
+			animation-range: calc(100% - 2rem) 100%;
+		}
+		[data-scroll-edge='left'] > [data-scroll-edge-effect] > * {
+			animation-timeline: scroll(nearest x);
+		}
+		[data-scroll-edge='right'] > [data-scroll-edge-effect] > * {
+			animation-direction: reverse;
+			animation-timeline: scroll(nearest x);
+			animation-range: calc(100% - 2rem) 100%;
+		}
+		/* A sideways scroll starts at the right in a right-to-left page. */
+		[data-scroll-edge='left']:where([dir='rtl'] *) > [data-scroll-edge-effect] > * {
+			animation-direction: reverse;
+			animation-range: calc(100% - 2rem) 100%;
+		}
+		[data-scroll-edge='right']:where([dir='rtl'] *) > [data-scroll-edge-effect] > * {
+			animation-direction: normal;
+			animation-range: 0 2rem;
+		}
+		[data-scroll-edge][data-position='fixed'] > [data-scroll-edge-effect] > * {
+			animation-timeline: scroll(root y);
+		}
+		:is([data-scroll-edge='left'], [data-scroll-edge='right'])[data-position='fixed']
+			> [data-scroll-edge-effect]
+			> * {
+			animation-timeline: scroll(root x);
+		}
+		[data-scroll-edge][data-more='false'] > [data-scroll-edge-effect] > * {
+			animation-name: none;
+		}
+	}
+
+	/*
+	 * Without scroll-driven animations the component says what is past the edge (`data-more`).
+	 * Before it can, a page stands at its start: nothing above, more below.
+	 */
+	@supports not (animation-timeline: scroll()) {
+		[data-scroll-edge] > [data-scroll-edge-effect] > * {
+			transition:
+				opacity 200ms ease,
+				visibility 200ms ease;
+		}
+		[data-scroll-edge][data-more='true'] > [data-scroll-edge-effect] > *,
+		:is([data-scroll-edge='bottom'], [data-scroll-edge='right']):not([data-more])
+			> [data-scroll-edge-effect]
+			> * {
+			opacity: 1;
+			visibility: visible;
+		}
+	}
+
+	/* The wash alone, held further in, where there is no blur to keep the controls readable. */
+	@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+		[data-scroll-edge-effect] > [data-wash] {
+			mask-image: linear-gradient(
+				var(--scroll-edge-to),
+				black 45%,
+				rgb(0 0 0 / 0.84) 59%,
+				rgb(0 0 0 / 0.5) 73%,
+				rgb(0 0 0 / 0.16) 86%,
+				transparent
+			);
+		}
+	}
+	@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+		[data-scroll-edge-effect] > [data-pane] {
+			display: none;
+		}
+		[data-scroll-edge-effect] > [data-wash] {
+			mask-image: linear-gradient(
+				var(--scroll-edge-to),
+				black 45%,
+				rgb(0 0 0 / 0.84) 59%,
+				rgb(0 0 0 / 0.5) 73%,
+				rgb(0 0 0 / 0.16) 86%,
+				transparent
+			);
+		}
+	}
+	@media (forced-colors: active) {
+		[data-scroll-edge-effect] > [data-wash] {
+			background-color: Canvas;
+		}
+	}
+}
+
+/*
  * The hit area of a small control: an invisible box around it, at least `--tap-target` on each
  * side and centred on it, so a finger finds a 16px checkbox. In compact the target is 0 and the
  * box is the control's own. `--hit-area-inset` grows it under a pointer too (a checkbox's -4px).
