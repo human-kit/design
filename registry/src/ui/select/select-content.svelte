@@ -6,6 +6,7 @@
 	} from '@human-kit/ui/select';
 	import { Drawer as DrawerPrimitive } from '@human-kit/ui/drawer';
 	import { untrack, type ComponentProps, type Snippet } from 'svelte';
+	import { overlayMotion } from '@registry/lib/overlay-motion';
 	import { cn } from '@registry/lib/utils';
 	import { isTouchDensity } from '@registry/lib/density';
 	import { useLabels } from '@registry/lib/labels';
@@ -91,12 +92,15 @@
 		return shownAs;
 	});
 
-	// The sheet's title: the field's own name, read as it opens.
+	// The sheet's title: the field's own name, read as it opens and kept while it closes, so the
+	// bar holds its words until the sheet has slid away instead of losing them as it starts.
+	let titled = '';
 	const title = $derived.by(() => {
 		if (sheetTitle) return sheetTitle;
-		if (!ctx.isOpen || typeof document === 'undefined') return '';
+		if (typeof document === 'undefined') return '';
+		if (!ctx.isOpen) return titled;
 		const text = (id: string) => document.getElementById(id)?.textContent?.trim() ?? '';
-		if (ctx.labelId && text(ctx.labelId)) return text(ctx.labelId);
+		if (ctx.labelId && text(ctx.labelId)) return (titled = text(ctx.labelId));
 		// A row of a settings list names the select through the root's `aria-labelledby`; the
 		// trigger's own id, which reads the value, is left out.
 		const named = (ctx.ariaLabelledBy ?? '')
@@ -105,7 +109,7 @@
 			.map(text)
 			.filter(Boolean)
 			.join(' ');
-		return named || ctx.ariaLabel || '';
+		return (titled = named || ctx.ariaLabel || '');
 	});
 
 	// The value as the sheet opened, which a `Select.SheetAction` of the `cancel` tone puts back.
@@ -190,15 +194,13 @@
 {:else}
 	<!--
 		The panel grows from the edge that faces the field, read from the side it opened on: from the
-		centre, a tall panel's near edge slid toward the field while it faded in. The durations are
-		set as `animation-duration`: a `duration-*` utility also sets the transition's, and the panel
-		then slid each time its position was corrected.
+		centre, a tall panel's near edge slid toward the field while it faded in. Its way in and
+		out is the kit's overlay motion: only opacity and scale move.
 	-->
 	<SelectPrimitive.Popover
 		class={cn(
 			'bg-overlay text-body text-ink w-(--trigger-width) min-w-32 overflow-hidden rounded-[var(--panel-radius,0.75rem)] shadow-lg',
-			'data-entering:animate-in data-entering:fade-in-0 data-entering:zoom-in-98 data-entering:animation-duration-[100ms]',
-			'data-exiting:animate-out data-exiting:fade-out-0 data-exiting:zoom-out-98 data-exiting:animation-duration-[100ms]',
+			overlayMotion.panel,
 			'data-[placement=bottom]:origin-top data-[placement=top]:origin-bottom',
 			className
 		)}

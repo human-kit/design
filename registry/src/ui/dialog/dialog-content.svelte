@@ -4,6 +4,7 @@
 	import { Dialog as DialogPrimitive } from '@human-kit/ui/dialog';
 	import XIcon from '@lucide/svelte/icons/x';
 	import type { ComponentProps } from 'svelte';
+	import { overlayMotion } from '@registry/lib/overlay-motion';
 	import { cn } from '@registry/lib/utils';
 	import { buttonVariants } from '@registry/ui/button';
 	import { trackVisualViewport } from '@registry/lib/visual-viewport';
@@ -33,11 +34,7 @@
 
 <DialogPrimitive.Portal>
 	<DialogPrimitive.Overlay
-		class={cn(
-			'fixed inset-0 bg-black/20 backdrop-blur-sm',
-			'data-entering:animate-in data-entering:fade-in-0 data-entering:animation-duration-[100ms]',
-			'data-exiting:animate-out data-exiting:fade-out-0 data-exiting:animation-duration-[100ms]'
-		)}
+		class={cn('fixed inset-0 bg-black/20 backdrop-blur-sm', overlayMotion.fade)}
 	/>
 	<DialogPrimitive.Content
 		class={dialogContentVariants({ size, class: cn(className) })}

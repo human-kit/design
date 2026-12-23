@@ -1,3 +1,4 @@
+import { overlayMotion } from '@registry/lib/overlay-motion';
 import { tv, type VariantProps } from '@registry/lib/utils';
 import { field, fieldSize } from '@registry/lib/field-recipe';
 
@@ -26,13 +27,10 @@ export const comboboxVariants = tv({
 		// Gone while there is nothing to clear; its room stays, so the text does not move.
 		clear: 'data-disabled:invisible',
 		chevron: 'transition-transform duration-150 motion-reduce:transition-none',
-		// The panel grows from the edge that faces the box. `animation-duration`, never
-		// `duration-*`: that utility also sets the transition's, and the panel then slid each time
-		// its position was corrected.
+		// The panel grows from the edge that faces the box, on the kit's overlay motion.
 		popover: [
 			'z-50 w-(--trigger-width) min-w-32 overflow-hidden rounded-[var(--panel-radius,0.75rem)] bg-overlay text-body text-ink shadow-lg outline-hidden',
-			'data-entering:animate-in data-entering:fade-in-0 data-entering:zoom-in-98 data-entering:animation-duration-[100ms]',
-			'data-exiting:animate-out data-exiting:fade-out-0 data-exiting:zoom-out-98 data-exiting:animation-duration-[100ms]',
+			overlayMotion.panel,
 			'data-[placement=bottom]:origin-top data-[placement=top]:origin-bottom'
 		],
 		list: [
