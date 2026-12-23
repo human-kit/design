@@ -89,3 +89,30 @@ test.describe('on a narrow screen', () => {
 		await expect.poll(fits).toBeLessThanOrEqual(0);
 	});
 });
+
+test.describe('a floating bar with more than it has room for', () => {
+	for (const width of [320, 360, 390, 430, 600, 800])
+		test(`fits exactly at ${width}, with words selected too`, async ({ browser }) => {
+			const touch = width < 700;
+			const context = await browser.newContext({
+				viewport: { width, height: 844 },
+				hasTouch: touch,
+				isMobile: touch
+			});
+			const page = await context.newPage();
+			await page.goto('/docs/components/toolbar');
+			const demo = page.locator('.doc-block').first();
+			const bar = demo.getByRole('toolbar').first();
+			await bar.scrollIntoViewIfNeeded();
+			const over = () => bar.evaluate((node) => node.scrollWidth - node.clientWidth);
+			await expect.poll(over).toBe(0);
+			// Selected again until the page is there to hear it.
+			await expect(async () => {
+				await page.evaluate(() => getSelection()?.removeAllRanges());
+				await demo.getByText('Nine oocytes').selectText();
+				await expect(bar.getByRole('button', { name: 'Highlight' })).toBeVisible({ timeout: 1000 });
+			}).toPass();
+			await expect.poll(over).toBe(0);
+			await context.close();
+		});
+});

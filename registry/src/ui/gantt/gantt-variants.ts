@@ -48,8 +48,9 @@ export const groupedLabelHeader = 'ps-8 touch:ps-10 group-data-folded/chart:ps-2
  * bar says its name to a screen reader either way.
  */
 export const narrowTitle = {
+	// Its own ground starts past where the connector leaves the bar.
 	beside:
-		'@max-[4.5rem]:absolute @max-[4.5rem]:start-full @max-[4.5rem]:overflow-visible @max-[4.5rem]:ps-4 @max-[4.5rem]:text-ink-muted',
+		'@max-[4.5rem]:absolute @max-[4.5rem]:start-full @max-[4.5rem]:ms-3 @max-[4.5rem]:overflow-visible @max-[4.5rem]:rounded-[var(--control-radius-sm,0.375rem)] @max-[4.5rem]:bg-surface @max-[4.5rem]:px-1 @max-[4.5rem]:text-ink-muted',
 	onDemand: `@max-[3rem]:absolute @max-[3rem]:start-full @max-[3rem]:z-3 @max-[3rem]:ms-1 @max-[3rem]:hidden @max-[3rem]:overflow-visible @max-[3rem]:rounded-[var(--control-radius-sm,0.375rem)] @max-[3rem]:bg-overlay @max-[3rem]:px-1.5 @max-[3rem]:text-ink @max-[3rem]:shadow-md @max-[3rem]:group-hover/bar:block @max-[3rem]:group-data-focused/bar:block`
 };
 
@@ -88,7 +89,8 @@ export const ganttClasses: Required<GanttClasses> = {
 	barTitle: 'relative truncate px-2 font-medium group-data-summary/bar:hidden',
 	resizeHandle: `${handle} group-data-summary/bar:hidden`,
 	link: '[stroke-width:1.25] [stroke-linecap:round] [stroke-linejoin:round] [transition:d_220ms_var(--ease-out-strong)] motion-reduce:transition-none text-ink-subtle data-broken:text-danger-ink data-broken:[stroke-dasharray:4_2]',
-	now: `${timeline.now} w-px`,
+	// Under the bars and their titles, which it would cross: the primitive draws it over them.
+	now: `${timeline.now} w-px z-0!`,
 	// Across the lower edge of the header, clear of the month and of the unit it marks, and under
 	// the header of the names.
 	nowLabel: `${timeline.nowLabel} z-0 translate-y-1/2 px-1.5`

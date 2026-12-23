@@ -190,3 +190,34 @@ test('a full row opens no blank line, and words that do not fit take the next', 
 		1
 	);
 });
+
+test.describe('a chip that begins with an avatar', () => {
+	for (const touch of [false, true])
+		test(`shows it whole, the same room round it${touch ? ', on touch' : ''}`, async ({
+			browser
+		}) => {
+			const context = await browser.newContext(
+				touch ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true } : {}
+			);
+			const page = await context.newPage();
+			await page.goto('/docs/components/tags-input');
+			const chip = page.locator('[data-tags-input-tag]:has([data-avatar-root])').first();
+			await chip.scrollIntoViewIfNeeded();
+			const room = await chip.evaluate((tag) => {
+				const outer = tag.getBoundingClientRect();
+				const picture = tag.querySelector('[data-avatar-root]')!.getBoundingClientRect();
+				// What clips is the truncating box round the text.
+				const clip = tag.querySelector('[data-chip-text]')!.getBoundingClientRect();
+				return {
+					before: picture.left - outer.left,
+					over: picture.top - outer.top,
+					under: outer.bottom - picture.bottom,
+					clipped: Math.max(clip.left - picture.left, clip.top - picture.top, 0),
+					cut: Math.max(picture.bottom - clip.bottom, 0)
+				};
+			});
+			const inset = touch ? 4 : 2;
+			expect(room).toEqual({ before: inset, over: inset, under: inset, clipped: 0, cut: 0 });
+			await context.close();
+		});
+});

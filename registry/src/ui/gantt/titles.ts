@@ -1,11 +1,24 @@
 /**
  * Titles and the column of names: a long bar's title stays in view beside the names while the bar
  * goes under them, and the title beside a narrow bar leaves with its bar instead of showing cut.
+ * Today's pill stays whole beside its line, and goes once the line is out of view.
  */
 export function titles(chart: HTMLElement) {
 	let frame = 0;
+	let gliding = false;
+	// A change of scale glides: what was measured on the way is measured again where it lands.
+	const settle = () => {
+		const running = chart.getAnimations({ subtree: true });
+		if (gliding || !running.length) return;
+		gliding = true;
+		void Promise.allSettled(running.map((animation) => animation.finished)).then(() => {
+			gliding = false;
+			later();
+		});
+	};
 	const place = () => {
 		frame = 0;
+		settle();
 		const names = chart.querySelector('[data-gantt-label-header]')?.getBoundingClientRect();
 		if (!names) return;
 		const rtl = getComputedStyle(chart).direction === 'rtl';
@@ -17,6 +30,8 @@ export function titles(chart: HTMLElement) {
 			// How much of the bar is under the names.
 			const under = rtl ? box.right - edge : edge - box.left;
 			if (getComputedStyle(title).position === 'absolute') {
+				// What it had while the title was inside a wider bar would carry it away.
+				title.style.translate = title.style.maxWidth = '';
 				title.style.visibility = under > box.width - 2 ? 'hidden' : '';
 				continue;
 			}
@@ -32,14 +47,37 @@ export function titles(chart: HTMLElement) {
 			const left = rtl ? edge - box.left : box.right - edge;
 			group.style.color = left < 100 ? 'transparent' : '';
 		}
+		placeNow(edge, rtl);
+	};
+	const placeNow = (edge: number, rtl: boolean) => {
+		const line = chart.querySelector<HTMLElement>('[data-gantt-now]');
+		const pill = chart.querySelector<HTMLElement>('[data-gantt-now-label]');
+		if (!line || !pill) return;
+		const { left, right } = chart.getBoundingClientRect();
+		const [from, to] = rtl ? [left, edge] : [edge, right];
+		// From its place in the body, which no animation of the line moves.
+		const at = (line.offsetParent ?? chart).getBoundingClientRect().left + line.offsetLeft;
+		pill.style.visibility = at < from || at > to ? 'hidden' : '';
+		const half = pill.offsetWidth / 2;
+		const inside = Math.max(from + half, Math.min(at, to - half));
+		// The second length is the variants' own drop onto the header's edge, which this replaces.
+		pill.style.translate = inside === at ? '' : `${inside - at}px 50%`;
 	};
 	const later = () => (frame ||= requestAnimationFrame(place));
-	const drawn = new MutationObserver(later);
+	const drawn = new MutationObserver((records) => {
+		// Of the styles, only a bar's and the line's matter: the ones written here would loop.
+		const moved = records.some(
+			({ attributeName, target }) =>
+				attributeName !== 'style' ||
+				(target as Element).matches('[data-gantt-bar], [data-gantt-now]')
+		);
+		if (moved) later();
+	});
 	drawn.observe(chart, {
 		subtree: true,
 		childList: true,
 		attributes: true,
-		attributeFilter: ['data-folded', 'aria-expanded']
+		attributeFilter: ['data-folded', 'aria-expanded', 'style']
 	});
 	chart.addEventListener('scroll', later, { passive: true });
 	const sized = new ResizeObserver(later);

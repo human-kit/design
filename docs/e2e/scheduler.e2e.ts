@@ -229,3 +229,22 @@ test('a zoom turned round half way ends clean', async ({ page }) => {
 	await expect(host).toHaveCSS('transform', 'none');
 	await expect(host).toHaveCSS('clip-path', 'none');
 });
+
+test('the plan of the server’s day is never seen to jump to today', async ({ browser }) => {
+	for (const script of [false, true]) {
+		const context = await browser.newContext({ javaScriptEnabled: script });
+		const page = await context.newPage();
+		// With script on but not here yet, as on a slow line.
+		await page.route('**/*', (route) =>
+			route.request().resourceType() === 'script' ? route.abort() : route.continue()
+		);
+		await page.goto('/docs/components/scheduler', { waitUntil: 'domcontentloaded' });
+		const root = page.locator('.doc-block').first().locator('[data-scheduler-root]');
+		await root.scrollIntoViewIfNeeded();
+		const held = root.locator('> *').first();
+		// Its room is kept either way; only without script is the day it was drawn for read.
+		expect((await root.boundingBox())!.height).toBeGreaterThan(200);
+		await expect(held).toHaveCSS('visibility', script ? 'hidden' : 'visible');
+		await context.close();
+	}
+});

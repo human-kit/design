@@ -63,7 +63,7 @@
 				if (child.hasAttribute('data-collapsed') || !child.offsetParent) continue;
 				const inside = child.hasAttribute('data-toolbar-collapsible')
 					? content(child.firstElementChild)
-					: child.offsetWidth;
+					: outer(child);
 				sum += inside + between;
 			}
 			return sum;
@@ -75,7 +75,12 @@
 					item instanceof HTMLElement && getComputedStyle(item).position !== 'absolute'
 			);
 			const between = line ? parseFloat(getComputedStyle(line).columnGap) || 0 : 0;
-			return items.reduce((sum, item) => sum + item.offsetWidth + between, -between);
+			return items.reduce((sum, item) => sum + outer(item) + between, -between);
+		};
+		// With its margins: a separator stands in far more than its line.
+		const outer = (item: HTMLElement) => {
+			const { marginLeft, marginRight } = getComputedStyle(item);
+			return item.offsetWidth + parseFloat(marginLeft) + parseFloat(marginRight);
 		};
 		const sized = new ResizeObserver(fit);
 		sized.observe(around);

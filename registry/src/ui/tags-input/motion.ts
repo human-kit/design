@@ -80,10 +80,13 @@ export function chipMotion(content: HTMLElement) {
 			const style = getComputedStyle(chip);
 			const radius = style.borderTopLeftRadius;
 			const rest = chip.offsetWidth - (label.offsetLeft + label.offsetWidth) - 2;
+			// An avatar fills the chip to its inset: the pill then draws from full height, or it
+			// would shave the picture on the way.
+			const shy = chip.querySelector('[data-avatar-root]') ? '0%' : '12%';
 			chip.animate(
 				{
 					clipPath: [
-						`inset(12% ${rest}px 12% ${label.offsetLeft - 2}px round ${radius})`,
+						`inset(${shy} ${rest}px ${shy} ${label.offsetLeft - 2}px round ${radius})`,
 						`inset(0% 0px 0% 0px round ${radius})`
 					]
 				},

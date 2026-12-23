@@ -27,6 +27,18 @@
 		'Neuquén',
 		'Bariloche'
 	];
+	let city = $state('Rosario');
+
+	// Chosen half out of sight, a city comes whole into view, past the fade.
+	function choose(name: string, chip: HTMLElement) {
+		city = name;
+		const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+		chip.scrollIntoView({
+			block: 'nearest',
+			inline: 'nearest',
+			behavior: still ? 'auto' : 'smooth'
+		});
+	}
 </script>
 
 <div class="text-body text-ink flex w-full max-w-md flex-col gap-4 text-left">
@@ -38,14 +50,17 @@
 		label="Clinics"
 		fade
 		orientation="horizontal"
-		contentClass="flex gap-2 px-px pt-1 pb-3"
+		contentClass="flex w-max min-w-full gap-2 px-1 pt-1 pb-3"
 	>
-		{#each cities as city, i (city)}
-			<span
+		{#each cities as name (name)}
+			<button
+				type="button"
+				aria-pressed={city === name}
+				onclick={(event) => choose(name, event.currentTarget)}
 				class={[
-					'shrink-0 rounded-full px-3 py-1',
-					i === 2 ? 'bg-ink text-canvas font-medium' : 'bg-surface shadow-control'
-				]}>{city}</span
+					'focus-visible:shadow-focus shrink-0 cursor-pointer rounded-full px-3 py-1 outline-hidden',
+					city === name ? 'bg-ink text-canvas font-medium' : 'bg-surface shadow-control'
+				]}>{name}</button
 			>
 		{/each}
 	</ScrollArea.Root>

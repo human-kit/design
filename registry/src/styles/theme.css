@@ -1721,7 +1721,7 @@
 }
 
 @utility scroll-fade-x {
-	--scroll-fade-size: 1.5rem;
+	--scroll-fade-size: 0.75rem;
 	mask-image: linear-gradient(
 		to right,
 		transparent,
