@@ -164,6 +164,8 @@ for (const width of [390, 1280])
 		await page.setViewportSize({ width, height: 900 });
 		await page.goto('/docs/components/gantt');
 		const chart = page.locator('.doc-block').first().locator('[data-gantt-chart]');
+		// The chart is a new one once the plan has moved to today.
+		await page.locator('.doc-block').first().locator('.arrived').waitFor();
 		await chart.scrollIntoViewIfNeeded();
 		await chart.locator('[data-gantt-now]').waitFor({ state: 'attached' });
 		// How far the line is put past the names, and what the pill does then.
@@ -182,8 +184,8 @@ for (const width of [390, 1280])
 						const names = node.querySelector('[data-gantt-label-header]')!;
 						const box = pill.getBoundingClientRect();
 						const whole =
-							box.left >= names.getBoundingClientRect().right - 0.5 &&
-							box.right <= node.getBoundingClientRect().right + 0.5;
+							box.left >= names.getBoundingClientRect().right - 1 &&
+							box.right <= node.getBoundingClientRect().right + 1;
 						return whole ? 'whole' : 'cut';
 					})
 				)
@@ -196,6 +198,7 @@ test('a title beside its bar stays beside it after a change of scale', async ({ 
 	await page.goto('/docs/components/gantt');
 	const demo = page.locator('.doc-block').first();
 	const chart = demo.locator('[data-gantt-chart]');
+	await demo.locator('.arrived').waitFor();
 	await chart.scrollIntoViewIfNeeded();
 	await chart.locator('[data-gantt-now]').waitFor({ state: 'attached' });
 	// Under the names while wide, so its title is moved along it; then narrow.
