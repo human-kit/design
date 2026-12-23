@@ -138,7 +138,7 @@ export function zoomFrom(
 	const sibling = !(from in DEPTH) || !(to in DEPTH);
 	const inward = !sibling && DEPTH[to] > DEPTH[from];
 	const [outer, inner] = inward ? [from, to] : [to, from];
-	const reversed = !!flight && running.outer === outer && running.inner === inner;
+	const reversed = !!flight && running?.outer === outer && running?.inner === inner;
 	const leaving = dayBox(host, date);
 	const { clone, scrolls } = copy(host);
 
@@ -185,7 +185,7 @@ export function zoomFrom(
 		const day = inward ? (touched ?? leaving) : dayBox(next, date);
 		const at = day ?? new DOMRect(frame.x + frame.width / 2, frame.y + frame.height / 3, 0, 0);
 		const zoom: Zoom = reversed
-			? { ...running }
+			? { ...running! }
 			: {
 					outer,
 					inner,
