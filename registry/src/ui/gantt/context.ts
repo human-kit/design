@@ -8,6 +8,8 @@ type GanttContext = {
 	readonly classes: GanttClasses | undefined;
 	/** A row is inside another, so the names leave room for the toggle. */
 	readonly grouped: boolean;
+	/** One scale in or out, as the zoom buttons go. */
+	zoom(direction: 1 | -1): void;
 };
 
 export const setGanttKit = (context: GanttContext) => setContext(KEY, context);

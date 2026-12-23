@@ -61,6 +61,28 @@ test('the rows left behind slide into the gap', async ({ page }) => {
 	await expect.poll(async () => (await second.boundingBox())!.y).toBeLessThan(before - 30);
 });
 
+test('a row that changes line moves along both axes, and rests with no offset', async ({
+	page
+}) => {
+	await load(page);
+	const list = page.getByRole('list');
+	await list.evaluate((node) => {
+		node.style.cssText = 'flex-direction: row; flex-wrap: wrap; width: 200px';
+		for (const row of node.children) (row as HTMLElement).style.width = '90px';
+	});
+	const third = list.getByRole('listitem').nth(2);
+	await page.waitForTimeout(1000);
+	await third.evaluate((node) => (node.dataset.probe = ''));
+	await page.getByRole('button', { name: 'Remove' }).click();
+	const moved = () =>
+		page.locator('[data-probe]').evaluate((node) => {
+			const css = getComputedStyle(node);
+			return [css.translate !== 'none', css.transform !== 'none'];
+		});
+	await expect.poll(moved, { intervals: [10] }).toEqual([true, true]);
+	await expect.poll(moved).toEqual([false, false]);
+});
+
 test('the pill travels to what was chosen', async ({ page }) => {
 	await load(page);
 	const month = page.getByRole('button', { name: 'Month' });

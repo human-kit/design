@@ -12,12 +12,14 @@
 	let hydrated = $state(false);
 	let answer: ((accept: boolean) => void) | undefined;
 	let pending = $state(false);
+	let detailed = $state(false);
 	let date = $state<string | undefined>('2026-03-09');
 	onMount(() => {
 		const query = new URLSearchParams(location.search);
 		view = (query.get('view') as SchedulerView) ?? 'week';
 		readonly = query.has('readonly');
 		pending = query.has('pending');
+		detailed = query.has('detail');
 		if (query.has('today')) date = undefined;
 		hydrated = true;
 	});
@@ -26,6 +28,10 @@
 	const canChange = ({ start }: SchedulerChange<Scheduler.SchedulerEvent>) =>
 		!start.startsWith('2026-03-13');
 </script>
+
+{#snippet detail({ close }: { close: () => void })}
+	<button type="button" onclick={close}>Done</button>
+{/snippet}
 
 <main class="p-2 sm:p-6" data-hydrated={hydrated || undefined}>
 	<Scheduler.Root
@@ -42,6 +48,7 @@
 		onEventChange={() =>
 			pending ? new Promise<boolean>((resolve) => (answer = resolve)) : undefined}
 		onCreate={() => {}}
+		detail={detailed ? detail : undefined}
 		classes={{ eventTitle: 'lab-title', day: 'lab-day' }}
 	>
 		<Scheduler.Header>

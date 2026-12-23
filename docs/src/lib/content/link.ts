@@ -14,14 +14,10 @@ export const doc: ComponentDoc = {
 			title: 'Where you are, and not available',
 			description:
 				'`current` marks the link to the page or step being shown: full ink, a full line and `aria-current`. `disabled` takes the address away and leaves the words in the quiet ink.'
-		},
-		muted: {
-			title: 'Among quiet words',
-			description:
-				'`variant="muted"` takes the grey of a caption or a footer, and its line shows only under the pointer. Use it where a full link in each line would be louder than the text around it.'
 		}
 	},
 	guidelines: [
+		'It dims the moment it is pressed, and reaches a little past its words, more on touch, without moving the line.',
 		'Use a link to go somewhere, a page or a place on it. For an action that changes something, use a `Button.Root`, with `variant="link"` if it has to sit in a sentence.',
 		'Use `default` inside a paragraph. Use `muted` in captions, footers and metadata, where the words around it are muted too.',
 		'Make the linked words say where they go: "the consent guide", not "here" or "click this".',

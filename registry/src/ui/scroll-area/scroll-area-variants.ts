@@ -2,27 +2,42 @@ import { tv } from '@registry/lib/utils';
 
 /**
  * A region that scrolls on its own: the browser's scrolling, kept, with a thin thumb in the
- * kit's grey drawn over the content, so the page does not shift when it appears. With `fade`,
+ * kit's grey drawn over the content, so the page does not shift when it appears. It shows while
+ * scrolling and fades at rest, widens near a mouse or under the finger that holds it, and
+ * shrinks against an end pulled past, as iOS's indicator does. With `fade`,
  * the content thins out at an edge it continues past, so the cut reads as more to come. When it
  * overflows it takes the keyboard's focus, so the arrows scroll it too.
  */
 export const scrollAreaVariants = tv({
 	slots: {
 		// The box: sizing, corners and surface. A column, so a height on it holds the viewport.
-		root: 'flex min-h-0 min-w-0 flex-col',
+		root: 'flex min-h-0 min-w-0 flex-col rounded-[inherit]',
 		viewport:
 			'min-h-0 min-w-0 flex-1 rounded-[inherit] outline-hidden focus-visible:shadow-focus-inset focus-visible:mask-none',
 		// At least the scroller's height, so a layout on it can centre or stretch.
-		content: 'min-h-full',
+		content: 'min-h-full rounded-[inherit]',
 		// The padding holds the thumb off the edge, with more at the ends to clear a rounded corner.
+		// It comes at once and leaves slowly, as an indicator does; near a mouse, a faint track.
 		scrollbar: [
-			'z-1 flex p-0.5 data-[orientation=vertical]:py-1 data-[orientation=horizontal]:px-1 touch:data-[orientation=vertical]:py-1.5 touch:data-[orientation=horizontal]:px-1.5 transition-opacity duration-150 motion-reduce:transition-none',
-			'data-[orientation=vertical]:w-2.5 touch:data-[orientation=vertical]:w-3',
-			'data-[orientation=horizontal]:h-2.5 touch:data-[orientation=horizontal]:h-3'
+			'z-1 flex rounded-full p-0.5 data-[orientation=vertical]:py-1 data-[orientation=horizontal]:px-1 touch:data-[orientation=vertical]:py-1.5 touch:data-[orientation=horizontal]:px-1.5',
+			'data-[orientation=vertical]:w-3 data-[orientation=horizontal]:h-3',
+			// On a rounded area the track ends where the corners do (motion.ts).
+			'data-[orientation=vertical]:mt-[max(0px,var(--thumb-inset-start,0px)-4px)] data-[orientation=vertical]:mb-[max(0px,var(--thumb-inset-end,0px)-4px)] data-[orientation=horizontal]:ml-[max(0px,var(--thumb-inset-start,0px)-4px)] data-[orientation=horizontal]:mr-[max(0px,var(--thumb-inset-end,0px)-4px)]',
+			'touch:data-[orientation=vertical]:mt-[max(0px,var(--thumb-inset-start,0px)-6px)] touch:data-[orientation=vertical]:mb-[max(0px,var(--thumb-inset-end,0px)-6px)] touch:data-[orientation=horizontal]:ml-[max(0px,var(--thumb-inset-start,0px)-6px)] touch:data-[orientation=horizontal]:mr-[max(0px,var(--thumb-inset-end,0px)-6px)]',
+			'transition-[opacity,visibility,background-color] duration-100 ease-out not-data-visible:duration-500',
+			'data-near:pointer-events-auto! data-near:bg-ink/5 data-near:opacity-100! data-dragging:bg-ink/5 data-pulled:opacity-100!'
 		],
+		// Drawn full and clipped to a sliver at rest, so it widens with its round ends whole. The
+		// cuts at the ends are what it loses against a pulled edge (motion.ts).
 		thumb: [
-			'rounded-full bg-ink/22 transition-colors duration-150',
-			'hover:bg-ink/40 data-dragging:bg-ink/40'
+			'rounded-full bg-ink/28 [--thumb-slim:4.5px]',
+			'transition-[clip-path,background-color] duration-(--duration-spring-snappy) ease-spring-snappy motion-reduce:transition-none',
+			'data-[orientation=vertical]:[clip-path:inset(var(--thumb-cut-start,0px)_0_var(--thumb-cut-end,0px)_var(--thumb-slim)_round_9999px)]',
+			'rtl:data-[orientation=vertical]:[clip-path:inset(var(--thumb-cut-start,0px)_var(--thumb-slim)_var(--thumb-cut-end,0px)_0_round_9999px)]',
+			'data-[orientation=horizontal]:[clip-path:inset(var(--thumb-slim)_var(--thumb-cut-end,0px)_0_var(--thumb-cut-start,0px)_round_9999px)]',
+			'in-data-near:bg-ink/45 in-data-near:[--thumb-slim:0px] data-dragging:bg-ink/55 data-dragging:[--thumb-slim:0px] active:[--thumb-slim:0px]',
+			// Against an end it follows the finger, not a transition.
+			'in-data-pulled:transition-none'
 		]
 	},
 	variants: {

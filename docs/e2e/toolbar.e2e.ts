@@ -71,3 +71,21 @@ test('no errors in the console', async ({ page }) => {
 	await load(page);
 	expect(errors).toEqual([]);
 });
+
+test.describe('on a narrow screen', () => {
+	test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 780 } });
+
+	test('what does not fit goes to a menu, and the selection tools make room', async ({ page }) => {
+		await page.goto('/lab/new/toolbar');
+		await page.locator('main[data-hydrated]').waitFor();
+		const bar = page.getByRole('toolbar');
+		const fits = () => bar.evaluate((node) => node.scrollWidth - node.clientWidth);
+		await expect.poll(fits).toBeLessThanOrEqual(0);
+		await bar.getByRole('button', { name: 'More actions' }).tap();
+		await expect(page.getByRole('menuitem', { name: 'Delete' })).toBeVisible();
+		await page.keyboard.press('Escape');
+		await page.getByText('Nine oocytes').selectText();
+		await expect(bar.getByRole('button', { name: 'Highlight' })).toBeVisible();
+		await expect.poll(fits).toBeLessThanOrEqual(0);
+	});
+});

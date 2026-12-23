@@ -72,6 +72,7 @@ const sections: [label: string, names: string[]][] = [
 			'overflow-row',
 			'resizable',
 			'scroll-area',
+			'scroll-edge',
 			'separator',
 			'toolbar'
 		]

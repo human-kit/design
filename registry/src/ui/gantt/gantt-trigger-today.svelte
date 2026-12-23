@@ -11,6 +11,6 @@
 </script>
 
 <GanttPrimitive.TriggerToday
-	class={buttonVariants({ variant: 'outline', class: className })}
+	class={buttonVariants({ variant: 'ghost', class: className })}
 	{...restProps}
 />

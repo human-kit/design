@@ -26,6 +26,7 @@ export const doc: ComponentDoc = {
 		'Keep a panel to links and short descriptions. It closes when the pointer leaves, so it is no place for a form.',
 		'A panel is 16rem wide: give its `Content` another width with `class`, or a grid for columns.',
 		'Set `active` on the link of the current page.',
+		'On a phone the panels are a sheet, drilled into as a list: give a panel of columns one column there, with `sm:grid-cols-*`.',
 		'Use `ghost` in a header, and `outline` where the menu stands alone on the page.'
 	],
 	accessibility: [
@@ -76,6 +77,18 @@ export const doc: ComponentDoc = {
 					description: 'Called before the open panel changes; `details.cancel()` stops it.'
 				},
 				{
+					name: 'presentation',
+					type: "'auto' | 'popover' | 'sheet'",
+					default: "'auto'",
+					description: 'A box under the bar, or on a phone a sheet from the bottom.'
+				},
+				{
+					name: 'menuLabel',
+					type: 'string',
+					default: "'Menu'",
+					description: 'In the sheet, the list of all the names and the way back to it.'
+				},
+				{
 					name: 'viewportClass',
 					type: 'string',
 					description: 'Classes for the box that holds the panels.'
@@ -110,6 +123,18 @@ export const doc: ComponentDoc = {
 					type: 'string',
 					description: 'A second line, in a panel.'
 				},
+				{
+					name: 'icon',
+					type: 'Component',
+					description: 'In a panel, an icon on a tile before the name.'
+				},
+				{
+					name: 'featured',
+					type: 'boolean',
+					default: 'false',
+					description: 'In a panel, a card of its own. `media` draws at its top.'
+				},
+				{ name: 'media', type: 'Snippet', description: 'What a featured card shows.' },
 				{
 					name: 'closeOnClick',
 					type: 'boolean',

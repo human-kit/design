@@ -63,3 +63,98 @@ test('no errors in the console', async ({ page }) => {
 	await load(page);
 	expect(errors).toEqual([]);
 });
+
+test('a change of scale settles with nothing left stretched', async ({ page }) => {
+	await load(page);
+	await page.getByRole('button', { name: /zoom out/i }).click();
+	await expect(page.locator('[data-gantt-root]')).toHaveAttribute('data-scale', 'week');
+	await expect(page.locator('[data-gantt-row] > [role="gridcell"]').first()).toHaveCSS(
+		'transform',
+		'none'
+	);
+});
+
+test('a trackpad pinch zooms one scale', async ({ page }) => {
+	await load(page);
+	const box = (await page.locator('[data-gantt-chart]').boundingBox())!;
+	await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+	await page.keyboard.down('Control');
+	await page.mouse.wheel(0, 100);
+	await page.keyboard.up('Control');
+	await expect(page.locator('[data-gantt-root]')).toHaveAttribute('data-scale', 'week');
+});
+
+test('a drag moves a task and leaves no copy of it', async ({ page }) => {
+	await load(page);
+	const task = bar(page, /Floor plan/);
+	const before = (await task.boundingBox())!;
+	await page.mouse.move(before.x + 20, before.y + before.height / 2);
+	await page.mouse.down();
+	await page.mouse.move(before.x + 140, before.y + before.height / 2, { steps: 8 });
+	await expect(page.locator('[data-lifted]')).toHaveCount(1);
+	await page.mouse.up();
+	await expect(page.locator('[data-lifted]')).toHaveCount(0);
+	await expect.poll(async () => (await task.boundingBox())!.x).toBeGreaterThan(before.x);
+});
+
+test.describe('on a phone', () => {
+	test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+	test('the toolbar is one row, with today and the zoom behind a menu', async ({ page }) => {
+		await page.goto('/lab/new/gantt');
+		await page.locator('main[data-hydrated]').waitFor();
+		await page.getByRole('button', { name: 'View options' }).tap();
+		await page.getByRole('menuitem', { name: 'Zoom out' }).tap();
+		await expect(page.locator('[data-gantt-root]')).toHaveAttribute('data-scale', 'month');
+	});
+
+	test('the names fold to a rail and come back', async ({ page }) => {
+		await load(page);
+		const names = page.locator('[data-gantt-label-header]');
+		const open = (await names.boundingBox())!.width;
+		await page.getByRole('button', { name: 'Hide names' }).tap();
+		await expect.poll(async () => (await names.boundingBox())!.width).toBe(48);
+		await page.getByRole('button', { name: 'Show names' }).tap();
+		await expect.poll(async () => (await names.boundingBox())!.width).toBe(open);
+	});
+
+	test('a group closes and opens without leftovers', async ({ page }) => {
+		await load(page);
+		const toggle = page.getByRole('rowheader', { name: 'Plans' }).locator('[data-gantt-toggle]');
+		await toggle.tap();
+		await expect(page.getByRole('rowheader', { name: 'Floor plan' })).toHaveCount(0);
+		await expect(page.locator('[data-gantt-leaving]')).toHaveCount(0);
+		await toggle.tap();
+		await expect(page.getByRole('rowheader', { name: 'Floor plan' })).toBeVisible();
+	});
+});
+
+test('a long title stays beside the names, and a narrow one leaves with its bar', async ({
+	page
+}) => {
+	await load(page);
+	const chart = page.locator('[data-gantt-chart]');
+	const names = (await page.locator('[data-gantt-label-header]').boundingBox())!;
+	const titles = page.locator('[data-gantt-bar] [data-gantt-bar-title]');
+	await chart.evaluate((node) => (node.scrollLeft += 200));
+	// No title that shows starts under the names.
+	await expect
+		.poll(() =>
+			titles.evaluateAll(
+				(all, edge) =>
+					all.filter((title) => {
+						const box = title.getBoundingClientRect();
+						const bar = title.parentElement!.getBoundingClientRect();
+						return (
+							getComputedStyle(title).visibility === 'visible' &&
+							box.width > 0 &&
+							box.left < edge - 1 &&
+							box.right > edge + 1 &&
+							bar.right > box.right - 1
+						);
+					}).length,
+				names.x + names.width
+			)
+		)
+		.toBe(0);
+});

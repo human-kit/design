@@ -117,3 +117,76 @@ test('no errors in the console', async ({ page }) => {
 	await load(page);
 	expect(errors).toEqual([]);
 });
+
+// Where each chip is drawn and where the layout puts it: the same once everything has settled.
+const astray = (page: Page) =>
+	page
+		.locator('form [data-tags-input-tag]')
+		.evaluateAll((chips) =>
+			chips.filter((chip) => {
+				const { translate, transform } = getComputedStyle(chip);
+				return translate !== 'none' || transform !== 'none';
+			})
+		)
+		.then((list) => list.length);
+
+test('a typed tag forms where it was typed, and the box grows with a spring', async ({ page }) => {
+	await load(page);
+	const field = page.getByRole('textbox', { name: 'Topics' });
+	const control = box(page, 'Topics');
+	const low = (await control.boundingBox())!.height;
+	for (const name of ['Genética', 'Andrología', 'Embriología', 'Endocrinología', 'Ecografía']) {
+		await field.fill(name);
+		await field.press('Enter');
+	}
+	const chip = control.locator('[data-tags-input-tag]').last();
+	expect(await chip.evaluate((node) => node.getAnimations().length)).toBeGreaterThan(0);
+	await expect.poll(() => control.evaluate((node) => (node as HTMLElement).style.height)).toBe('');
+	expect((await control.boundingBox())!.height).toBeGreaterThan(low);
+	await expect.poll(() => astray(page)).toBe(0);
+});
+
+test('the others slide into the place of a removed tag', async ({ page }) => {
+	await load(page);
+	const next = box(page, 'Topics').locator('[data-tags-input-tag]', { hasText: 'Ovodonación' });
+	const before = (await next.boundingBox())!.x;
+	await box(page, 'Topics').getByRole('button', { name: 'Remove FIV' }).click();
+	// On its way, not there yet.
+	expect(await next.evaluate((node) => node.getAnimations().length)).toBeGreaterThan(0);
+	await expect(box(page, 'Topics').locator('[data-tags-input-tag]')).toHaveCount(1);
+	await expect.poll(async () => (await next.boundingBox())!.x).toBeLessThan(before - 20);
+	await expect.poll(() => astray(page)).toBe(0);
+});
+
+test('with less motion nothing travels', async ({ page }) => {
+	await page.emulateMedia({ reducedMotion: 'reduce' });
+	await load(page);
+	await box(page, 'Topics').getByRole('button', { name: 'Remove FIV' }).click();
+	await expect(box(page, 'Topics').locator('[data-tags-input-tag]')).toHaveCount(1);
+	expect(await astray(page)).toBe(0);
+});
+
+test('a full row opens no blank line, and words that do not fit take the next', async ({
+	page
+}) => {
+	await load(page);
+	const field = page.getByRole('textbox', { name: 'Topics' });
+	const control = box(page, 'Topics');
+	const last = control.locator('[data-tags-input-tag]').last();
+	// Whatever the row has left, the empty field stays beside the last chip.
+	for (const name of ['Genética', 'Andrología', 'Embriología', 'Endocrinología', 'Ecografía']) {
+		await field.fill(name);
+		await field.press('Enter');
+		await expect
+			.poll(async () => {
+				const chip = (await last.boundingBox())!;
+				const input = (await field.boundingBox())!;
+				return Math.abs(input.y + input.height / 2 - (chip.y + chip.height / 2));
+			})
+			.toBeLessThan(3);
+	}
+	await field.pressSequentially('Histerosalpingografía con contraste');
+	expect(await field.evaluate((node) => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(
+		1
+	);
+});

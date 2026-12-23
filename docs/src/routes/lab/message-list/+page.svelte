@@ -25,7 +25,7 @@
 	<button type="button" onclick={add}>Receive</button>
 	<div class="bg-surface flex h-96 flex-col rounded-xl shadow-sm">
 		<MessageList.Root class="flex-1">
-			<MessageList.Viewport items={messages} isOwn={(m) => m.own} aria-label="Chat" fade>
+			<MessageList.Viewport items={messages} isOwn={(m) => m.own} aria-label="Chat">
 				{#snippet children(message)}
 					{#if message.id % 50 === 0}
 						<MessageList.DateSeparator>{day(message.id)}</MessageList.DateSeparator>

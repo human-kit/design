@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { scrollAreaVariants } from './scroll-area-variants';
+	import { thumbMotion } from './motion';
 	import { ScrollArea as ScrollAreaPrimitive } from '@human-kit/ui/scroll-area';
 	import type { ComponentProps } from 'svelte';
 
@@ -14,6 +15,10 @@
 	const styles = scrollAreaVariants();
 </script>
 
-<ScrollAreaPrimitive.Scrollbar class={styles.scrollbar({ class: className })} {...restProps}>
+<ScrollAreaPrimitive.Scrollbar
+	class={styles.scrollbar({ class: className })}
+	{...restProps}
+	{@attach thumbMotion}
+>
 	<ScrollAreaPrimitive.Thumb class={styles.thumb()} />
 </ScrollAreaPrimitive.Scrollbar>

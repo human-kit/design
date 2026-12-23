@@ -51,6 +51,16 @@
 			"title": "Overlay Footer",
 			"description": "The ledge under an overlay where its buttons live, in a row or stacked. Shared by the dialog's and the drawer's footer."
 		},
+		"presentation": {
+			"type": "registry:lib",
+			"title": "Presentation",
+			"description": "How an overlay shows: its desktop form or a sheet on a phone, decided as it opens, and the frame every sheet shares. Shared by Menu, Select, Popover, Dialog and Drawer."
+		},
+		"material": {
+			"type": "registry:lib",
+			"title": "Material",
+			"description": "The surface of what floats over the page, and how such a panel grows from its trigger and moves from one content to the next."
+		},
 		"sheet-bar": {
 			"type": "registry:lib",
 			"title": "Sheet Bar",
@@ -304,6 +314,12 @@
 			"title": "Scroll Area",
 			"description": "A region that scrolls on its own, with a thin bar and edges that fade where there is more."
 		},
+		"scroll-edge": {
+			"type": "registry:ui",
+			"title": "Scroll Edge",
+			"description": "An edge of a scrolling region where the content blurs and washes away as it passes under floating controls.",
+			"registryDependencies": ["theme"]
+		},
 		"search-field": {
 			"type": "registry:ui",
 			"title": "Search Field",
@@ -429,25 +445,30 @@
 			"title": "Timeline Recipe",
 			"description": "What the Scheduler and the Gantt share: the card, the row of controls, the drag states and the mark of the current time."
 		},
+		"lift": {
+			"type": "registry:lib",
+			"title": "Lift",
+			"description": "A dragged event or task comes off the page, follows the pointer and springs into its place."
+		},
 		"gantt": {
 			"type": "registry:ui",
 			"title": "Gantt",
 			"description": "Tasks on a time scale, with groups, milestones, progress and dependencies.",
 			"dependencies": ["@lucide/svelte"],
-			"registryDependencies": ["badge", "button"]
+			"registryDependencies": ["badge", "button", "lift", "menu", "motion"]
 		},
 		"scheduler": {
 			"type": "registry:ui",
 			"title": "Scheduler",
 			"description": "An event calendar by day, week, month or agenda, with drag to move and resize.",
 			"dependencies": ["@lucide/svelte"],
-			"registryDependencies": ["badge", "button"]
+			"registryDependencies": ["badge", "button", "drawer", "lift", "motion", "popover"]
 		},
 		"menubar": {
 			"type": "registry:ui",
 			"title": "Menubar",
-			"description": "A row of menus, as at the top of a desktop application.",
-			"registryDependencies": ["button", "menu"]
+			"description": "A row of menus, as at the top of a desktop application. On a phone each menu is a sheet.",
+			"registryDependencies": ["button", "drawer", "menu"]
 		},
 		"message-list": {
 			"type": "registry:ui",
@@ -467,8 +488,7 @@
 		"preview-card": {
 			"type": "registry:ui",
 			"title": "Preview Card",
-			"description": "A card about where a link leads, on hover or keyboard focus.",
-			"registryDependencies": ["popover"]
+			"description": "A card about where a link leads, on hover or keyboard focus."
 		},
 		"chip-recipe": {
 			"type": "registry:lib",
@@ -485,7 +505,7 @@
 			"title": "Toolbar",
 			"description": "A row of controls behind one stop of Tab, moved between with the arrows.",
 			"dependencies": ["@lucide/svelte"],
-			"registryDependencies": ["button", "toggle-group"]
+			"registryDependencies": ["button", "menu", "toggle-group"]
 		}
 	}
 }

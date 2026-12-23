@@ -73,7 +73,13 @@ export const doc: ComponentDoc = {
 					name: 'edgeFade',
 					type: 'boolean',
 					default: 'false',
-					description: 'Fades the slides cut off at a side.'
+					description: 'Blurs the slides cut off at a side into it; in a vertical one, fades them.'
+				},
+				{
+					name: 'wash',
+					type: "'canvas' | 'surface' | 'overlay'",
+					default: "'canvas'",
+					description: 'The surface the carousel stands on, which the edges wash into.'
 				},
 				{
 					name: 'touchArrows',

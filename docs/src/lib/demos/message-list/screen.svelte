@@ -2,6 +2,7 @@
 	import * as MessageList from '@registry/ui/message-list';
 	import * as Avatar from '@registry/ui/avatar';
 	import ArrowUp from '@lucide/svelte/icons/arrow-up';
+	import { field } from '@registry/lib/field-recipe';
 
 	type Message = {
 		id: number;
@@ -13,6 +14,36 @@
 	};
 
 	let messages = $state<Message[]>([
+		{
+			id: -5,
+			own: false,
+			day: 'Yesterday',
+			time: '17:40',
+			text: 'Julieta’s transfer is on Friday.'
+		},
+		{
+			id: -4,
+			own: true,
+			day: 'Yesterday',
+			time: '17:44',
+			text: 'Right. I booked the room for 10:00.'
+		},
+		{ id: -3, own: false, day: 'Yesterday', time: '17:45', text: 'Can the embryologist make it?' },
+		{
+			id: -2,
+			own: true,
+			day: 'Yesterday',
+			time: '17:51',
+			text: 'Yes, she confirmed this morning.'
+		},
+		{
+			id: -1,
+			own: true,
+			day: 'Yesterday',
+			time: '17:52',
+			text: 'I also sent Julieta the instructions.'
+		},
+		{ id: 0, own: false, day: 'Yesterday', time: '17:58', text: 'Great, one thing less.' },
 		{ id: 1, own: false, day: 'Yesterday', time: '18:02', text: 'Did the lab send the results?' },
 		{ id: 2, own: true, day: 'Yesterday', time: '18:05', text: 'Not yet. They said before noon.' },
 		{ id: 3, own: false, day: 'Today', time: '09:12', text: 'They are in.' },
@@ -49,9 +80,22 @@
 	$effect(() => () => timers.forEach(clearTimeout));
 
 	function push(own: boolean, text: string, typing = false) {
-		const id = messages.length + 1;
+		const id = messages[messages.length - 1].id + 1;
 		messages.push({ id, own, day: 'Today', time: now(), text, typing });
 		return id;
+	}
+
+	// As tall as what is written, up to its maximum.
+	function grow(node: HTMLTextAreaElement) {
+		void draft;
+		node.style.height = 'auto';
+		node.style.height = `${node.scrollHeight}px`;
+	}
+
+	function enter(event: KeyboardEvent) {
+		if (event.key !== 'Enter' || event.shiftKey || event.isComposing) return;
+		event.preventDefault();
+		(event.currentTarget as HTMLTextAreaElement).form!.requestSubmit();
 	}
 
 	function send(event: SubmitEvent) {
@@ -69,9 +113,10 @@
 						const reply = messages.find((message) => message.id === id)!;
 						reply.text = answers[answered++ % answers.length];
 						reply.typing = false;
-					}, 1600)
+					}, 2000)
 				);
-			}, 700)
+				// Not before the sent one has landed and been read.
+			}, 1500)
 		);
 	}
 </script>
@@ -107,30 +152,40 @@
 			{#snippet children(key)}{messages.find((message) => message.id === key)?.day}{/snippet}
 		</MessageList.StickyDate>
 		<MessageList.ScrollToLatest />
-	</MessageList.Root>
 
-	<!-- A pill to write in, and a round button that comes up once there is something to send. -->
-	<form class="flex px-2 pt-1 pb-2" onsubmit={send}>
-		<div
-			class="bg-surface-sunken flex min-w-0 flex-1 items-center gap-1 rounded-full py-1 ps-3.5 pe-1 has-focus-visible:shadow-[0_0_0_1px_var(--color-ink-subtle)]"
-		>
-			<input
-				bind:value={draft}
-				data-message-origin
-				aria-label="Message"
-				placeholder="Message"
-				enterkeyhint="send"
-				autocomplete="off"
-				class="text-ink placeholder:text-ink-subtle touch:h-8 touch:text-base h-7 min-w-0 flex-1 bg-transparent text-[0.8125rem] outline-hidden"
-			/>
-			<button
-				type="submit"
-				aria-label="Send"
-				disabled={!draft.trim()}
-				class="bg-primary text-on-primary press ease-spring-snappy touch:size-8 grid size-7 shrink-0 cursor-pointer place-items-center rounded-full transition-[scale,opacity] duration-(--duration-spring-snappy) disabled:scale-40 disabled:opacity-0 motion-reduce:transition-none"
-			>
-				<ArrowUp class="size-4" aria-hidden="true" />
-			</button>
-		</div>
-	</form>
+		<!-- The kit's filled field, over an opaque surface so it reads with a bubble behind it. -->
+		<MessageList.Footer class="px-2 pt-1 pb-2">
+			<form class="bg-surface touch:rounded-[1.25rem] rounded-[1.125rem]" onsubmit={send}>
+				<div
+					class={[
+						field.box.within,
+						field.looks.within.filled,
+						// In dark the field's grey is too faint over content: the incoming bubbles' instead.
+						'dark:bg-hover',
+						'flex min-w-0 items-end gap-1 rounded-[inherit] p-1'
+					]}
+				>
+					<textarea
+						bind:value={draft}
+						{@attach grow}
+						data-message-origin
+						rows="1"
+						aria-label="Message"
+						placeholder="Message"
+						enterkeyhint="send"
+						onkeydown={enter}
+						class="text-ink placeholder:text-ink-subtle touch:py-1.5 touch:text-base/5 max-h-28 min-w-0 flex-1 resize-none bg-transparent py-1 ps-2.5 text-[0.8125rem]/5 outline-hidden"
+					></textarea>
+					<button
+						type="submit"
+						aria-label="Send"
+						disabled={!draft.trim()}
+						class="bg-primary text-on-primary press ease-spring-snappy data-focus-visible:shadow-focus focus-visible:shadow-focus touch:size-8 grid size-7 shrink-0 cursor-pointer place-items-center rounded-full outline-hidden transition-[scale,opacity] duration-(--duration-spring-snappy) disabled:scale-40 disabled:opacity-0 motion-reduce:transition-none"
+					>
+						<ArrowUp class="size-4" aria-hidden="true" />
+					</button>
+				</div>
+			</form>
+		</MessageList.Footer>
+	</MessageList.Root>
 </div>

@@ -18,6 +18,10 @@ export function rubberEnds(viewport: HTMLElement) {
 			translate: vertical ? `0 ${value}px` : `${value}px 0`
 		});
 		const velocity = trackVelocity();
+		const window_ = () => {
+			const { padding } = getComputedStyle(viewport);
+			return `inset(${padding} round var(--panel-radius, 0.75rem))`;
+		};
 		let last = vertical ? event.clientY : event.clientX;
 		let pull = 0;
 		let pulled = false;
@@ -34,8 +38,11 @@ export function rubberEnds(viewport: HTMLElement) {
 				pulled = true;
 			} else pull = Math.sign(pull + delta) === Math.sign(pull) ? pull + delta : 0;
 			const offset = rubberband(pull, size);
+			// The window onto the slides keeps the corners of a slide while they are drawn aside.
+			if (pull) viewport.style.clipPath = window_();
 			velocity.add(offset);
 			for (const item of items) item.style.translate = pull ? style(offset).translate : '';
+			if (!pull) viewport.style.clipPath = '';
 		};
 		const up = () => {
 			window.removeEventListener('pointermove', move);
@@ -51,9 +58,10 @@ export function rubberEnds(viewport: HTMLElement) {
 			setTimeout(() => window.removeEventListener('click', swallow, true));
 			if (!pull) return;
 			const from = rubberband(pull, size);
-			for (const item of items) {
-				springTo(item, { from, to: 0, velocity: velocity.get(), style });
-			}
+			const back = items.map(
+				(item) => springTo(item, { from, to: 0, velocity: velocity.get(), style }).finished
+			);
+			Promise.all(back).then(() => (viewport.style.clipPath = ''));
 		};
 		window.addEventListener('pointermove', move);
 		window.addEventListener('pointerup', up);
@@ -80,11 +88,13 @@ export function thumbnailRing(strip: HTMLElement) {
 			y: first.offsetTop,
 			width: first.offsetWidth,
 			height: first.offsetHeight,
+			// The progress of the carousel counts stops, from 0 to this.
+			steps: `${Math.max(1, thumbs.length - 1)}`,
 			'travel-x': last.offsetLeft - first.offsetLeft,
 			'travel-y': last.offsetTop - first.offsetTop
 		};
 		for (const [key, value] of Object.entries(values)) {
-			strip.style.setProperty(`--ring-${key}`, `${value}px`);
+			strip.style.setProperty(`--ring-${key}`, typeof value === 'number' ? `${value}px` : value);
 		}
 		strip.dataset.ringReady = 'true';
 	};

@@ -25,10 +25,15 @@
 	const styles = $derived(menuItemVariants({ intent }));
 </script>
 
-<MenuPrimitive.Item bind:element class={styles.row({ class: className })} {...restProps}>
+<MenuPrimitive.Item
+	bind:element
+	class={styles.row({ class: className })}
+	data-intent={intent}
+	{...restProps}
+>
 	{#if Icon}<Icon />{/if}
 	<span class={styles.label()}>{@render children?.()}</span>
 	{#if shortcut}
-		<span class={styles.shortcut()}>{shortcut}</span>
+		<span class={styles.shortcut()} data-menu-shortcut>{shortcut}</span>
 	{/if}
 </MenuPrimitive.Item>

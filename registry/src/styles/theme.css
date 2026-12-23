@@ -247,6 +247,23 @@
 	--avatar-edge: oklch(0 0 0 / 0.08);
 	--avatar-count: oklch(0.93 0 0);
 	--avatar-count-ink: oklch(0.45 0 0);
+
+	/*
+	 * Glass (`data-material="glass"`): how much of the surface stays, what the backdrop goes
+	 * through behind it, the light its rim catches, and the quiet words a step darker on it.
+	 *
+	 * The pane keeps the surface's own tone, with no tint: over a plain white page it is white,
+	 * held by its edge and its shadow, and over anything else a third of the backdrop comes
+	 * through, saturated and blurred by 8px: enough to take the words behind out of reading, and
+	 * little enough that a line of text still shows as a soft band, where a wide blur would spread
+	 * it to nothing. The muted words hold 4.5:1 and the subtle ones 3:1 over any backdrop, a black
+	 * one included.
+	 */
+	--glass-opacity: 68%;
+	--glass-filter: blur(8px) saturate(200%);
+	--glass-rim: oklch(1 0 0 / 0.7);
+	--glass-ink-muted: oklch(0.37 0 0);
+	--glass-ink-subtle: oklch(0.47 0 0);
 }
 
 .dark {
@@ -405,6 +422,14 @@
 	--avatar-edge: oklch(1 0 0 / 0.08);
 	--avatar-count: oklch(0.3 0 0);
 	--avatar-count-ink: oklch(0.8 0 0);
+
+	/* A light backdrop shows through a dark glass far more than a dark one through a light glass:
+	   the dark glass keeps more of its surface, saturates less, and its rim is a faint light. */
+	--glass-opacity: 78%;
+	--glass-filter: blur(8px) saturate(160%);
+	--glass-rim: oklch(1 0 0 / 0.1);
+	--glass-ink-muted: oklch(0.81 0 0);
+	--glass-ink-subtle: oklch(0.7 0 0);
 }
 
 /*
@@ -534,6 +559,7 @@
 	--nav-height: 1.625rem;
 	--day-size: 1.75rem;
 	--tap-target: 0px;
+	--touch: 0;
 	--control-text-sm: 0.75rem;
 	--control-leading-sm: 1.125rem;
 	--control-text: 0.75rem;
@@ -584,6 +610,7 @@
 		--nav-height: 2.25rem;
 		--day-size: 2rem;
 		--tap-target: 2.75rem;
+		--touch: 1;
 		--control-text-sm: 0.875rem;
 		--control-leading-sm: 1.25rem;
 		--control-text: 0.9375rem;
@@ -634,6 +661,7 @@
 	--nav-height: 2.25rem;
 	--day-size: 2rem;
 	--tap-target: 2.75rem;
+	--touch: 1;
 	--control-text-sm: 0.875rem;
 	--control-leading-sm: 1.25rem;
 	--control-text: 0.9375rem;
@@ -1274,6 +1302,25 @@
 	}
 
 	/* A bar with no known end: a stretch of it crosses the track, again and again. */
+	/* TagsInput: the chip that already holds the typed text shakes once, as a wrong password. */
+	--animate-chip-shake: chip-shake 420ms var(--ease-out-cubic);
+	--shadow-chip-selected: inset 0 0 0 1.5px color-mix(in oklab, var(--color-ink) 45%, transparent);
+
+	@keyframes chip-shake {
+		20% {
+			transform: translateX(-5px);
+		}
+		40% {
+			transform: translateX(4px);
+		}
+		60% {
+			transform: translateX(-2.5px);
+		}
+		80% {
+			transform: translateX(1px);
+		}
+	}
+
 	--animate-progress-slide: progress-slide 1.6s var(--ease-move) infinite;
 
 	@keyframes progress-slide {
@@ -1313,10 +1360,166 @@
 }
 
 /*
+ * The glass flag alone, as `feat/theme-flags` has it: `data-material="glass"` on <html> or on any
+ * element turns the floating surfaces it holds to frosted glass. Without it they are solid.
+ */
+[data-material='glass'] {
+	--glass-on-touch: 1;
+	--glass-on-desktop: 1;
+}
+[data-material='touch:glass'] {
+	--glass-on-touch: 1;
+	--glass-on-desktop: 0;
+}
+[data-material='desktop:glass'] {
+	--glass-on-touch: 0;
+	--glass-on-desktop: 1;
+}
+[data-material='default'] {
+	--glass-on-touch: 0;
+	--glass-on-desktop: 0;
+}
+
+/* Registered, so a style query can read it as the number it computes to. */
+@property --glass {
+	syntax: '<number>';
+	inherits: true;
+	initial-value: 0;
+}
+
+:root,
+[data-density],
+[data-material] {
+	--glass: calc(
+		var(--glass-on-touch, 0) * var(--touch, 0) + var(--glass-on-desktop, 0) * (1 - var(--touch, 0))
+	);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+	:root,
+	[data-density],
+	[data-material] {
+		--glass: 0;
+	}
+}
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+	:root,
+	[data-density],
+	[data-material] {
+		--glass: 0;
+	}
+}
+
+/*
+ * The glass of a floating surface: a menu, a popover, a select's or a combobox's list, a dialog, a
+ * drawer, a tooltip, a toast, the command palette. Nothing happens until `--glass` is 1 (the
+ * material flag, see above): the surface then keeps `--glass-opacity` of its own fill, in its
+ * own tone, blurs and saturates what is behind it, and catches a line of light along its rim
+ * (`--glass-rim`), drawn inside its own shadow. The fill it thins is `--glass-base`, the
+ * overlay's unless the part says another (a tooltip's ink, a toast's surface).
+ *
+ * The query reads the flag on the surface's parent, where it is inherited, and the property is
+ * only set while the flag is on: off, the surface has no `backdrop-filter` at all, thus no layer
+ * of its own and nothing to pay. Only these surfaces carry it, never a page, a scroller or a row.
+ */
+@utility glass {
+	/* Twice the class: it has to win over the part's own `bg-*`, whatever their order. */
+	@container style(--glass: 1) {
+		&:is(.glass) {
+			background-color: color-mix(
+				in oklab,
+				var(--glass-base, var(--overlay)) var(--glass-opacity),
+				transparent
+			);
+			-webkit-backdrop-filter: var(--glass-filter);
+			backdrop-filter: var(--glass-filter);
+			/* Tailwind's inset ring: it composes with the part's own shadow. */
+			--tw-inset-ring-shadow: inset 0 0 0 1px var(--glass-rim);
+			--ink-muted: var(--glass-ink-muted);
+			--ink-subtle: var(--glass-ink-subtle);
+			/* What is drawn on the pane is a tint of ink, not a grey picked for the solid surface: a
+			   separator holds over any backdrop, and a sunken head does not stand opaque in it. */
+			--line: color-mix(in oklab, var(--ink) 10%, transparent);
+			--line-strong: color-mix(in oklab, var(--ink) 16%, transparent);
+			--surface-muted: var(--surface-sunken);
+		}
+	}
+}
+
+/*
+ * One layer of glass at a time. A surface that opens while another is open (a submenu beside its
+ * menu, a select's list in a dialog) and a toast stacked behind the front one are drawn solid: a
+ * blur over a blur costs a second pass of all it covers and frosts nothing more. Each overlay
+ * comes in a portal of its own at the end of <body>, in the order they opened.
+ */
+@layer utilities {
+	:where([data-hk-portal]:has(.glass)) ~ [data-hk-portal] .glass.glass,
+	.glass ~ .glass.glass {
+		background-color: var(--glass-base, var(--overlay));
+		-webkit-backdrop-filter: none;
+		backdrop-filter: none;
+	}
+}
+
+/*
  * What a row under the pointer animates: the ink, never the fill. The fill appearing at once is
  * what says where the pointer is; a fill that fades lags behind the arrows on a list run through
  * by keyboard. The text and its icon easing into the darker ink is the polish.
  */
+/*
+ * Meter's fill, from 0 to 1, as one number for the bar, the steps and the ring: `--meter-to` is
+ * the value, `--meter-now` what script is drawing on the way there. The value is what paints
+ * first, script or not. The animation changes nothing: its clock tells the script whether the
+ * box was already painted.
+ */
+[data-meter-gauge] {
+	--meter-n: var(--meter-now, var(--meter-to));
+	animation: meter-painted 1ms forwards;
+}
+
+/* The number on its way, painted over the real one, which stays in the text unseen. */
+[data-meter-count][data-drawing] {
+	position: relative;
+	-webkit-text-fill-color: transparent;
+}
+
+[data-meter-count][data-drawing]::after {
+	content: attr(data-drawing) / '';
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	translate: -50% -50%;
+	white-space: nowrap;
+	-webkit-text-fill-color: currentColor;
+}
+
+/* At the end of a line it counts against that end. */
+[data-meter-count='end'][data-drawing]::after {
+	inset-inline: auto 0;
+	translate: 0 -50%;
+}
+
+/* Paper has no later: the value, whether it was seen or not. */
+@media print {
+	[data-meter-gauge] {
+		--meter-n: var(--meter-to);
+	}
+
+	[data-meter-count][data-drawing] {
+		-webkit-text-fill-color: currentColor;
+	}
+
+	[data-meter-count][data-drawing]::after {
+		content: none;
+	}
+}
+
+@keyframes meter-painted {
+	to {
+		--meter-painted: 1;
+	}
+}
+
 @utility transition-ink {
 	transition-property: color, fill, stroke;
 	transition-duration: 150ms;
@@ -1381,6 +1584,41 @@
 				150ms, var(--press-fill-duration, 0s), 150ms, 150ms, var(--press-in-duration);
 			transition-timing-function: ease-out, ease-out, ease-out, ease-out, var(--ease-press-in);
 		}
+	}
+}
+
+/*
+ * A scroll area writes how far each edge is on every frame of a scroll. Inherited, each write
+ * restyles everything inside it, most of the cost of scrolling a long list. So they stay on the
+ * area, and the viewport takes them where its fade is drawn from them.
+ */
+@property --scroll-area-overflow-x-start {
+	syntax: '<length>';
+	inherits: false;
+	initial-value: 0px;
+}
+@property --scroll-area-overflow-x-end {
+	syntax: '<length>';
+	inherits: false;
+	initial-value: 0px;
+}
+@property --scroll-area-overflow-y-start {
+	syntax: '<length>';
+	inherits: false;
+	initial-value: 0px;
+}
+@property --scroll-area-overflow-y-end {
+	syntax: '<length>';
+	inherits: false;
+	initial-value: 0px;
+}
+
+@supports not (animation-timeline: scroll()) {
+	[data-scroll-area-viewport] {
+		--scroll-area-overflow-x-start: inherit;
+		--scroll-area-overflow-x-end: inherit;
+		--scroll-area-overflow-y-start: inherit;
+		--scroll-area-overflow-y-end: inherit;
 	}
 }
 
@@ -1511,6 +1749,226 @@
 		animation-range:
 			0 var(--scroll-fade-size),
 			calc(100% - var(--scroll-fade-size)) 100%;
+	}
+}
+
+/*
+ * Scroll edge (`ScrollEdge`): content that passes under floating controls blurs more the closer
+ * it gets to the edge, under a wash of the surface it stands on.
+ *
+ * The blur is four panes stacked, each blurring what the ones before it drew: the radius doubles
+ * from one to the next and each mask reaches less far than the last, so the sum grows from
+ * nothing with no step. The wash is one flat colour under an eased mask, so no grey creeps into
+ * it and it has no line where it starts.
+ *
+ * The panes fade in with the scroll, each on its own. An opacity, a mask or a filter on any box
+ * around them would make that box the backdrop root, and they would blur nothing.
+ */
+@keyframes scroll-edge-in {
+	from {
+		opacity: 0;
+		visibility: hidden;
+	}
+	to {
+		opacity: 1;
+		visibility: visible;
+	}
+}
+
+@layer components {
+	[data-scroll-edge='top'] {
+		--scroll-edge-to: to bottom;
+	}
+	[data-scroll-edge='bottom'] {
+		--scroll-edge-to: to top;
+	}
+	[data-scroll-edge='left'] {
+		--scroll-edge-to: to right;
+	}
+	[data-scroll-edge='right'] {
+		--scroll-edge-to: to left;
+	}
+
+	/* Each pane takes the radius of what holds the edge: Chrome lets a backdrop blur spill over
+	   the rounded clip of a box around it. */
+	[data-scroll-edge-effect] > * {
+		position: absolute;
+		inset: 0;
+		border-radius: inherit;
+		opacity: 0;
+		visibility: hidden;
+	}
+
+	/* A scrolling box draws its focus ring just inside its edge: the effect stands clear of the line. */
+	:focus-visible [data-scroll-edge-effect] {
+		margin: 1px;
+	}
+
+	/* The panes: opaque up to `--from`, then eased away over the next 40% of the reach. */
+	[data-scroll-edge-effect] > [data-pane] {
+		-webkit-backdrop-filter: blur(var(--pane-blur));
+		backdrop-filter: blur(var(--pane-blur));
+		mask-image: linear-gradient(
+			var(--scroll-edge-to),
+			black var(--from),
+			rgb(0 0 0 / 0.84) calc(var(--from) + 10%),
+			rgb(0 0 0 / 0.5) calc(var(--from) + 20%),
+			rgb(0 0 0 / 0.16) calc(var(--from) + 30%),
+			transparent calc(var(--from) + 40%)
+		);
+	}
+	[data-scroll-edge-effect] > [data-pane='1'] {
+		--from: 60%;
+		--pane-blur: calc(var(--scroll-edge-blur, 8px) / 8);
+	}
+	[data-scroll-edge-effect] > [data-pane='2'] {
+		--from: 40%;
+		--pane-blur: calc(var(--scroll-edge-blur, 8px) / 4);
+	}
+	[data-scroll-edge-effect] > [data-pane='3'] {
+		--from: 20%;
+		--pane-blur: calc(var(--scroll-edge-blur, 8px) / 2);
+	}
+	[data-scroll-edge-effect] > [data-pane='4'] {
+		--from: 0%;
+		--pane-blur: var(--scroll-edge-blur, 8px);
+	}
+
+	/* `--scroll-edge-wash` thins the wash, for content whose colour should reach the edge. */
+	[data-scroll-edge-effect] > [data-wash] {
+		background-color: color-mix(
+			in srgb,
+			var(--scroll-edge-color, var(--canvas)) calc(var(--scroll-edge-wash, 1) * 100%),
+			transparent
+		);
+		mask-image: linear-gradient(
+			var(--scroll-edge-to),
+			rgb(0 0 0 / 0.92),
+			rgb(0 0 0 / 0.89) 10%,
+			rgb(0 0 0 / 0.83) 20%,
+			rgb(0 0 0 / 0.74) 30%,
+			rgb(0 0 0 / 0.62) 40%,
+			rgb(0 0 0 / 0.47) 50%,
+			rgb(0 0 0 / 0.32) 60%,
+			rgb(0 0 0 / 0.19) 70%,
+			rgb(0 0 0 / 0.09) 80%,
+			rgb(0 0 0 / 0.025) 90%,
+			transparent
+		);
+	}
+
+	/*
+	 * Shown only while the content goes on past its edge: the scroll drives it over its last 2rem,
+	 * so it is at nothing exactly at the end, and a region with nothing to scroll has no timeline
+	 * and stays clear. `nearest` is what scrolls around a sticky edge; a fixed one reads the page.
+	 * A region that stops overflowing keeps its last value in Chrome, so the component says so
+	 * (`data-more='false'`) and the animation is dropped.
+	 */
+	@supports (animation-timeline: scroll()) {
+		[data-scroll-edge] > [data-scroll-edge-effect] > * {
+			animation: scroll-edge-in linear both;
+			animation-timeline: scroll(nearest y);
+			animation-range: 0 2rem;
+		}
+		[data-scroll-edge='bottom'] > [data-scroll-edge-effect] > * {
+			animation-direction: reverse;
+			animation-range: calc(100% - 2rem) 100%;
+		}
+		[data-scroll-edge='left'] > [data-scroll-edge-effect] > * {
+			animation-timeline: scroll(nearest x);
+		}
+		[data-scroll-edge='right'] > [data-scroll-edge-effect] > * {
+			animation-direction: reverse;
+			animation-timeline: scroll(nearest x);
+			animation-range: calc(100% - 2rem) 100%;
+		}
+		/* A sideways scroll starts at the right in a right-to-left page. */
+		[data-scroll-edge='left']:where([dir='rtl'] *) > [data-scroll-edge-effect] > * {
+			animation-direction: reverse;
+			animation-range: calc(100% - 2rem) 100%;
+		}
+		[data-scroll-edge='right']:where([dir='rtl'] *) > [data-scroll-edge-effect] > * {
+			animation-direction: normal;
+			animation-range: 0 2rem;
+		}
+		[data-scroll-edge][data-position='fixed'] > [data-scroll-edge-effect] > * {
+			animation-timeline: scroll(root y);
+		}
+		:is([data-scroll-edge='left'], [data-scroll-edge='right'])[data-position='fixed']
+			> [data-scroll-edge-effect]
+			> * {
+			animation-timeline: scroll(root x);
+		}
+		[data-scroll-edge][data-more='false'] > [data-scroll-edge-effect] > * {
+			animation-name: none;
+		}
+	}
+
+	/*
+	 * Without scroll-driven animations the component says what is past the edge (`data-more`).
+	 * Before it can, a page stands at its start: nothing above, more below.
+	 */
+	@supports not (animation-timeline: scroll()) {
+		[data-scroll-edge] > [data-scroll-edge-effect] > * {
+			transition:
+				opacity 200ms ease,
+				visibility 200ms ease;
+		}
+		[data-scroll-edge][data-more='true'] > [data-scroll-edge-effect] > *,
+		:is([data-scroll-edge='bottom'], [data-scroll-edge='right']):not([data-more])
+			> [data-scroll-edge-effect]
+			> * {
+			opacity: 1;
+			visibility: visible;
+		}
+	}
+
+	/* Told by its owner (`more`), not read from a scroll: it eases in and out. */
+	[data-scroll-edge][data-told] > [data-scroll-edge-effect] > * {
+		animation: none;
+		transition:
+			opacity 250ms ease,
+			visibility 250ms ease;
+	}
+	[data-scroll-edge][data-told][data-more='true'] > [data-scroll-edge-effect] > * {
+		opacity: 1;
+		visibility: visible;
+	}
+
+	/* The wash alone, held further in, where there is no blur to keep the controls readable. */
+	@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+		[data-scroll-edge-effect] > [data-wash] {
+			background-color: var(--scroll-edge-color, var(--canvas));
+			mask-image: linear-gradient(
+				var(--scroll-edge-to),
+				black 45%,
+				rgb(0 0 0 / 0.84) 59%,
+				rgb(0 0 0 / 0.5) 73%,
+				rgb(0 0 0 / 0.16) 86%,
+				transparent
+			);
+		}
+	}
+	@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+		[data-scroll-edge-effect] > [data-pane] {
+			display: none;
+		}
+		[data-scroll-edge-effect] > [data-wash] {
+			background-color: var(--scroll-edge-color, var(--canvas));
+			mask-image: linear-gradient(
+				var(--scroll-edge-to),
+				black 45%,
+				rgb(0 0 0 / 0.84) 59%,
+				rgb(0 0 0 / 0.5) 73%,
+				rgb(0 0 0 / 0.16) 86%,
+				transparent
+			);
+		}
+	}
+	@media (forced-colors: active) {
+		[data-scroll-edge-effect] > [data-wash] {
+			background-color: Canvas;
+		}
 	}
 }
 

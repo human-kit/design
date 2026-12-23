@@ -17,11 +17,6 @@ const usage = `<script lang="ts">
 export const doc: ComponentDoc = {
 	usage,
 	examples: {
-		basic: {
-			title: 'Turns and days',
-			description:
-				'`messageGroup` says where a message stands in a run of one author: the run sits closer, its header shows once and the touching corners tighten. A `DateSeparator` goes in the same snippet, before the message that opens a day.'
-		},
 		assistant: {
 			title: 'An answer that streams',
 			description:
@@ -82,10 +77,26 @@ export const doc: ComponentDoc = {
 				{
 					name: 'fade',
 					type: 'boolean',
-					default: 'false',
-					description: 'Thins the messages out at an edge they go on past.'
+					default: 'true',
+					description: 'The messages blur away into an edge they go on past.'
+				},
+				{
+					name: 'wash',
+					type: "'canvas' | 'surface' | 'overlay'",
+					default: "'surface'",
+					description: 'The surface the list stands on, which the edges wash into.'
 				},
 				{ name: 'contentClass', type: 'string', description: 'Classes around the messages.' }
+			]
+		},
+		{
+			part: 'MessageList.Footer',
+			props: [
+				{
+					name: 'children',
+					type: 'Snippet',
+					description: 'What floats over the foot of the list, such as a composer.'
+				}
 			]
 		},
 		{

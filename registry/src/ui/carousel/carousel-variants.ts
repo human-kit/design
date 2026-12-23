@@ -82,7 +82,8 @@ export const carouselVariants = tv({
 			"data-ring-ready:after:pointer-events-none data-ring-ready:after:absolute data-ring-ready:after:content-['']",
 			'data-ring-ready:after:top-(--ring-y) data-ring-ready:after:left-(--ring-x) data-ring-ready:after:h-(--ring-height) data-ring-ready:after:w-(--ring-width)',
 			'data-ring-ready:after:rounded-[var(--control-radius,0.5rem)] data-ring-ready:after:shadow-[0_0_0_2px_var(--color-ink)]',
-			'data-ring-ready:after:[translate:calc(var(--carousel-progress,0)*var(--ring-travel-x))_calc(var(--carousel-progress,0)*var(--ring-travel-y))]',
+			// On a loop, the way from the last to the first is not travelled: the ring waits at the end.
+			'data-ring-ready:after:[translate:calc(min(var(--carousel-progress,0),var(--ring-steps))/var(--ring-steps)*var(--ring-travel-x))_calc(min(var(--carousel-progress,0),var(--ring-steps))/var(--ring-steps)*var(--ring-travel-y))]',
 			'data-ring-ready:*:data-current:shadow-none'
 		],
 		thumbnail: [
@@ -91,15 +92,19 @@ export const carouselVariants = tv({
 			'press opacity-[calc(0.55+var(--carousel-current,0)*0.45)] hovered:opacity-100',
 			'data-current:[--carousel-current:1] data-current:shadow-[0_0_0_2px_var(--color-ink)] data-focus-visible:shadow-focus data-focus-visible:opacity-100'
 		],
+		// Over the sides of the viewport, under the arrows: the blur a cut slide goes into.
+		edgeStart:
+			'relative z-[1] col-start-1 row-start-1 -my-2 -ml-2 justify-self-start [--scroll-edge-size:2.5rem] [--scroll-edge-wash:0.3] [&_[data-scroll-edge-effect]>*]:[clip-path:var(--edge-clip,inset(50%))]',
+		edgeEnd:
+			'relative z-[1] col-start-1 row-start-1 -my-2 -mr-2 justify-self-end [--scroll-edge-size:2.5rem] [--scroll-edge-wash:0.3] [&_[data-scroll-edge-effect]>*]:[clip-path:var(--edge-clip,inset(50%))]',
 		status: ['justify-self-center text-ink-muted tabular-nums', density.text.meta]
 	},
 	variants: {
-		/** The slides that are cut off at a side fade into the page. */
+		/** The slides cut off at a side blur into it; in a vertical one they fade. */
 		edgeFade: {
 			true: {
 				viewport: [
-					'[--fade-start:0px] [--fade-end:0px] data-overflow-x-start:[--fade-start:2.5rem] data-overflow-x-end:[--fade-end:2.5rem]',
-					'data-[orientation=horizontal]:[mask-image:linear-gradient(to_right,transparent,#000_var(--fade-start),#000_calc(100%-var(--fade-end)),transparent)]',
+					'[--fade-start:0px] [--fade-end:0px]',
 					'data-overflow-y-start:[--fade-start:2.5rem] data-overflow-y-end:[--fade-end:2.5rem]',
 					'data-[orientation=vertical]:[mask-image:linear-gradient(to_bottom,transparent,#000_var(--fade-start),#000_calc(100%-var(--fade-end)),transparent)]'
 				]
@@ -117,7 +122,7 @@ export const carouselVariants = tv({
 			},
 			parallax: {
 				item: [
-					'overflow-hidden rounded-[var(--panel-radius,0.75rem)] *:rounded-[inherit]',
+					'overflow-hidden rounded-[var(--panel-radius,0.75rem)] *:overflow-hidden *:rounded-[inherit]',
 					'[&_[data-carousel-media]]:[translate:calc(var(--carousel-slide-progress,0)*-35%)_0]',
 					'rtl:[&_[data-carousel-media]]:[translate:calc(var(--carousel-slide-progress,0)*35%)_0]',
 					'motion-reduce:[&_[data-carousel-media]]:[translate:none]!'

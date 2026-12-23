@@ -3,6 +3,7 @@ import Header from './gantt-toolbar.svelte';
 import TriggerZoomIn from './gantt-trigger-zoom-in.svelte';
 import TriggerZoomOut from './gantt-trigger-zoom-out.svelte';
 import TriggerToday from './gantt-trigger-today.svelte';
+import TriggerMore from './gantt-trigger-more.svelte';
 import Chart from './gantt-chart.svelte';
 import Bar from './gantt-bar.svelte';
 import Toggle from './gantt-toggle.svelte';
@@ -16,6 +17,7 @@ export {
 	TriggerZoomIn,
 	TriggerZoomOut,
 	TriggerToday,
+	TriggerMore,
 	Chart,
 	Bar,
 	Toggle,
