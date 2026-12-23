@@ -1,3 +1,4 @@
+<!-- eslint-disable svelte/no-navigation-without-resolve -- preview only, plain addresses -->
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import Screen from '$lib/demos/menubar/screen.svelte';

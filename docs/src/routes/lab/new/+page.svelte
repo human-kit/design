@@ -1,3 +1,4 @@
+<!-- eslint-disable svelte/no-navigation-without-resolve -- preview only, plain addresses -->
 <script lang="ts">
 	const parts = [
 		{ slug: 'message-list', name: 'Message List', about: 'A chat that follows the last message' },
