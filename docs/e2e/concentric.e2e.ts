@@ -180,6 +180,9 @@ function findViolations({ near, tolerance }: { near: typeof NEAR; tolerance: num
 }
 
 async function check(page: Page, path: string) {
+	// A demo far from view starts its entrance only when the measure first lays it out: with
+	// reduced motion there is none to catch mid-scale.
+	await page.emulateMedia({ reducedMotion: 'reduce' });
 	await page.goto(path);
 	await page.locator('main').first().waitFor();
 	// Let the fonts, the hydration and any enter animation settle: an element mid-scale measures
