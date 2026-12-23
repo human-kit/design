@@ -50,4 +50,43 @@ const removeSize = {
 	lg: 'size-5.5 touch:size-9 rounded-[max(2px,calc(var(--control-radius,0.5rem)-4px))] [&_svg]:size-3.5 touch:[&_svg]:size-4'
 } as const;
 
-export const chip = { base, look, size, remove, removeSize } as const;
+/**
+ * A chip that begins with an avatar: the picture takes the same room over, under and before it,
+ * 2px under a mouse and 4px on touch, and its corner runs parallel to the chip's. The text's line
+ * is as tall as the picture, so both sit on the chip's middle and the truncating box cuts neither.
+ * Written out per step: Tailwind finds a class only as it reads in the source.
+ */
+const avatarShared = [
+	'has-[[data-avatar-root]]:ps-0.5 has-[[data-avatar-root]]:touch:ps-1',
+	'[&_[data-avatar-root]]:me-1 [&_[data-avatar-root]]:shrink-0 [&_[data-avatar-root]]:align-top',
+	'[&_[data-avatar-root]>*]:text-[0.5rem] touch:[&_[data-avatar-root]>*]:text-[0.6875rem]'
+];
+
+const avatar = {
+	sm: {
+		chip: [
+			avatarShared,
+			'[&_[data-avatar-root]]:size-[calc(var(--control-height-sm,1.5rem)-8px)] touch:[&_[data-avatar-root]]:size-[calc(var(--control-height-sm,1.5rem)-12px)]',
+			'[&_[data-avatar-root]]:rounded-[max(2px,calc(var(--control-radius-sm,0.375rem)-4px))] touch:[&_[data-avatar-root]]:rounded-[max(2px,calc(var(--control-radius-sm,0.375rem)-6px))]'
+		],
+		text: 'has-[[data-avatar-root]]:leading-[calc(var(--control-height-sm,1.5rem)-8px)] has-[[data-avatar-root]]:touch:leading-[calc(var(--control-height-sm,1.5rem)-12px)]'
+	},
+	default: {
+		chip: [
+			avatarShared,
+			'[&_[data-avatar-root]]:size-[calc(var(--control-height,1.625rem)-8px)] touch:[&_[data-avatar-root]]:size-[calc(var(--control-height,1.625rem)-12px)]',
+			'[&_[data-avatar-root]]:rounded-[max(2px,calc(var(--control-radius,0.5rem)-4px))] touch:[&_[data-avatar-root]]:rounded-[max(2px,calc(var(--control-radius,0.5rem)-6px))]'
+		],
+		text: 'has-[[data-avatar-root]]:leading-[calc(var(--control-height,1.625rem)-8px)] has-[[data-avatar-root]]:touch:leading-[calc(var(--control-height,1.625rem)-12px)]'
+	},
+	lg: {
+		chip: [
+			avatarShared,
+			'[&_[data-avatar-root]]:size-[calc(var(--control-height-lg,1.875rem)-8px)] touch:[&_[data-avatar-root]]:size-[calc(var(--control-height-lg,1.875rem)-12px)]',
+			'[&_[data-avatar-root]]:rounded-[max(2px,calc(var(--control-radius,0.5rem)-4px))] touch:[&_[data-avatar-root]]:rounded-[max(2px,calc(var(--control-radius,0.5rem)-6px))]'
+		],
+		text: 'has-[[data-avatar-root]]:leading-[calc(var(--control-height-lg,1.875rem)-8px)] has-[[data-avatar-root]]:touch:leading-[calc(var(--control-height-lg,1.875rem)-12px)]'
+	}
+} as const;
+
+export const chip = { base, look, size, remove, removeSize, avatar } as const;

@@ -75,7 +75,8 @@ export const tagsInputVariants = tv({
 		size: {
 			sm: {
 				control: ['min-h-[var(--control-height-sm,1.5rem)]', fieldSize.face.sm],
-				tag: chip.size.sm,
+				tag: [chip.size.sm, chip.avatar.sm.chip],
+				tagText: chip.avatar.sm.text,
 				remove: chip.removeSize.sm,
 				input: [
 					fieldSize.inline.sm,
@@ -86,7 +87,8 @@ export const tagsInputVariants = tv({
 			},
 			default: {
 				control: ['min-h-[var(--control-height,1.625rem)]', fieldSize.face.default],
-				tag: chip.size.default,
+				tag: [chip.size.default, chip.avatar.default.chip],
+				tagText: chip.avatar.default.text,
 				remove: chip.removeSize.default,
 				input: [
 					fieldSize.inline.default,
@@ -97,7 +99,8 @@ export const tagsInputVariants = tv({
 			},
 			lg: {
 				control: ['min-h-[var(--control-height-lg,1.875rem)]', fieldSize.face.lg],
-				tag: chip.size.lg,
+				tag: [chip.size.lg, chip.avatar.lg.chip],
+				tagText: chip.avatar.lg.text,
 				remove: chip.removeSize.lg,
 				input: [
 					fieldSize.inline.lg,
