@@ -36,8 +36,9 @@
 			styles.timeGrid(),
 			!resources && '[touch-action:pan-y_pinch-zoom]!',
 			strip && '[&_[data-scheduler-column-header]]:hidden',
-			// Without a script the day still opens at working hours, where the browser can.
-			'[&_[data-scheduler-slot]:nth-child(17)]:[scroll-initial-target:nearest] [&_[data-scheduler-slot]:nth-child(17)]:scroll-mt-32',
+			// Without a script the day still opens at working hours, where the browser can: aimed at
+			// six, which the sticky header leaves near eight.
+			'[&_[data-scheduler-slot]:nth-child(13)]:[scroll-initial-target:nearest]',
 			className
 		)
 	);
