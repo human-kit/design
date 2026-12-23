@@ -158,3 +158,74 @@ test('a long title stays beside the names, and a narrow one leaves with its bar'
 		)
 		.toBe(0);
 });
+
+for (const width of [390, 1280])
+	test(`today’s pill stays whole in the timeline, or goes, at ${width}`, async ({ page }) => {
+		await page.setViewportSize({ width, height: 900 });
+		await page.goto('/docs/components/gantt');
+		const chart = page.locator('.doc-block').first().locator('[data-gantt-chart]');
+		await chart.scrollIntoViewIfNeeded();
+		await chart.locator('[data-gantt-now]').waitFor({ state: 'attached' });
+		// How far the line is put past the names, and what the pill does then.
+		for (const gap of [100, 4, -12, -90, 100]) {
+			await chart.evaluate((node, gap) => {
+				const line = node.querySelector('[data-gantt-now]')!;
+				const names = node.querySelector('[data-gantt-label-header]')!;
+				node.scrollLeft +=
+					line.getBoundingClientRect().left - names.getBoundingClientRect().right - gap;
+			}, gap);
+			await expect
+				.poll(() =>
+					chart.evaluate((node) => {
+						const pill = node.querySelector<HTMLElement>('[data-gantt-now-label]')!;
+						if (getComputedStyle(pill).visibility === 'hidden') return 'gone';
+						const names = node.querySelector('[data-gantt-label-header]')!;
+						const box = pill.getBoundingClientRect();
+						const whole =
+							box.left >= names.getBoundingClientRect().right - 0.5 &&
+							box.right <= node.getBoundingClientRect().right + 0.5;
+						return whole ? 'whole' : 'cut';
+					})
+				)
+				.toBe(gap < 0 ? 'gone' : 'whole');
+		}
+	});
+
+test('a title beside its bar stays beside it after a change of scale', async ({ page }) => {
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.goto('/docs/components/gantt');
+	const demo = page.locator('.doc-block').first();
+	const chart = demo.locator('[data-gantt-chart]');
+	await chart.scrollIntoViewIfNeeded();
+	await chart.locator('[data-gantt-now]').waitFor({ state: 'attached' });
+	// Under the names while wide, so its title is moved along it; then narrow.
+	await chart.evaluate((node) => (node.scrollLeft += 300));
+	await expect(async () => {
+		await demo.locator('[aria-label="month"]').click({ timeout: 1000 });
+		await expect(demo.locator('[data-gantt-root]')).toHaveAttribute('data-scale', 'month', {
+			timeout: 1000
+		});
+	}).toPass();
+	await expect
+		.poll(() =>
+			chart.locator('[data-gantt-bar]').evaluateAll((bars) =>
+				Math.max(
+					...bars.flatMap((bar) => {
+						const title = bar.querySelector('[data-gantt-bar-title]');
+						if (!title || getComputedStyle(title).position !== 'absolute') return [];
+						return title.getBoundingClientRect().left - bar.getBoundingClientRect().right;
+					})
+				)
+			)
+		)
+		.toBeLessThanOrEqual(13);
+	// Today’s line runs under the cells, thus under what they hold.
+	const layer = (part: string) =>
+		chart
+			.locator(part)
+			.first()
+			.evaluate((node) => Number(getComputedStyle(node).zIndex));
+	expect(await layer('[data-gantt-now]')).toBeLessThan(
+		await layer('[data-gantt-row] > [role="gridcell"]')
+	);
+});
