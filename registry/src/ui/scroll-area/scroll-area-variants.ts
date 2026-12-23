@@ -30,7 +30,9 @@ export const scrollAreaVariants = tv({
 		// Drawn full and clipped to a sliver at rest, so it widens with its round ends whole. The
 		// cuts at the ends are what it loses against a pulled edge (motion.ts).
 		thumb: [
-			'rounded-full bg-ink/28 [--thumb-slim:4.5px]',
+			// No radius of its own: the clip rounds it, or a sliver would be cut out of the wide
+			// pill, flat along one side.
+			'bg-ink/28 [--thumb-slim:4.5px]',
 			'transition-[clip-path,background-color] duration-(--duration-spring-snappy) ease-spring-snappy motion-reduce:transition-none',
 			'data-[orientation=vertical]:[clip-path:inset(var(--thumb-cut-start,0px)_0_var(--thumb-cut-end,0px)_var(--thumb-slim)_round_9999px)]',
 			'rtl:data-[orientation=vertical]:[clip-path:inset(var(--thumb-cut-start,0px)_var(--thumb-slim)_var(--thumb-cut-end,0px)_0_round_9999px)]',
@@ -41,7 +43,8 @@ export const scrollAreaVariants = tv({
 		]
 	},
 	variants: {
-		// Each edge fades over what is left to scroll toward it, up to 1.5rem (theme.css). Where
+		// Each edge fades over what is left to scroll toward it, up to 1.5rem, and 0.75rem across,
+		// where a longer one washes out a whole dark chip (theme.css). Where
 		// CSS cannot follow the scroll, the lengths come from the root's variables.
 		fade: { vertical: {}, horizontal: {}, none: {} }
 	},
@@ -61,8 +64,10 @@ export const scrollAreaVariants = tv({
 			class: {
 				viewport: [
 					'scroll-fade-x',
-					'not-supports-[animation-timeline:scroll()]:[--scroll-fade-start:min(var(--scroll-area-overflow-x-start),1.5rem)]',
-					'not-supports-[animation-timeline:scroll()]:[--scroll-fade-end:min(var(--scroll-area-overflow-x-end),1.5rem)]'
+					// What is brought into view, by focus or by a script, lands clear of the fade.
+					'scroll-px-3',
+					'not-supports-[animation-timeline:scroll()]:[--scroll-fade-start:min(var(--scroll-area-overflow-x-start),0.75rem)]',
+					'not-supports-[animation-timeline:scroll()]:[--scroll-fade-end:min(var(--scroll-area-overflow-x-end),0.75rem)]'
 				]
 			}
 		}
