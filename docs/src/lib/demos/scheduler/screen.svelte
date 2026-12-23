@@ -92,7 +92,11 @@
 				firstDayOfWeek="mon"
 				onCreate={create}
 				{detail}
-				class="w-full"
+				class={[
+					'w-full',
+					// One height for a day and a week, so the move from one to the other shifts nothing.
+					view === 'day' || view === 'week' ? 'lg:h-[42.5rem]' : ''
+				].join(' ')}
 			>
 				<Scheduler.Header>
 					<Scheduler.Heading />
@@ -115,7 +119,9 @@
 						<Scheduler.TriggerNext />
 					</div>
 				</Scheduler.Header>
-				<Scheduler.TimeGrid class="h-[min(34rem,calc(100dvh-15rem))] lg:h-[38rem]" />
+				<Scheduler.TimeGrid
+					class="h-[min(34rem,calc(100dvh-15rem))] lg:h-auto lg:min-h-0 lg:flex-1"
+				/>
 				<Scheduler.MonthGrid maxEvents={3} />
 				<Scheduler.Agenda class="max-h-[min(34rem,calc(100dvh-13rem))]" />
 			</Scheduler.Root>
