@@ -7,7 +7,6 @@
 	import { makeRoom } from '@registry/lib/motion';
 	import * as Button from '@registry/ui/button';
 	import * as Menu from '@registry/ui/menu';
-	import { buttonVariants } from '@registry/ui/button';
 	import Ellipsis from '@lucide/svelte/icons/ellipsis';
 	import type { Component } from 'svelte';
 
