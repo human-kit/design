@@ -22,14 +22,19 @@
 		(events = [...events, { id: nextId++, title: 'New visit', start, end, tone: 'gray' }]);
 
 	let { startView, startDate }: { startView?: SchedulerView; startDate?: string } = $props();
+	// A page that asks for a view or a day, as the lab does from its address.
+	$effect(() => {
+		if (startView) view = startView;
+		if (startDate) date = startDate;
+	});
 	onMount(() => {
 		const today = new Intl.DateTimeFormat('en-CA', { timeZone: zone, dateStyle: 'short' }).format(
 			new Date()
 		);
 		events = agenda(today);
 		// A desktop has room for the week; a phone starts on the day.
-		view = startView ?? (matchMedia('(min-width: 1024px)').matches ? 'week' : 'day');
-		date = startDate ?? today;
+		view = matchMedia('(min-width: 1024px)').matches ? 'week' : 'day';
+		date = today;
 	});
 </script>
 
