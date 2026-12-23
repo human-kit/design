@@ -105,7 +105,7 @@
 					</Menubar.Content>
 				</Menubar.Menu>
 			</Menubar.Root>
-			<p class="text-small text-ink-muted ml-auto truncate pe-1">December notes</p>
+			<p class="text-small text-ink-muted ml-auto truncate pe-1">Notes</p>
 		</div>
 		<ul class="divide-line divide-y">
 			{#each sorted as note (note.patient)}
