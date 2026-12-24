@@ -14,7 +14,7 @@
 <Select.Root bind:value={currency} items={currencies} closeOnSelect={false} class="w-full max-w-60">
 	<Select.Label>Payment currency</Select.Label>
 	<Select.Trigger />
-	<Select.Content sheet="always">
+	<Select.Content presentation="sheet">
 		<Select.SheetBar>
 			{#snippet start()}<Select.SheetAction>Cancel</Select.SheetAction>{/snippet}
 			Currency

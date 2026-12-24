@@ -59,7 +59,7 @@
 			bind:value
 			variant={values.variant as DateRangePickerVariant}
 			size={values.size as DateRangePickerSize}
-			visibleMonths={Number(values.visibleMonths)}
+			visibleMonths={values.visibleMonths === '2' ? undefined : 1}
 			invalid={values.invalid as boolean}
 			readonly={values.readonly as boolean}
 			disabled={values.disabled as boolean}

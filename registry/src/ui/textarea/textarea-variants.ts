@@ -17,7 +17,12 @@ export const textareaVariants = tv({
 			lg: [fieldSize.face.lg, fieldSize.inline.lg, fieldSize.block.lg]
 		}
 	},
-	compoundVariants: [{ variant: 'underline', class: 'px-0' }],
+	compoundVariants: [
+		{ variant: 'underline', class: 'px-0' },
+		// Several lines, thus no pill: the corner of a one-line field, not half its own height.
+		{ size: 'sm', class: 'rounded-[var(--stack-radius-sm,0.375rem)]' },
+		{ size: ['default', 'lg'], class: 'rounded-[var(--stack-radius,0.5rem)]' }
+	],
 	defaultVariants: { variant: 'default', size: 'default' }
 });
 

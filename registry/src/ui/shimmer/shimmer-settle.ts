@@ -24,8 +24,13 @@ const PARTS = '[data-shimmer-text],[data-shimmer-label],[data-shimmer-elapsed],[
 const FADE = 'shimmer-fade';
 const PASSES = new Set(['shimmer-sweep', 'shimmer-pulse', 'spin']);
 
+/**
+ * A time the root sets, in milliseconds. A custom property is read as it was written, and a
+ * minifier writes `120ms` as `.12s`.
+ */
 function timeOf(root: HTMLElement, name: string, fallback: number) {
-	const value = parseFloat(getComputedStyle(root).getPropertyValue(name));
+	const raw = getComputedStyle(root).getPropertyValue(name).trim();
+	const value = parseFloat(raw) * (raw.endsWith('ms') ? 1 : 1000);
 	return Number.isFinite(value) ? value : fallback;
 }
 

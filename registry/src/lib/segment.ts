@@ -10,7 +10,7 @@
  */
 export const segment = {
 	rail: 'gap-0.5 rounded-[var(--control-radius,0.5rem)] bg-surface-sunken p-0.5',
-	chip: 'rounded-[calc(var(--control-radius,0.5rem)-2px)]',
+	chip: 'rounded-[calc(var(--control-radius,0.5rem)-2px*var(--corner-scale,1))]',
 	/**
 	 * The picked option drawn as the chip itself, until the sliding chip is measured on the
 	 * client: the server's paint already looks as the page will. Its focus halo wins the shadow.

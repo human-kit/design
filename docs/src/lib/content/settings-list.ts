@@ -24,7 +24,7 @@ export const doc: ComponentDoc = {
 		'End a row with its value or its control: a `SettingsList.Value`, a switch, or a select with `look="inline"`. Lead it with a checkbox or a radio, with `leading`, as a list of options to tick.',
 		'Use `outline` on the canvas, where each group is a card; `filled` on a white page or in a panel; `separated` for a long page that reads as one list; `ghost` inside a box that already holds it.',
 		'Keep a row to its label and a short value. A description under the label is for what the setting changes, in one line.',
-		'On a phone, give its selects `sheet="touch"`: the options open in a sheet, not in a popover over the next group.'
+		'On a phone its selects open their options in a sheet, not in a popover over the next group: the default `presentation` of `Select.Content` does so.'
 	],
 	accessibility: [
 		'Each section is a `role="group"` named by its title and described by its description: a screen reader announces the group as it enters it.',

@@ -120,7 +120,8 @@ test.describe('on a phone', () => {
 		const native = page.locator('[data-native-select]').first();
 		await expect(native).toBeVisible();
 		// The kit's trigger of the same select is not drawn.
-		await expect(page.locator('main button[role="combobox"]')).toBeHidden();
+		const section = page.locator('section', { has: page.locator('#native-pickers') });
+		await expect(section.locator('button[role="combobox"]')).toBeHidden();
 		expect(await native.evaluate((node) => node.getBoundingClientRect().height)).toBe(40);
 		const select = native.locator('select');
 		await expect(select).toHaveAccessibleName('Currency');

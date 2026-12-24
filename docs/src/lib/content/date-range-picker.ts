@@ -69,8 +69,9 @@ export const doc: ComponentDoc = {
 				{
 					name: 'visibleMonths',
 					type: 'number',
-					default: '2',
-					description: 'How many months the calendar shows side by side.'
+					default: '2, or 1 on a phone',
+					description:
+						'How many months the calendar shows side by side. On a phone two of them stack and the panel scrolls, so it shows one unless you ask.'
 				},
 				{
 					name: 'minValue',

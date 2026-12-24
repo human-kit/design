@@ -66,7 +66,7 @@ export const buttonVariants = tv({
 			// Below the scale, for a button inside another part: a clear in a chip, a step in a list.
 			'icon-xs': `hit-area size-5.5 [&_svg]:size-3.5 ${press.icon}`,
 			// Its corner follows its size: the 8px corner on an 18px box makes a circle.
-			'icon-2xs': `hit-area size-4.5 rounded-md [&_svg]:size-3 ${press.icon}`
+			'icon-2xs': `hit-area size-4.5 rounded-[max(calc(0.375rem*var(--corner-scale,1)),var(--pill-radius,0px))] [&_svg]:size-3 ${press.icon}`
 		},
 		/** Set by the component when `icon` leads the label. */
 		iconed: { true: '', false: '' },

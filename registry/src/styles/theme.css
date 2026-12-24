@@ -247,6 +247,23 @@
 	--avatar-edge: oklch(0 0 0 / 0.08);
 	--avatar-count: oklch(0.93 0 0);
 	--avatar-count-ink: oklch(0.45 0 0);
+
+	/*
+	 * Glass (`data-material="glass"`): how much of the surface stays, what the backdrop goes
+	 * through behind it, the light its rim catches, and the quiet words a step darker on it.
+	 *
+	 * The pane keeps the surface's own tone, with no tint: over a plain white page it is white,
+	 * held by its edge and its shadow, and over anything else a third of the backdrop comes
+	 * through, saturated and blurred by 8px: enough to take the words behind out of reading, and
+	 * little enough that a line of text still shows as a soft band, where a wide blur would spread
+	 * it to nothing. The muted words hold 4.5:1 and the subtle ones 3:1 over any backdrop, a black
+	 * one included.
+	 */
+	--glass-opacity: 68%;
+	--glass-filter: blur(8px) saturate(200%);
+	--glass-rim: oklch(1 0 0 / 0.7);
+	--glass-ink-muted: oklch(0.37 0 0);
+	--glass-ink-subtle: oklch(0.47 0 0);
 }
 
 .dark {
@@ -405,6 +422,14 @@
 	--avatar-edge: oklch(1 0 0 / 0.08);
 	--avatar-count: oklch(0.3 0 0);
 	--avatar-count-ink: oklch(0.8 0 0);
+
+	/* A light backdrop shows through a dark glass far more than a dark one through a light glass:
+	   the dark glass keeps more of its surface, saturates less, and its rim is a faint light. */
+	--glass-opacity: 78%;
+	--glass-filter: blur(8px) saturate(160%);
+	--glass-rim: oklch(1 0 0 / 0.1);
+	--glass-ink-muted: oklch(0.81 0 0);
+	--glass-ink-subtle: oklch(0.7 0 0);
 }
 
 /*
@@ -512,17 +537,21 @@
  *   --control-px          8         16      the side room of a control or a nav item
  *   --control-px-lg       12        18      the side room of a large control
  *   --control-gap         6         6       between a control's icon and its label
- *   --control-radius      8         9       the corner of a control or a field
- *   --control-radius-sm   6         9       the corner of a small field
+ *   --control-corner      8         9       the corner of a control or a field
+ *   --control-corner-sm   6         9       the corner of a small field
  *   --row-px              6         12      the side room of a row of a list
  *   --row-gap             8         12      between a row's icon or check and its text
  *   --panel-pad           4         4       the room between a panel and its rows
- *   --panel-radius        12        13      the corner of a panel: a menu, a list, a card
- *   --row-radius          8         9       the corner of a row: the panel's less its room
+ *   --panel-corner        12        13      the corner of a panel: a menu, a list, a card
  *   --overlay-px          12        20      the side room of a dialog's or a drawer's text
  *   --choice-scale        1         1.0625  a checkbox, a radio, a switch (16 -> 17)
  *
- * A pointer keeps a part's own hit area, thus `--tap-target` is 0 in compact.
+ *   --touch               0         1       which of the two the element is in, for the flags
+ *
+ * A pointer keeps a part's own hit area, thus `--tap-target` is 0 in compact. The corners are
+ * written here as the density's design values; the parts read `--control-radius`,
+ * `--control-radius-sm`, `--panel-radius` and `--row-radius`, which the theme flags below derive
+ * from them.
  */
 :root,
 [data-density='compact'] {
@@ -534,6 +563,7 @@
 	--nav-height: 1.625rem;
 	--day-size: 1.75rem;
 	--tap-target: 0px;
+	--touch: 0;
 	--control-text-sm: 0.75rem;
 	--control-leading-sm: 1.125rem;
 	--control-text: 0.75rem;
@@ -563,13 +593,12 @@
 	--control-px: 0.5rem;
 	--control-px-lg: 0.75rem;
 	--control-gap: 0.375rem;
-	--control-radius: 0.5rem;
-	--control-radius-sm: 0.375rem;
+	--control-corner: 0.5rem;
+	--control-corner-sm: 0.375rem;
 	--row-px: 0.375rem;
 	--row-gap: 0.5rem;
 	--panel-pad: 0.25rem;
-	--panel-radius: 0.75rem;
-	--row-radius: calc(var(--panel-radius) - var(--panel-pad));
+	--panel-corner: 0.75rem;
 	--overlay-px: 0.75rem;
 	--choice-scale: 1;
 }
@@ -584,6 +613,7 @@
 		--nav-height: 2.25rem;
 		--day-size: 2rem;
 		--tap-target: 2.75rem;
+		--touch: 1;
 		--control-text-sm: 0.875rem;
 		--control-leading-sm: 1.25rem;
 		--control-text: 0.9375rem;
@@ -613,13 +643,12 @@
 		--control-px: 1rem;
 		--control-px-lg: 1.125rem;
 		--control-gap: 0.375rem;
-		--control-radius: 0.5625rem;
-		--control-radius-sm: 0.5625rem;
+		--control-corner: 0.5625rem;
+		--control-corner-sm: 0.5625rem;
 		--row-px: 0.75rem;
 		--row-gap: 0.75rem;
 		--panel-pad: 0.25rem;
-		--panel-radius: 0.8125rem;
-		--row-radius: calc(var(--panel-radius) - var(--panel-pad));
+		--panel-corner: 0.8125rem;
 		--overlay-px: 1.25rem;
 		--choice-scale: 1.0625;
 	}
@@ -634,6 +663,7 @@
 	--nav-height: 2.25rem;
 	--day-size: 2rem;
 	--tap-target: 2.75rem;
+	--touch: 1;
 	--control-text-sm: 0.875rem;
 	--control-leading-sm: 1.25rem;
 	--control-text: 0.9375rem;
@@ -663,15 +693,195 @@
 	--control-px: 1rem;
 	--control-px-lg: 1.125rem;
 	--control-gap: 0.375rem;
-	--control-radius: 0.5625rem;
-	--control-radius-sm: 0.5625rem;
+	--control-corner: 0.5625rem;
+	--control-corner-sm: 0.5625rem;
 	--row-px: 0.75rem;
 	--row-gap: 0.75rem;
 	--panel-pad: 0.25rem;
-	--panel-radius: 0.8125rem;
-	--row-radius: calc(var(--panel-radius) - var(--panel-pad));
+	--panel-corner: 0.8125rem;
 	--overlay-px: 1.25rem;
 	--choice-scale: 1.0625;
+}
+
+/*
+ * Theme flags: three opt-in switches the whole kit follows, with no script and nothing to render.
+ *
+ *   data-shape="pill"         buttons, fields, toggles, groups, badges, kbd: fully round
+ *   data-corners="squircle"   every rounded box takes a superellipse corner (`corner-shape`)
+ *   data-material="glass"     the floating surfaces turn to frosted glass (`backdrop-filter`)
+ *
+ * Each one goes on <html> or on any element, and holds for what that element holds: the nearest
+ * one wins, thus `data-shape="default"` on a subtree takes it back out. A flag can hold on one
+ * density only, the kit's own touch rule (`(pointer: coarse)` or `data-density`), written as a
+ * Tailwind variant: `data-shape="touch:pill"` is pill on a phone only, `desktop:pill` under a
+ * mouse only. Each flag sets two switches, one per density, which a project can also write in CSS
+ * alone: `:root { --pill-on-touch: 1; --pill-on-desktop: 1; }`.
+ *
+ * The switches are numbers, and every value they move is computed from them below, so a flag
+ * costs nothing where it is off, and the server's HTML already carries it (no flash on load).
+ */
+[data-shape='pill'] {
+	--pill-on-touch: 1;
+	--pill-on-desktop: 1;
+}
+[data-shape='touch:pill'] {
+	--pill-on-touch: 1;
+	--pill-on-desktop: 0;
+}
+[data-shape='desktop:pill'] {
+	--pill-on-touch: 0;
+	--pill-on-desktop: 1;
+}
+[data-shape='default'] {
+	--pill-on-touch: 0;
+	--pill-on-desktop: 0;
+}
+
+[data-corners='squircle'] {
+	--squircle-on-touch: 1;
+	--squircle-on-desktop: 1;
+}
+[data-corners='touch:squircle'] {
+	--squircle-on-touch: 1;
+	--squircle-on-desktop: 0;
+}
+[data-corners='desktop:squircle'] {
+	--squircle-on-touch: 0;
+	--squircle-on-desktop: 1;
+}
+[data-corners='default'] {
+	--squircle-on-touch: 0;
+	--squircle-on-desktop: 0;
+}
+
+[data-material='glass'] {
+	--glass-on-touch: 1;
+	--glass-on-desktop: 1;
+}
+[data-material='touch:glass'] {
+	--glass-on-touch: 1;
+	--glass-on-desktop: 0;
+}
+[data-material='desktop:glass'] {
+	--glass-on-touch: 0;
+	--glass-on-desktop: 1;
+}
+[data-material='default'] {
+	--glass-on-touch: 0;
+	--glass-on-desktop: 0;
+}
+
+/* Registered, so a style query can read it as the number it computes to. */
+@property --glass {
+	syntax: '<number>';
+	inherits: true;
+	initial-value: 0;
+}
+
+/*
+ * What the flags derive. Declared on every element that sets a flag or a density, as the derived
+ * colours are: a custom property that reads another is resolved where it is declared, thus each
+ * of them has to resolve it again with its own switches and its own density.
+ *
+ * Pill. A control's corner is half its height: 9999px, which the browser scales down to it. A box
+ * that stacks lines or controls (a textarea, a vertical group or rail) is not one: at 9999px its
+ * ends would be domes that swallow the text, thus `--stack-radius` stops at half a one-line
+ * control's height, the corner of the field beside it. What sits inside a pill (an addon button, a stepper, a field's segment, a chip on a rail) reads the
+ * pill's radius less its room, still a pill, thus the corners stay concentric. Panels do not turn
+ * into pills: a panel takes the corner that makes its rows pills too, half a row and the room
+ * around it (16px in compact, 22px on touch), so a row of a menu, a list or a nav reads as the
+ * button that opened it, and stays concentric with its panel. A card and a dialog take the same.
+ * A row's corner is that number and not 9999px: a row of one line is a pill all the same, and one
+ * that holds two (a kanban card, an option with its description) keeps a corner that fits it.
+ *
+ * Squircle. `corner-shape: superellipse(1.7)`: a superellipse of exponent 2^1.7, about 3.25. A
+ * squircle corner of the same radius as a round one cuts less of the box: along the diagonal it
+ * sits 1 - 2^(-1/n) of the radius in, against 1 - 2^(-1/2) for a circle. Every radius is thus
+ * scaled by the ratio of the two, `--corner-scale` (1.52 at 1.7), so a squircle corner cuts as deep
+ * as the round one it replaces and only reads smoother. 1.7 is where that corner also spans 1.52
+ * radii, as Apple's continuous corner does; the full `squircle` (2) needs 1.84 and turns most
+ * controls into lozenges. The nesting rule follows from the scale: inner = outer - scale × inset,
+ * which `--row-radius` and the recipes' inner corners apply, and the concentric test checks.
+ * Without `corner-shape` in the browser the switch stays at 0: the scale is 1, the corners round.
+ *
+ * Pill and squircle together: what is a pill stays a true pill, round (a superellipse at half the
+ * height draws a lozenge), and the rest takes the squircle. `--control-corner-k` is the corner a
+ * control and a row take; a pill row is round, thus its radius is not scaled.
+ */
+:root,
+[data-density],
+[data-shape],
+[data-corners],
+[data-material] {
+	--pill: calc(
+		var(--pill-on-touch, 0) * var(--touch, 0) + var(--pill-on-desktop, 0) * (1 - var(--touch, 0))
+	);
+	--squircle: 0;
+	--glass: calc(
+		var(--glass-on-touch, 0) * var(--touch, 0) + var(--glass-on-desktop, 0) * (1 - var(--touch, 0))
+	);
+
+	--corner-k: calc(1 + (var(--squircle-k, 1.7) - 1) * var(--squircle));
+	--corner-scale: calc((1 - pow(2, -0.5)) / (1 - pow(2, -1 / pow(2, var(--corner-k)))));
+	--control-corner-k: calc(1 + (var(--corner-k) - 1) * (1 - var(--pill)));
+	--pill-radius: calc(var(--pill) * 9999px);
+
+	--control-radius: max(calc(var(--control-corner) * var(--corner-scale)), var(--pill-radius));
+	--control-radius-sm: max(
+		calc(var(--control-corner-sm) * var(--corner-scale)),
+		var(--pill-radius)
+	);
+	--stack-radius: min(
+		var(--control-radius),
+		calc(var(--control-height, 1.625rem) / 2 * var(--corner-scale))
+	);
+	--stack-radius-sm: min(
+		var(--control-radius-sm),
+		calc(var(--control-height-sm, 1.5rem) / 2 * var(--corner-scale))
+	);
+	--panel-round: max(var(--panel-corner), var(--pill) * (var(--row-height) / 2 + var(--panel-pad)));
+	--panel-radius: calc(var(--panel-round) * var(--corner-scale));
+	--row-radius: calc(
+		(var(--panel-round) - var(--panel-pad)) *
+			(var(--corner-scale) + (1 - var(--corner-scale)) * var(--pill))
+	);
+}
+
+@supports (corner-shape: superellipse(2)) {
+	:root,
+	[data-density],
+	[data-shape],
+	[data-corners],
+	[data-material] {
+		--squircle: calc(
+			var(--squircle-on-touch, 0) * var(--touch, 0) + var(--squircle-on-desktop, 0) *
+				(1 - var(--touch, 0))
+		);
+	}
+}
+
+/*
+ * Glass falls back to the solid surface where it cannot hold its words or is not wanted: a
+ * browser with no `backdrop-filter`, a system that asks for less transparency, and forced colours
+ * (Windows high contrast), which paint their own surfaces.
+ */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+	:root,
+	[data-density],
+	[data-shape],
+	[data-corners],
+	[data-material] {
+		--glass: 0;
+	}
+}
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+	:root,
+	[data-density],
+	[data-shape],
+	[data-corners],
+	[data-material] {
+		--glass: 0;
+	}
 }
 
 /*
@@ -895,20 +1105,21 @@
 	 *   lg   8px   what you press or type in: a button, a field, a chip
 	 *   xl   12px  what holds content: a card, a popover, a dialog (its buttons' 8px plus the
 	 *              4px between them and its edge)
+	 * Each is scaled by `--corner-scale`, which is 1 unless the squircle flag is on.
 	 */
-	--radius-xs: 0.125rem;
-	--radius-sm: 0.25rem;
-	--radius-md: 0.375rem;
-	--radius-lg: 0.5rem;
-	--radius-xl: 0.75rem;
-	--radius-2xl: 1rem;
-	--radius-3xl: 1.5rem;
-	--radius-4xl: 2rem;
+	--radius-xs: calc(0.125rem * var(--corner-scale, 1));
+	--radius-sm: calc(0.25rem * var(--corner-scale, 1));
+	--radius-md: calc(0.375rem * var(--corner-scale, 1));
+	--radius-lg: calc(0.5rem * var(--corner-scale, 1));
+	--radius-xl: calc(0.75rem * var(--corner-scale, 1));
+	--radius-2xl: calc(1rem * var(--corner-scale, 1));
+	--radius-3xl: calc(1.5rem * var(--corner-scale, 1));
+	--radius-4xl: calc(2rem * var(--corner-scale, 1));
 	/* The old names, kept for projects that still write them. */
-	--radius-check: 0.25rem;
-	--radius-control: 0.5rem;
-	--radius-card: 0.75rem;
-	--radius-dialog: 0.75rem;
+	--radius-check: calc(0.25rem * var(--corner-scale, 1));
+	--radius-control: calc(0.5rem * var(--corner-scale, 1));
+	--radius-card: calc(0.75rem * var(--corner-scale, 1));
+	--radius-dialog: calc(0.75rem * var(--corner-scale, 1));
 
 	/*
 	 * Elevation: Tailwind's own scale, redrawn. A hairline edge holds each box and one soft fall
@@ -1335,6 +1546,211 @@
 }
 
 /*
+ * Scroll edge (`ScrollEdge`): content that passes under floating controls blurs more the closer
+ * it gets to the edge, under a wash of the surface it stands on.
+ *
+ * The blur is four panes stacked, each blurring what the ones before it drew: the radius doubles
+ * from one to the next and each mask reaches less far than the last, so the sum grows from
+ * nothing with no step. The wash is one flat colour under an eased mask, so no grey creeps into
+ * it and it has no line where it starts.
+ *
+ * The panes fade in with the scroll, each on its own. An opacity, a mask or a filter on any box
+ * around them would make that box the backdrop root, and they would blur nothing.
+ */
+@keyframes scroll-edge-in {
+	from {
+		opacity: 0;
+		visibility: hidden;
+	}
+	to {
+		opacity: 1;
+		visibility: visible;
+	}
+}
+
+@layer components {
+	[data-scroll-edge='top'] {
+		--scroll-edge-to: to bottom;
+	}
+	[data-scroll-edge='bottom'] {
+		--scroll-edge-to: to top;
+	}
+	[data-scroll-edge='left'] {
+		--scroll-edge-to: to right;
+	}
+	[data-scroll-edge='right'] {
+		--scroll-edge-to: to left;
+	}
+
+	/* Each pane takes the radius of what holds the edge: Chrome lets a backdrop blur spill over
+	   the rounded clip of a box around it. */
+	[data-scroll-edge-effect] > * {
+		position: absolute;
+		inset: 0;
+		border-radius: inherit;
+		opacity: 0;
+		visibility: hidden;
+	}
+
+	/* A scrolling box draws its focus ring just inside its edge: the effect stands clear of the line. */
+	:focus-visible [data-scroll-edge-effect] {
+		margin: 1px;
+	}
+
+	/* The panes: opaque up to `--from`, then eased away over the next `--tail` of the reach. All of
+	   them are gone a little short of its end, so nothing past what an edge holds looks soft. */
+	[data-scroll-edge-effect] > [data-pane] {
+		-webkit-backdrop-filter: blur(var(--pane-blur));
+		backdrop-filter: blur(var(--pane-blur));
+		mask-image: linear-gradient(
+			var(--scroll-edge-to),
+			black var(--from),
+			rgb(0 0 0 / 0.84) calc(var(--from) + var(--tail) * 0.25),
+			rgb(0 0 0 / 0.5) calc(var(--from) + var(--tail) * 0.5),
+			rgb(0 0 0 / 0.16) calc(var(--from) + var(--tail) * 0.75),
+			transparent calc(var(--from) + var(--tail))
+		);
+	}
+	[data-scroll-edge-effect] > [data-pane='1'] {
+		--from: 60%;
+		--tail: 38%;
+		--pane-blur: calc(var(--scroll-edge-blur, 8px) / 8);
+	}
+	[data-scroll-edge-effect] > [data-pane='2'] {
+		--from: 50%;
+		--tail: 42%;
+		--pane-blur: calc(var(--scroll-edge-blur, 8px) / 4);
+	}
+	[data-scroll-edge-effect] > [data-pane='3'] {
+		--from: 36%;
+		--tail: 46%;
+		--pane-blur: calc(var(--scroll-edge-blur, 8px) / 2);
+	}
+	[data-scroll-edge-effect] > [data-pane='4'] {
+		--from: 18%;
+		--tail: 52%;
+		--pane-blur: var(--scroll-edge-blur, 8px);
+	}
+
+	[data-scroll-edge-effect] > [data-wash] {
+		background-color: var(--scroll-edge-color, var(--canvas));
+		mask-image: linear-gradient(
+			var(--scroll-edge-to),
+			rgb(0 0 0 / 0.92),
+			rgb(0 0 0 / 0.9) 12%,
+			rgb(0 0 0 / 0.85) 25%,
+			rgb(0 0 0 / 0.76) 38%,
+			rgb(0 0 0 / 0.63) 50%,
+			rgb(0 0 0 / 0.46) 62%,
+			rgb(0 0 0 / 0.27) 73%,
+			rgb(0 0 0 / 0.12) 83%,
+			rgb(0 0 0 / 0.03) 92%,
+			transparent
+		);
+	}
+
+	/*
+	 * Shown only while the content goes on past its edge: the scroll drives it over its last 2rem,
+	 * so it is at nothing exactly at the end, and a region with nothing to scroll has no timeline
+	 * and stays clear. `nearest` is what scrolls around a sticky edge; a fixed one reads the page.
+	 * A region that stops overflowing keeps its last value in Chrome, so the component says so
+	 * (`data-more='false'`) and the animation is dropped.
+	 */
+	@supports (animation-timeline: scroll()) {
+		[data-scroll-edge] > [data-scroll-edge-effect] > * {
+			animation: scroll-edge-in linear both;
+			animation-timeline: scroll(nearest y);
+			animation-range: 0 2rem;
+		}
+		[data-scroll-edge='bottom'] > [data-scroll-edge-effect] > * {
+			animation-direction: reverse;
+			animation-range: calc(100% - 2rem) 100%;
+		}
+		[data-scroll-edge='left'] > [data-scroll-edge-effect] > * {
+			animation-timeline: scroll(nearest x);
+		}
+		[data-scroll-edge='right'] > [data-scroll-edge-effect] > * {
+			animation-direction: reverse;
+			animation-timeline: scroll(nearest x);
+			animation-range: calc(100% - 2rem) 100%;
+		}
+		/* A sideways scroll starts at the right in a right-to-left page. */
+		[data-scroll-edge='left']:where([dir='rtl'] *) > [data-scroll-edge-effect] > * {
+			animation-direction: reverse;
+			animation-range: calc(100% - 2rem) 100%;
+		}
+		[data-scroll-edge='right']:where([dir='rtl'] *) > [data-scroll-edge-effect] > * {
+			animation-direction: normal;
+			animation-range: 0 2rem;
+		}
+		[data-scroll-edge][data-position='fixed'] > [data-scroll-edge-effect] > * {
+			animation-timeline: scroll(root y);
+		}
+		:is([data-scroll-edge='left'], [data-scroll-edge='right'])[data-position='fixed']
+			> [data-scroll-edge-effect]
+			> * {
+			animation-timeline: scroll(root x);
+		}
+		[data-scroll-edge][data-more='false'] > [data-scroll-edge-effect] > * {
+			animation-name: none;
+		}
+	}
+
+	/*
+	 * Without scroll-driven animations the component says what is past the edge (`data-more`).
+	 * Before it can, a page stands at its start: nothing above, more below.
+	 */
+	@supports not (animation-timeline: scroll()) {
+		[data-scroll-edge] > [data-scroll-edge-effect] > * {
+			transition:
+				opacity 200ms ease,
+				visibility 200ms ease;
+		}
+		[data-scroll-edge][data-more='true'] > [data-scroll-edge-effect] > *,
+		:is([data-scroll-edge='bottom'], [data-scroll-edge='right']):not([data-more])
+			> [data-scroll-edge-effect]
+			> * {
+			opacity: 1;
+			visibility: visible;
+		}
+	}
+
+	/* The wash alone, held further in, where there is no blur to keep the controls readable. */
+	@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+		[data-scroll-edge-effect] > [data-wash] {
+			mask-image: linear-gradient(
+				var(--scroll-edge-to),
+				black 45%,
+				rgb(0 0 0 / 0.84) 59%,
+				rgb(0 0 0 / 0.5) 73%,
+				rgb(0 0 0 / 0.16) 86%,
+				transparent
+			);
+		}
+	}
+	@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+		[data-scroll-edge-effect] > [data-pane] {
+			display: none;
+		}
+		[data-scroll-edge-effect] > [data-wash] {
+			mask-image: linear-gradient(
+				var(--scroll-edge-to),
+				black 45%,
+				rgb(0 0 0 / 0.84) 59%,
+				rgb(0 0 0 / 0.5) 73%,
+				rgb(0 0 0 / 0.16) 86%,
+				transparent
+			);
+		}
+	}
+	@media (forced-colors: active) {
+		[data-scroll-edge-effect] > [data-wash] {
+			background-color: Canvas;
+		}
+	}
+}
+
+/*
  * The hit area of a small control: an invisible box around it, at least `--tap-target` on each
  * side and centred on it, so a finger finds a 16px checkbox. In compact the target is 0 and the
  * box is the control's own. `--hit-area-inset` grows it under a pointer too (a checkbox's -4px).
@@ -1345,6 +1761,104 @@
 		content: '';
 		position: absolute;
 		inset: min(var(--hit-area-inset, 0px), 50% - var(--tap-target, 0px) / 2);
+	}
+}
+
+/*
+ * The glass of a floating surface: a menu, a popover, a select's or a combobox's list, a dialog, a
+ * drawer, a tooltip, a toast, the command palette. Nothing happens until `--glass` is 1 (the
+ * material flag, see above): the surface then keeps `--glass-opacity` of its own fill, in its
+ * own tone, blurs and saturates what is behind it, and catches a line of light along its rim
+ * (`--glass-rim`), drawn inside its own shadow. The fill it thins is `--glass-base`, the
+ * overlay's unless the part says another (a tooltip's ink, a toast's surface).
+ *
+ * The query reads the flag on the surface's parent, where it is inherited, and the property is
+ * only set while the flag is on: off, the surface has no `backdrop-filter` at all, thus no layer
+ * of its own and nothing to pay. Only these surfaces carry it, never a page, a scroller or a row.
+ */
+@utility glass {
+	/* Twice the class: it has to win over the part's own `bg-*`, whatever their order. */
+	@container style(--glass: 1) {
+		&:is(.glass) {
+			background-color: color-mix(
+				in oklab,
+				var(--glass-base, var(--overlay)) var(--glass-opacity),
+				transparent
+			);
+			-webkit-backdrop-filter: var(--glass-filter);
+			backdrop-filter: var(--glass-filter);
+			/* Tailwind's inset ring: it composes with the part's own shadow. */
+			--tw-inset-ring-shadow: inset 0 0 0 1px var(--glass-rim);
+			--ink-muted: var(--glass-ink-muted);
+			--ink-subtle: var(--glass-ink-subtle);
+			/* What is drawn on the pane is a tint of ink, not a grey picked for the solid surface: a
+			   separator holds over any backdrop, and a sunken head does not stand opaque in it. */
+			--line: color-mix(in oklab, var(--ink) 10%, transparent);
+			--line-strong: color-mix(in oklab, var(--ink) 16%, transparent);
+			--surface-muted: var(--surface-sunken);
+		}
+	}
+}
+
+/*
+ * The same glass on a layer behind what a box holds, for a box with a surface opened inside it (the
+ * menu's card of an action sheet, under its submenu): a `backdrop-filter` on the box itself would
+ * make it the frame of every absolute child. The box keeps one child, and sits above its siblings.
+ */
+@utility glass-behind {
+	@container style(--glass: 1) {
+		&:is(.glass-behind) {
+			display: grid;
+			grid-template-rows: minmax(0, 1fr);
+			z-index: 1;
+			background-color: transparent;
+			--ink-muted: var(--glass-ink-muted);
+			--ink-subtle: var(--glass-ink-subtle);
+			--line: color-mix(in oklab, var(--ink) 10%, transparent);
+			--line-strong: color-mix(in oklab, var(--ink) 16%, transparent);
+			--surface-muted: var(--surface-sunken);
+
+			& > * {
+				grid-area: 1 / 1;
+			}
+
+			&::before {
+				content: '';
+				grid-area: 1 / 1;
+				z-index: -1;
+				border-radius: inherit;
+				corner-shape: inherit;
+				background-color: color-mix(
+					in oklab,
+					var(--glass-base, var(--overlay)) var(--glass-opacity),
+					transparent
+				);
+				-webkit-backdrop-filter: var(--glass-filter);
+				backdrop-filter: var(--glass-filter);
+				box-shadow: inset 0 0 0 1px var(--glass-rim);
+			}
+		}
+	}
+}
+
+/*
+ * One layer of glass at a time. A surface that opens while another is open (a submenu beside its
+ * menu, a select's list in a dialog) and a toast stacked behind the front one are drawn solid: a
+ * blur over a blur costs a second pass of all it covers and frosts nothing more. Each overlay
+ * comes in a portal of its own at the end of <body>, in the order they opened.
+ */
+@layer utilities {
+	:where([data-hk-portal]:has(.glass)) ~ [data-hk-portal] .glass.glass,
+	.glass ~ .glass.glass {
+		background-color: var(--glass-base, var(--overlay));
+		-webkit-backdrop-filter: none;
+		backdrop-filter: none;
+	}
+
+	:where([data-hk-portal]:has(.glass)) ~ [data-hk-portal] .glass-behind.glass-behind::before {
+		background-color: var(--glass-base, var(--overlay));
+		-webkit-backdrop-filter: none;
+		backdrop-filter: none;
 	}
 }
 
@@ -1379,6 +1893,31 @@
 	::backdrop,
 	::file-selector-button {
 		border-color: var(--color-line);
+	}
+
+	/*
+	 * The squircle flag's corner, on every box: `--corner-k` is 1, a circle, until the flag is on.
+	 * What is a pill keeps a round corner (a superellipse at half the height draws a lozenge): a
+	 * `rounded-full` part, and a control or a row, whose corner is a pill under the pill flag. Read
+	 * from the radius it is drawn with, so a project's own `rounded-full` or control-radius part
+	 * follows too. A browser with no `corner-shape` drops these lines.
+	 */
+	@supports (corner-shape: superellipse(2)) {
+		:where(*),
+		:where(*)::before,
+		:where(*)::after {
+			corner-shape: superellipse(var(--corner-k, 1));
+		}
+		:where([class*='--control-radius'], [class*='--row-radius'], [class*='--pill-radius']),
+		:where([class*='--control-radius'], [class*='--row-radius'], [class*='--pill-radius'])::before,
+		:where([class*='--control-radius'], [class*='--row-radius'], [class*='--pill-radius'])::after {
+			corner-shape: superellipse(var(--control-corner-k, 1));
+		}
+		:where([class~='rounded-full']),
+		:where([class~='before:rounded-full'])::before,
+		:where([class~='after:rounded-full'])::after {
+			corner-shape: round;
+		}
 	}
 
 	/* A tap flashes no grey box of the browser's: the parts draw their own press. */

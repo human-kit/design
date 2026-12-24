@@ -26,7 +26,10 @@
 		/** The names of the hidden inputs that carry the two dates in a form. */
 		startName?: string;
 		endName?: string;
-		/** How many months the panel shows side by side. */
+		/**
+		 * How many months the panel shows side by side: two, and one on a phone, where two would
+		 * stack past the room beside the field.
+		 */
 		visibleMonths?: number;
 		/** The names of the buttons, read aloud. */
 		triggerLabel?: string;
@@ -45,7 +48,7 @@
 		endLabel,
 		startName,
 		endName,
-		visibleMonths = 2,
+		visibleMonths,
 		triggerLabel,
 		previousLabel,
 		nextLabel,
@@ -56,6 +59,11 @@
 	const labels = useLabels();
 
 	const styles = $derived(dateRangePickerVariants({ variant, size }));
+	// Read as the panel opens: it is drawn only in the browser. The query of `touch:max-sm`.
+	function panelMonths() {
+		if (visibleMonths !== undefined) return visibleMonths;
+		return window.matchMedia('(pointer: coarse) and (width < 40rem)').matches ? 1 : 2;
+	}
 	const month = calendarVariants({ variant: 'ghost' });
 	const navButton = buttonVariants({
 		variant: 'ghost',
@@ -106,7 +114,7 @@
 		box end, and 6px below the button is 4px below the box. -->
 	<DateRangePickerPrimitive.Popover placement="bottom-end" offset={6} class={styles.popover()}>
 		<DateRangePickerPrimitive.Calendar
-			{visibleMonths}
+			visibleMonths={panelMonths()}
 			monthHeadingStyle="month-year"
 			class={month.root()}
 		>

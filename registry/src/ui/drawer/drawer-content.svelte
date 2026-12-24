@@ -12,6 +12,7 @@
 	import { buttonVariants } from '@registry/ui/button';
 	import { drawerBarKey, type DrawerBarState } from './drawer-bar-context';
 	import { trackVisualViewport } from '@registry/lib/visual-viewport';
+	import { sheetFrame } from '@registry/lib/presentation';
 
 	type Props = ComponentProps<typeof DrawerPrimitive.Content> & {
 		/** The edge it hangs on. Give the root the same `side`: the root owns the gesture. */
@@ -21,6 +22,13 @@
 		showCloseButton?: boolean;
 		/** The accessible name of the close button. */
 		closeLabel?: string;
+		/**
+		 * The grab bar of a sheet at the bottom. A sheet made of cards of its own, as the menu's
+		 * action sheet, has none: it is dragged by its cards.
+		 */
+		grabBar?: boolean;
+		/** No surface of its own, for content that draws its own cards, as that action sheet. */
+		bare?: boolean;
 	};
 
 	let {
@@ -30,6 +38,8 @@
 		children,
 		showCloseButton = true,
 		closeLabel,
+		grabBar = true,
+		bare = false,
 		...restProps
 	}: Props = $props();
 
@@ -47,7 +57,9 @@
 	     panel, and the curtain of a drawer opened over another stands down. -->
 	<DrawerPrimitive.Overlay
 		class={cn(
-			'fixed inset-0 bg-(--fall) transition-opacity duration-260 ease-(--ease-out-cubic)',
+			'fixed inset-0',
+			sheetFrame.curtain,
+			'transition-opacity duration-260 ease-(--ease-out-cubic)',
 			'data-exiting:opacity-0 data-exiting:duration-180 data-starting-style:opacity-0',
 			'data-nested:bg-transparent data-swiping:transition-none',
 			// In step with a sheet, which takes longer to travel the whole way.
@@ -55,10 +67,10 @@
 		)}
 	/>
 	<DrawerPrimitive.Content
-		class={drawerContentVariants({ side, size, class: cn(className) })}
+		class={drawerContentVariants({ side, size, bare, class: cn(className) })}
 		{...restProps}
 	>
-		{#if side === 'bottom'}
+		{#if side === 'bottom' && grabBar}
 			<!-- The grab bar. A mouse drags the panel by it: a drag in the body selects text. -->
 			<div
 				aria-hidden="true"

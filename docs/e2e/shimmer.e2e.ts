@@ -180,6 +180,29 @@ test('the stop is one calm crossfade: one label at a time, nothing slides, at re
 	expect(frames[rest].t).toBeLessThanOrEqual(400);
 });
 
+test('the crossfade keeps its time with the values a minifier writes', async ({ page }) => {
+	const { root } = thinking(page);
+	await expect(root.locator('[data-shimmer-text]')).toHaveAttribute('data-text', 'Thinking');
+	const timings = await root.evaluate(async (element) => {
+		// As the built CSS has them: `.12s` for `120ms`. A dev server leaves them as written.
+		const root = element as HTMLElement;
+		root.style.setProperty('--shimmer-out', '.12s');
+		root.style.setProperty('--shimmer-in', '.18s');
+		[...document.querySelectorAll('button')]
+			.find((candidate) => candidate.textContent?.trim() === 'Finish')!
+			.click();
+		await Promise.resolve();
+		const timing = (part: string) => {
+			const effect = root.querySelector(part)!.getAnimations()[0]?.effect;
+			const { duration, delay } = effect?.getTiming() ?? {};
+			return { duration, delay };
+		};
+		return { out: timing('[data-shimmer-ghost]'), in: timing('[data-shimmer-text]') };
+	});
+	expect(timings.out).toEqual({ duration: 120, delay: 0 });
+	expect(timings.in).toEqual({ duration: 180, delay: 120 });
+});
+
 /**
  * Every frame from a press of the playground's Active switch: each label on the line, copies too,
  * with the opacity the eye gets and where it stands on screen.
