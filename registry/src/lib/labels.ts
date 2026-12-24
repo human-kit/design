@@ -90,6 +90,34 @@ export type Labels = {
 	noMatches: string;
 	/** The button that opens a branch of a tree. */
 	openBranch: (title: string) => string;
+	/** The composer: the name of its toolbar, and of each of its buttons. */
+	formatting: string;
+	bold: string;
+	italic: string;
+	strikethrough: string;
+	inlineCode: string;
+	link: string;
+	bulletList: string;
+	numberedList: string;
+	quote: string;
+	codeBlock: string;
+	undo: string;
+	redo: string;
+	/** The composer's link editor: its address field and its two actions. */
+	linkAddress: string;
+	saveLink: string;
+	removeLink: string;
+	/** The composer's files: the button that picks them, their list, and a file's states. */
+	attachImages: string;
+	attachments: string;
+	uploading: (name: string) => string;
+	uploadFailed: string;
+	/** Under the files, while the send button waits for them. */
+	sendAfterUpload: string;
+	sendNeedsRetry: string;
+	retryUpload: (name: string) => string;
+	/** The composer's send button. */
+	send: string;
 };
 
 export const defaultLabels: Labels = {
@@ -140,7 +168,30 @@ export const defaultLabels: Labels = {
 	clearSearch: 'Clear search',
 	nothingHere: 'Nothing here',
 	noMatches: 'No matches',
-	openBranch: (title) => `Open ${title}`
+	openBranch: (title) => `Open ${title}`,
+	formatting: 'Formatting',
+	bold: 'Bold',
+	italic: 'Italic',
+	strikethrough: 'Strikethrough',
+	inlineCode: 'Code',
+	link: 'Link',
+	bulletList: 'Bulleted list',
+	numberedList: 'Numbered list',
+	quote: 'Quote',
+	codeBlock: 'Code block',
+	undo: 'Undo',
+	redo: 'Redo',
+	linkAddress: 'Link address',
+	saveLink: 'Save',
+	removeLink: 'Remove link',
+	attachImages: 'Attach images',
+	attachments: 'Attachments',
+	uploading: (name) => `Uploading ${name}`,
+	uploadFailed: 'Upload failed',
+	sendAfterUpload: 'You can send once the upload finishes.',
+	sendNeedsRetry: 'Retry or remove the failed file to send.',
+	retryUpload: (name) => `Retry ${name}`,
+	send: 'Send'
 };
 
 const KEY = Symbol('human-kit.labels');

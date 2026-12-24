@@ -22,7 +22,7 @@ export const doc: ComponentDoc = {
 	guidelines: [
 		'Use a textarea for text that can run to more than one line: a note, a reason, a message. For a name or a number, use an `Input.Root`.',
 		'Use `default` in a form, and `underline` where the surface around it already is a box.',
-		'It starts at three lines and grows with what is typed up to twelve, then scrolls. Set `minRows` to how much you expect: one for a comment, more for a report.',
+		'It starts at three lines, two when `sm`, and grows with what is typed up to twelve, then scrolls. Set `minRows` to how much you expect: one for a comment, more for a report.',
 		'Say in the label or the hint what to write, not in the placeholder alone: the placeholder goes away once the reader types.',
 		'Use `readonly` to show a text that cannot be changed: its box turns grey and loses its hover, and it still takes the focus to be selected and copied.'
 	],
@@ -65,7 +65,7 @@ export const doc: ComponentDoc = {
 					name: 'minRows',
 					type: 'number',
 					default: '3',
-					description: 'The height at rest, in lines.'
+					description: 'The height at rest, in lines. `sm` starts at two.'
 				},
 				{
 					name: 'maxRows',

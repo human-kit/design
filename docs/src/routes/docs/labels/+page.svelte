@@ -13,7 +13,9 @@
 		removeFile: '{name}',
 		page: '{page}',
 		searchIn: '{list}',
-		openBranch: '{title}'
+		openBranch: '{title}',
+		uploading: '{name}',
+		retryUpload: '{name}'
 	};
 
 	const rows = Object.entries(defaultLabels).map(([key, value]) => {

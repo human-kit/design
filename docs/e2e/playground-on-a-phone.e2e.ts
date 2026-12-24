@@ -187,3 +187,80 @@ test.describe('on a wide screen', () => {
 		await expect(block.getByRole('group', { name: 'State' })).toBeVisible();
 	});
 });
+
+test.describe('a long value in a row', () => {
+	test.use(phone);
+
+	test('is cut short beside the label, never over it', async ({ page }) => {
+		const block = await open(page, '/docs/components/mention');
+		const row = block.locator('[data-settings-row]').filter({ hasText: 'Suggests' });
+		const boxes = await row.evaluate((element) => {
+			const value = element.querySelector('[data-settings-row] button span') as HTMLElement;
+			value.textContent = 'People, tags, commands and everything else there is to mention';
+			const words = document.createRange();
+			words.selectNodeContents(element.querySelector('label')!);
+			const trigger = value.closest('button')!.getBoundingClientRect();
+			return {
+				labelEnd: words.getBoundingClientRect().right,
+				valueStart: trigger.left,
+				valueEnd: trigger.right,
+				rowEnd: element.getBoundingClientRect().right,
+				cut: value.scrollWidth > value.clientWidth
+			};
+		});
+		expect(boxes.valueStart).toBeGreaterThan(boxes.labelEnd);
+		expect(boxes.valueEnd).toBeLessThan(boxes.rowEnd);
+		expect(boxes.cut).toBe(true);
+	});
+});
+
+test.describe('the kinds of mention', () => {
+	test.use(phone);
+
+	test('each shows its own text, with no markup in sight', async ({ page }) => {
+		const block = await open(page, '/docs/components/mention');
+		const field = block.getByRole('textbox', { name: 'Comment' });
+		const pick = block.locator('[data-settings-row]').filter({ hasText: 'Suggests' });
+		const kinds = { People: '@Lucía Fernández', Tags: '#release', Commands: '/assign' };
+		for (const [kind, token] of Object.entries(kinds)) {
+			await pick.locator('button').first().click();
+			await page.getByRole('option', { name: kind, exact: true }).click();
+			await expect(field).toHaveValue(new RegExp(token));
+			await expect(field).not.toHaveValue(/[[\]]/);
+		}
+	});
+});
+
+test.describe('the sizes of a field', () => {
+	test.use(phone);
+
+	// The type is 16px at every size, so the box alone tells them apart.
+	for (const part of ['input', 'textarea', 'mention', 'pin-input'])
+		test(`${part}: each step is at least 4px taller, small 8px under the default`, async ({
+			page
+		}) => {
+			const block = await open(page, `/docs/components/${part}`);
+			const field = block.getByRole('textbox').first();
+			const pick = block
+				.locator('[data-settings-row]')
+				.filter({ has: page.locator('label', { hasText: /^Size$/ }) });
+			const heights: number[] = [];
+			for (const size of ['Small', 'Default', 'Large']) {
+				await pick.locator('button').first().click();
+				await page.getByRole('option', { name: size, exact: true }).click();
+				await expect(pick.locator('button').first()).toHaveText(size);
+				await page.waitForTimeout(600);
+				heights.push(
+					await field.evaluate((element) => {
+						const box = part(element);
+						return box.getBoundingClientRect().height;
+						function part(node: Element) {
+							return node.closest('[data-pin-input-cell]') ?? node;
+						}
+					})
+				);
+			}
+			expect(heights[1] - heights[0]).toBeGreaterThanOrEqual(8);
+			expect(heights[2] - heights[1]).toBeGreaterThanOrEqual(4);
+		});
+});

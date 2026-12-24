@@ -179,6 +179,12 @@
 			"title": "Command Palette",
 			"description": "Every page and action a search away, opened with Ctrl K."
 		},
+		"composer": {
+			"type": "registry:ui",
+			"title": "Composer",
+			"description": "A rich-text box for a message or a comment: bold, italic, lists, quotes, code, links, images and mentions, with a toolbar, files and a send button.",
+			"registryDependencies": ["mention", "theme"]
+		},
 		"date-picker": {
 			"type": "registry:ui",
 			"title": "Date Picker",
@@ -246,6 +252,11 @@
 			"type": "registry:ui",
 			"title": "Listbox",
 			"description": "A list on the page to pick one row or several, with the keyboard or the pointer."
+		},
+		"mention": {
+			"type": "registry:ui",
+			"title": "Mention",
+			"description": "A text field that suggests people, tags or commands after a character such as @, # or /, and keeps each pick as a token in its text."
 		},
 		"menu": {
 			"type": "registry:ui",
