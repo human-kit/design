@@ -654,3 +654,17 @@ test.describe('on a phone with the keyboard up', () => {
 		await expect(popup).toHaveAttribute('data-placement', 'top');
 	});
 });
+
+test('the panel is frosted under the glass material, as the other floating panels', async ({
+	page
+}) => {
+	await page.goto('/lab/mention');
+	await expect(page.locator('main[data-hydrated]')).toBeAttached();
+	await page.evaluate(() => (document.documentElement.dataset.material = 'glass'));
+	await page.getByRole('textbox', { name: 'Empty comment' }).click();
+	await page.keyboard.type('@');
+	const panel = page
+		.getByRole('listbox')
+		.locator('xpath=ancestor-or-self::*[contains(@class,"glass")]');
+	await expect(panel).toHaveCSS('backdrop-filter', /blur/);
+});

@@ -2,7 +2,7 @@
 '@human-kit/design': minor
 ---
 
-Add `mention`, the styled parts of the new `Mention` primitive of `@human-kit/ui` 1.20.0, which the components now require.
+Add `mention`, the styled parts of the new `Mention` primitive of `@human-kit/ui`. The components now require `@human-kit/ui` ^1.22.2.
 
 `Mention` (`Root`, `Input`, `Textarea`, `Popup`, `List`, `Item`, `Empty`, `Loading`) suggests people, tags or commands after a trigger character, any of `@`, `#`, `/`, `:` or `$`, several in one field, and keeps each pick as a token in the text. The value is plain text with each token in the markup `@[label](id)`; `serializeMentions` and `parseMentions` come from the same module.
 

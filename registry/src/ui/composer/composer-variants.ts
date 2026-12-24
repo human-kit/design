@@ -94,6 +94,8 @@ export const composerVariants = tv({
 		// past 40% of what a phone's keyboard leaves of the screen.
 		content: [
 			'box-content cursor-text overflow-y-auto overscroll-contain outline-hidden',
+			// What scrolls past the text's foot or head is cut by the frame's corners, not over them.
+			'first:rounded-t-[inherit] last:rounded-b-[inherit]',
 			'min-h-[calc(var(--composer-min-rows,1)*1lh)]',
 			'max-h-[calc(var(--composer-max-rows,10)*1lh)]',
 			'[[data-docked]_&]:max-h-[min(calc(var(--composer-max-rows,10)*1lh),calc(var(--visual-viewport-height,100dvh)*0.4))]',
