@@ -54,11 +54,22 @@
 			for (const event of events) stage?.removeEventListener(event, touch, true);
 		};
 	});
+	// The values as last drawn, to tell which control changed.
+	let drawn: Values | null = null;
+	/** Whether every control that changed is one whose component animates it itself. */
+	function selfAnimated(next: Values) {
+		const changed = controls.filter(
+			(control) => drawn && drawn[control.name] !== next[control.name]
+		);
+		return changed.length > 0 && changed.every((control) => control.own);
+	}
 	$effect.pre(() => {
-		void JSON.stringify(values);
+		const next: Values = { ...values };
 		// Taken afresh or dropped every time: a snapshot left over (the one taken as the stage
 		// mounted) would morph the first tick made in the preview from a stale picture.
-		before = stage && performance.now() - touched > 500 ? snapshot(stage) : null;
+		before =
+			stage && performance.now() - touched > 500 && !selfAnimated(next) ? snapshot(stage) : null;
+		drawn = next;
 	});
 	$effect(() => {
 		void JSON.stringify(values);

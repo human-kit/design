@@ -65,3 +65,12 @@ export const keyboard = `<script lang="ts">
 		<div class="flex flex-col overflow-hidden {viewportFit.centred}">…</div>
 	</div>
 {/if}`;
+
+export const adaptive = `<!-- Written once: a popover under a mouse, an action sheet on a phone -->
+<Menu.Content>…</Menu.Content>
+
+<!-- A popover on every screen -->
+<Menu.Content presentation="popover">…</Menu.Content>
+
+<!-- A confirmation stays centred on a phone -->
+<Dialog.Content role="alertdialog">…</Dialog.Content>`;

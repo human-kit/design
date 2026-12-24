@@ -11,3 +11,21 @@ export const override = `:root {
 	--primary-ink: oklch(0.78 0.12 260);
 	--ring: oklch(0.7 0.15 260);
 }`;
+
+export const flagsHtml = `<!-- src/app.html: pill and squircle everywhere, glass on a phone only -->
+<html lang="en" data-shape="pill" data-corners="squircle" data-material="touch:glass">`;
+
+export const flagsCss = `/* The same, in CSS alone: one switch per flag and per density, 0 or 1. */
+:root {
+	--pill-on-touch: 1;
+	--pill-on-desktop: 1;
+	--squircle-on-touch: 1;
+	--squircle-on-desktop: 1;
+	--glass-on-touch: 1;
+	--glass-on-desktop: 0;
+}`;
+
+export const flagsSubtree = `<!-- A subtree takes a flag of its own, or takes it back out. -->
+<section data-shape="default">
+	<Button.Root>Square corners here</Button.Root>
+</section>`;

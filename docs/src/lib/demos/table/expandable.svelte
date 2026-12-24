@@ -68,7 +68,7 @@
 			</Table.Row>
 			{#if expanded}
 				{#each cycle.embryos as embryo (embryo.id)}
-					<Table.Row id={embryo.id} class="bg-ink/2 text-small">
+					<Table.Row id={embryo.id} fold class="bg-ink/2 text-small">
 						<Table.Cell></Table.Cell>
 						<Table.Cell class="text-ink-muted ps-6 tabular-nums">{embryo.id}</Table.Cell>
 						<Table.Cell class="text-ink-muted"

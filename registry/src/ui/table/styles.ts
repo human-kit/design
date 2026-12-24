@@ -37,6 +37,9 @@ const touchRows = [
 const rowFill = [
 	'[--row-fill:transparent]',
 	'[&_tbody_tr[data-selected]]:[--row-fill:var(--color-hover)]',
+	// A row sliding to its place as rows fold above it is opaque for that long: the frame's
+	// surface under its own fill, as a pinned cell is, so the rows it passes over do not show through.
+	'[&_tbody_tr[data-folding]]:[background:linear-gradient(var(--row-fill),var(--row-fill)),var(--table-surface)]',
 	'[@media(hover:hover)]:[&_tbody_tr[data-actionable]:not([data-disabled]):hover]:[--row-fill:var(--color-hover)]',
 	'[@media(hover:hover)]:[&[data-selection-mode=single]_tbody_tr:not([data-disabled]):hover]:[--row-fill:var(--color-hover)]',
 	'[@media(hover:hover)]:[&[data-selection-mode=multiple]_tbody_tr:not([data-disabled]):hover]:[--row-fill:var(--color-hover)]'
@@ -106,7 +109,7 @@ export const tableVariants = tv({
 		// top: there its grey takes the corner of a row in a panel, set by the frame, so the two
 		// run parallel wherever the columns fall (6px stood inside a 13px corner on touch).
 		sort: [
-			'group/sort hit-area relative -mx-1 inline-flex h-6 cursor-pointer items-center gap-1 rounded-[var(--table-sort-radius,var(--radius-md))] px-1 outline-hidden',
+			'group/sort hit-area relative -mx-1 inline-flex h-6 cursor-pointer items-center gap-1 rounded-[max(var(--table-sort-radius,var(--radius-md)),var(--pill-radius,0px))] px-1 outline-hidden',
 			'transition-ink hover:bg-hover hover:text-ink data-sorted:text-ink in-[.text-end]:flex-row-reverse',
 			'data-focus-visible:shadow-focus focus-visible:shadow-focus',
 			'[&_svg]:size-3.5 [&_svg]:shrink-0'

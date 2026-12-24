@@ -34,6 +34,6 @@
 	{/each}
 	<CopyButton
 		text={active.code}
-		class="touch:size-9 touch:rounded-[calc(var(--control-radius)-0.25rem)] size-6.5 rounded-[calc(var(--control-radius)-2px)]"
+		class="touch:size-9 touch:rounded-[calc(var(--control-radius)-0.25rem*var(--corner-scale,1))] size-6.5 rounded-[calc(var(--control-radius)-2px*var(--corner-scale,1))]"
 	/>
 </div>
