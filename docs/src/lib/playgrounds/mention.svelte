@@ -5,26 +5,33 @@
 	/** The demos this playground stands in for: the page does not show them again. */
 	export const covers = ['basic'];
 
-	const TRIGGERS = ['@', '@ #', '@ # /'];
+	/** What each choice suggests, by the characters that open its lists. */
+	const KINDS: Record<string, string[]> = {
+		people: ['@'],
+		tags: ['#'],
+		commands: ['/'],
+		all: ['@', '#', '/']
+	};
 
 	const controls: Control[] = [
 		{
 			type: 'choice',
-			name: 'triggers',
-			options: TRIGGERS,
-			default: '@ #',
-			labels: { '@': '@', '@ #': '@ and #', '@ # /': '@, # and /' }
+			name: 'suggests',
+			options: Object.keys(KINDS),
+			default: 'all',
+			labels: { all: 'All three' }
 		},
-		{ type: 'boolean', name: 'multiline', title: 'Textarea', default: true },
+		{ type: 'boolean', name: 'multiline', title: 'Multiline', default: true },
 		{ type: 'choice', name: 'variant', options: fieldVariants, default: 'default' },
 		{ type: 'choice', name: 'size', options: fieldSizes, default: 'default' },
-		{ type: 'boolean', name: 'async', title: 'Async suggestions', default: false },
-		{ type: 'boolean', name: 'tones', title: 'A tone per trigger', default: false },
+		{ type: 'boolean', name: 'async', title: 'From a server', default: false },
+		{ type: 'boolean', name: 'tones', title: 'Color by type', default: false },
 		{ type: 'boolean', name: 'disabled', default: false }
 	];
 </script>
 
 <script lang="ts">
+	import { density } from '@registry/lib/density';
 	import * as Mention from '@registry/ui/mention';
 	import type { MentionSize, MentionTone, MentionVariant } from '@registry/ui/mention';
 	import * as Avatar from '@registry/ui/avatar';
@@ -71,18 +78,31 @@
 	}
 
 	function triggersOf(values: Values) {
-		return (values.triggers as string).split(' ').map((char) => ({
+		return KINDS[values.suggests as string].map((char) => ({
 			char,
 			items: values.async ? delayed(SOURCES[char]) : SOURCES[char],
 			tone: values.tones ? TONES[char] : undefined
 		}));
 	}
 
-	const VALUE =
-		'@[Lucía Fernández](lfernandez) can you look at the #[release](release) notes before Friday? ';
+	// Each choice has a text with its own tokens only: a token of a character the field does not
+	// know is plain text to it, markup and all.
+	const VALUE: Record<string, string> = {
+		people: '@[Lucía Fernández](lfernandez) can you look at the notes before Friday? ',
+		tags: 'The #[release](release) notes are ready to read. ',
+		commands: '/[assign](assign) the notes to the design team. ',
+		all: '@[Lucía Fernández](lfernandez) can you look at the #[release](release) notes before Friday? '
+	};
+
+	const HINT: Record<string, string> = {
+		people: 'Type @ to mention someone.',
+		tags: 'Type # to add a tag.',
+		commands: 'Type / to run a command.',
+		all: 'Type @ for people, # for tags or / for commands.'
+	};
 
 	function code(values: Values) {
-		const chars = (values.triggers as string).split(' ');
+		const chars = KINDS[values.suggests as string];
 		const names: Record<string, string> = { '@': 'people', '#': 'tags', '/': 'commands' };
 		const triggers = chars
 			.map((char) => {
@@ -92,7 +112,7 @@
 			})
 			.join(',');
 		const field = values.multiline ? 'Textarea' : 'Input';
-		const rest = props(values, controls, ['triggers', 'multiline', 'async', 'tones']);
+		const rest = props(values, controls, ['suggests', 'multiline', 'async', 'tones']);
 		// A closing script tag in this string would end this block, thus it is split.
 		return `<script lang="ts">
 	import * as Mention from '$lib/components/ui/mention';
@@ -119,8 +139,8 @@
 
 <Playground {controls} {code}>
 	{#snippet preview(values)}
-		<div class="flex w-96 max-w-full justify-center">
-			{#key `${values.triggers}-${values.async}-${values.multiline}`}
+		<div class="flex w-96 max-w-full flex-col gap-2">
+			{#key `${values.suggests}-${values.async}-${values.multiline}`}
 				<Mention.Root triggers={triggersOf(values)} disabled={values.disabled as boolean}>
 					{#if values.multiline}
 						<Mention.Textarea
@@ -128,7 +148,8 @@
 							variant={values.variant as MentionVariant}
 							size={values.size as MentionSize}
 							disabled={values.disabled as boolean}
-							defaultValue={VALUE}
+							aria-describedby="mention-hint"
+							defaultValue={VALUE[values.suggests as string]}
 						/>
 					{:else}
 						<Mention.Input
@@ -136,7 +157,8 @@
 							variant={values.variant as MentionVariant}
 							size={values.size as MentionSize}
 							disabled={values.disabled as boolean}
-							defaultValue={VALUE}
+							aria-describedby="mention-hint"
+							defaultValue={VALUE[values.suggests as string]}
 						/>
 					{/if}
 					<Mention.Popup>
@@ -161,6 +183,9 @@
 					</Mention.Popup>
 				</Mention.Root>
 			{/key}
+			<p id="mention-hint" class={['text-ink-muted px-2.5', density.text.caption]}>
+				{HINT[values.suggests as string]}
+			</p>
 		</div>
 	{/snippet}
 </Playground>
