@@ -373,10 +373,10 @@ test.describe('on a touch device', () => {
 		}
 	});
 
-	test('a pin cell is 36px with 16px digits', async ({ page }) => {
+	test('a pin cell is 40px with 16px digits', async ({ page }) => {
 		await load(page);
 		const cell = family(page, 'fields').getByRole('textbox', { name: /character 1|digit 1|1 of/i });
-		await expect.poll(() => height(cell.first())).toBe(36);
+		await expect.poll(() => height(cell.first())).toBe(40);
 		await expect.poll(() => fontSize(cell.first())).toBe('16px');
 	});
 

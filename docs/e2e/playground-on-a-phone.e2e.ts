@@ -230,3 +230,37 @@ test.describe('the kinds of mention', () => {
 		}
 	});
 });
+
+test.describe('the sizes of a field', () => {
+	test.use(phone);
+
+	// The type is 16px at every size, so the box alone tells them apart.
+	for (const part of ['input', 'textarea', 'mention', 'pin-input'])
+		test(`${part}: each step is at least 4px taller, small 8px under the default`, async ({
+			page
+		}) => {
+			const block = await open(page, `/docs/components/${part}`);
+			const field = block.getByRole('textbox').first();
+			const pick = block
+				.locator('[data-settings-row]')
+				.filter({ has: page.locator('label', { hasText: /^Size$/ }) });
+			const heights: number[] = [];
+			for (const size of ['Small', 'Default', 'Large']) {
+				await pick.locator('button').first().click();
+				await page.getByRole('option', { name: size, exact: true }).click();
+				await expect(pick.locator('button').first()).toHaveText(size);
+				await page.waitForTimeout(600);
+				heights.push(
+					await field.evaluate((element) => {
+						const box = part(element);
+						return box.getBoundingClientRect().height;
+						function part(node: Element) {
+							return node.closest('[data-pin-input-cell]') ?? node;
+						}
+					})
+				);
+			}
+			expect(heights[1] - heights[0]).toBeGreaterThanOrEqual(8);
+			expect(heights[2] - heights[1]).toBeGreaterThanOrEqual(4);
+		});
+});

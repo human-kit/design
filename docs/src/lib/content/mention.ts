@@ -218,7 +218,7 @@ export const doc: ComponentDoc = {
 					name: 'minRows',
 					type: 'number',
 					default: '3',
-					description: 'The height at rest, in lines.'
+					description: 'The height at rest, in lines. `sm` starts at two.'
 				},
 				{
 					name: 'maxRows',
