@@ -79,33 +79,40 @@ function springOf(node: Element) {
 	return getComputedStyle(node).getPropertyValue('--ease-spring').trim() || LAND_EASING;
 }
 
-/**
- * The copy under the pointer of the root `container`. It is drawn under the body, out of the root,
- * and named after the root's id by `data-drag-overlay`.
- */
-function overlayOf(container: HTMLElement) {
-	if (!container.id) return null;
-	const selector = `[data-drag-overlay="${CSS.escape(container.id)}"]`;
-	return container.ownerDocument.querySelector<HTMLElement>(selector);
+/** How a drawn item stands: its tilt in degrees and its shadow. */
+type Pose = { angle: number; shadow: string };
+
+/** An angle of the `rotate` property in degrees: 0 for `none` or a turn about another axis. */
+function degreesOf(rotate: string) {
+	const match = /^(-?[\d.]+)(deg|rad|grad|turn)$/.exec(rotate.trim());
+	if (!match) return 0;
+	const value = parseFloat(match[1]);
+	const perDegree = { deg: 1, rad: 180 / Math.PI, grad: 0.9, turn: 360 }[match[2]] ?? 1;
+	return value * perDegree;
 }
 
-/** How a drawn item stands: its offset by a transform, its tilt and its shadow. */
-type Pose = { x: number; y: number; rotate: string; shadow: string };
+/** The pose of the copy under the pointer, which tilts through the `rotate` property. */
+function liftedPose(copy: Element): Pose {
+	const style = getComputedStyle(copy);
+	return { angle: degreesOf(style.rotate), shadow: style.boxShadow };
+}
 
-function poseOf(node: Element): Pose {
+/** The pose of an item mid-settle, which tilts in its `transform`. */
+function settlingPose(node: Element): Pose {
 	const style = getComputedStyle(node);
 	const matrix = new DOMMatrixReadOnly(style.transform === 'none' ? undefined : style.transform);
-	return { x: matrix.e, y: matrix.f, rotate: style.rotate, shadow: style.boxShadow };
+	return {
+		angle: (Math.atan2(matrix.b, matrix.a) * 180) / Math.PI + degreesOf(style.rotate),
+		shadow: style.boxShadow
+	};
 }
 
-/**
- * The look of the copy under the pointer as it is let go: the copy the kit draws (`data-lifted`),
- * or the first thing in an overlay drawn by the app. Read mid-lift too, so a quick drop settles
- * from what was on the screen.
- */
-function liftedPose(overlay: HTMLElement) {
-	const copy = overlay.querySelector<HTMLElement>('[data-lifted]') ?? overlay.firstElementChild;
-	return copy ? poseOf(copy) : null;
+/** The copies under the pointer that the kit draws, by the item they copy. */
+const copies = new WeakMap<HTMLElement, HTMLElement>();
+
+/** The settle running on `node`, if any. */
+function settling(node: HTMLElement) {
+	return node.getAnimations().find((running) => running.id === SETTLE_ID);
 }
 
 /**
@@ -124,39 +131,24 @@ function restingShadow(rest: string, lifted: string) {
  * the hover), which would take the shadow from the settle halfway.
  */
 function settleWith(node: HTMLElement, keyframes: Keyframe[], options: KeyframeAnimationOptions) {
-	node.getAnimations().forEach((running) => running.id === SETTLE_ID && running.cancel());
+	settling(node)?.cancel();
 	const transition = node.style.transition;
 	node.style.transition = 'none';
 	const animation = node.animate(keyframes, { ...options, id: SETTLE_ID });
-	const restore = () => {
-		node.style.transition = transition;
-		node.removeEventListener('pointerdown', interrupt, true);
-	};
-	// Picked up again mid-settle: the pose on the screen is kept for the copy, and the item goes to
-	// its place at once, as the drag measures it there.
-	const interrupt = () => {
-		if (animation.playState !== 'running') return;
-		const pose = poseOf(node);
-		animation.cancel();
-		interrupted.set(node, pose);
-		const forget = () => interrupted.delete(node);
-		const win = node.ownerDocument.defaultView ?? window;
-		win.addEventListener('pointerup', forget, { capture: true, once: true });
-		win.addEventListener('pointercancel', forget, { capture: true, once: true });
-	};
-	node.addEventListener('pointerdown', interrupt, true);
+	const restore = () => (node.style.transition = transition);
 	animation.addEventListener('finish', restore);
 	animation.addEventListener('cancel', restore);
 	return animation;
 }
 
-/** Items picked up again while they settled, with the pose they had then. */
-const interrupted = new WeakMap<HTMLElement, Pose>();
-
 /**
  * The dropped item settles from the copy under the pointer into its place: it travels from where
  * it was let go, and its tilt and its shadow come down to rest on the same spring. With reduced
  * motion it is in its place at once, and only the lifted shadow fades.
+ *
+ * The travel and the tilt are both in `transform`: the drag measures an item without its own
+ * transform, so an item picked up again mid-settle is measured at its place, and keeps moving
+ * under the finger until the copy takes over. The `rotate` property would still count.
  */
 function settle(node: HTMLElement, dx: number, dy: number, lifted: Pose | null, reduced: boolean) {
 	// Read with the transitions off: the drop has just flipped the states that ease them.
@@ -173,25 +165,134 @@ function settle(node: HTMLElement, dx: number, dy: number, lifted: Pose | null, 
 		);
 		return;
 	}
+	const tilt = lifted ? lifted.angle - degreesOf(restRotate) : 0;
 	if (!lifted && Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
-	// It passes over its neighbours on its way, not under them.
-	const from: Keyframe = { transform: `translate(${dx}px, ${dy}px)`, zIndex: '10' };
+	// It passes over its neighbours on its way, not under them. A part that is see-through at rest
+	// takes a ground of its own meanwhile, so the two do not read through each other.
+	const from: Keyframe = {
+		transform: `translate(${dx}px, ${dy}px) rotate(${tilt}deg)`,
+		zIndex: '10'
+	};
 	const to: Keyframe = { transform: 'none', zIndex: '10' };
 	if (lifted) {
-		Object.assign(from, { rotate: lifted.rotate, boxShadow: lifted.shadow });
-		Object.assign(to, { rotate: restRotate, boxShadow: restingShadow(restShadow, lifted.shadow) });
+		from.boxShadow = lifted.shadow;
+		to.boxShadow = restingShadow(restShadow, lifted.shadow);
 	}
-	settleWith(node, [from, to], { duration: SETTLE_MS, easing: springOf(node) });
+	const animation = settleWith(node, [from, to], { duration: SETTLE_MS, easing: springOf(node) });
+	node.setAttribute('data-settling', '');
+	const landed = () => {
+		if (!settling(node)) node.removeAttribute('data-settling');
+	};
+	animation.addEventListener('finish', landed);
+	animation.addEventListener('cancel', landed);
+	return animation;
+}
+
+/** How much of what shows of an item a clipping box may cut before the item needs a stand-in. */
+const CLIP_SHARE = 0.25;
+
+/**
+ * Whether a box around `node` that clips what it holds would cut a good part of `rect`, of what
+ * of it is on the screen.
+ */
+function clipped(node: Element, rect: DOMRect) {
+	const { body, documentElement } = node.ownerDocument;
+	const area = (width: number, height: number) => Math.max(0, width) * Math.max(0, height);
+	const left = Math.max(rect.left, 0);
+	const top = Math.max(rect.top, 0);
+	const right = Math.min(rect.right, documentElement.clientWidth);
+	const bottom = Math.min(rect.bottom, documentElement.clientHeight);
+	const seen = area(right - left, bottom - top);
+	for (let box = node.parentElement; box && box !== body; box = box.parentElement) {
+		const { overflowX, overflowY, contentVisibility, contain } = getComputedStyle(box);
+		const clips =
+			overflowX !== 'visible' ||
+			overflowY !== 'visible' ||
+			contentVisibility === 'auto' ||
+			/paint|strict|content/.test(contain ?? '');
+		if (!clips) continue;
+		const bounds = box.getBoundingClientRect();
+		const kept = area(
+			Math.min(right, bounds.right) - Math.max(left, bounds.left),
+			Math.min(bottom, bounds.bottom) - Math.max(top, bounds.top)
+		);
+		if (kept < seen * (1 - CLIP_SHARE)) return true;
+	}
+	return false;
+}
+
+/** The stand-ins that settle in place of an item, by that item. */
+const stands = new WeakMap<HTMLElement, HTMLElement>();
+
+/**
+ * An item let go outside what clips it (a board scrolls, so it clips) would vanish there and
+ * slide in from the edge. A stand-in under the body settles in its place, where nothing cuts it,
+ * and the item shows once it has landed.
+ */
+function settleOver(
+	container: HTMLElement,
+	node: HTMLElement,
+	dx: number,
+	dy: number,
+	lifted: Pose | null
+) {
+	const doc = node.ownerDocument;
+	const scope = overlayScope(container);
+	const layer = doc.createElement('div');
+	layer.setAttribute('aria-hidden', 'true');
+	layer.setAttribute('data-drag-stand-in', '');
+	layer.inert = true;
+	if (scope.dark) layer.className = 'dark';
+	if (scope.density) layer.dataset.density = scope.density;
+	if (scope.dir) layer.dir = scope.dir;
+	layer.style.cssText = 'position:fixed;z-index:50;pointer-events:none;display:grid';
+	// Follows the item: the focus that returns to it, or the user, may scroll meanwhile.
+	const place = () => {
+		const { left, top, width, height } = node.getBoundingClientRect();
+		Object.assign(layer.style, {
+			left: `${left}px`,
+			top: `${top}px`,
+			width: `${width}px`,
+			height: `${height}px`
+		});
+	};
+	const stand = cloneItem(node);
+	place();
+	layer.append(stand);
+	doc.body.append(layer);
+	const flight = settle(stand, dx, dy, lifted, false);
+	if (!flight) return layer.remove();
+	stands.set(node, stand);
+	const hidden = node.animate([{ opacity: 0 }, { opacity: 0 }], {
+		duration: SETTLE_MS,
+		id: SETTLE_ID
+	});
+	const follow = () => {
+		if (!layer.isConnected) return;
+		place();
+		requestAnimationFrame(follow);
+	};
+	requestAnimationFrame(follow);
+	const land = () => {
+		layer.remove();
+		if (stands.get(node) === stand) stands.delete(node);
+	};
+	for (const animation of [flight, hidden]) {
+		animation.addEventListener('finish', land);
+		animation.addEventListener('cancel', land);
+	}
 }
 /**
  * Where the copy under the pointer takes its look from, now that it is drawn under the body: the
- * density and the dark theme that an ancestor of the root forces on what it holds. Variables an
- * ancestor sets itself (`style="--row-radius: …"`) stay behind, as for every overlay of the kit.
+ * density, the dark theme and the direction that an ancestor of the root forces on what it holds.
+ * Variables an ancestor sets itself (`style="--row-radius: …"`) stay behind, as for every overlay
+ * of the kit.
  */
 export function overlayScope(root: HTMLElement | null | undefined) {
 	return {
 		density: root?.closest<HTMLElement>('[data-density]')?.dataset.density,
-		dark: !!root?.closest('.dark')
+		dark: !!root?.closest('.dark'),
+		dir: root && getComputedStyle(root).direction === 'rtl' ? ('rtl' as const) : undefined
 	};
 }
 
@@ -208,43 +309,47 @@ function keyed(container: HTMLElement, prefix: string) {
 
 /**
  * Slides each item of `container` from where it is on the screen now to where the move puts it.
- * Call it from `onDragEnd`, which comes before the page changes: it reads the places at once, and
- * after the next tick slides each item that moved from there. The dropped item settles from the
- * copy under the pointer, so it lands from where it was let go, its lift coming down on the way;
- * a cancel takes it back the same way.
+ * Call it from `onDragEnd`, which comes before the page changes, with its `dropRect`: it reads the
+ * places at once, and after the next tick slides each item that moved from there. The dropped
+ * item settles from `dropRect`, the last rect of the copy under the pointer, so it lands from
+ * where it was let go, its lift coming down on the way; a cancel takes it back the same way.
  *
  * `prefix` keeps a board to one kind: a column that moves carries its cards, and a card moved
  * with it would slide twice.
  */
-export function slideOnDrop(container: HTMLElement | null, draggedKey: string, prefix = '') {
+export function slideOnDrop(
+	container: HTMLElement | null,
+	draggedKey: string,
+	dropRect: DOMRect | null,
+	prefix = ''
+) {
 	if (!container) return;
 	const reduced = reducedMotion();
-	const overlay = overlayOf(container);
-	const lifted = overlay ? liftedPose(overlay) : null;
+	const items = keyed(container, prefix);
+	const dragged = items.get(draggedKey);
+	const copy = dragged && copies.get(dragged);
+	const lifted = copy?.isConnected ? liftedPose(copy) : null;
 	const before = new Map<string, DOMRect>();
 	if (!reduced) {
-		for (const [key, node] of keyed(container, prefix))
-			before.set(key, node.getBoundingClientRect());
+		for (const [key, node] of items) before.set(key, node.getBoundingClientRect());
 	}
-	if (overlay) {
-		// The copy's own offset counts: picked up mid-settle, it is still on its way to the pointer.
-		const rect = overlay.getBoundingClientRect();
-		const shift = lifted ?? { x: 0, y: 0 };
-		before.set(
-			draggedKey,
-			new DOMRect(rect.x + shift.x, rect.y + shift.y, rect.width, rect.height)
-		);
-	}
+	if (dropRect) before.set(draggedKey, dropRect);
 
 	void tick().then(() => {
 		for (const [key, node] of keyed(container, prefix)) {
 			const from = before.get(key);
 			if (!from) continue;
+			// From a settle of its own that still runs, it goes on from the drop, not from there.
+			if (key === draggedKey) settling(node)?.cancel();
 			const to = node.getBoundingClientRect();
-			const dx = from.left - to.left;
-			const dy = from.top - to.top;
+			// By the centres: the box of a tilted copy is a little larger than the item.
+			const dx = from.left + from.width / 2 - (to.left + to.width / 2);
+			const dy = from.top + from.height / 2 - (to.top + to.height / 2);
 			if (key === draggedKey) {
-				settle(node, dx, dy, lifted, reduced);
+				const start = new DOMRect(to.x + dx, to.y + dy, to.width, to.height);
+				if (!reduced && clipped(node, start) && !clipped(node, to)) {
+					settleOver(container, node, dx, dy, lifted);
+				} else settle(node, dx, dy, lifted, reduced);
 				continue;
 			}
 			if (Math.abs(dx) < 1 && Math.abs(dy) < 1) continue;
@@ -260,7 +365,6 @@ export function slideOnDrop(container: HTMLElement | null, draggedKey: string, p
 const COPY_DROPPED = [
 	'id',
 	'tabindex',
-	'style',
 	'role',
 	'aria-roledescription',
 	'aria-describedby',
@@ -271,8 +375,28 @@ const COPY_DROPPED = [
 	'data-shifted',
 	'data-focused',
 	'data-focus-visible',
-	'data-drop-position'
+	'data-pressed',
+	'data-drop-position',
+	'data-settling'
 ];
+
+/**
+ * The markup of an item as it is drawn, for a copy of it. Inline styles stay, as parts draw with
+ * them (a checkbox hides its native input so), but for the variables of the drag.
+ */
+function cloneItem(source: HTMLElement) {
+	const copy = source.cloneNode(true) as HTMLElement;
+	for (const element of [copy, ...copy.querySelectorAll<HTMLElement>('*')]) {
+		for (const name of COPY_DROPPED) element.removeAttribute(name);
+		// A checked radio that keeps its name would take the check from the original.
+		if (element.tagName === 'INPUT') element.removeAttribute('name');
+		for (const property of Array.from(element.style ?? [])) {
+			if (property.startsWith('--sortable-')) element.style.removeProperty(property);
+		}
+	}
+	copy.style.margin = '0';
+	return copy;
+}
 
 /**
  * An attachment that fills the overlay with a copy of the item under drag: the same markup and
@@ -282,49 +406,51 @@ const COPY_DROPPED = [
 export function copyOf(source: HTMLElement | null | undefined) {
 	return (node: HTMLElement) => {
 		if (!source) return;
-		const copy = source.cloneNode(true) as HTMLElement;
-		for (const element of [copy, ...copy.querySelectorAll<HTMLElement>('*')]) {
-			for (const name of COPY_DROPPED) element.removeAttribute(name);
-		}
+		const copy = cloneItem(source);
 		copy.setAttribute('data-lifted', '');
 		copy.style.width = '100%';
 		copy.style.height = '100%';
-		copy.style.margin = '0';
 		node.append(copy);
-		const pose = interrupted.get(source);
-		if (pose) {
-			interrupted.delete(source);
-			pickUpMidSettle(source, copy, pose);
-		}
-		return () => copy.remove();
+		copies.set(source, copy);
+		if (settling(source)) pickUpMidSettle(source, copy);
+		return () => {
+			copy.remove();
+			if (copies.get(source) === copy) copies.delete(source);
+		};
 	};
 }
 
 /**
- * A copy of an item picked up again while it settled: it starts from the pose the item had on the
- * screen, offset, tilt and shadow, and goes on to the lift under the pointer on the same spring,
- * so the motion turns instead of starting over. Its own lift transition is held off, as it would
- * take the tilt and the shadow from the animation. Placed after the overlay is: the tick waits
- * for the primitive to paint it.
+ * A copy of an item picked up again while it settled. The item was never stopped: the drag
+ * measures it without its transform, and the copy appears where the item is drawn. The copy
+ * starts from the item's pose there, its tilt and its shadow, and goes on to the lift on the same
+ * spring, so the motion turns instead of starting over. Its own lift transition is held off, as
+ * it would take the tilt and the shadow from the animation.
+ *
+ * The box of the tilted item is a little larger than the item, and the copy is placed in it: it
+ * keeps the item's size, in the middle of that box, so it does not grow at the pickup.
  */
-function pickUpMidSettle(source: HTMLElement, copy: HTMLElement, pose: Pose) {
+function pickUpMidSettle(source: HTMLElement, copy: HTMLElement) {
 	if (reducedMotion()) return;
+	// What is on the screen: the item, or the stand-in that flies for it.
+	const drawn = stands.get(source) ?? source;
+	const pose = settlingPose(drawn);
+	const at = drawn.getBoundingClientRect();
+	const box = source.getBoundingClientRect();
+	const dx = at.x + at.width / 2 - (box.x + box.width / 2);
+	const dy = at.y + at.height / 2 - (box.y + box.height / 2);
+	// The copy takes over from the stand-in.
+	if (drawn !== source) settling(source)?.cancel();
+	const width = source.offsetWidth;
+	const height = source.offsetHeight;
+	copy.style.width = `${width}px`;
+	copy.style.height = `${height}px`;
+	copy.style.margin = `${(box.height - height) / 2}px ${(box.width - width) / 2}px`;
 	copy.style.transition = 'none';
-	void tick().then(() => {
-		const overlay = copy.closest<HTMLElement>('[data-sortable-overlay]');
-		if (!overlay || !copy.isConnected) return;
-		const slot = source.getBoundingClientRect();
-		const at = overlay.getBoundingClientRect();
-		const x = slot.left + pose.x - at.left;
-		const y = slot.top + pose.y - at.top;
-		copy.animate(
-			[
-				{ transform: `translate(${x}px, ${y}px)`, rotate: pose.rotate, boxShadow: pose.shadow },
-				{ transform: 'none' }
-			],
-			{ duration: SETTLE_MS, easing: springOf(copy), id: SETTLE_ID }
-		);
-	});
+	copy.animate(
+		[{ translate: `${dx}px ${dy}px`, rotate: `${pose.angle}deg`, boxShadow: pose.shadow }, {}],
+		{ duration: SETTLE_MS, easing: springOf(copy), id: SETTLE_ID }
+	);
 }
 
 /** The item element with this key in `container`, outside the overlay. */
