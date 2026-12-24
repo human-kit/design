@@ -13,7 +13,7 @@
 			name: 'triggers',
 			options: TRIGGERS,
 			default: '@ #',
-			labels: { '@': 'People', '@ #': 'People and tags', '@ # /': 'People, tags and commands' }
+			labels: { '@': '@', '@ #': '@ and #', '@ # /': '@, # and /' }
 		},
 		{ type: 'boolean', name: 'multiline', title: 'Textarea', default: true },
 		{ type: 'choice', name: 'variant', options: fieldVariants, default: 'default' },
