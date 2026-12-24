@@ -434,30 +434,15 @@
 
 /*
  * What derives from other tokens: the selection and the focus ring from the primary, and the
- * states from the tones. Declared on `.dark` and on each `[data-density]` too: a custom property
- * that points at another one is resolved where it is declared, thus a `.dark` subtree, or one with
- * a density of its own, has to resolve it again.
+ * states from the tones. Declared on `.dark` too: a custom property that points at another one is
+ * resolved where it is declared, thus a `.dark` subtree has to resolve it again. What changes with
+ * the density is resolved again on each `[data-density]`, further down and after this block.
  */
 :root,
-.dark,
-[data-density] {
+.dark {
 	/* The selected row is the primary's soft fill; the focus ring is its ink. */
 	--selected: var(--primary-soft);
 	--ring: var(--primary-ink);
-
-	/*
-	 * The name over a field: the ink under a mouse; on touch a grey between the ink and the muted
-	 * words, so the value typed in the field, not its name, is what reads first. A mix of the two
-	 * inks rather than a grey of its own, thus it turns with them in the dark. Declared with the
-	 * derived tokens and on each [data-density], as the mix is a density step.
-	 */
-	--label-ink: color-mix(in oklch, var(--ink) var(--label-ink-mix, 100%), var(--ink-muted));
-
-	/* The empty rail of a value that runs along it (a slider, a progress bar) and the rail of a
-	   switch, a step deeper: a white thumb stands on it and has to read off. Tints of the ink, so
-	   they fall on the ground and on a box alike, and turn in the dark. */
-	--track: color-mix(in oklch, var(--ink) 8%, transparent);
-	--track-strong: color-mix(in oklch, var(--ink) 16%, transparent);
 
 	--danger-soft: var(--tone-red-soft);
 	--danger-line: var(--tone-red-line);
@@ -478,6 +463,24 @@
 	--info-line: var(--tone-blue-line);
 	--info-ink: var(--tone-blue-ink);
 	--info-solid: var(--tone-blue-solid);
+}
+
+:root,
+.dark,
+[data-density] {
+	/*
+	 * The name over a field: the ink under a mouse; on touch a grey between the ink and the muted
+	 * words, so the value typed in the field, not its name, is what reads first. A mix of the two
+	 * inks rather than a grey of its own, thus it turns with them in the dark. Declared on each
+	 * [data-density] too, as the mix is a density step.
+	 */
+	--label-ink: color-mix(in oklch, var(--ink) var(--label-ink-mix, 100%), var(--ink-muted));
+
+	/* The empty rail of a value that runs along it (a slider, a progress bar) and the rail of a
+	   switch, a step deeper: a white thumb stands on it and has to read off. Tints of the ink, so
+	   they fall on the ground and on a box alike, and turn in the dark. */
+	--track: color-mix(in oklch, var(--ink) 8%, transparent);
+	--track-strong: color-mix(in oklch, var(--ink) 16%, transparent);
 }
 
 /*
@@ -888,48 +891,132 @@
  * The light theme on touch: the greys of a phone, a step further apart (the ink a hair darker,
  * the quiet words and the placeholders a step lighter), and a primary a step deeper and calmer,
  * which holds its words better on a small bright screen. Light only: the dark theme keeps its own.
- * Under a mouse nothing changes. A project that changes one of these tokens in :root changes it
- * here too.
+ * Under a mouse nothing changes.
+ *
+ * These are defaults, and a project's own `:root` value has to win over them everywhere. On the
+ * page's root they weigh as much as `:root` alone, so a rule written later beats them. A subtree
+ * with a density of its own cannot be done by specificity, as what an element declares beats what
+ * it inherits: it swaps a grey or a primary only while the one around it is still the kit's own
+ * for the other density, which a style query on its parent says, and otherwise inherits.
  */
+:root {
+	--hk-ink: oklch(0.205 0 0);
+	--hk-ink-muted: oklch(0.52 0 0);
+	--hk-ink-subtle: oklch(0.64 0 0);
+	--hk-primary: oklch(0.55 0.2 277);
+	--hk-primary-hover: oklch(0.5 0.2 277);
+	--hk-primary-edge: oklch(0.45 0.2 277);
+	--hk-primary-ink: oklch(0.5 0.2 277);
+	--hk-ink-touch: oklch(0.2 0 0);
+	--hk-ink-muted-touch: oklch(0.5 0 0);
+	--hk-ink-subtle-touch: oklch(0.7 0 0);
+	--hk-primary-touch: oklch(0.52 0.18 277);
+	--hk-primary-hover-touch: oklch(0.47 0.18 277);
+	--hk-primary-edge-touch: oklch(0.42 0.18 277);
+	--hk-primary-ink-touch: oklch(0.47 0.18 277);
+}
+
 @media (pointer: coarse) {
-	:root:not([data-density='compact'], .dark) {
-		--ink: oklch(0.2 0 0);
-		--ink-muted: oklch(0.5 0 0);
-		--ink-subtle: oklch(0.7 0 0);
-		--primary: oklch(0.52 0.18 277);
-		--primary-hover: oklch(0.47 0.18 277);
-		--primary-edge: oklch(0.42 0.18 277);
-		--primary-ink: oklch(0.47 0.18 277);
-	}
-	:root:not([data-density='compact']) [data-density='compact']:not(.dark, .dark *) {
-		--ink: oklch(0.205 0 0);
-		--ink-muted: oklch(0.52 0 0);
-		--ink-subtle: oklch(0.64 0 0);
-		--primary: oklch(0.55 0.2 277);
-		--primary-hover: oklch(0.5 0.2 277);
-		--primary-edge: oklch(0.45 0.2 277);
-		--primary-ink: oklch(0.5 0.2 277);
+	:root:where(:not([data-density='compact'], .dark)) {
+		--ink: var(--hk-ink-touch);
+		--ink-muted: var(--hk-ink-muted-touch);
+		--ink-subtle: var(--hk-ink-subtle-touch);
+		--primary: var(--hk-primary-touch);
+		--primary-hover: var(--hk-primary-hover-touch);
+		--primary-edge: var(--hk-primary-edge-touch);
+		--primary-ink: var(--hk-primary-ink-touch);
 	}
 }
 
-[data-density='touch']:not(.dark, .dark *) {
-	--ink: oklch(0.2 0 0);
-	--ink-muted: oklch(0.5 0 0);
-	--ink-subtle: oklch(0.7 0 0);
-	--primary: oklch(0.52 0.18 277);
-	--primary-hover: oklch(0.47 0.18 277);
-	--primary-edge: oklch(0.42 0.18 277);
-	--primary-ink: oklch(0.47 0.18 277);
+:root:where([data-density='touch']:not(.dark)) {
+	--ink: var(--hk-ink-touch);
+	--ink-muted: var(--hk-ink-muted-touch);
+	--ink-subtle: var(--hk-ink-subtle-touch);
+	--primary: var(--hk-primary-touch);
+	--primary-hover: var(--hk-primary-hover-touch);
+	--primary-edge: var(--hk-primary-edge-touch);
+	--primary-ink: var(--hk-primary-ink-touch);
 }
 
-[data-density='touch'] [data-density='compact']:not(.dark, .dark *) {
-	--ink: oklch(0.205 0 0);
-	--ink-muted: oklch(0.52 0 0);
-	--ink-subtle: oklch(0.64 0 0);
-	--primary: oklch(0.55 0.2 277);
-	--primary-hover: oklch(0.5 0.2 277);
-	--primary-edge: oklch(0.45 0.2 277);
-	--primary-ink: oklch(0.5 0.2 277);
+/* A touch subtree in compact surroundings. */
+@container style(--ink: var(--hk-ink)) {
+	:where([data-density='touch']:not(:root, .dark, .dark *)) {
+		--ink: var(--hk-ink-touch);
+	}
+}
+@container style(--ink-muted: var(--hk-ink-muted)) {
+	:where([data-density='touch']:not(:root, .dark, .dark *)) {
+		--ink-muted: var(--hk-ink-muted-touch);
+	}
+}
+@container style(--ink-subtle: var(--hk-ink-subtle)) {
+	:where([data-density='touch']:not(:root, .dark, .dark *)) {
+		--ink-subtle: var(--hk-ink-subtle-touch);
+	}
+}
+@container style(--primary: var(--hk-primary)) {
+	:where([data-density='touch']:not(:root, .dark, .dark *)) {
+		--primary: var(--hk-primary-touch);
+	}
+}
+@container style(--primary-hover: var(--hk-primary-hover)) {
+	:where([data-density='touch']:not(:root, .dark, .dark *)) {
+		--primary-hover: var(--hk-primary-hover-touch);
+	}
+}
+@container style(--primary-edge: var(--hk-primary-edge)) {
+	:where([data-density='touch']:not(:root, .dark, .dark *)) {
+		--primary-edge: var(--hk-primary-edge-touch);
+	}
+}
+@container style(--primary-ink: var(--hk-primary-ink)) {
+	:where([data-density='touch']:not(:root, .dark, .dark *)) {
+		--primary-ink: var(--hk-primary-ink-touch);
+	}
+}
+
+/* A compact subtree in touch surroundings. */
+@container style(--ink: var(--hk-ink-touch)) {
+	:where([data-density='compact']:not(:root, .dark, .dark *)) {
+		--ink: var(--hk-ink);
+	}
+}
+@container style(--ink-muted: var(--hk-ink-muted-touch)) {
+	:where([data-density='compact']:not(:root, .dark, .dark *)) {
+		--ink-muted: var(--hk-ink-muted);
+	}
+}
+@container style(--ink-subtle: var(--hk-ink-subtle-touch)) {
+	:where([data-density='compact']:not(:root, .dark, .dark *)) {
+		--ink-subtle: var(--hk-ink-subtle);
+	}
+}
+@container style(--primary: var(--hk-primary-touch)) {
+	:where([data-density='compact']:not(:root, .dark, .dark *)) {
+		--primary: var(--hk-primary);
+	}
+}
+@container style(--primary-hover: var(--hk-primary-hover-touch)) {
+	:where([data-density='compact']:not(:root, .dark, .dark *)) {
+		--primary-hover: var(--hk-primary-hover);
+	}
+}
+@container style(--primary-edge: var(--hk-primary-edge-touch)) {
+	:where([data-density='compact']:not(:root, .dark, .dark *)) {
+		--primary-edge: var(--hk-primary-edge);
+	}
+}
+@container style(--primary-ink: var(--hk-primary-ink-touch)) {
+	:where([data-density='compact']:not(:root, .dark, .dark *)) {
+		--primary-ink: var(--hk-primary-ink);
+	}
+}
+
+/* The focus ring follows each density's primary, unless the project set one of its own. */
+@container style(--ring: var(--primary-ink)) {
+	:where([data-density]) {
+		--ring: var(--primary-ink);
+	}
 }
 
 /* Exposes each token as a Tailwind utility: --color-ink -> text-ink, bg-ink, border-ink, ... */
