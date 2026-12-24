@@ -193,7 +193,7 @@ test.describe('a long value in a row', () => {
 
 	test('is cut short beside the label, never over it', async ({ page }) => {
 		const block = await open(page, '/docs/components/mention');
-		const row = block.locator('[data-settings-row]').filter({ hasText: 'Triggers' });
+		const row = block.locator('[data-settings-row]').filter({ hasText: 'Suggests' });
 		const boxes = await row.evaluate((element) => {
 			const value = element.querySelector('[data-settings-row] button span') as HTMLElement;
 			value.textContent = 'People, tags, commands and everything else there is to mention';
@@ -211,5 +211,22 @@ test.describe('a long value in a row', () => {
 		expect(boxes.valueStart).toBeGreaterThan(boxes.labelEnd);
 		expect(boxes.valueEnd).toBeLessThan(boxes.rowEnd);
 		expect(boxes.cut).toBe(true);
+	});
+});
+
+test.describe('the kinds of mention', () => {
+	test.use(phone);
+
+	test('each shows its own text, with no markup in sight', async ({ page }) => {
+		const block = await open(page, '/docs/components/mention');
+		const field = block.getByRole('textbox', { name: 'Comment' });
+		const pick = block.locator('[data-settings-row]').filter({ hasText: 'Suggests' });
+		const kinds = { People: '@Lucía Fernández', Tags: '#release', Commands: '/assign' };
+		for (const [kind, token] of Object.entries(kinds)) {
+			await pick.locator('button').first().click();
+			await page.getByRole('option', { name: kind, exact: true }).click();
+			await expect(field).toHaveValue(new RegExp(token));
+			await expect(field).not.toHaveValue(/[[\]]/);
+		}
 	});
 });
