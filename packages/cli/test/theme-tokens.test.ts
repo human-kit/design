@@ -6,7 +6,9 @@ import { describe, expect, it } from 'vitest';
 // The theme's density tokens, read from the file a project gets. Nested corners have to be
 // concentric: a row sits `--panel-pad` inside its panel, so its corner is the panel's less that
 // room. These tests hold the relations in the theme itself, for both densities; the docs' e2e
-// suite checks the same thing on the drawn pages.
+// suite checks the same thing on the drawn pages. Each density writes its corners as design
+// values (`--control-corner`, `--panel-corner`); the radii the parts read are derived from them
+// by the theme flags' block, which also scales them for squircle and rounds them for pill.
 
 const here = dirname(fileURLToPath(import.meta.url));
 const theme = readFileSync(join(here, '../../../registry/src/styles/theme.css'), 'utf8');
@@ -41,25 +43,54 @@ function px(tokens: Map<string, string>, name: string): number {
 	throw new Error(`${name}: ${value} is not a length`);
 }
 
-describe.each(Object.entries(densities))('the %s density', (_, tokens) => {
-	it("derives a row's corner from its panel's, less the room between them", () => {
-		expect(tokens.get('--row-radius')).toBe('calc(var(--panel-radius) - var(--panel-pad))');
+/** The radii the parts read, as the flags' block derives them with every flag off. */
+function radii(tokens: Map<string, string>) {
+	const panel = px(tokens, '--panel-corner');
+	return {
+		panel,
+		row: panel - px(tokens, '--panel-pad'),
+		control: px(tokens, '--control-corner'),
+		controlSm: px(tokens, '--control-corner-sm')
+	};
+}
+
+const flags = block(':root,\n[data-density],\n[data-shape],');
+
+describe('the flags block', () => {
+	it("derives a row's corner from its panel's, less the room between them, scaled alike", () => {
+		// Under the pill flag it stays unscaled and never 9999px: a row of two lines is no stadium.
+		expect(flags.get('--panel-radius')).toBe('calc(var(--panel-round) * var(--corner-scale))');
+		expect(flags.get('--row-radius')?.replace(/\s+/g, ' ')).toBe(
+			'calc( (var(--panel-round) - var(--panel-pad)) * (var(--corner-scale) + (1 - var(--corner-scale)) * var(--pill)) )'
+		);
 	});
 
+	it("reads each density's corners, scaled, or a pill", () => {
+		expect(flags.get('--control-radius')).toBe(
+			'max(calc(var(--control-corner) * var(--corner-scale)), var(--pill-radius))'
+		);
+		expect(flags.get('--control-radius-sm')?.replace(/\s+/g, ' ')).toBe(
+			'max( calc(var(--control-corner-sm) * var(--corner-scale)), var(--pill-radius) )'
+		);
+	});
+});
+
+describe.each(Object.entries(densities))('the %s density', (_, tokens) => {
 	it("gives a control the corner of a row: a footer's buttons sit a panel's room in", () => {
 		// The dialog's and the drawer's footer, and their close button, set controls
 		// `--panel-pad` inside the panel: the control's corner has to be the row's.
-		expect(px(tokens, '--control-radius')).toBe(px(tokens, '--row-radius'));
+		expect(radii(tokens).control).toBe(radii(tokens).row);
 	});
 
 	it('keeps every corner positive and under half the height it rounds', () => {
-		expect(px(tokens, '--row-radius')).toBeGreaterThan(0);
-		expect(px(tokens, '--row-radius')).toBeLessThan(px(tokens, '--row-height') / 2);
-		expect(px(tokens, '--control-radius')).toBeLessThan(px(tokens, '--control-height') / 2);
-		expect(px(tokens, '--control-radius-sm')).toBeLessThan(px(tokens, '--control-height-sm') / 2);
+		const r = radii(tokens);
+		expect(r.row).toBeGreaterThan(0);
+		expect(r.row).toBeLessThan(px(tokens, '--row-height') / 2);
+		expect(r.control).toBeLessThan(px(tokens, '--control-height') / 2);
+		expect(r.controlSm).toBeLessThan(px(tokens, '--control-height-sm') / 2);
 		// A chip set 2px inside a control (a segment's, a field's button) takes the control's corner
 		// less 2px: that has to stay a corner.
-		expect(px(tokens, '--control-radius') - 2).toBeGreaterThan(0);
+		expect(r.control - 2).toBeGreaterThan(0);
 	});
 });
 
@@ -79,10 +110,10 @@ describe('the touch density', () => {
 	it('keeps the corners of today and changes the heights', () => {
 		const touch = densities['touch (data-density)'];
 		expect({
-			panel: px(touch, '--panel-radius'),
+			panel: radii(touch).panel,
 			pad: px(touch, '--panel-pad'),
-			row: px(touch, '--row-radius'),
-			control: px(touch, '--control-radius'),
+			row: radii(touch).row,
+			control: radii(touch).control,
 			rowHeight: px(touch, '--row-height'),
 			controlHeight: px(touch, '--control-height'),
 			sectionHeight: px(touch, '--section-height')

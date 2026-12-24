@@ -1,11 +1,19 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { force, keyboard, own, step, viewport, virtual } from './snippets';
+	import { adaptive, force, keyboard, own, step, viewport, virtual } from './snippets';
 	import Eyebrow from '$lib/shell/eyebrow.svelte';
 	import Heading from '$lib/shell/heading.svelte';
 	import DocToolbar from '$lib/shell/doc-toolbar.svelte';
 	import CodeBlock from '$lib/components/code-block.svelte';
 	import Demo from '$lib/components/demo.svelte';
+	import AdaptiveDialog from '$lib/demos/dialog/adaptive.svelte';
+	import adaptiveDialogSource from '$lib/demos/dialog/adaptive.svelte?raw';
+	import AdaptiveMenu from '$lib/demos/menu/adaptive.svelte';
+	import adaptiveMenuSource from '$lib/demos/menu/adaptive.svelte?raw';
+	import AdaptivePopover from '$lib/demos/popover/adaptive.svelte';
+	import adaptivePopoverSource from '$lib/demos/popover/adaptive.svelte?raw';
+	import AdaptiveSelect from '$lib/demos/select/sheet.svelte';
+	import adaptiveSelectSource from '$lib/demos/select/sheet.svelte?raw';
 	import NativeSelect from '$lib/demos/select/native.svelte';
 	import nativeSelectSource from '$lib/demos/select/native.svelte?raw';
 
@@ -72,6 +80,29 @@
 			'16px, 2px between name and note'
 		],
 		['Toast', '13px', '14px, 18px icon']
+	];
+
+	// The overlays that change form on a phone.
+	const adaptiveParts = [
+		[
+			'Menu, Context Menu',
+			'a popover',
+			'an action sheet: full rows, a Cancel apart, submenus drilled into with a Back'
+		],
+		[
+			'Select',
+			'a popover under the field',
+			"a sheet with the field's name and Done; the native picker stays opt-in"
+		],
+		['Popover', 'a popover', 'a sheet that holds the same content'],
+		['Dialog', 'centred', "a sheet, the footer's buttons within reach of the thumb"],
+		['Dialog with role="alertdialog"', 'centred', 'centred: a confirmation waits for an answer'],
+		[
+			'Combobox, Date Picker, Time Picker',
+			'a popover under the field',
+			'the same popover: the field stays in view'
+		],
+		['Tooltip', 'on hover or focus', 'on a long press, never a sheet']
 	];
 
 	// Each variable, compact and touch: a height, a size of type (size/line height), a room or a corner.
@@ -148,6 +179,73 @@
 			<code>@media (pointer: coarse)</code>. A phone and a tablet switch. A laptop with a touch
 			screen keeps the compact sizes, since its primary pointer is the mouse or the trackpad. The
 			width of the window plays no part: a narrow window on a desktop stays compact.
+		</p>
+	</section>
+
+	<section>
+		<Heading id="adaptive-overlays" text="Adaptive overlays" />
+		<p>
+			On a phone an overlay changes its form, not only its size. A menu written once opens as a
+			popover under a mouse and as an action sheet on a phone; a select, a popover and a dialog open
+			as a sheet from the bottom of the screen. Each sheet is the drawer's, in one frame: the same
+			corners, the same travel, the same fit above the keyboard. Every part takes
+			<code>presentation</code> on its content, <code>auto</code> by default.
+		</p>
+		<div class="mt-4 overflow-x-auto">
+			<table class="doc-stack">
+				<thead>
+					<tr>
+						<th scope="col">Part</th>
+						<th scope="col">Desktop</th>
+						<th scope="col">Phone</th>
+					</tr>
+				</thead>
+				<tbody>
+					{#each adaptiveParts as [part, mouse, phone] (part)}
+						<tr>
+							<td>{part}</td>
+							<td data-label="Desktop">{mouse}</td>
+							<td data-label="Phone">{phone}</td>
+						</tr>
+					{/each}
+				</tbody>
+			</table>
+		</div>
+		<p>
+			A phone is a coarse primary pointer on a screen 40rem (640px) wide or less, or 30rem (480px)
+			tall or less, which is the same phone on its side. A tablet keeps the popovers: it has the
+			room of a laptop. A narrow desktop window keeps them too: a mouse reaches a popover anywhere.
+			The query lives in one place, <code>phoneQuery</code> in <code>$lib/presentation</code>, with
+			<code>isPhone()</code> to read it.
+		</p>
+		<p>
+			The form is chosen as the overlay opens and kept until it has closed. The server renders every
+			overlay closed, so the page hydrates the same on every device. A phone turned on its side with
+			a sheet open keeps the sheet: the focus and the finger stay where they were.
+		</p>
+		<p>
+			<code>presentation="popover"</code> (<code>"dialog"</code> on a dialog) keeps the desktop form
+			on a phone, for a menu in a dense toolbar or a select in a filter, beside what it changes.
+			<code>presentation="sheet"</code> opens the sheet everywhere. The select's older
+			<code>sheet</code> prop still works: <code>always</code> is <code>presentation="sheet"</code>.
+		</p>
+		<CodeBlock code={adaptive} label="presentation" lang="svelte" />
+		<p>
+			Each demo below shows the <code>auto</code> form first, then the forced desktop one. Open them in
+			the phone mode of your browser to see the sheets.
+		</p>
+		<div class="mt-4 flex flex-col gap-4">
+			<Demo component={AdaptiveMenu} source={adaptiveMenuSource} />
+			<Demo component={AdaptiveSelect} source={adaptiveSelectSource} />
+			<Demo component={AdaptivePopover} source={adaptivePopoverSource} />
+			<Demo component={AdaptiveDialog} source={adaptiveDialogSource} />
+		</div>
+		<p>
+			The keys stay the same in both forms. A menu shown as a sheet is still a
+			<code>role="menu"</code>: the arrows move through its rows, Escape closes it and the focus
+			goes back to the trigger. Its Cancel and a submenu's Back are rows of the menu. A sheet made
+			from a popover or a dialog is a modal <code>role="dialog"</code> named by the same title, with the
+			focus kept inside it.
 		</p>
 	</section>
 
@@ -241,7 +339,7 @@
 			stand a step further apart and the primary is a step deeper; the dark theme keeps its own. For
 			a phone's own patterns, a drawer takes a
 			<a href="{resolve('/docs/components/[name]', { name: 'drawer' })}#bar">bar</a>
-			with Cancel and Save instead of a footer, a select can open its options
+			with Cancel and Save instead of a footer, a select opens its options
 			<a href="{resolve('/docs/components/[name]', { name: 'select' })}#sheet">in a sheet</a>, and
 			settings go in a
 			<a href={resolve('/docs/components/[name]', { name: 'settings-list' })}>Settings List</a>.

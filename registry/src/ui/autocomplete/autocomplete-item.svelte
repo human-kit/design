@@ -14,8 +14,7 @@
 </script>
 
 <!--
-	The select's row: quiet at rest, up to ink under the pointer or the arrows and while it is
-	chosen, the check at its far end so the text starts at the row's edge. The highlight is
+	The select's row: full ink at rest, the fill under the pointer or the arrows, the check at its far end so the text starts at the row's edge. The highlight is
 	the grey alone: the focus stays in the search row, which already carries the ring.
 -->
 <AutocompletePrimitive.Item
@@ -24,11 +23,10 @@
 		optionCheck.row,
 		'relative shrink-0 cursor-default rounded-[var(--row-radius,0.5rem)]',
 		density.text.row,
-		'text-ink-muted transition-ink outline-hidden select-none',
+		'text-ink transition-ink outline-hidden select-none',
 		// The highlight shows only while one types or points: the list keeps a highlighted row
 		// even when nobody is using it, and a grey row then reads as chosen.
-		'hovered:bg-hover hovered:text-ink in-focus-within:data-focused:bg-hover in-focus-within:data-focused:text-ink',
-		'data-selected:text-ink',
+		'hovered:bg-hover in-focus-within:data-focused:bg-hover',
 		'data-disabled:pointer-events-none data-disabled:opacity-45',
 		'[&_svg]:pointer-events-none [&_svg]:size-[var(--icon-size-sm,0.875rem)] [&_svg]:shrink-0',
 		className

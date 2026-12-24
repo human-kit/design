@@ -129,6 +129,14 @@ const GUIDES: SearchRecord[] = [
 		body: 'pointer coarse media query phone tablet touch laptop primary pointer width'
 	},
 	{
+		id: 'section:touch:adaptive-overlays',
+		kind: 'section',
+		parent: 'Touch',
+		title: 'Adaptive overlays',
+		href: '/docs/touch#adaptive-overlays',
+		body: 'presentation auto sheet popover action sheet bottom sheet phone menu select dialog alertdialog phoneQuery isPhone'
+	},
+	{
 		id: 'section:touch:data-density',
 		kind: 'section',
 		parent: 'Touch',

@@ -14,7 +14,7 @@ export const kbdVariants = tv({
 		// 16px, 18 with the outline's edges: 2px short of the 20px line of body text, so a key
 		// on one line never touches a key on the next.
 		key: [
-			'inline-grid h-4 min-w-4 place-items-center rounded-[4px] px-1',
+			'inline-grid h-4 min-w-4 place-items-center rounded-[max(calc(4px*var(--corner-scale,1)),var(--pill-radius,0px))] px-1',
 			'font-sans text-caption leading-none font-medium text-ink-muted'
 		]
 	},

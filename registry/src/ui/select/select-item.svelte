@@ -14,8 +14,8 @@
 </script>
 
 <!--
-	A row is quiet at rest, like a ghost button, and comes up to ink under the pointer or the
-	keyboard and while it is chosen. The check ends the row in a slot of its own, so the text
+	A row is in full ink at rest, so the list reads without the pointer: the pointer and the
+	keyboard only add the fill. The check ends the row in a slot of its own, so the text
 	starts at the row's edge whether the row is chosen or not. Its corner is the panel's less the
 	panel's padding, so the lit row nests in it.
 -->
@@ -25,8 +25,8 @@
 		optionCheck.row,
 		'relative shrink-0 cursor-default rounded-[var(--row-radius,0.5rem)]',
 		density.text.row,
-		'text-ink-muted transition-ink outline-hidden select-none',
-		'data-focused:bg-hover data-focused:text-ink data-selected:text-ink',
+		'text-ink transition-ink outline-hidden select-none',
+		'data-focused:bg-hover',
 		// The list moves the focus between rows with the arrow keys, thus the shade above is
 		// also the keyboard's. The ring says it when the keyboard put it there.
 		'data-focus-visible:shadow-focus',

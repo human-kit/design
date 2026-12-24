@@ -33,6 +33,17 @@ const chevron = lines(
 const content = lines(density.text.label, 'text-ink-muted');
 
 /**
+ * How a panel opens and closes: its height and its fade on one clock, the same for a collapsible
+ * and for a row of an accordion. The primitive marks the start and the end of the motion; the
+ * height itself is the part's own variable, set beside this.
+ */
+const motion = lines(
+	'overflow-hidden transition-[height,opacity] duration-200 ease-out',
+	'data-starting-style:h-0 data-starting-style:opacity-0 data-ending-style:h-0 data-ending-style:opacity-0',
+	'motion-reduce:transition-none'
+);
+
+/**
  * The two boxed looks, as a part's `variant` values.
  *
  * The row sits 4px in from the box's edges and from the rules, so its fill under the pointer stays
@@ -67,4 +78,4 @@ const boxed = {
 	}
 } as const;
 
-export const disclosure = { trigger, chevron, content, boxed } as const;
+export const disclosure = { trigger, chevron, content, motion, boxed } as const;

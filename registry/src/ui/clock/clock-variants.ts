@@ -24,7 +24,7 @@ export const clockVariants = tv({
 		// they are not shown, and come in at their place instead of jumping to it.
 		column: [
 			density.wheel,
-			'w-10 overflow-y-auto rounded-lg outline-hidden',
+			'w-10 overflow-y-auto rounded-[calc(var(--panel-radius,0.75rem)-var(--panel-pad,0.25rem)*var(--corner-scale,1))] outline-hidden',
 			'opacity-0 transition-opacity duration-150 ease-out in-data-settled:opacity-100 motion-reduce:transition-none',
 			'[scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
 		],

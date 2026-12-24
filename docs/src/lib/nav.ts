@@ -50,7 +50,16 @@ const sections: [label: string, names: string[]][] = [
 	['Navigation', ['breadcrumbs', 'link', 'nav-list', 'pagination', 'stepper', 'tabs']],
 	[
 		'Layout',
-		['accordion', 'collapsible', 'morph', 'overflow-row', 'resizable', 'scroll-area', 'separator']
+		[
+			'accordion',
+			'collapsible',
+			'morph',
+			'overflow-row',
+			'resizable',
+			'scroll-area',
+			'scroll-edge',
+			'separator'
+		]
 	],
 	[
 		'Data display',
@@ -66,7 +75,7 @@ const sections: [label: string, names: string[]][] = [
 			'tree'
 		]
 	],
-	['Feedback', ['alert', 'empty-state', 'progress', 'spinner']]
+	['Feedback', ['alert', 'empty-state', 'progress', 'shimmer', 'spinner']]
 ];
 
 const byName = new Map(components.map((entry) => [entry.name, entry]));

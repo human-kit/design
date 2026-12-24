@@ -30,6 +30,18 @@ export const overlayFooterVariants = tv({
 	defaultVariants: { orientation: 'horizontal' }
 });
 
+/**
+ * A `<form>` around the body and the footer, as one writes it for the footer's button to submit,
+ * is a column as the panel is: the body still scrolls and the footer stays in view, above a
+ * phone's keyboard too. It has no specificity, so a class of the form's own wins.
+ */
+export const overlayForm = [
+	'[:where(&>form:has(>[data-overlay-part]))]:flex',
+	'[:where(&>form:has(>[data-overlay-part]))]:min-h-0',
+	'[:where(&>form:has(>[data-overlay-part]))]:flex-1',
+	'[:where(&>form:has(>[data-overlay-part]))]:flex-col'
+].join(' ');
+
 export type OverlayFooterOrientation = NonNullable<
 	VariantProps<typeof overlayFooterVariants>['orientation']
 >;

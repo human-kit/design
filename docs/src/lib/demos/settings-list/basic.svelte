@@ -27,7 +27,7 @@
 					aria-labelledby={control['aria-labelledby']}
 				>
 					<Select.Trigger look="inline" />
-					<Select.Content sheet="touch" placement="bottom-end" class="w-56">
+					<Select.Content placement="bottom-end" class="w-56">
 						{#each currencies as option (option.id)}
 							<Select.Item id={option.id}>{option.label}</Select.Item>
 						{/each}

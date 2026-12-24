@@ -31,6 +31,11 @@
 			"title": "Disclosure",
 			"description": "The row that opens on what it holds, its chevron at the end, and its boxed looks. Shared by Collapsible and Accordion."
 		},
+		"overlay-motion": {
+			"type": "registry:lib",
+			"title": "Overlay Motion",
+			"description": "How a floating surface comes and goes: a fade and a small scale on transitions, so one closed while it opens leaves from where it is. Shared by Dialog, Popover, Menu, Select, Combobox, Command Palette, the pickers and Tooltip."
+		},
 		"floating": {
 			"type": "registry:lib",
 			"title": "Floating",
@@ -50,6 +55,11 @@
 			"type": "registry:lib",
 			"title": "Overlay Footer",
 			"description": "The ledge under an overlay where its buttons live, in a row or stacked. Shared by the dialog's and the drawer's footer."
+		},
+		"presentation": {
+			"type": "registry:lib",
+			"title": "Presentation",
+			"description": "How an overlay shows: its desktop form or a sheet on a phone, decided as it opens, and the frame every sheet shares. Shared by Menu, Select, Popover, Dialog and Drawer."
 		},
 		"sheet-bar": {
 			"type": "registry:lib",
@@ -315,6 +325,12 @@
 			"title": "Scroll Area",
 			"description": "A region that scrolls on its own, with a thin bar and edges that fade where there is more."
 		},
+		"scroll-edge": {
+			"type": "registry:ui",
+			"title": "Scroll Edge",
+			"description": "An edge of a scrolling region where the content blurs and washes away as it passes under floating controls.",
+			"registryDependencies": ["theme"]
+		},
 		"search-field": {
 			"type": "registry:ui",
 			"title": "Search Field",
@@ -334,6 +350,12 @@
 			"type": "registry:ui",
 			"title": "Settings List",
 			"description": "Settings in groups, as a phone draws them: a title, a box of rows each with its label and its value or control, and a line of help."
+		},
+		"shimmer": {
+			"type": "registry:ui",
+			"title": "Shimmer",
+			"description": "The status of an agent at work (\"Thinking\", \"Searching…\"): its words crossed by a sweep of light while it runs, labels that follow each other, and the time it took.",
+			"registryDependencies": ["theme"]
 		},
 		"sidebar": {
 			"type": "registry:ui",

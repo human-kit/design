@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
+import { applyFlags, flagSets, type FlagSet } from './theme-flags';
 
 // No docs page is wider than a phone. At 390px, in the touch density, neither the document nor
 // the reading pane (the shell's only scroller) may scroll sideways, and no demo may spill out of
@@ -8,7 +9,8 @@ import { expect, test, type Page } from '@playwright/test';
 // prose under it is cut at the left as it scrolls.
 //
 // The pages are the sitemap's: the guides, and a page for each component of the registry, read
-// off the built registry, so a new component is covered the day it lands.
+// off the built registry, so a new component is covered the day it lands. Each page is measured
+// under every set of theme flags too: a pill or a squircle must not widen a part.
 
 const phone = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true };
 
@@ -95,7 +97,12 @@ for (const path of pages) {
 		// A page of many demos is slow to compile on the dev server's first visit.
 		test.setTimeout(90_000);
 		await visit(page, path);
-		expect(await page.evaluate(measure)).toEqual([]);
+		const problems: string[] = [];
+		for (const flags of Object.keys(flagSets) as FlagSet[]) {
+			await applyFlags(page, flags);
+			problems.push(...(await page.evaluate(measure)).map((problem) => `[${flags}] ${problem}`));
+		}
+		expect(problems).toEqual([]);
 	});
 }
 
