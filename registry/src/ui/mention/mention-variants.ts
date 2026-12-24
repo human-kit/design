@@ -42,7 +42,9 @@ export const mentionVariants = tv({
 		multiline: {
 			// One line: the box has the field's height, and the line scrolls sideways in it. No
 			// ellipsis: the layer cannot draw one, and a chip would reach past it.
-			false: { control: 'h-full' },
+			// The layer clips where the input clips its text, so a chip that scrolls out does not run on
+			// over the padding to the box's edge. A hair wider, for the chip's own reach.
+			false: { control: 'h-full', layer: '[clip-path:inset(0_-2px)_content-box]' },
 			// Paragraphs: the box grows with its lines; no handle, which would only fight it.
 			true: { control: 'resize-none' }
 		}
@@ -176,10 +178,11 @@ const TOKEN_MASK = [
  * inside at `lg`), and the two curves run parallel only when the chip takes the field's corner
  * less that room.
  *
- * Under the pill flag the chip is a pill, as every chip: half the painted height.
+ * Under the pill flag the chip is a pill, as every chip: half the painted height. Its round ends
+ * cut close to the first and last glyphs, thus it reaches a little further (0.11em).
  */
 export function mentionTokenClass(tone: MentionTone) {
-	return `-mx-[0.08em] rounded-[max(2px,var(--pill-radius,0px))] [--token-radius:min(max(2px,var(--pill-radius,0px)),calc((1lh-4px)/2))] px-[0.08em] py-0 box-decoration-clone ${TOKEN_MASK} transition-[background-color] duration-100 ${TONES[tone]}`;
+	return `-mx-[var(--token-reach)] rounded-[max(2px,var(--pill-radius,0px))] [--token-radius:min(max(2px,var(--pill-radius,0px)),calc((1lh-4px)/2))] [--token-reach:calc(0.08em+min(var(--pill-radius,0px),0.03em))] px-[var(--token-reach)] py-0 box-decoration-clone ${TOKEN_MASK} transition-[background-color] duration-100 ${TONES[tone]}`;
 }
 
 export const mentionTones = Object.keys(TONES) as MentionTone[];
@@ -192,7 +195,7 @@ export const mentionTones = Object.keys(TONES) as MentionTone[];
 export const mentionPopupVariants = tv({
 	slots: {
 		popup: [
-			'z-50 flex w-64 flex-col overflow-hidden rounded-[var(--panel-radius,0.75rem)] bg-overlay p-[var(--panel-pad,0.25rem)] text-body text-ink shadow-lg outline-hidden',
+			'z-50 flex w-64 flex-col overflow-hidden rounded-[var(--panel-radius,0.75rem)] bg-overlay p-[var(--panel-pad,0.25rem)] text-body text-ink shadow-lg outline-hidden glass',
 			'[--panel-max-height:16rem] [--panel-max-width:calc(100vw-1rem)] touch:w-72',
 			'data-entering:animate-in data-entering:fade-in-0 data-entering:zoom-in-98 data-entering:animation-duration-[100ms]',
 			'data-exiting:animate-out data-exiting:fade-out-0 data-exiting:zoom-out-98 data-exiting:animation-duration-[100ms]',
