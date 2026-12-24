@@ -27,9 +27,9 @@
 		// The first Backspace next to a token selects it whole, the next deletes it: a name is
 		// never left half erased.
 		atomicDelete = true,
-		// It grows with its text from three lines, and scrolls past twelve, as the textarea.
+		// It grows with its text from three lines, two when small, and scrolls past twelve, as the textarea.
 		autoResize = true,
-		minRows = 3,
+		minRows: minRowsProp,
 		maxRows = 12,
 		class: className,
 		boxClass,
@@ -40,6 +40,8 @@
 		readonly,
 		...restProps
 	}: Props = $props();
+
+	const minRows = $derived(minRowsProp ?? (size === 'sm' ? 2 : 3));
 
 	const styles = $derived(mentionVariants({ variant, size, multiline: true }));
 	const selected = useSelectedToken(() => element);
