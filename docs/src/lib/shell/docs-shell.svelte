@@ -60,10 +60,13 @@
 			id="main"
 			class="bg-pane min-h-0 min-w-0 shrink grow-0 basis-(--pane-max) overflow-hidden"
 		>
+			<!-- The pane paints its own ground, the same as the frame's: a scroller with no opaque
+			     background is not composited at 1x (the browser keeps its subpixel text), and every
+			     frame of a scroll then rasters all it shows again. -->
 			<div
 				bind:this={pane}
 				id="main-scroll"
-				class="pane-scrollbar h-full overflow-y-auto px-4 py-6 sm:px-6 sm:py-9 lg:ps-26 lg:pe-12"
+				class="pane-scrollbar bg-pane h-full overflow-y-auto px-4 py-6 sm:px-6 sm:py-9 lg:ps-26 lg:pe-12"
 			>
 				{@render children()}
 			</div>

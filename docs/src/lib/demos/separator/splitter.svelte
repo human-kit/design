@@ -27,7 +27,7 @@
 		{#each patients as patient, i (patient.name)}
 			<li
 				aria-current={i === 0 ? 'true' : undefined}
-				class="text-ink-muted aria-[current=true]:bg-hover aria-[current=true]:text-ink mx-1 flex min-w-0 items-center gap-2 rounded-lg px-2 py-1.5"
+				class="text-ink aria-[current=true]:bg-hover mx-1 flex min-w-0 items-center gap-2 rounded-lg px-2 py-1.5"
 			>
 				<Avatar.Root name={patient.name} />
 				<span class="flex min-w-0 flex-1 flex-col">

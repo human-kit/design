@@ -14,10 +14,11 @@
      of moving the page behind. -->
 <DrawerPrimitive.Body
 	class={cn(
-		'flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-[var(--overlay-px,0.75rem)] pt-1 pb-4',
+		'flex min-h-0 flex-1 scroll-py-3 flex-col gap-3 overflow-y-auto px-[var(--overlay-px,0.75rem)] pt-1 pb-4',
 		'touch:gap-4 touch:pb-[var(--overlay-px,0.75rem)]',
 		className
 	)}
+	data-overlay-part
 	{...restProps}
 >
 	{@render children?.()}

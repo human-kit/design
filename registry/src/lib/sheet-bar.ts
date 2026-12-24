@@ -15,11 +15,12 @@ import { density } from '@registry/lib/density';
 export const sheetBarVariants = tv({
 	slots: {
 		root: [
-			'grid shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 py-1',
+			// The sides never give their words up to the title: a long title is cut instead.
+			'grid shrink-0 grid-cols-[minmax(max-content,1fr)_minmax(0,auto)_minmax(max-content,1fr)] items-center gap-2 py-1',
 			'px-[calc(var(--overlay-px,0.75rem)-var(--control-px-sm,0.375rem))]'
 		],
 		start: 'flex min-w-0 justify-start',
-		title: 'min-w-0 truncate text-center',
+		title: 'min-w-0 truncate text-center [&>*]:truncate',
 		end: 'flex min-w-0 justify-end'
 	}
 });

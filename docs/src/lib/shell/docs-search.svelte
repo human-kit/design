@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { Autocomplete as AutocompletePrimitive } from '@human-kit/ui/autocomplete';
 	import { Dialog as DialogPrimitive } from '@human-kit/ui/dialog';
+	import { overlayMotion } from '@registry/lib/overlay-motion';
 	import { buttonVariants } from '@registry/ui/button';
 	import * as Kbd from '@registry/ui/kbd';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
@@ -163,11 +164,9 @@
 	</DialogPrimitive.Trigger>
 
 	<DialogPrimitive.Portal>
-		<DialogPrimitive.Overlay
-			class="data-entering:animate-in data-entering:fade-in-0 data-entering:animation-duration-[100ms] data-exiting:animate-out data-exiting:fade-out-0 data-exiting:animation-duration-[100ms] fixed inset-0 bg-black/25"
-		/>
+		<DialogPrimitive.Overlay class={`fixed inset-0 bg-black/25 ${overlayMotion.fade}`} />
 		<DialogPrimitive.Content
-			class="bg-overlay text-body text-ink data-entering:animate-in data-entering:fade-in-0 data-entering:zoom-in-95 data-entering:animation-duration-[100ms] data-exiting:animate-out data-exiting:fade-out-0 data-exiting:zoom-out-95 data-exiting:animation-duration-[100ms] mt-[12vh] flex max-h-[min(26rem,70vh)] w-[36rem] max-w-[92vw] flex-col self-start overflow-hidden rounded-xl shadow-xl outline-hidden"
+			class={`bg-overlay text-body text-ink mt-[12vh] flex max-h-[min(26rem,70vh)] w-[36rem] max-w-[92vw] flex-col self-start overflow-hidden rounded-xl shadow-xl outline-hidden ${overlayMotion.dialog}`}
 		>
 			<DialogPrimitive.Title class="sr-only">Search documentation</DialogPrimitive.Title>
 			<div class="contents" bind:this={panel}>
@@ -215,7 +214,7 @@
 											<AutocompletePrimitive.Item
 												id={item.id}
 												textValue={item.parent ? `${item.parent} ${item.title}` : item.title}
-												class="text-body text-ink-muted transition-ink data-hovered:bg-hover data-hovered:text-ink data-focused:bg-hover data-focused:text-ink flex cursor-default items-center gap-1 rounded-lg px-2.5 py-1.5 outline-hidden select-none"
+												class="text-body text-ink transition-ink data-hovered:bg-hover data-focused:bg-hover flex cursor-default items-center gap-1 rounded-lg px-2.5 py-1.5 outline-hidden select-none"
 											>
 												{#if item.parent}
 													<span class="text-ink-muted shrink-0">{item.parent}</span>
@@ -224,7 +223,7 @@
 														aria-hidden="true"
 													/>
 												{/if}
-												<span class="text-ink min-w-0 truncate">{item.title}</span>
+												<span class="min-w-0 truncate">{item.title}</span>
 											</AutocompletePrimitive.Item>
 										{/each}
 									</div>

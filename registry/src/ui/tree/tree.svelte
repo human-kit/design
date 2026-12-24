@@ -15,8 +15,13 @@
 		// checking it checks its rows, and it shows checked or mixed from them. Without this a
 		// branch stayed empty over a checked row. `none` keeps each row on its own.
 		selectionPropagation = selectionMode === 'multiple' ? 'descendants' : 'none',
-		// Rows that open slide down and fade in, the accordion's motion.
-		itemTransition = (node) => collapseMotion(node, { duration: 150 }),
+		// Rows that open slide down and fade in, the accordion's motion and on its clock. With
+		// reduced motion they are there at once: the transition is JavaScript's, so no CSS rule
+		// stops it.
+		itemTransition = (node) =>
+			collapseMotion(node, {
+				duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 200
+			}),
 		selectedKeys = $bindable(),
 		expandedKeys = $bindable(),
 		class: className,

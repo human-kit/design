@@ -14,6 +14,7 @@
 		usage,
 		viewport
 	} from './snippets';
+	import { flagsCss, flagsHtml } from '../theming/snippets';
 </script>
 
 <svelte:head>
@@ -64,6 +65,22 @@
 			<a href="{resolve('/docs/touch')}#on-screen-keyboard">Touch</a> tells why.
 		</p>
 		<CodeBlock code={viewport} label="src/app.html" lang="svelte" />
+	</section>
+
+	<section>
+		<Heading id="theme-flags" text="Theme flags" />
+		<p>
+			The kit starts with round corners and solid surfaces. To start it pill, squircle or glass, put
+			the flags on the <code>html</code> tag of <code>src/app.html</code>, beside the viewport tag:
+			they are in the server's first paint, with no script.
+		</p>
+		<CodeBlock code={flagsHtml} label="src/app.html" lang="svelte" />
+		<p>
+			Or set them in CSS alone, after the import of the theme. <code>init</code> writes neither: the
+			flags are yours, and <code>add theme</code> never touches them.
+			<a href="{resolve('/docs/theming')}#theme-flags">Theming</a> shows each one.
+		</p>
+		<CodeBlock code={flagsCss} label="src/app.css" lang="css" />
 	</section>
 
 	<section>
