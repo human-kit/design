@@ -187,3 +187,29 @@ test.describe('on a wide screen', () => {
 		await expect(block.getByRole('group', { name: 'State' })).toBeVisible();
 	});
 });
+
+test.describe('a long value in a row', () => {
+	test.use(phone);
+
+	test('is cut short beside the label, never over it', async ({ page }) => {
+		const block = await open(page, '/docs/components/mention');
+		const row = block.locator('[data-settings-row]').filter({ hasText: 'Triggers' });
+		const boxes = await row.evaluate((element) => {
+			const value = element.querySelector('[data-settings-row] button span') as HTMLElement;
+			value.textContent = 'People, tags, commands and everything else there is to mention';
+			const words = document.createRange();
+			words.selectNodeContents(element.querySelector('label')!);
+			const trigger = value.closest('button')!.getBoundingClientRect();
+			return {
+				labelEnd: words.getBoundingClientRect().right,
+				valueStart: trigger.left,
+				valueEnd: trigger.right,
+				rowEnd: element.getBoundingClientRect().right,
+				cut: value.scrollWidth > value.clientWidth
+			};
+		});
+		expect(boxes.valueStart).toBeGreaterThan(boxes.labelEnd);
+		expect(boxes.valueEnd).toBeLessThan(boxes.rowEnd);
+		expect(boxes.cut).toBe(true);
+	});
+});
