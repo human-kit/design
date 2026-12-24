@@ -5,6 +5,7 @@
 	import { page } from '$app/state';
 	import type { NavGroup } from '$lib/nav';
 	import * as Button from '@registry/ui/button';
+	import ThemeFlags from '$lib/components/theme-flags.svelte';
 	import ThemeToggle from '$lib/components/theme-toggle.svelte';
 	import Github from './github.svelte';
 	import Sidebar from './sidebar.svelte';
@@ -52,6 +53,7 @@
 			>
 				<Github />
 			</Button.Root>
+			<ThemeFlags />
 			<ThemeToggle />
 		</div>
 	</Drawer.Content>

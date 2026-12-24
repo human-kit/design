@@ -20,7 +20,7 @@
 		...restProps
 	}: Props = $props();
 
-	const styles = menuItemVariants({ checkable: true });
+	const styles = menuItemVariants();
 </script>
 
 <!-- One of the rows of a `Menu.RadioGroup`: choosing it turns the others off. Its check sits at
@@ -29,7 +29,7 @@
 	{#if Icon}<Icon />{/if}
 	<span class={styles.label()}>{@render children?.()}</span>
 	{#if shortcut}
-		<span class={styles.shortcut()}>{shortcut}</span>
+		<span class={styles.shortcut()} data-menu-shortcut>{shortcut}</span>
 	{/if}
 	<span class={styles.indicator()} data-menu-indicator>
 		<MenuPrimitive.ItemIndicator class="flex"><Check /></MenuPrimitive.ItemIndicator>

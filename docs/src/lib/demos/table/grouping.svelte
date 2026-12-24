@@ -85,7 +85,7 @@
 			</Table.SectionRow>
 			{#if open}
 				{#each group.rows as cycle (cycle.id)}
-					<Table.Row id={cycle.id}>
+					<Table.Row id={cycle.id} fold>
 						<Table.Cell>{cycle.patient}</Table.Cell>
 						<Table.Cell class="text-ink-muted">{cycle.stage}</Table.Cell>
 						<Table.Cell class="text-end tabular-nums">{money.format(cycle.balance)}</Table.Cell>

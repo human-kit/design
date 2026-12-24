@@ -1,4 +1,6 @@
+import { overlayMotion } from '@registry/lib/overlay-motion';
 import { tv, type VariantProps } from '@registry/lib/utils';
+import { overlayForm } from '@registry/lib/overlay-footer';
 import { viewportFit } from '@registry/lib/visual-viewport';
 
 export const dialogContentVariants = tv({
@@ -8,11 +10,10 @@ export const dialogContentVariants = tv({
 		// it is centred in the part above it, and as short as that.
 		'relative flex w-[calc(100vw-2rem)] flex-col overflow-hidden',
 		viewportFit.centred,
-		'rounded-[var(--panel-radius,0.75rem)] bg-overlay text-body text-ink shadow-xl outline-hidden',
-		// `animation-duration`, never `duration-*`: that utility also sets the transition's,
-		// and a layout change while the panel enters would animate.
-		'data-entering:animate-in data-entering:fade-in-0 data-entering:zoom-in-95 data-entering:animation-duration-[100ms]',
-		'data-exiting:animate-out data-exiting:fade-out-0 data-exiting:zoom-out-95 data-exiting:animation-duration-[100ms]'
+		overlayForm,
+		'rounded-[var(--panel-radius,0.75rem)] bg-overlay glass text-body text-ink shadow-xl outline-hidden',
+		// Only opacity and scale move: a layout change while the panel enters does not animate.
+		overlayMotion.dialog
 	],
 	variants: {
 		/** How wide the panel gets. Below each width, it fills the viewport less 1rem a side. */

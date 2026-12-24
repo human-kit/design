@@ -21,11 +21,7 @@ export const accordionVariants = tv({
 		],
 		// The primitive measures the content into `--accordion-panel-height` and marks the start
 		// and the end of the motion, so a real height is animated.
-		panel: [
-			'h-(--accordion-panel-height) overflow-hidden transition-[height,opacity] duration-150 ease-out',
-			'data-starting-style:h-0 data-starting-style:opacity-0 data-ending-style:h-0 data-ending-style:opacity-0',
-			'motion-reduce:transition-none'
-		],
+		panel: ['h-(--accordion-panel-height)', disclosure.motion],
 		content: disclosure.content
 	},
 	variants: {

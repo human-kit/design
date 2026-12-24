@@ -50,6 +50,11 @@ export const doc: ComponentDoc = {
 			description:
 				'A switcher mixes one choice, the current workspace, with plain actions. As the check sits at the far end, the chosen row and the actions under it start their icons and text at the same edge, inside the group or out of it.'
 		},
+		adaptive: {
+			title: 'An action sheet on a phone',
+			description:
+				'On a phone the menu opens as an action sheet from the bottom of the screen: its rows span the sheet, grouped as the menu groups them, with a Cancel of their own under them. A submenu slides in over the sheet with a way back, and a long press on a context trigger opens the same sheet. `presentation` is `auto`; the second trigger keeps the popover on a phone too, with `presentation="popover"`. Try it with the phone mode of your browser.'
+		},
 		context: {
 			title: 'Context menu',
 			description:
@@ -68,6 +73,7 @@ export const doc: ComponentDoc = {
 	accessibility: [
 		'The trigger is a `<button>` with `aria-haspopup` and `aria-expanded`. Enter, Space or Down opens the menu on its first row, Up on its last.',
 		'The panel is `role="menu"` with `role="menuitem"` rows. The arrows move between rows and wrap around, and a typed letter jumps to a row.',
+		'Shown as a sheet the menu is the same `role="menu"`, with the same keys. Its Cancel and a submenu\'s Back are rows of it, so the arrows reach them; Escape or Left in a submenu goes back.',
 		'Escape closes the menu and puts the focus back on the trigger. Tab or a click outside closes the whole chain. In a submenu, Left closes that level only; in a search that holds text, Left moves the caret instead.',
 		'A panel that holds an `Autocomplete.Root` opens with the focus in its search, and a pick in the list closes the whole menu like a row does.',
 		'A `Menu.CheckboxItem` is `role="menuitemcheckbox"` and a `Menu.RadioItem` is `role="menuitemradio"`, both with `aria-checked`. Enter or Space toggles the row like a click. The check is drawn for the eye only; the state is read from `aria-checked`.',
@@ -219,6 +225,25 @@ export const doc: ComponentDoc = {
 					default: 'false',
 					description:
 						'No padding, for content that brings its own inset, such as an `Autocomplete.Root`.'
+				},
+				{
+					name: 'presentation',
+					type: "'auto' | 'popover' | 'sheet'",
+					default: "'auto'",
+					description:
+						'How the menu shows: `auto` is an action sheet from the bottom of the screen on a phone and a popover elsewhere. `popover` and `sheet` force one. Decided as it opens. A submenu takes the form of its menu.'
+				},
+				{
+					name: 'cancelLabel',
+					type: 'string',
+					default: 'labels.cancel',
+					description: "The words of the sheet's Cancel."
+				},
+				{
+					name: 'backLabel',
+					type: 'string',
+					default: 'labels.back',
+					description: "The words of a submenu's way back, in a sheet."
 				}
 			]
 		},

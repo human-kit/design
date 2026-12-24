@@ -106,7 +106,7 @@ test.describe('on a phone', () => {
 			'Variant',
 			'Size',
 			'Look',
-			'Sheet',
+			'Presentation',
 			'Native',
 			'Invalid',
 			'Disabled'

@@ -86,6 +86,28 @@ for (const mode of ['covers', 'resizes'] as const) {
 			await expectScrollable(dialog.locator('.overflow-y-auto').first());
 		});
 
+		// The footer's button is what the form is for: in view whole, with nothing to scroll first.
+		for (const [dialog, textbox, button] of [
+			['New supplier', 'Address', 'Save supplier'],
+			['Rename the record', 'Record name', 'Save name']
+		]) {
+			test(`${dialog}: the footer and the field typed in stay whole above it`, async ({ page }) => {
+				await load(page);
+				await page.getByRole('button', { name: dialog }).click();
+				const sheet = page.getByRole('dialog', { name: dialog });
+				await expect(sheet).not.toHaveAttribute('data-starting-style');
+				const field = sheet.getByRole('textbox', { name: textbox });
+				// Focused before the keyboard is up, as a tap does: it comes up over the field.
+				await field.evaluate((input) => input.focus({ preventScroll: true }));
+				await raiseKeyboard(page, mode);
+
+				for (const part of [sheet.getByRole('button', { name: button }), field]) {
+					await expectAboveKeyboard(part);
+					await expect(part).toBeInViewport({ ratio: 1 });
+				}
+			});
+		}
+
 		test('a bottom sheet rides up above it and its body scrolls', async ({ page }) => {
 			await load(page);
 			await page.getByRole('button', { name: 'Assign a patient' }).click();

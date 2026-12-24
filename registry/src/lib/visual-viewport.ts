@@ -24,6 +24,20 @@ const VARIABLES = ['--visual-viewport-height', '--visual-viewport-top', '--keybo
 
 let users = 0;
 let stop: (() => void) | null = null;
+let height = 0;
+
+/**
+ * A keyboard that comes up shortens the panel, which can leave the field being typed in below
+ * what is left of it: brought back once the panel has its new height.
+ */
+function reveal() {
+	requestAnimationFrame(() => {
+		const field = document.activeElement;
+		if (field?.matches('input, textarea, [contenteditable]') && field.closest('[role$="dialog"]')) {
+			field.scrollIntoView({ block: 'nearest' });
+		}
+	});
+}
 
 function measure() {
 	const viewport = window.visualViewport;
@@ -32,6 +46,9 @@ function measure() {
 	const layout = document.documentElement.clientHeight;
 	const covered = layout - (viewport.height + viewport.offsetTop);
 	const zoomed = Math.abs(viewport.scale - 1) > 0.01;
+	// Read before the return below: a keyboard that resizes the page covers nothing.
+	if (!zoomed && viewport.height < height) reveal();
+	height = viewport.height;
 	// A few pixels are a rounding of the browser's, not a keyboard.
 	if (zoomed || (covered <= 4 && viewport.offsetTop <= 4)) {
 		for (const name of VARIABLES) style.removeProperty(name);
@@ -53,6 +70,7 @@ export function trackVisualViewport(): () => void {
 		const viewport = window.visualViewport;
 		viewport.addEventListener('resize', measure);
 		viewport.addEventListener('scroll', measure);
+		height = viewport.height;
 		measure();
 		stop = () => {
 			viewport.removeEventListener('resize', measure);

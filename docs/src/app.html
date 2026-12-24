@@ -18,6 +18,21 @@
 					(stored !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
 				document.documentElement.classList.toggle('dark', dark);
 			} catch {}
+			// The theme flags (src/lib/theme-flags.ts), before the first paint too: a page set to
+			// pill never shows its default corners first.
+			try {
+				const flags = JSON.parse(localStorage.getItem('theme-flags') || '{}');
+				for (const [name, on] of [
+					['shape', 'pill'],
+					['corners', 'squircle'],
+					['material', 'glass']
+				]) {
+					const value = flags[name];
+					if ([on, 'touch:' + on, 'desktop:' + on].includes(value)) {
+						document.documentElement.setAttribute('data-' + name, value);
+					}
+				}
+			} catch {}
 			// The package manager of the commands, before the first paint too. The same key and
 			// names as src/lib/package-manager.svelte.ts.
 			try {

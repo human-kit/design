@@ -10,6 +10,12 @@
 	const controls: Control[] = [
 		{ type: 'choice', name: 'size', options: ['sm', 'md', 'lg', 'xl'], default: 'sm' },
 		{ type: 'text', name: 'title', default: 'Archive the cycle?' },
+		{
+			type: 'choice',
+			name: 'presentation',
+			options: ['auto', 'dialog', 'sheet'],
+			default: 'auto'
+		},
 		{ type: 'boolean', name: 'showCloseButton', default: true },
 		{ type: 'boolean', name: 'shouldCloseOnInteractOutside', default: true }
 	];
@@ -52,6 +58,7 @@
 			<Dialog.Trigger class={buttonVariants({ variant: 'outline' })}>Archive</Dialog.Trigger>
 			<Dialog.Content
 				size={values.size as Dialog.DialogSize}
+				presentation={values.presentation as 'auto' | 'dialog' | 'sheet'}
 				showCloseButton={values.showCloseButton as boolean}
 				shouldCloseOnInteractOutside={values.shouldCloseOnInteractOutside as boolean}
 			>

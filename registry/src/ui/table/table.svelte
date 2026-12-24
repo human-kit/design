@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { Table as TablePrimitive } from '@human-kit/ui/table';
 	import type { TableRootProps, TableSortDescriptor } from '@human-kit/ui/table';
+	import { foldRows } from './fold-rows';
 	import { tableVariants } from './styles';
 
 	type Props = TableRootProps & {
@@ -31,10 +32,16 @@
 		}
 	}
 	const forwardedSort = $derived(new SortProxy(sortDescriptor).value);
+
+	// Rows that fold under another (`Table.Row fold`) ease in and out of the table.
+	let frame = $state<HTMLDivElement | null>(null);
+	$effect(() => {
+		if (frame) return foldRows(frame);
+	});
 </script>
 
 <!-- The box scrolls, so a wide table keeps its columns and the page keeps its width. -->
-<div class={styles.frame({ class: frameClass })}>
+<div bind:this={frame} class={styles.frame({ class: frameClass })}>
 	<TablePrimitive.Root
 		sortDescriptor={forwardedSort}
 		onSortChange={(next) => {

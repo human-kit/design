@@ -23,6 +23,11 @@ export const doc: ComponentDoc = {
 			description:
 				'Edit one or two values in place, without leaving the page. Bind `open` to close the panel from its own buttons once the change is saved.'
 		},
+		adaptive: {
+			title: 'A sheet on a phone',
+			description:
+				'On a phone the panel opens as a sheet from the bottom of the screen that holds the same content, and a swipe down closes it: `presentation` is `auto`. The second trigger keeps the popover on a phone too, with `presentation="popover"`. Try it with the phone mode of your browser.'
+		},
 		icon: {
 			title: 'From an icon',
 			description:
@@ -137,6 +142,18 @@ export const doc: ComponentDoc = {
 					default: 'false',
 					description:
 						'No padding and no gap, for content that brings its own inset, such as an `Autocomplete.Root` or a list.'
+				},
+				{
+					name: 'presentation',
+					type: "'auto' | 'popover' | 'sheet'",
+					default: "'auto'",
+					description:
+						'How the panel shows: `auto` is a sheet from the bottom of the screen on a phone, which a swipe down closes, and a popover elsewhere. `popover` and `sheet` force one. Decided as it opens.'
+				},
+				{
+					name: 'sheetClass',
+					type: 'string',
+					description: "Classes for the sheet. `class` is the popover's."
 				},
 				{
 					name: 'nonModal',
