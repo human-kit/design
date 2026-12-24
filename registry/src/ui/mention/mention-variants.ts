@@ -92,6 +92,13 @@ export const mentionVariants = tv({
 			size: 'lg',
 			class: { root: fieldSize.face.lg, control: [fieldSize.inline.lg, fieldSize.block.lg] }
 		},
+		// Several lines, thus no pill: the corner of a one-line field, as the textarea's.
+		{ multiline: true, size: 'sm', class: { root: 'rounded-[var(--stack-radius-sm,0.375rem)]' } },
+		{
+			multiline: true,
+			size: ['default', 'lg'],
+			class: { root: 'rounded-[var(--stack-radius,0.5rem)]' }
+		},
 		// The text of a line starts where the line does.
 		{ variant: 'underline', class: { control: 'px-0' } }
 	],
@@ -145,17 +152,17 @@ const TONES: Record<MentionTone, string> = {
 };
 
 /**
- * Paints the chip as a 2px-round rectangle no taller than the line less 2px above and below,
+ * Paints the chip as a round-cornered rectangle no taller than the line less 2px above and below,
  * centred on the token's box. An inline box is as tall as its font's ascent and descent, which in
  * a tight leading (16px text on a 20px line, the textarea on a phone) runs past the line box: a
  * background there touches the chip on the next line. The mask cuts it to the line instead, and
  * with `box-decoration-break: clone` it cuts each piece of a token that wraps on its own.
  *
- * Six layers, all the size of the painted rectangle: a circle in each corner and two bands that
- * fill the cross between them.
+ * Six layers, all the size of the painted rectangle: a circle of `--token-radius` in each corner
+ * and two bands that fill the cross between them.
  */
 const TOKEN_MASK = [
-	'[mask-image:radial-gradient(circle_2px_at_2px_2px,#000_1.5px,#0000_2px),radial-gradient(circle_2px_at_calc(100%-2px)_2px,#000_1.5px,#0000_2px),radial-gradient(circle_2px_at_2px_calc(100%-2px),#000_1.5px,#0000_2px),radial-gradient(circle_2px_at_calc(100%-2px)_calc(100%-2px),#000_1.5px,#0000_2px),linear-gradient(#0000_2px,#000_0_calc(100%-2px),#0000_0),linear-gradient(90deg,#0000_2px,#000_0_calc(100%-2px),#0000_0)]',
+	'[mask-image:radial-gradient(circle_var(--token-radius)_at_var(--token-radius)_var(--token-radius),#000_calc(var(--token-radius)-0.5px),#0000_var(--token-radius)),radial-gradient(circle_var(--token-radius)_at_calc(100%-var(--token-radius))_var(--token-radius),#000_calc(var(--token-radius)-0.5px),#0000_var(--token-radius)),radial-gradient(circle_var(--token-radius)_at_var(--token-radius)_calc(100%-var(--token-radius)),#000_calc(var(--token-radius)-0.5px),#0000_var(--token-radius)),radial-gradient(circle_var(--token-radius)_at_calc(100%-var(--token-radius))_calc(100%-var(--token-radius)),#000_calc(var(--token-radius)-0.5px),#0000_var(--token-radius)),linear-gradient(#0000_var(--token-radius),#000_0_calc(100%-var(--token-radius)),#0000_0),linear-gradient(90deg,#0000_var(--token-radius),#000_0_calc(100%-var(--token-radius)),#0000_0)]',
 	'[mask-size:100%_min(100%,calc(1lh-4px))] [mask-position:center] [mask-repeat:no-repeat]'
 ].join(' ');
 
@@ -168,9 +175,11 @@ const TOKEN_MASK = [
  * Its corner is 2px: a token that opens the text sits some 6px inside the field's 8px corner (8px
  * inside at `lg`), and the two curves run parallel only when the chip takes the field's corner
  * less that room.
+ *
+ * Under the pill flag the chip is a pill, as every chip: half the painted height.
  */
 export function mentionTokenClass(tone: MentionTone) {
-	return `-mx-[0.08em] rounded-[2px] px-[0.08em] py-0 box-decoration-clone ${TOKEN_MASK} transition-[background-color] duration-100 ${TONES[tone]}`;
+	return `-mx-[0.08em] rounded-[max(2px,var(--pill-radius,0px))] [--token-radius:min(max(2px,var(--pill-radius,0px)),calc((1lh-4px)/2))] px-[0.08em] py-0 box-decoration-clone ${TOKEN_MASK} transition-[background-color] duration-100 ${TONES[tone]}`;
 }
 
 export const mentionTones = Object.keys(TONES) as MentionTone[];
@@ -203,8 +212,8 @@ export const mentionPopupVariants = tv({
 			density.row,
 			density.text.row,
 			'relative flex shrink-0 cursor-default items-center gap-[var(--row-gap,0.5rem)] rounded-[var(--row-radius,0.5rem)] px-[var(--row-px,0.375rem)]',
-			'text-ink-muted transition-ink outline-hidden select-none',
-			'data-focused:bg-hover data-focused:text-ink',
+			'text-ink transition-ink outline-hidden select-none',
+			'data-focused:bg-hover',
 			'data-disabled:pointer-events-none data-disabled:opacity-45',
 			'[&_svg]:pointer-events-none [&_svg]:size-[var(--icon-size-sm,0.875rem)] [&_svg]:shrink-0'
 		],
