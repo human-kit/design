@@ -18,6 +18,12 @@
 			options: ['bottom-start', 'bottom-end', 'top-start', 'top-end'],
 			default: 'bottom-start'
 		},
+		{
+			type: 'choice',
+			name: 'presentation',
+			options: ['auto', 'popover', 'sheet'],
+			default: 'auto'
+		},
 		{ type: 'boolean', name: 'closeOnSelect', default: true }
 	];
 </script>
@@ -50,8 +56,8 @@
 			)
 			.join('\n\t\t');
 		// Each prop goes on the part that takes it.
-		const root = props(values, controls, ['variant', 'placement']);
-		const trigger = props(values, controls, ['placement', 'closeOnSelect']);
+		const root = props(values, controls, ['variant', 'placement', 'presentation']);
+		const trigger = props(values, controls, ['placement', 'closeOnSelect', 'presentation']);
 		const content = props(values, controls, ['variant', 'closeOnSelect']);
 		// A closing script tag in this string would end this block, thus it is split.
 		return `<script lang="ts">
@@ -77,7 +83,10 @@
 	{#snippet preview(values)}
 		<Menu.Root closeOnSelect={values.closeOnSelect as boolean}>
 			<Menu.Trigger variant={values.variant as ButtonVariant}>Actions</Menu.Trigger>
-			<Menu.Content placement={values.placement as 'bottom-start'}>
+			<Menu.Content
+				placement={values.placement as 'bottom-start'}
+				presentation={values.presentation as 'auto' | 'popover' | 'sheet'}
+			>
 				{#each rows as row (row.label)}
 					<Menu.Item icon={row.icon} shortcut={row.shortcut}>{row.label}</Menu.Item>
 				{/each}

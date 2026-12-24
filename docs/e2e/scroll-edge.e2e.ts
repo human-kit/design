@@ -1,0 +1,241 @@
+import { expect, test, type Locator, type Page } from '@playwright/test';
+
+// A Scroll Edge shows only while the content goes on past it, keeps out of the way of the pointer
+// and of assistive technology, and stands on the content with nothing around it that would make
+// its blur see less than the page.
+
+const phone = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true };
+
+test.use(phone);
+
+/** How much of the effect of an edge is drawn: the opacity its panes and its wash stand at. */
+const shown = (edge: Locator) =>
+	edge.evaluate((root) => {
+		const parts = [...root.querySelectorAll(':scope > [data-scroll-edge-effect] > *')];
+		const values = parts.map((part) => {
+			const css = getComputedStyle(part);
+			return css.visibility === 'hidden' ? 0 : Number(css.opacity);
+		});
+		return Math.min(...values) === Math.max(...values) ? values[0] : Number.NaN;
+	});
+
+const fixed = (page: Page, side: string) =>
+	page.locator(`[data-scroll-edge="${side}"][data-position="fixed"]`);
+
+async function lab(page: Page, query = '') {
+	await page.goto(`/lab/scroll-edge${query}`);
+	await page.locator('html[data-hydrated]').waitFor({ state: 'attached' });
+}
+
+// A test that changes the DOM waits too: hydration would mount the page again over its change.
+async function docs(page: Page) {
+	await page.goto('/docs/components/scroll-edge');
+	await page.locator('html[data-hydrated]').waitFor({ state: 'attached' });
+}
+
+const toEnd = (page: Page) => page.evaluate(() => window.scrollTo(0, 1e6));
+
+test('each fixed edge shows only while the page goes on past it', async ({ page }) => {
+	await lab(page);
+	const top = fixed(page, 'top');
+	const bottom = fixed(page, 'bottom');
+
+	await expect.poll(() => shown(top)).toBe(0);
+	await expect.poll(() => shown(bottom)).toBe(1);
+
+	// Halfway into its last 2rem, it is half drawn: it follows the scroll, it does not switch.
+	await page.evaluate(() => window.scrollTo(0, 16));
+	await expect.poll(() => shown(top)).toBeCloseTo(0.5, 1);
+
+	await page.evaluate(() => window.scrollTo(0, 800));
+	await expect.poll(() => shown(top)).toBe(1);
+	await expect.poll(() => shown(bottom)).toBe(1);
+
+	await toEnd(page);
+	await expect.poll(() => shown(top)).toBe(1);
+	await expect.poll(() => shown(bottom)).toBe(0);
+});
+
+test('a sticky edge reads the box that scrolls around it', async ({ page }) => {
+	await docs(page);
+	const inbox = page.getByRole('region', { name: 'Inbox' });
+	await inbox.scrollIntoViewIfNeeded();
+	const top = inbox.locator('[data-scroll-edge="top"]');
+	const bottom = inbox.locator('[data-scroll-edge="bottom"]');
+
+	await expect.poll(() => shown(top)).toBe(0);
+	await expect.poll(() => shown(bottom)).toBe(1);
+	await inbox.evaluate((node) => (node.scrollTop = 1e6));
+	await expect.poll(() => shown(top)).toBe(1);
+	await expect.poll(() => shown(bottom)).toBe(0);
+
+	// A box that stops overflowing shows neither, and picks the scroll up again when it grows back.
+	const rows = await inbox.evaluateHandle((node) => [...node.querySelector('ul')!.children]);
+	await inbox.evaluate((node) => node.querySelector('ul')!.replaceChildren());
+	await expect.poll(() => shown(top)).toBe(0);
+	await expect.poll(() => shown(bottom)).toBe(0);
+	await inbox.evaluate((node, rows) => node.querySelector('ul')!.append(...rows), rows);
+	await expect.poll(() => shown(bottom)).toBe(1);
+});
+
+test('a sideways row shows the edge it goes on past', async ({ page }) => {
+	await docs(page);
+	const days = page.getByRole('region', { name: 'Days' });
+	await days.scrollIntoViewIfNeeded();
+	const left = days.locator('[data-scroll-edge="left"]');
+	const right = days.locator('[data-scroll-edge="right"]');
+
+	await expect.poll(() => shown(left)).toBe(0);
+	await expect.poll(() => shown(right)).toBe(1);
+	await days.evaluate((node) => (node.scrollLeft = 1e6));
+	await expect.poll(() => shown(left)).toBe(1);
+	await expect.poll(() => shown(right)).toBe(0);
+});
+
+test('the effect ends with what the edge holds, unless `size` says otherwise', async ({ page }) => {
+	const heights = (side: string) =>
+		fixed(page, side).evaluate((root) => [
+			root.getBoundingClientRect().height,
+			root.querySelector('[data-scroll-edge-effect]')!.getBoundingClientRect().height
+		]);
+
+	await lab(page);
+	for (const side of ['top', 'bottom']) {
+		const [box, reach] = await heights(side);
+		expect(box).toBeGreaterThan(0);
+		expect(reach).toBe(box);
+	}
+
+	// Shorter than what it holds, longer than it, and a share of it.
+	for (const [size, expected] of [
+		['2rem', () => 32],
+		['8rem', () => 128],
+		['50%', (box: number) => box / 2]
+	] as const) {
+		await lab(page, `?size=${encodeURIComponent(size)}`);
+		for (const side of ['top', 'bottom']) {
+			await expect
+				.poll(async () => {
+					const [box, reach] = await heights(side);
+					return reach - expected(box);
+				})
+				.toBe(0);
+		}
+	}
+});
+
+test('the pointer goes through the effect to the content, and reaches the controls', async ({
+	page
+}) => {
+	await lab(page);
+	await page.evaluate(() => window.scrollTo(0, 800));
+
+	const hit = (x: number, y: number) =>
+		page.evaluate(
+			([x, y]) => {
+				const element = document.elementFromPoint(x, y)!;
+				if (element.closest('[data-scroll-edge-effect]')) return 'effect';
+				if (element.closest('button')) return 'button';
+				if (element.closest('li')) return 'content';
+				return element.tagName;
+			},
+			[x, y]
+		);
+
+	const button = (await page.getByRole('button', { name: 'Filter' }).boundingBox())!;
+	expect(await hit(button.x + button.width / 2, button.y + button.height / 2)).toBe('button');
+	// Beside the button, inside the bar; and under the button, where the effect is still drawn.
+	expect(await hit(button.x + button.width + 20, button.y + button.height / 2)).toBe('content');
+	expect(await hit(20, button.y + button.height + 4)).toBe('content');
+
+	const effect = fixed(page, 'top').locator('[data-scroll-edge-effect]');
+	await expect(effect).toHaveAttribute('aria-hidden', 'true');
+	await expect(effect.locator('a, button, input, [tabindex]')).toHaveCount(0);
+});
+
+// And the panes round with the frame: Chrome lets a backdrop blur spill past a rounded clip.
+test('nothing between a pane and what scrolls cuts its backdrop off', async ({ page }) => {
+	await page.goto('/docs/components/scroll-edge');
+	const inbox = page.getByRole('region', { name: 'Inbox' });
+	await inbox.scrollIntoViewIfNeeded();
+	const roots = await inbox.locator('[data-pane="4"]').evaluateAll((panes) =>
+		panes.map((pane) => {
+			const found: string[] = [];
+			for (let box = pane.parentElement; box; box = box.parentElement) {
+				if (box.getAttribute('role') === 'region') break;
+				const css = getComputedStyle(box);
+				const cut = {
+					opacity: css.opacity !== '1',
+					filter: css.filter !== 'none',
+					mask: css.maskImage !== 'none',
+					backdrop: css.backdropFilter !== 'none',
+					overflow: css.overflow !== 'visible',
+					blend: css.mixBlendMode !== 'normal'
+				};
+				for (const [name, on] of Object.entries(cut)) if (on) found.push(name);
+			}
+			const { backdropFilter: blur, borderRadius: radius } = getComputedStyle(pane);
+			return { found, blur, radius };
+		})
+	);
+	expect(roots).toEqual([
+		{ found: [], blur: 'blur(8px)', radius: '32px' },
+		{ found: [], blur: 'blur(8px)', radius: '32px' }
+	]);
+});
+
+test('with reduced transparency or forced colours the wash stands alone', async ({ page }) => {
+	await lab(page);
+	const top = fixed(page, 'top');
+	const pane = top.locator('[data-pane="4"]');
+	const wash = top.locator('[data-wash]');
+	await expect(pane).toHaveCSS('display', 'block');
+
+	await page.emulateMedia({ forcedColors: 'active' });
+	await expect(pane).toHaveCSS('display', 'none');
+	await expect(wash).toHaveCSS('display', 'block');
+	await page.emulateMedia({ forcedColors: 'none' });
+
+	const session = await page.context().newCDPSession(page);
+	await session.send('Emulation.setEmulatedMedia', {
+		features: [{ name: 'prefers-reduced-transparency', value: 'reduce' }]
+	});
+	await expect(pane).toHaveCSS('display', 'none');
+	await expect(wash).toHaveCSS('display', 'block');
+});
+
+test('without scroll-driven animations the component says what is past the edge', async ({
+	page
+}) => {
+	await page.addInitScript(() => {
+		const supports = CSS.supports.bind(CSS);
+		CSS.supports = ((...args: [string, string?]) =>
+			args[0].startsWith('animation-timeline')
+				? false
+				: supports(...(args as [string]))) as typeof CSS.supports;
+	});
+	await lab(page);
+	const top = fixed(page, 'top');
+	const bottom = fixed(page, 'bottom');
+
+	await expect(top).toHaveAttribute('data-more', 'false');
+	await expect(bottom).toHaveAttribute('data-more', 'true');
+	await toEnd(page);
+	await expect(top).toHaveAttribute('data-more', 'true');
+	await expect(bottom).toHaveAttribute('data-more', 'false');
+});
+
+test.describe('with no script', () => {
+	test.use({ javaScriptEnabled: false });
+
+	test('the server page already has the edges, and the scroll drives them', async ({ page }) => {
+		await page.goto('/lab/scroll-edge');
+		await expect.poll(() => shown(fixed(page, 'top'))).toBe(0);
+		await expect.poll(() => shown(fixed(page, 'bottom'))).toBe(1);
+
+		await page.goto('/docs/components/scroll-edge');
+		const inbox = page.getByRole('region', { name: 'Inbox' });
+		await expect.poll(() => shown(inbox.locator('[data-scroll-edge="top"]'))).toBe(0);
+		await expect.poll(() => shown(inbox.locator('[data-scroll-edge="bottom"]'))).toBe(1);
+	});
+});

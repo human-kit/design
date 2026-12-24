@@ -2,6 +2,7 @@
 	import * as Button from '@registry/ui/button';
 	import { resolve } from '$app/paths';
 	import Logo from '$lib/components/logo.svelte';
+	import ThemeFlags from '$lib/components/theme-flags.svelte';
 	import ThemeToggle from '$lib/components/theme-toggle.svelte';
 	import { nav } from '$lib/nav';
 	import DocsSearch from './docs-search.svelte';
@@ -55,6 +56,7 @@
 			>
 				<Github />
 			</Button.Root>
+			<ThemeFlags />
 			<ThemeToggle />
 		</div>
 	</div>

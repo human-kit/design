@@ -18,6 +18,12 @@
 			options: buttonVariantNames,
 			default: 'outline'
 		},
+		{
+			type: 'choice',
+			name: 'presentation',
+			options: ['auto', 'popover', 'sheet'],
+			default: 'auto'
+		},
 		{ type: 'boolean', name: 'nonModal', default: false }
 	];
 </script>
@@ -37,6 +43,8 @@
 		const variant = values.variant !== 'outline' ? ` variant="${values.variant}"` : '';
 		const placement = values.placement !== 'bottom-start' ? ` placement="${values.placement}"` : '';
 		const nonModal = values.nonModal ? ' nonModal' : '';
+		const presentation =
+			values.presentation !== 'auto' ? ` presentation="${values.presentation}"` : '';
 		// A closing script tag in this string would end this block, thus it is split.
 		return `<script lang="ts">
 	import * as Popover from '$lib/components/ui/popover';
@@ -44,7 +52,7 @@
 
 <Popover.Root>
 	<Popover.Trigger${variant}>Instructions</Popover.Trigger>
-	<Popover.Content${placement}${nonModal}>
+	<Popover.Content${placement}${presentation}${nonModal}>
 		<Popover.Header>
 			<Popover.Title>Before the retrieval</Popover.Title>
 			<Popover.Description>${DESCRIPTION}</Popover.Description>
@@ -60,6 +68,7 @@
 			<Popover.Trigger variant={values.variant as ButtonVariant}>Instructions</Popover.Trigger>
 			<Popover.Content
 				placement={values.placement as Placement}
+				presentation={values.presentation as 'auto' | 'popover' | 'sheet'}
 				nonModal={values.nonModal as boolean}
 			>
 				<Popover.Header>

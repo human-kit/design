@@ -32,7 +32,6 @@
 	<Button.Root
 		variant="ghost"
 		size="icon"
-		class="rounded-lg"
 		aria-label="Previous"
 		disabled={at <= 0}
 		onclick={() => go(-1)}
@@ -55,7 +54,6 @@
 	<Button.Root
 		variant="ghost"
 		size="icon"
-		class="rounded-lg"
 		aria-label="Next"
 		disabled={at >= control.options.length - 1}
 		onclick={() => go(1)}
