@@ -8,4 +8,4 @@ Three faults of the drag are gone with it. The copy under the pointer keeps the 
 
 The button of the menu of moves shows on the copy and all the way down, instead of appearing once the item has landed, and the copy reads right to left where its root does.
 
-Run `add kanban`, `add sortable` and `add table` to bring the updated files into your project, with `@human-kit/ui` ^1.21.0.
+Run `add kanban`, `add sortable` and `add table` to bring the updated files into your project, with `@human-kit/ui` ^1.22.2.
