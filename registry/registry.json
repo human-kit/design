@@ -304,6 +304,12 @@
 			"title": "Rating",
 			"description": "A score on a small scale, given with a press on a star or with the arrows."
 		},
+		"reasoning": {
+			"type": "registry:ui",
+			"title": "Reasoning",
+			"description": "The thinking of an agent behind its status line: \"Thinking…\" opens on the streamed reasoning, a timeline of its steps, the input and output of its tools, and its sources.",
+			"registryDependencies": ["shimmer", "theme"]
+		},
 		"resizable": {
 			"type": "registry:ui",
 			"title": "Resizable",

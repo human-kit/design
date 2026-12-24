@@ -90,6 +90,10 @@ export type Labels = {
 	noMatches: string;
 	/** The button that opens a branch of a tree. */
 	openBranch: (title: string) => string;
+	/** A failed step of an agent's reasoning: what its second line says, and its button. */
+	stepFailed: string;
+	stepFailedAfter: (time: string) => string;
+	retry: string;
 };
 
 export const defaultLabels: Labels = {
@@ -140,7 +144,10 @@ export const defaultLabels: Labels = {
 	clearSearch: 'Clear search',
 	nothingHere: 'Nothing here',
 	noMatches: 'No matches',
-	openBranch: (title) => `Open ${title}`
+	openBranch: (title) => `Open ${title}`,
+	stepFailed: 'Failed',
+	stepFailedAfter: (time) => `Failed after ${time}`,
+	retry: 'Retry'
 };
 
 const KEY = Symbol('human-kit.labels');

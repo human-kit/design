@@ -73,7 +73,7 @@ const sections: [label: string, names: string[]][] = [
 			'tree'
 		]
 	],
-	['Feedback', ['alert', 'empty-state', 'progress', 'shimmer', 'spinner']]
+	['Feedback', ['alert', 'empty-state', 'progress', 'reasoning', 'shimmer', 'spinner']]
 ];
 
 const byName = new Map(components.map((entry) => [entry.name, entry]));
