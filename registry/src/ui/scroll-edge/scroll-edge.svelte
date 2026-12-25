@@ -25,7 +25,8 @@
 		position?: ScrollEdgePosition;
 		/**
 		 * How far the effect reaches from the edge, a CSS length or a percentage of the box of what
-		 * it holds. Unset: that box (`100%`), or `4rem` with no children.
+		 * it holds. Unset: that box (`100%`). With no children, `4rem`,
+		 * or `2.5rem` for `fade`: with no blur to soften it, a longer one hides rows for nothing.
 		 */
 		size?: string;
 		/** The blur at the edge, in px, with `variant="blur"`. */
@@ -50,6 +51,8 @@
 
 	const styles = $derived(scrollEdgeVariants({ side, position, wash, holds: !!children }));
 
+	const reach = $derived(size ?? (variant === 'fade' && !children ? '2.5rem' : undefined));
+
 	// Whether the content goes on past the edge (theme.css). Where CSS reads the scroll, only whether
 	// there is anything to scroll. Unset on the server, where the look is that of a page at its start.
 	let more = $state<boolean>();
@@ -65,9 +68,10 @@
 	bind:this={element}
 	data-scroll-edge={side}
 	data-variant={variant}
+	data-holds={children ? '' : undefined}
 	data-position={position}
 	data-more={more}
-	style:--scroll-edge-size={size}
+	style:--scroll-edge-size={reach}
 	style:--scroll-edge-blur={blur === undefined ? undefined : `${blur}px`}
 	class={styles.root({ class: className })}
 	{...restProps}

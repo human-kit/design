@@ -247,6 +247,14 @@ test('the playground offers a plain fade, which draws no blur', async ({ page })
 	// The amount belongs to the blur alone.
 	await expect(amount).toHaveCount(0);
 
+	// With nothing on it, it is short: no row is hidden for the sake of a title.
+	const reach = (side: string) =>
+		visits
+			.locator(`[data-scroll-edge="${side}"] > [data-scroll-edge-effect]`)
+			.evaluate((node) => (node as HTMLElement).offsetHeight);
+	expect(await reach('top')).toBe(40);
+	expect(await reach('bottom')).toBe(40);
+
 	// It follows the scroll as the blur does.
 	await expect.poll(() => shown(visits.locator('[data-scroll-edge="top"]'))).toBe(0);
 	await expect.poll(() => shown(visits.locator('[data-scroll-edge="bottom"]'))).toBe(1);

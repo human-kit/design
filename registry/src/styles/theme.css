@@ -1685,10 +1685,23 @@
 	}
 
 	/*
-	 * The fade alone (`variant='fade'`): solid as far as the middle, where a title stands, as no blur
-	 * softens what shows through.
+	 * The fade alone (`variant='fade'`). It thins from the very edge, so no row is hidden. Holding
+	 * something, it is solid as far as the middle, where a title stands: no blur softens what would
+	 * show through behind it.
 	 */
 	[data-scroll-edge][data-variant='fade'] > [data-scroll-edge-effect] > [data-wash] {
+		mask-image: linear-gradient(
+			var(--scroll-edge-to),
+			black,
+			rgb(0 0 0 / 0.95) 12%,
+			rgb(0 0 0 / 0.81) 28%,
+			rgb(0 0 0 / 0.5) 50%,
+			rgb(0 0 0 / 0.19) 72%,
+			rgb(0 0 0 / 0.05) 88%,
+			transparent
+		);
+	}
+	[data-scroll-edge][data-variant='fade'][data-holds] > [data-scroll-edge-effect] > [data-wash] {
 		mask-image: linear-gradient(
 			var(--scroll-edge-to),
 			black 48%,

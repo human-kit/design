@@ -75,7 +75,7 @@ export const doc: ComponentDoc = {
 				{
 					name: 'size',
 					type: 'string',
-					default: "'100%', or '4rem' with no children",
+					default: "'100%'; with no children '4rem', or '2.5rem' for fade",
 					description:
 						'How far the effect reaches from the edge, past the safe area: a CSS length, or a percentage of the box of what it holds. Unset, it ends with that box, padding included. Shorter or longer is taken as given.'
 				},
