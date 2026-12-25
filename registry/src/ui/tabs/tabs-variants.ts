@@ -56,7 +56,7 @@ export const tabsVariants = tv({
 				// A title, not a key: a press does not move it.
 				tab: [
 					'transition-[color,box-shadow] duration-150',
-					'h-9 rounded-lg px-1',
+					'h-9 rounded-[max(calc(0.5rem*var(--corner-scale,1)),var(--pill-radius,0px))] px-1',
 					'after:absolute after:inset-x-1 after:bottom-0 after:h-0.5 after:rounded-full after:bg-primary',
 					'after:opacity-0 data-selected:after:opacity-100'
 				],

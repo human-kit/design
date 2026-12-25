@@ -18,14 +18,14 @@ export const ratingVariants = tv({
 		// With half steps the whole row is one slider and takes the ring; with whole steps each
 		// star is a radio and takes its own.
 		items: [
-			'-ms-0.5 flex w-fit items-center rounded-lg transition-shadow duration-150 ease-out',
+			'-ms-0.5 flex w-fit items-center rounded-[max(calc(0.5rem*var(--corner-scale,1)),var(--pill-radius,0px))] transition-shadow duration-150 ease-out',
 			'in-[[role=slider][data-focus-visible]]:shadow-focus'
 		],
 		item: [
 			// A star is its own 44px target on a touch device: a hit area grown past it would
 			// overlap the next star's and give the tap to the wrong one. A read-only or disabled
 			// rating takes no tap, thus keeps its stars together, as a score shown in a list.
-			'relative grid shrink-0 cursor-pointer place-items-center rounded-lg p-0.5 outline-hidden touch:not-data-readonly:not-data-disabled:size-(--tap-target)',
+			'relative grid shrink-0 cursor-pointer place-items-center rounded-[max(calc(0.5rem*var(--corner-scale,1)),var(--pill-radius,0px))] p-0.5 outline-hidden touch:not-data-readonly:not-data-disabled:size-(--tap-target)',
 			'transition-[scale,box-shadow] duration-150 ease-out motion-reduce:transition-none',
 			'active:scale-90 data-focus-visible:shadow-focus',
 			'data-disabled:cursor-not-allowed data-readonly:cursor-default data-readonly:active:scale-100'

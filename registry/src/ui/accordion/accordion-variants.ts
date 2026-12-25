@@ -41,7 +41,11 @@ export const accordionVariants = tv({
 			// rules on every side, its text 8px into it: 10px from the rule's end. The panel's text
 			// keeps those 10px at its sides and at its foot.
 			ghost: {
-				trigger: [density.sectionInset, density.px.default, 'm-0.5 rounded-lg hovered:bg-hover'],
+				trigger: [
+					density.sectionInset,
+					density.px.default,
+					'm-0.5 rounded-[var(--row-radius,0.5rem)] hovered:bg-hover'
+				],
 				content: 'px-[calc(var(--control-px,0.5rem)+2px)] pb-2.5'
 			}
 		}
