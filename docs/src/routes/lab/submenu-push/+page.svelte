@@ -251,7 +251,10 @@
 		padding-inline-end: 40px;
 		mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
 	}
-	:global(html[dir='rtl'][data-menu-inside='soft'] [data-menu-page]) {
+	:global(html[dir='rtl'][data-menu-inside='soft'] [data-menu-mover] > [data-menu-page]),
+	:global(
+		html[dir='rtl'][data-menu-inside='soft'] [data-menu-mover] [role='menu'] > [data-menu-page]
+	) {
 		mask-image: linear-gradient(to left, #000 calc(100% - 40px), transparent);
 	}
 </style>
