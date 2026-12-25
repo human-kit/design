@@ -45,6 +45,11 @@
 	let pill = $state(false);
 	let clinic = $state<string | number | null>('palermo');
 	let manager = $state<ToastManager>();
+	// Where toasts stand, to try both on a phone (`?toasts=top`).
+	let toasts = $state<'bottom' | 'top'>('bottom');
+	onMount(() => {
+		if (new URLSearchParams(location.search).get('toasts') === 'top') toasts = 'top';
+	});
 	let palette = $state(false);
 	let print = $state<HTMLButtonElement | null>(null);
 	let mounted = $state(false);
@@ -194,7 +199,7 @@
 	</div>
 {/snippet}
 
-<Toast.Provider bind:manager closeLabel="Close">
+<Toast.Provider bind:manager closeLabel="Close" position={toasts}>
 	<CommandPalette.Root bind:open={palette} items={commands} />
 	<main
 		id="main"
@@ -234,6 +239,21 @@
 					<Button.Root size="sm" variant="outline" onclick={() => (dark = !dark)}>
 						{dark ? 'Light' : 'Dark'}
 					</Button.Root>
+				</div>
+				<div class="flex items-center justify-between gap-2">
+					<span class="text-label text-ink-muted">Toasts appear at the</span>
+					<ToggleGroup.Root
+						variant="segment"
+						size="sm"
+						selectionMode="single"
+						disallowEmptySelection
+						value={[toasts]}
+						onChange={(value) => (toasts = [...value][0] as typeof toasts)}
+						aria-label="Where toasts appear"
+					>
+						<ToggleGroup.Item value="bottom">Bottom</ToggleGroup.Item>
+						<ToggleGroup.Item value="top">Top</ToggleGroup.Item>
+					</ToggleGroup.Root>
 				</div>
 				<div class="grid grid-cols-3 gap-2">
 					<Menu.Root>

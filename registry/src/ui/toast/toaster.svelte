@@ -16,13 +16,26 @@
 		children?: Snippet;
 		/** The name of the close button, read aloud. */
 		closeLabel?: string;
+		/**
+		 * The edge of the screen the stack stands at. At the top, the buttons at the foot of a
+		 * phone's sheet stay free; a toast then enters, leaves and is swiped away upward.
+		 */
+		position?: 'bottom' | 'top';
 	};
 
-	let { manager = $bindable(), closeLabel, children, ...restProps }: Props = $props();
+	let {
+		manager = $bindable(),
+		closeLabel,
+		position = 'bottom',
+		children,
+		...restProps
+	}: Props = $props();
 
 	const labels = useLabels();
 
-	const styles = toastVariants();
+	const styles = $derived(toastVariants({ position }));
+	// Towards its own edge of the screen, or to the side.
+	const swipeDirection = $derived([position, 'right'] as const);
 
 	// The kind sets the mark beside the words; the colour is the mark's alone.
 	const marks: Record<string, { icon: typeof Info; class: string }> = {
@@ -43,7 +56,7 @@
 		{#snippet children(toast: ToastItem)}
 			{@const mark = toast.type ? marks[toast.type] : undefined}
 			{@const action = (toast.data as ToastData | undefined)?.action}
-			<ToastPrimitive.Root {toast} class={styles.root()}>
+			<ToastPrimitive.Root {toast} class={styles.root()} swipeDirection={[...swipeDirection]}>
 				{#if mark}
 					<span class={styles.icon({ class: mark.class })} aria-hidden="true"><mark.icon /></span>
 				{/if}
