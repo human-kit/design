@@ -99,6 +99,15 @@ const kinds: Record<string, Kind> = {
 	}
 };
 
+/** Preview only: how long a push takes, in ms. `<html data-menu-speed>` picks it. */
+export const speed = () => Number(document.documentElement.dataset.menuSpeed) || 300;
+
+/** The fades were drawn for a push of 360ms: they keep their share of it. */
+const paced = (fade: Fade): Fade => {
+	const share = speed() / 360;
+	return { ...fade, delay: fade.delay * share, duration: fade.duration * share };
+};
+
 /** The kind asked for, mirrored for `side` -1. */
 export function inside(side: number): Inside {
 	const kind = kinds[document.documentElement.dataset.menuInside ?? ''] ?? kinds.cut!;
@@ -107,7 +116,8 @@ export function inside(side: number): Inside {
 		body: body(side),
 		opacity
 	});
-	return { ...kind, under: stand(kind.under), away: stand(kind.away) };
+	const fades = kind.fades && { out: paced(kind.fades.out), in: paced(kind.fades.in) };
+	return { ...kind, fades, under: stand(kind.under), away: stand(kind.away) };
 }
 
 /** `translate` that undoes those of a page and its rows. */
