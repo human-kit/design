@@ -18,7 +18,7 @@
 	import { cn } from '@registry/lib/utils';
 	import * as Drawer from '@registry/ui/drawer';
 	import { menuItemVariants } from './menu-item-variants';
-	import { createPages } from './menu-pages';
+	import { createPages, pageTiming } from './menu-pages';
 	import { getMenuForm, setMenuForm } from './menu-sheet-context';
 
 	type Props = ComponentProps<typeof MenuPrimitive.Content> & {
@@ -129,7 +129,7 @@
 
 	/**
 	 * Takes a submenu out of the rows it opens from, next to the other pages of the sheet: the
-	 * rows move and are cut as it comes in, and would take it with them.
+	 * rows shift and fade as it comes in, and would take it with them.
 	 */
 	function intoSheet(node: HTMLElement) {
 		node
@@ -331,11 +331,7 @@
 					data-menu-surface
 					class="bg-overlay glass absolute inset-0 -z-10 rounded-t-[var(--panel-radius,0.75rem)]"
 				></div>
-				<div
-					role="none"
-					data-menu-page
-					class="flex min-h-0 flex-col overflow-clip will-change-[translate]"
-				>
+				<div role="none" data-menu-page class="flex min-h-0 flex-col will-change-[translate]">
 					{@render body()}
 				</div>
 			</div>
@@ -414,7 +410,7 @@
 			data-presentation="sheet"
 			aria-label={title || undefined}
 			onfocusin={holdKeyboard}
-			style="transition-duration: var(--menu-speed, 300ms)"
+			style="transition-duration: {pageTiming.duration}ms"
 			class={cn(
 				// The box of the sheet's card, above the Cancel.
 				'pointer-events-none absolute inset-x-0 top-0 bottom-(--far) outline-hidden',
@@ -436,16 +432,7 @@
 					rowLooks
 				)}
 			>
-				<!-- The shade a pushed page casts, on a solid sheet only: on glass it reads as a line. -->
-				<div
-					role="none"
-					aria-hidden="true"
-					data-menu-edge
-					class="pointer-events-none absolute end-full top-0 -bottom-(--far) w-6 bg-linear-to-l from-(--fall) to-transparent opacity-0 rtl:bg-linear-to-r [@container_style(--glass:1)]:hidden"
-				></div>
-				<div role="none" class="flex min-h-0 flex-col overflow-clip">
-					{@render body()}
-				</div>
+				{@render body()}
 			</div>
 		</MenuPrimitive.Content>
 	</div>

@@ -49,50 +49,13 @@
 	let glass = $state(false);
 	let hydrated = $state(false);
 
-	// Preview only: what a push does inside the sheet (`?inside=`).
-	const insides = ['cut', 'fade', 'short', 'soft'];
-	let inside = $state('fade');
-	// Preview only: how long it takes, in ms (`?speed=`).
-	const speeds = [360, 300, 250, 200];
-	let speed = $state(300);
-	// Preview only: how the rows of the submenu come in (`?rows=`).
-	const ways = ['slide', 'quick', 'near'];
-	let rows = $state('quick');
-	let reduced = $state(false);
-	const pick = (name: string, ms: number, way = rows) => {
-		rows = way;
-		inside = name;
-		speed = ms;
-		history.replaceState(history.state, '', `?inside=${name}&speed=${ms}&rows=${rows}`);
-	};
-	$effect(() => {
-		if (!hydrated) return;
-		const root = document.documentElement;
-		root.dataset.menuInside = inside;
-		root.dataset.menuSpeed = String(speed);
-		root.dataset.menuRows = rows;
-		root.style.setProperty('--menu-speed', `${speed}ms`);
-	});
-
 	onMount(() => {
 		const root = document.documentElement;
 		dark = root.classList.contains('dark');
 		const material = root.getAttribute('data-material');
 		glass = material === 'glass';
-		const query = new URLSearchParams(location.search);
-		const asked = query.get('inside');
-		if (asked && insides.includes(asked)) inside = asked;
-		const ms = Number(query.get('speed'));
-		if (speeds.includes(ms)) speed = ms;
-		const way = query.get('rows');
-		if (way && ways.includes(way)) rows = way;
-		reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 		hydrated = true;
 		return () => {
-			delete root.dataset.menuInside;
-			delete root.dataset.menuSpeed;
-			delete root.dataset.menuRows;
-			root.style.removeProperty('--menu-speed');
 			if (material) root.setAttribute('data-material', material);
 			else root.removeAttribute('data-material');
 		};
@@ -221,96 +184,9 @@
 	</section>
 
 	<section class="flex flex-col gap-2">
-		<p class="text-ink-muted">Inside of the push</p>
-		<div class="grid grid-cols-4 gap-2">
-			{#each insides as name (name)}
-				<button
-					type="button"
-					class="border-line text-ink aria-pressed:bg-hover h-9 rounded-md border aria-pressed:font-semibold"
-					aria-pressed={inside === name}
-					onclick={() => pick(name, speed)}
-				>
-					{name}
-				</button>
-			{/each}
-		</div>
-	</section>
-
-	<section class="flex flex-col gap-2">
-		<p class="text-ink-muted">Speed, in milliseconds</p>
-		<div class="grid grid-cols-4 gap-2">
-			{#each speeds as ms (ms)}
-				<button
-					type="button"
-					class="border-line text-ink aria-pressed:bg-hover h-9 rounded-md border aria-pressed:font-semibold"
-					aria-pressed={speed === ms}
-					onclick={() => pick(inside, ms)}
-				>
-					{ms}
-				</button>
-			{/each}
-		</div>
-	</section>
-
-	<section class="flex flex-col gap-2">
-		<p class="text-ink-muted">How the rows come in (fade only)</p>
-		<div class="grid grid-cols-3 gap-2">
-			{#each ways as way (way)}
-				<button
-					type="button"
-					class="border-line text-ink aria-pressed:bg-hover h-9 rounded-md border aria-pressed:font-semibold"
-					aria-pressed={rows === way}
-					onclick={() => pick(inside, speed, way)}
-				>
-					{way}
-				</button>
-			{/each}
-		</div>
-		<p class="text-ink-muted">Reduced motion on this device: {reduced ? 'on' : 'off'}</p>
-	</section>
-
-	<section class="flex flex-col gap-2">
 		<Switch.Root label="Dark" bind:checked={dark} />
 		<Switch.Root label="Glass" bind:checked={glass} />
 	</section>
 
 	<p class="text-ink-muted" data-testid="action">Last action: {action}</p>
 </main>
-
-<style>
-	/* Preview only. `fade` and `short` cut nothing inside the card. */
-	:global(
-		html:is([data-menu-inside='fade'], [data-menu-inside='short'])
-			[data-menu-mover]
-			> [data-menu-page]
-	),
-	:global(
-		html:is([data-menu-inside='fade'], [data-menu-inside='short'])
-			[data-menu-mover]
-			[data-menu-page]
-			> :not([data-menu-edge])
-	) {
-		overflow: visible;
-	}
-
-	/*
-	 * `soft`: each page's box reaches 40px past its trailing edge and fades out over them. The mask
-	 * never changes: it travels with the box.
-	 */
-	:global(html[data-menu-inside='soft'] [data-menu-mover] > [data-menu-page]) {
-		margin-inline-end: -40px;
-		padding-inline-end: 40px;
-		mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
-	}
-	:global(html[data-menu-inside='soft'] [data-menu-mover] [role='menu'] > [data-menu-page]) {
-		inset-inline-end: -40px;
-		padding-inline-end: 40px;
-		mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
-	}
-	:global(html[dir='rtl'][data-menu-inside='soft'] [data-menu-mover] > [data-menu-page]),
-	:global(
-		html[dir='rtl'][data-menu-inside='soft'] [data-menu-mover] [role='menu'] > [data-menu-page]
-	) {
-		mask-image: linear-gradient(to left, #000 calc(100% - 40px), transparent);
-	}
-</style>

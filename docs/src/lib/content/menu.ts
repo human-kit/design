@@ -53,7 +53,7 @@ export const doc: ComponentDoc = {
 		adaptive: {
 			title: 'An action sheet on a phone',
 			description:
-				'On a phone the menu opens as an action sheet from the bottom of the screen: its rows span the sheet, grouped as the menu groups them, with a Cancel of their own under them. A submenu slides in over the sheet with a way back, and a long press on a context trigger opens the same sheet. `presentation` is `auto`; the second trigger keeps the popover on a phone too, with `presentation="popover"`. Try it with the phone mode of your browser.'
+				'On a phone the menu opens as an action sheet from the bottom of the screen: its rows span the sheet, grouped as the menu groups them, with a Cancel of their own under them. A submenu slides in on the same sheet with a way back, the rows it leaves fading out, and a long press on a context trigger opens the same sheet. `presentation` is `auto`; the second trigger keeps the popover on a phone too, with `presentation="popover"`. Try it with the phone mode of your browser.'
 		},
 		context: {
 			title: 'Context menu',
