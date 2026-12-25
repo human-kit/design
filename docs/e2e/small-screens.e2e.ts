@@ -76,4 +76,9 @@ test('under 200% text the calendar keeps its seven days', async ({ page }) => {
 	const days = grid.getByRole('row').nth(2).getByRole('gridcell');
 	await expect(days).toHaveCount(7);
 	await expectInside(days.last(), panel);
+	// Where the month is taller than the room, the popover scrolls to its last week.
+	const lastWeek = grid.getByRole('row').last().getByRole('gridcell').first();
+	await lastWeek.scrollIntoViewIfNeeded();
+	expect(await panel.evaluate((node) => getComputedStyle(node).overflowY)).toBe('auto');
+	await expectInside(lastWeek, panel);
 });
