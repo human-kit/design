@@ -23,21 +23,52 @@
 
 	// The height eases behind what it holds, which for a moment reads as overflow: a scrollbar
 	// flashed on every open and on every step opened, and the words reflowed under it. Text that
-	// fits under the tallest height has nothing to scroll: mark it, and no bar is drawn.
+	// fits has nothing to scroll: mark it, no bar is drawn and the page scrolls from it. It fits
+	// unless the height the panel eases to is short of its text: any `maxHeight` is then right.
 	let body = $state<HTMLDivElement | null>(null);
 	$effect(() => {
 		const panel = element;
 		const inner = body;
 		if (!panel || !inner) return;
+		let frame = 0;
+		function judge(panel: HTMLElement) {
+			const motion = panel
+				.getAnimations()
+				.find((each) => each instanceof CSSTransition && each.transitionProperty === 'height');
+			const time = motion?.currentTime ?? 0;
+			const top = panel.scrollTop;
+			// To the end of the ease, read, and back: nothing is painted in between.
+			if (motion) motion.currentTime = Number(motion.effect?.getComputedTiming().endTime) - 0.01;
+			// No height while closed, or as it closes: the last answer stands.
+			if (panel.clientHeight) {
+				// The height the primitive asks for. It comes a moment after the text grows, thus a
+				// panel that gets all of it is not short, whatever it holds by now.
+				const asked = parseFloat(panel.style.getPropertyValue('--collapsible-panel-height'));
+				panel.toggleAttribute(
+					'data-fits',
+					panel.clientHeight >= asked - 1 || panel.scrollHeight - panel.clientHeight <= 1
+				);
+			}
+			if (motion) {
+				motion.currentTime = time;
+				// The taller height of the read can move the scroll up.
+				if (panel.scrollTop !== top) panel.scrollTop = top;
+			}
+		}
+		// Now, for the first frame of an open, and a frame later, when the panel has its new height.
 		const observer = new ResizeObserver(() => {
-			const max = getComputedStyle(panel).maxHeight;
-			panel.toggleAttribute(
-				'data-fits',
-				max.endsWith('px') && inner.offsetHeight <= Math.ceil(parseFloat(max))
-			);
+			judge(panel);
+			frame ||= requestAnimationFrame(() => {
+				frame = 0;
+				judge(panel);
+			});
 		});
 		observer.observe(inner);
-		return () => observer.disconnect();
+		observer.observe(panel);
+		return () => {
+			cancelAnimationFrame(frame);
+			observer.disconnect();
+		};
 	});
 </script>
 

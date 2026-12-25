@@ -1,0 +1,51 @@
+<!--
+	A fixture for the end-to-end tests of Reasoning, not a page of the docs: a content over the
+	page's own scroll. `?max=` is its `maxHeight`, `?root=` the height of the Root, which a
+	percentage needs, and `?lines=` the lines of text it starts with.
+-->
+<script lang="ts">
+	import { onMount } from 'svelte';
+	import * as Reasoning from '@registry/ui/reasoning';
+
+	let max = $state<string>();
+	let rootHeight = $state<string>();
+	let lines = $state(3);
+	let streaming = $state(false);
+	onMount(() => {
+		const query = new URLSearchParams(location.search);
+		max = query.get('max') ?? undefined;
+		rootHeight = query.get('root') ?? undefined;
+		lines = Number(query.get('lines') ?? lines);
+	});
+</script>
+
+<svelte:head>
+	<title>Reasoning lab</title>
+</svelte:head>
+
+<main class="p-4">
+	<button type="button" onclick={() => (lines += 1)}>Add a line</button>
+	<button type="button" onclick={() => (streaming = !streaming)}>Stream</button>
+	<Reasoning.Root
+		class="w-full max-w-md"
+		style={rootHeight ? `height: ${rootHeight}` : undefined}
+		{streaming}
+	>
+		<Reasoning.Trigger />
+		<Reasoning.Content maxHeight={max}>
+			{#each { length: lines }, index}
+				<p>Line {index + 1} of the text.</p>
+			{/each}
+			<Reasoning.Steps aria-label="Steps">
+				<Reasoning.Step kind="search" label="Searching the agenda" duration={2400}>
+					<Reasoning.StepTrigger />
+					<Reasoning.StepContent>
+						<p>Two free slots next week.</p>
+						<p>Monday at 9:30 and Wednesday at 16:00.</p>
+					</Reasoning.StepContent>
+				</Reasoning.Step>
+			</Reasoning.Steps>
+		</Reasoning.Content>
+	</Reasoning.Root>
+	<div class="h-[150vh]"></div>
+</main>

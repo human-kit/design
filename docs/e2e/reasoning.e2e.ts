@@ -421,3 +421,146 @@ test.describe('the content and its line', () => {
 		}
 	});
 });
+
+// "Fits" holds for any `maxHeight`: with one that sets no tallest height in the page, with one
+// that the window or the Root sets, and after it changes.
+test.describe('the content that fits, for any maxHeight', () => {
+	/** `limits`: 40 lines are taller than what this `maxHeight` lets the content be. */
+	const heights: { name: string; query: Record<string, string>; limits: boolean }[] = [
+		{ name: 'the default', query: {}, limits: true },
+		{ name: 'none', query: { max: 'none' }, limits: false },
+		{ name: '50% of a Root as tall as its text', query: { max: '50%' }, limits: false },
+		{ name: '50% of a Root of 600px', query: { max: '50%', root: '600px' }, limits: true },
+		{ name: '40vh', query: { max: '40vh' }, limits: true },
+		{ name: 'min(40vh, 20rem)', query: { max: 'min(40vh, 20rem)' }, limits: true },
+		{ name: 'calc(40dvh - 1rem)', query: { max: 'calc(40dvh - 1rem)' }, limits: true }
+	];
+
+	/** The content is open and at rest. */
+	async function rest(content: Locator) {
+		await expect
+			.poll(() =>
+				content.evaluate(
+					(node) =>
+						node.clientHeight > 0 &&
+						!node.hasAttribute('data-starting-style') &&
+						!node.getAnimations().length
+				)
+			)
+			.toBe(true);
+	}
+
+	/** Opens the content of the lab's page. */
+	async function lab(page: Page, query: Record<string, string>) {
+		await page.goto(`/lab/reasoning?${new URLSearchParams(query)}`);
+		await page.locator('html[data-hydrated]').waitFor({ state: 'attached' });
+		await page.locator('[data-reasoning-trigger]').click();
+		const content = page.locator('[data-reasoning-content]');
+		await rest(content);
+		return content;
+	}
+
+	const pageTop = (page: Page) => page.evaluate(() => window.scrollY);
+	const scrollTop = (content: Locator) => content.evaluate((node) => node.scrollTop);
+
+	async function wheelOver(page: Page, content: Locator) {
+		const box = (await content.boundingBox())!;
+		await page.mouse.move(box.x + 40, box.y + 40);
+		await page.mouse.wheel(0, 200);
+	}
+
+	for (const { name, query, limits } of heights) {
+		test(`${name}: the page scrolls from text that fits, and longer text scrolls`, async ({
+			page
+		}) => {
+			const short = await lab(page, { ...query, lines: '3' });
+			await expect(short).toHaveAttribute('data-fits');
+			await wheelOver(page, short);
+			await expect.poll(() => pageTop(page)).toBeGreaterThan(150);
+
+			await page.evaluate(() => window.scrollTo(0, 0));
+			const long = await lab(page, { ...query, lines: '40' });
+			if (limits) {
+				await expect(long).not.toHaveAttribute('data-fits');
+				await wheelOver(page, long);
+				await expect.poll(() => scrollTop(long)).toBeGreaterThan(0);
+				expect(await pageTop(page)).toBe(0);
+			} else {
+				await expect(long).toHaveAttribute('data-fits');
+				await wheelOver(page, long);
+				await expect.poll(() => pageTop(page)).toBeGreaterThan(150);
+			}
+		});
+	}
+
+	// The window gets short, as on a phone that turns: the same text is past the new height.
+	test('text that stops to fit as the window changes can scroll', async ({ page }) => {
+		const content = await lab(page, { max: '40vh', lines: '6' });
+		await expect(content).toHaveAttribute('data-fits');
+		const size = page.viewportSize()!;
+		await page.setViewportSize({ width: size.width, height: 300 });
+		await expect(content).not.toHaveAttribute('data-fits');
+		await expect(content).toHaveCSS('overflow-y', 'auto');
+		await rest(content);
+		await wheelOver(page, content);
+		await expect.poll(() => scrollTop(content)).toBeGreaterThan(0);
+		await page.setViewportSize(size);
+		await expect(content).toHaveAttribute('data-fits');
+	});
+
+	test('text that a step takes past the height, and back', async ({ page }) => {
+		const content = await lab(page, { max: '50%', root: '600px', lines: '9' });
+		await expect(content).toHaveAttribute('data-fits');
+		const step = page.locator('[data-reasoning-step-trigger]');
+		await step.click();
+		await expect(content).not.toHaveAttribute('data-fits');
+		await expect(content).toHaveCSS('overflow-y', 'auto');
+		// The read of the panel's height keeps the place of a reader, and the end of a stream.
+		await rest(content);
+		await content.evaluate((node) => (node.scrollTop = 10));
+		const add = page.getByRole('button', { name: 'Add a line' });
+		await add.click();
+		await rest(content);
+		expect(await scrollTop(content)).toBe(10);
+		await page.getByRole('button', { name: 'Stream' }).click();
+		await content.evaluate((node) => (node.scrollTop = node.scrollHeight));
+		await expect(content).toHaveAttribute('data-at-bottom');
+		for (let line = 0; line < 6; line++) {
+			await add.click();
+			await page.waitForTimeout(60);
+		}
+		await rest(content);
+		await expect.poll(() => distanceToEnd(content)).toBeLessThanOrEqual(1);
+		await expect(content).toHaveAttribute('data-at-bottom');
+		await step.click();
+		await expect(content).not.toHaveAttribute('data-fits');
+	});
+
+	// The height eases behind the text: not one painted frame may draw a bar for text that fits.
+	for (const { name, query } of heights) {
+		test(`${name}: no bar while text that fits opens, or grows`, async ({ page }) => {
+			await page.goto(`/lab/reasoning?${new URLSearchParams({ ...query, lines: '2' })}`);
+			await page.locator('html[data-hydrated]').waitFor({ state: 'attached' });
+			const content = page.locator('[data-reasoning-content]');
+			for (const selector of [
+				'[data-reasoning-trigger]',
+				'[data-reasoning-step-trigger]',
+				'main > button'
+			]) {
+				const bars = await content.evaluate(async (node, selector) => {
+					document.querySelector<HTMLElement>(selector)!.click();
+					let bars = 0;
+					const end = performance.now() + 400;
+					while (performance.now() < end) {
+						// After the paint of the frame.
+						await new Promise((done) => requestAnimationFrame(() => setTimeout(done)));
+						const scrolls = getComputedStyle(node).overflowY === 'auto';
+						if (scrolls && node.clientHeight && node.scrollHeight - node.clientHeight > 1) bars++;
+					}
+					return bars;
+				}, selector);
+				expect(bars, selector).toBe(0);
+			}
+		});
+	}
+});
