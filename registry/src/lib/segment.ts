@@ -19,7 +19,7 @@ export const segment = {
 		'data-selected:bg-surface-raised data-selected:not-data-focus-visible:shadow-control-flat',
 	/** On the rail, once the sliding chip is there: the picked option hands its look to it. */
 	handedOver:
-		'data-indicator-ready:*:data-selected:bg-transparent data-indicator-ready:*:data-selected:not-data-focus-visible:shadow-none',
+		'data-indicator-ready:[&>*]:data-selected:bg-transparent data-indicator-ready:[&>*]:data-selected:not-data-focus-visible:shadow-none',
 	/** The chip that slides under the picked option: a chip of its own, lifted. */
 	lifted: 'bg-surface-raised shadow-control-flat',
 	/** The slide: a quick ease along the rail, none when motion is reduced. */

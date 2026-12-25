@@ -296,7 +296,8 @@ main :is(h2, h3)[id] {
 	/* The page's own text, down to the demos: a demo draws its component as it ships, with no
 	   list bullets, link underlines or heading sizes of the prose over it. */
 	@scope (.doc-prose) to (.doc-block) {
-		:is(header, section) {
+		header,
+		section {
 			display: contents;
 		}
 
@@ -304,13 +305,16 @@ main :is(h2, h3)[id] {
 			margin-top: 1rem;
 		}
 
-		:is(strong, b) {
+		strong,
+		b {
 			font-weight: 600;
 		}
 
 		/* The brand of design: DM Serif Display says the large things, at 28px or more, and Geist,
 		   the face of the kit, says the rest. The page title is the one large thing of a page. */
-		:is(h1, h2, h3) {
+		h1,
+		h2,
+		h3 {
 			color: var(--ink);
 		}
 
@@ -334,7 +338,8 @@ main :is(h2, h3)[id] {
 			color: var(--ink-subtle);
 		}
 
-		:is(h2, h3) {
+		h2,
+		h3 {
 			font-weight: 600;
 		}
 

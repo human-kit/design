@@ -74,7 +74,7 @@
 	const ROW_HEIGHT = 26;
 
 	const rowClass = cn(
-		'flex h-6.5 shrink-0 cursor-default items-center gap-2 rounded-lg ps-1.5 pe-1',
+		'flex h-6.5 shrink-0 cursor-default items-center gap-2 rounded-[var(--row-radius,0.5rem)] ps-1.5 pe-1',
 		'text-body text-ink transition-ink outline-hidden select-none',
 		'hovered:bg-hover data-focused:bg-hover',
 		'data-disabled:pointer-events-none data-disabled:opacity-45',
