@@ -26,6 +26,7 @@ export const colorPickerVariants = tv({
 		// The square, edge to edge: the card's corners round it. White to the hue across, black
 		// up from the foot.
 		area: [
+			'forced-colors:forced-color-adjust-none',
 			'h-36 w-full shrink-0 cursor-crosshair',
 			'bg-[linear-gradient(to_top,#000,transparent),linear-gradient(to_right,#fff,var(--color-picker-hue-color))]',
 			'rtl:bg-[linear-gradient(to_top,#000,transparent),linear-gradient(to_left,#fff,var(--color-picker-hue-color))]',
@@ -42,6 +43,7 @@ export const colorPickerVariants = tv({
 		// A 12px strip. The pills stop 4px short of each end, half their width, so one at either
 		// end stays on the strip; the paint runs on under them, on a layer 4px wider each side.
 		strip: [
+			'forced-colors:forced-color-adjust-none',
 			'relative mx-1 h-3 cursor-pointer data-disabled:cursor-not-allowed data-readonly:cursor-default',
 			"before:absolute before:inset-y-0 before:-inset-x-1 before:rounded-full before:content-['']",
 			'before:bg-(image:--strip) before:bg-size-(--strip-size) before:inset-ring before:inset-ring-ink/10'
@@ -72,11 +74,13 @@ export const colorPickerVariants = tv({
 			'relative size-4 shrink-0 overflow-hidden rounded-[calc(var(--control-radius-sm,0.375rem)-0.25rem*var(--corner-scale,1))] inset-ring inset-ring-ink/10',
 			checker
 		),
-		previewFill: 'absolute inset-0 bg-(--color-picker-swatch-color)',
+		previewFill:
+			'absolute inset-0 bg-(--color-picker-swatch-color) forced-colors:forced-color-adjust-none',
 		hex: 'h-full min-w-0 flex-1 bg-transparent font-mono text-ink uppercase outline-hidden',
 		percent: 'shrink-0 text-ink-subtle tabular-nums',
 		swatches: 'flex flex-wrap gap-1.5',
 		swatch: [
+			'forced-colors:forced-color-adjust-none forced-colors:data-selected:outline-2 forced-colors:data-selected:outline-offset-2 forced-colors:data-selected:outline-[CanvasText] forced-colors:data-selected:outline-solid',
 			'size-5 cursor-pointer rounded-full bg-(--color-picker-swatch-color) inset-ring inset-ring-ink/10 outline-hidden',
 			'transition-shadow duration-150 ease-out',
 			// The chosen one wears a ring, a gap of the card between.

@@ -1971,3 +1971,85 @@
 		transition-duration: 0s !important;
 	}
 }
+
+/*
+ * Forced colours (Windows contrast themes) take the fills and the shadows away, and with them
+ * what says which part is on, picked or current, and which holds the focus. The system's own
+ * pairs say it again: a fill in Highlight for a state, a ring in Highlight for the focus. The
+ * transparent outlines the parts hide stay as their edges at rest, except on rows. Nothing here
+ * reaches a page outside forced colours.
+ */
+@media (forced-colors: active) {
+	:where(
+		[role='option'],
+		[role^='menuitem'],
+		[role='tab'],
+		[role='tabpanel'],
+		[role='treeitem'],
+		[role='grid'] td > *,
+		[role='spinbutton'],
+		[data-type='literal'],
+		[data-rating-item],
+		nav a
+	):not(:focus-visible, [data-focus-visible]) {
+		outline: none;
+	}
+
+	:is(
+		[role='tab'],
+		[role='option']:not([data-color-picker-swatch]),
+		[role='treeitem'],
+		tr
+	)[aria-selected='true'],
+	[role='gridcell'][aria-selected='true'] > [role='button'],
+	button[aria-pressed='true'],
+	button[aria-checked='true'],
+	:is(a, button)[aria-current]:not([aria-current='false']),
+	:is([role='switch'], [data-radio-group-item])[aria-checked='true'],
+	[role='checkbox']:is([aria-checked='true'], [aria-checked='mixed']) {
+		forced-color-adjust: none;
+		background: Highlight;
+		color: HighlightText;
+
+		& * {
+			color: HighlightText;
+		}
+
+		&:is(:disabled, [data-disabled]) {
+			background: GrayText;
+			color: Canvas;
+		}
+	}
+
+	[role='switch'][aria-checked='false'] {
+		forced-color-adjust: none;
+		background: Canvas;
+		box-shadow: inset 0 0 0 1px CanvasText;
+	}
+	[role='switch'] > * {
+		background: CanvasText;
+	}
+	[role='switch'][aria-checked='true'] > *,
+	[data-radio-group-item][aria-checked='true'] > * {
+		background: HighlightText;
+	}
+
+	/* Today's dot under its number. */
+	[role='button'][aria-current='date']::after {
+		background: CanvasText;
+	}
+	[aria-selected='true'] > [role='button'][aria-current='date']::after {
+		background: HighlightText;
+	}
+
+	/* The row a menu's keyboard or pointer is on. */
+	[data-highlighted][role^='menuitem'] {
+		outline: 2px solid Highlight;
+		outline-offset: -2px;
+	}
+
+	:is(:focus-visible, [data-focus-visible]) {
+		outline: 3px solid Highlight !important;
+		outline-offset: 1px !important;
+	}
+}
