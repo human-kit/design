@@ -206,7 +206,7 @@ test.describe('on a phone, at 390', () => {
 					let before: number | undefined;
 					const tick = () => {
 						const card = document.querySelectorAll('[role="menu"]')[1];
-						const x = card?.getBoundingClientRect().x;
+						const x = card?.querySelector('[data-menu-card]')?.getBoundingClientRect().x;
 						if (before !== undefined) return done({ before, after: x! });
 						if (x !== undefined && x < window.innerWidth * 0.8) {
 							before = x;
@@ -235,10 +235,11 @@ test.describe('on a phone, at 390', () => {
 		await expect(submenu).toHaveAttribute('data-presentation', 'sheet');
 		const parent = page.getByRole('menu').first();
 		await expect(parent).toHaveAttribute('data-covered', '');
-		// In place, over the sheet, not beside it.
-		const box = await rect(submenu);
+		// In place, on the sheet's card, not beside it: the Cancel stays under it.
+		const card = parent.locator(':scope > [data-menu-card]');
+		const box = await rect(submenu.locator('[data-menu-card]'));
 		expect(box.left).toBe(12);
-		expect(844 - box.bottom).toBe(12);
+		expect(box.bottom).toBe((await rect(card)).bottom);
 		// The sheet comes to the submenu's height: its bar, its rows and the list's padding, no
 		// empty room under the rows.
 		const needed = await submenu.evaluate((panel) => {
@@ -256,7 +257,7 @@ test.describe('on a phone, at 390', () => {
 				parseFloat(style.paddingBottom)
 			);
 		});
-		const sheetBox = await rect(parent);
+		const sheetBox = await rect(card);
 		expect(Math.abs(sheetBox.bottom - sheetBox.top - needed)).toBeLessThanOrEqual(4);
 		expect(Math.abs(box.bottom - box.top - needed)).toBeLessThanOrEqual(4);
 		// Its rows are in full ink, as the Cancel, not quiet.
@@ -268,8 +269,8 @@ test.describe('on a phone, at 390', () => {
 		await expect(submenu).toHaveCount(0);
 		await expect(parent).not.toHaveAttribute('data-covered');
 		// The sheet grows back to the menu, and hands its height back to the layout.
-		await rect(parent);
-		await expect.poll(() => parent.evaluate((node) => node.style.height)).toBe('');
+		await rect(card);
+		await expect.poll(() => card.evaluate((node) => node.style.height)).toBe('');
 		expect(await ink('Edit')).toBe(await ink('Cancel'));
 
 		await page.getByRole('menuitem', { name: 'Send to' }).tap();

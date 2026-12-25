@@ -1,0 +1,204 @@
+/**
+ * The pages of a menu's action sheet: the root's rows and each open submenu, pushed and popped
+ * as on a phone's navigation, on one sheet with one surface.
+ *
+ * - The sheet's height is laid out once, as a page starts to move. What travels is a `translate`
+ *   of everything that hangs from its top edge: the surface, the pages and the top of the shadow.
+ *   The bottom edge never moves.
+ * - A page slides in from the side; the one under it is cut at that page's leading edge, so the
+ *   two never overlap and neither needs a fill of its own. Its box moves a whole width while what
+ *   it holds moves back 70%, which leaves it 30% along.
+ * - Each move ends on the style it rests with: nothing is undone once it arrives.
+ */
+
+/** One clock and one curve for the height, the slide and the fades, both ways. */
+export const pageTiming = { duration: 360, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' };
+
+const FADE = 150;
+
+type Style = { translate?: string; opacity?: string };
+
+/** What an element is drawn with now, mid-move included. Read before any write. */
+function drawn(element: HTMLElement) {
+	const style = getComputedStyle(element);
+	return {
+		translate: style.translate === 'none' ? '0px' : style.translate,
+		opacity: style.opacity
+	};
+}
+
+/** Puts `element` where it rests and draws the way there from `from`. */
+function move(element: HTMLElement, from: Style, to: Style, duration: number) {
+	for (const motion of element.getAnimations()) if (motion.id === 'menu-page') motion.cancel();
+	Object.assign(element.style, to);
+	if (duration) element.animate([from, to], { ...pageTiming, duration, id: 'menu-page' });
+}
+
+const part = (from: Element, name: string) =>
+	from.querySelector<HTMLElement>(`[data-menu-${name}]`)!;
+
+/** A page's box, its rows, and the shadow it casts while it slides. */
+function parts(page: HTMLElement) {
+	return {
+		page,
+		body: part(page, 'body'),
+		edge: page.querySelector<HTMLElement>(':scope > [data-menu-edge]')
+	};
+}
+
+export function createPages() {
+	/** The root's `role="menu"`: the sheet. */
+	let panel: HTMLElement | null = null;
+	/** The submenus open now, the deepest last. */
+	let open: HTMLElement[] = [];
+
+	const card = () => panel!.querySelector<HTMLElement>(':scope > [data-menu-card]')!;
+	const pageOf = (node: HTMLElement) =>
+		node.querySelector<HTMLElement>(':scope > [data-menu-page]')!;
+	const rootPage = () => part(card(), 'page');
+
+	/** A page under another keeps its height, whatever the sheet does: its rows are not cut. */
+	function freeze(page: HTMLElement, height: number) {
+		page.style.height = `${height}px`;
+		page.style.flex = 'none';
+		page.style.bottom = 'auto';
+	}
+
+	/** The page in front is as tall as the sheet allows; a submenu's scrolls within it. */
+	function release(page: HTMLElement) {
+		page.style.height = page.style.flex = '';
+		page.style.bottom = page === rootPage() ? '' : '0px';
+	}
+
+	/** Back to the resting sheet, as it opens. */
+	function reset(node: HTMLElement) {
+		panel = node;
+		open = [];
+		const sheet = card();
+		for (const motion of sheet.getAnimations({ subtree: true })) {
+			if (motion.id === 'menu-page') motion.cancel();
+		}
+		sheet.style.height = '';
+		sheet.style.removeProperty('--split');
+		const root = parts(rootPage());
+		root.page.style.translate = root.body.style.translate = root.body.style.opacity = '';
+		root.page.style.height = root.page.style.flex = '';
+		part(sheet, 'mover').style.translate = part(sheet, 'lid').style.translate = '';
+		panel.removeAttribute('data-covered');
+	}
+
+	function show(node: HTMLElement) {
+		if (!panel || open.includes(node)) return;
+		open.push(node);
+		run(node, null);
+	}
+
+	function hide(node: HTMLElement) {
+		if (!panel || !open.includes(node)) return;
+		open = open.filter((other) => other !== node);
+		run(null, node);
+	}
+
+	/** Takes every page from where it is drawn to where `open` puts it. */
+	function run(entering: HTMLElement | null, leaving: HTMLElement | null) {
+		// Nothing moves on a sheet on its way out: it leaves with what it shows.
+		if (!panel || panel.closest('[data-exiting]')) return;
+		const sheet = card();
+		const mover = part(sheet, 'mover');
+		const lid = part(sheet, 'lid');
+		const root = rootPage();
+		const pages = [root, ...open.map(pageOf)];
+		const top = pages[pages.length - 1]!;
+		const under = pages.slice(0, -1);
+		const gone = leaving ? pageOf(leaving) : null;
+		const arriving = entering ? pageOf(entering) : null;
+		const side = getComputedStyle(sheet).direction === 'rtl' ? -1 : 1;
+		const across = (share: number) => `${share * side}% 0px`;
+		const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		const duration = reduced ? 0 : pageTiming.duration;
+
+		// Every read, before any write: the page is laid out once.
+		const drop = parseFloat(drawn(mover).translate.split(' ')[1] ?? '0');
+		const before = sheet.offsetHeight - drop;
+		const room = sheet.closest<HTMLElement>('[data-drawer-content]')!;
+		const limit =
+			parseFloat(getComputedStyle(room).maxHeight) - (panel.offsetHeight - sheet.offsetHeight);
+		// A page not yet on the sheet is as tall as its rows ask.
+		const natural = top === root ? 0 : top === arriving ? top.offsetHeight : rows(top);
+		// The pages under, and the one on its way out, stay as tall as they are.
+		const kept = gone ? [...under, gone] : under;
+		const heights = kept.map((page) => page.offsetHeight);
+		const starts = [...pages, ...(gone ? [gone] : [])].map((page) => {
+			const { body, edge } = parts(page);
+			return { page: drawn(page), body: drawn(body), edge: edge && drawn(edge) };
+		});
+
+		// The sheet's height, once. The CSS keeps it within the screen from here on.
+		kept.forEach((page, index) => freeze(page, heights[index]!));
+		release(top);
+		sheet.style.height = top === root ? '' : `${natural}px`;
+		const after = top === root ? sheet.offsetHeight : Math.min(natural, limit || Infinity);
+		// The shadow is cut across at a line both of its halves cover.
+		sheet.style.setProperty('--split', `${Math.round(Math.min(before, after) / 2)}px`);
+
+		for (const element of [mover, lid]) {
+			move(element, { translate: `0px ${after - before}px` }, { translate: '0px 0px' }, duration);
+		}
+
+		[...pages, ...(gone ? [gone] : [])].forEach((page, index) => {
+			const { body, edge } = parts(page);
+			edge?.getAnimations().forEach((motion) => motion.cancel());
+			const covered = index < pages.length - 1;
+			const away = page === gone;
+			let from = starts[index]!;
+			if (page === arriving) {
+				// From the trailing edge of the page it covers, which may itself still be moving.
+				const x = under.length ? starts[index - 1]!.page.translate.split(' ')[0]! : '0px';
+				from = {
+					page: { translate: `calc(${x} + ${100 * side}%) 0px`, opacity: '1' },
+					body: { translate: '0px', opacity: '1' },
+					edge: { translate: '0px', opacity: '0' }
+				};
+			}
+			move(
+				page,
+				{ translate: from.page.translate },
+				{ translate: across(away ? 100 : covered ? -100 : 0) },
+				duration
+			);
+			move(
+				body,
+				from.body,
+				{ translate: across(covered ? 70 : 0), opacity: covered ? '0.4' : '1' },
+				duration
+			);
+			// The shade by the leading edge of the page that travels: none where it starts or ends,
+			// so it neither pops up nor is left behind. The offsets are shares of the way, eased.
+			if (edge && duration && (page === arriving || away)) {
+				edge.animate(
+					[
+						{ opacity: from.edge!.opacity },
+						{ opacity: 1, offset: away ? 0.9 : 0.1 },
+						{ opacity: 0 }
+					],
+					{ ...pageTiming, id: 'menu-page' }
+				);
+			}
+			// With less motion the pages change places at once, and the one shown fades in.
+			if (reduced && page === top) {
+				body.animate([{ opacity: 0 }, { opacity: 1 }], { duration: FADE });
+			}
+		});
+	}
+
+	/** A page back in front after being under another: what its rows ask. */
+	function rows(page: HTMLElement) {
+		const bar = page.querySelector<HTMLElement>('[data-menu-bar]');
+		const list = page.querySelector<HTMLElement>('[data-menu-rows]');
+		return (bar?.offsetHeight ?? 0) + (list?.scrollHeight ?? 0);
+	}
+
+	return { reset, show, hide };
+}
+
+export type Pages = ReturnType<typeof createPages>;
