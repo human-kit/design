@@ -160,6 +160,9 @@
 				</Popover.Header>
 			</Popover.Content>
 		</Popover.Root>
+		<Button.Root variant="outline" data-open="stack-toast" onclick={() => toast(3)}>
+			3 toasts
+		</Button.Root>
 		<Dialog.Root>
 			<Dialog.Trigger class={buttonVariants({ variant: 'outline' })} data-open="stack-dialog">
 				Another dialog
