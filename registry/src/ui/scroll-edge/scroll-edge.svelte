@@ -70,6 +70,8 @@
 		<div data-pane="2"></div>
 		<div data-pane="3"></div>
 		<div data-pane="4"></div>
+		<div data-pane="5"></div>
+		<div data-pane="6"></div>
 		<div data-wash></div>
 	</div>
 	{@render children?.()}

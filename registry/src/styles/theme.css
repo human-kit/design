@@ -1549,10 +1549,14 @@
  * Scroll edge (`ScrollEdge`): content that passes under floating controls blurs more the closer
  * it gets to the edge, under a wash of the surface it stands on.
  *
- * The blur is four panes stacked, each blurring what the ones before it drew: the radius doubles
- * from one to the next and each mask reaches less far than the last, so the sum grows from
- * nothing with no step. The wash is one flat colour under an eased mask, so no grey creeps into
- * it and it has no line where it starts.
+ * The blur is six panes stacked, each blurring what the ones before it drew and reaching less far
+ * than the last, so the sum grows from nothing. A mask eases the end of each, and a clip path ends
+ * it at the same place: Chrome on some Android phones ignores the mask of a backdrop blur, and
+ * without the clip the whole reach blurs at full strength up to a hard line. Past its clip a pane
+ * runs on for three times its blur, so the blur reads the content on both sides of the cut.
+ *
+ * The wash is one flat colour under an eased mask, so no grey creeps into it and it has no line
+ * where it starts.
  *
  * The panes fade in with the scroll, each on its own. An opacity, a mask or a filter on any box
  * around them would make that box the backdrop root, and they would blur nothing.
@@ -1597,39 +1601,70 @@
 		margin: 1px;
 	}
 
-	/* The panes: opaque up to `--from`, then eased away over the next `--tail` of the reach. All of
-	   them are gone a little short of its end, so nothing past what an edge holds looks soft. */
+	/* The panes: `--rest` is what each leaves clear of the reach, `--over` how far it runs on under
+	   its clip. The blurs add up as squares, to `--scroll-edge-blur` at the edge. The corners at the
+	   inner end are square: only the outer ones meet the frame. */
 	[data-scroll-edge-effect] > [data-pane] {
+		--over: calc(3 * var(--pane-blur));
+		--end: calc(var(--rest) - var(--over));
 		-webkit-backdrop-filter: blur(var(--pane-blur));
 		backdrop-filter: blur(var(--pane-blur));
 		mask-image: linear-gradient(
 			var(--scroll-edge-to),
-			black var(--from),
-			rgb(0 0 0 / 0.84) calc(var(--from) + var(--tail) * 0.25),
-			rgb(0 0 0 / 0.5) calc(var(--from) + var(--tail) * 0.5),
-			rgb(0 0 0 / 0.16) calc(var(--from) + var(--tail) * 0.75),
-			transparent calc(var(--from) + var(--tail))
+			black calc(70% - var(--over)),
+			rgb(0 0 0 / 0.84) calc(77.5% - var(--over)),
+			rgb(0 0 0 / 0.5) calc(85% - var(--over)),
+			rgb(0 0 0 / 0.16) calc(92.5% - var(--over)),
+			transparent calc(100% - var(--over))
 		);
 	}
+	[data-scroll-edge='top'] > [data-scroll-edge-effect] > [data-pane] {
+		bottom: var(--end);
+		border-bottom-left-radius: 0;
+		border-bottom-right-radius: 0;
+		clip-path: inset(0 0 var(--over) 0);
+	}
+	[data-scroll-edge='bottom'] > [data-scroll-edge-effect] > [data-pane] {
+		top: var(--end);
+		border-top-left-radius: 0;
+		border-top-right-radius: 0;
+		clip-path: inset(var(--over) 0 0 0);
+	}
+	[data-scroll-edge='left'] > [data-scroll-edge-effect] > [data-pane] {
+		right: var(--end);
+		border-top-right-radius: 0;
+		border-bottom-right-radius: 0;
+		clip-path: inset(0 var(--over) 0 0);
+	}
+	[data-scroll-edge='right'] > [data-scroll-edge-effect] > [data-pane] {
+		left: var(--end);
+		border-top-left-radius: 0;
+		border-bottom-left-radius: 0;
+		clip-path: inset(0 0 0 var(--over));
+	}
 	[data-scroll-edge-effect] > [data-pane='1'] {
-		--from: 60%;
-		--tail: 38%;
-		--pane-blur: calc(var(--scroll-edge-blur, 8px) / 8);
+		--rest: 8%;
+		--pane-blur: calc(var(--scroll-edge-blur, 8px) * 0.06);
 	}
 	[data-scroll-edge-effect] > [data-pane='2'] {
-		--from: 50%;
-		--tail: 42%;
-		--pane-blur: calc(var(--scroll-edge-blur, 8px) / 4);
+		--rest: 18%;
+		--pane-blur: calc(var(--scroll-edge-blur, 8px) * 0.115);
 	}
 	[data-scroll-edge-effect] > [data-pane='3'] {
-		--from: 36%;
-		--tail: 46%;
-		--pane-blur: calc(var(--scroll-edge-blur, 8px) / 2);
+		--rest: 28%;
+		--pane-blur: calc(var(--scroll-edge-blur, 8px) * 0.202);
 	}
 	[data-scroll-edge-effect] > [data-pane='4'] {
-		--from: 18%;
-		--tail: 52%;
-		--pane-blur: var(--scroll-edge-blur, 8px);
+		--rest: 39%;
+		--pane-blur: calc(var(--scroll-edge-blur, 8px) * 0.345);
+	}
+	[data-scroll-edge-effect] > [data-pane='5'] {
+		--rest: 51%;
+		--pane-blur: calc(var(--scroll-edge-blur, 8px) * 0.535);
+	}
+	[data-scroll-edge-effect] > [data-pane='6'] {
+		--rest: 63%;
+		--pane-blur: calc(var(--scroll-edge-blur, 8px) * 0.733);
 	}
 
 	[data-scroll-edge-effect] > [data-wash] {
