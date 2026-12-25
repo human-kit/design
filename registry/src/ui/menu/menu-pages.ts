@@ -11,10 +11,10 @@
  * - Each move ends on the style it rests with: nothing is undone once it arrives.
  */
 
-import { inside, undo } from './menu-pages-inside';
+import { inside, speed, undo } from './menu-pages-inside';
 
 /** One clock and one curve for the height, the slide and the fades, both ways. */
-export const pageTiming = { duration: 360, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' };
+const pageTiming = () => ({ duration: speed(), easing: 'cubic-bezier(0.32, 0.72, 0, 1)' });
 
 const FADE = 150;
 /** A move from rest begins a frame in, so the first frame painted after the tap already shows it. */
@@ -159,7 +159,7 @@ export function createPages() {
 
 		// Turned round mid-way, it carries on from the frame it is on, with no head start.
 		const delay = stop(sheet) ? 0 : -HEAD_START;
-		const timing = reduced ? null : { ...pageTiming, delay, id: 'menu-page' };
+		const timing = reduced ? null : { ...pageTiming(), delay, id: 'menu-page' };
 		// The sheet's height, once. The CSS keeps it within the screen from here on.
 		kept.forEach((page, index) => freeze(page, heights[index]!));
 		release(top);
@@ -228,8 +228,8 @@ export function createPages() {
 				// A bar that stays in place waits for the rows that leave from under it.
 				if (timing && !covered && !away && from.body.opacity !== '1') {
 					bar.animate([{ opacity: 0 }, { opacity: 1 }], {
-						duration: 140,
-						delay: 60 + delay,
+						duration: (140 * speed()) / 360,
+						delay: (60 * speed()) / 360 + delay,
 						fill: 'backwards',
 						id: 'menu-page'
 					});

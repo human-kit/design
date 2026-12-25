@@ -52,12 +52,20 @@
 	// Preview only: what a push does inside the sheet (`?inside=`).
 	const insides = ['cut', 'fade', 'short', 'soft'];
 	let inside = $state('fade');
-	const pick = (name: string) => {
+	// Preview only: how long it takes, in ms (`?speed=`).
+	const speeds = [360, 300, 250, 200];
+	let speed = $state(300);
+	const pick = (name: string, ms: number) => {
 		inside = name;
-		history.replaceState(history.state, '', `?inside=${name}`);
+		speed = ms;
+		history.replaceState(history.state, '', `?inside=${name}&speed=${ms}`);
 	};
 	$effect(() => {
-		if (hydrated) document.documentElement.dataset.menuInside = inside;
+		if (!hydrated) return;
+		const root = document.documentElement;
+		root.dataset.menuInside = inside;
+		root.dataset.menuSpeed = String(speed);
+		root.style.setProperty('--menu-speed', `${speed}ms`);
 	});
 
 	onMount(() => {
@@ -65,11 +73,16 @@
 		dark = root.classList.contains('dark');
 		const material = root.getAttribute('data-material');
 		glass = material === 'glass';
-		const asked = new URLSearchParams(location.search).get('inside');
+		const query = new URLSearchParams(location.search);
+		const asked = query.get('inside');
 		if (asked && insides.includes(asked)) inside = asked;
+		const ms = Number(query.get('speed'));
+		if (speeds.includes(ms)) speed = ms;
 		hydrated = true;
 		return () => {
 			delete root.dataset.menuInside;
+			delete root.dataset.menuSpeed;
+			root.style.removeProperty('--menu-speed');
 			if (material) root.setAttribute('data-material', material);
 			else root.removeAttribute('data-material');
 		};
@@ -205,9 +218,25 @@
 					type="button"
 					class="border-line text-ink aria-pressed:bg-hover h-9 rounded-md border aria-pressed:font-semibold"
 					aria-pressed={inside === name}
-					onclick={() => pick(name)}
+					onclick={() => pick(name, speed)}
 				>
 					{name}
+				</button>
+			{/each}
+		</div>
+	</section>
+
+	<section class="flex flex-col gap-2">
+		<p class="text-ink-muted">Speed, in milliseconds</p>
+		<div class="grid grid-cols-4 gap-2">
+			{#each speeds as ms (ms)}
+				<button
+					type="button"
+					class="border-line text-ink aria-pressed:bg-hover h-9 rounded-md border aria-pressed:font-semibold"
+					aria-pressed={speed === ms}
+					onclick={() => pick(inside, ms)}
+				>
+					{ms}
 				</button>
 			{/each}
 		</div>

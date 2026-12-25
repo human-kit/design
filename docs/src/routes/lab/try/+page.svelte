@@ -8,7 +8,7 @@
 		{
 			title: 'Submenus',
 			path: '/lab/submenu-push',
-			ask: 'Open a menu and go into a submenu and back. Try cut, fade, short and soft, and say which one you want. Fade is the default.'
+			ask: 'Open a menu and go into a submenu and back. Try the four insides (fade is the default) and the four speeds (300 ms is the default), and say which you want.'
 		},
 		{
 			title: 'Glass looks',
