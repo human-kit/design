@@ -155,10 +155,20 @@ test('a Back in the middle of the push turns round from where it is', async ({ p
 test('right to left, the push is mirrored', async ({ page }) => {
 	await open(page, /^Patient/);
 	await page.evaluate(() => (document.documentElement.dir = 'rtl'));
+	// The chevrons point the way the push goes, the row's at its trailing end.
+	const row = page.getByRole('menuitem', { name: 'Assign to' });
+	const chevron = row.locator('svg').last();
+	await expect(chevron).toHaveCSS('scale', '-1 1');
+	const [rowBox, chevronBox] = [(await row.boundingBox())!, (await chevron.boundingBox())!];
+	expect(chevronBox.x + chevronBox.width).toBeLessThan(rowBox.x + rowBox.width / 2);
 	const [start, middle] = await press(page, 'Assign to', [0, 60]);
 	// The new page comes from the left, and the rows under it give way to the right.
 	expect(middle!.xs[1]).toBeGreaterThan(start!.xs[1]!);
 	expect(middle!.xs[0]).toBeGreaterThan(start!.xs[0]!);
+	await expect(page.getByRole('menuitem', { name: 'Back' }).locator('svg')).toHaveCSS(
+		'scale',
+		'-1 1'
+	);
 });
 
 test('a row lights as the finger lands', async ({ page }) => {

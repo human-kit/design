@@ -243,7 +243,7 @@
 								'data-highlighted:bg-hover data-highlighted:text-ink gap-0.5 pl-0.5 [&_svg]:size-[var(--icon-size,1rem)]'
 						})}
 					>
-						<ChevronLeft aria-hidden="true" class="rtl:rotate-180" />
+						<ChevronLeft aria-hidden="true" class="rtl:-scale-x-100" />
 						{backLabel ?? labels.back}
 					</MenuPrimitive.Item>
 				</div>

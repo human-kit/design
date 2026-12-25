@@ -18,5 +18,5 @@
 <MenuPrimitive.SubmenuTrigger class={styles.row({ class: className })} {...restProps}>
 	{#if Icon}<Icon />{/if}
 	<span class={styles.label()}>{@render children?.()}</span>
-	<ChevronRight class="-mr-0.5 ml-4" />
+	<ChevronRight class="ms-4 -me-0.5 rtl:-scale-x-100" />
 </MenuPrimitive.SubmenuTrigger>
