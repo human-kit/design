@@ -307,6 +307,7 @@
 	bottom edge, and `mover` hangs from the top one and carries the surface and the pages.
 -->
 {#snippet card()}
+	<!-- A page cuts its rows only for the insides that need it (preview); `fade`, the default, does not. -->
 	<div
 		role="none"
 		data-menu-card
@@ -335,7 +336,7 @@
 				<div
 					role="none"
 					data-menu-page
-					class="flex min-h-0 flex-col overflow-clip will-change-[translate]"
+					class="flex min-h-0 flex-col will-change-[translate] [html:is([data-menu-inside=cut],[data-menu-inside=soft])_&]:overflow-clip"
 				>
 					{@render body()}
 				</div>
@@ -444,7 +445,10 @@
 					data-menu-edge
 					class="pointer-events-none absolute end-full top-0 -bottom-(--far) w-6 bg-linear-to-l from-(--fall) to-transparent opacity-0 rtl:bg-linear-to-r [@container_style(--glass:1)]:hidden"
 				></div>
-				<div role="none" class="flex min-h-0 flex-col overflow-clip">
+				<div
+					role="none"
+					class="flex min-h-0 flex-col [html:is([data-menu-inside=cut],[data-menu-inside=soft])_&]:overflow-clip"
+				>
 					{@render body()}
 				</div>
 			</div>
