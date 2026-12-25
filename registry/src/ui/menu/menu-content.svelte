@@ -87,7 +87,8 @@
 		const parent = menu.parent.contentRef;
 		const sheetPanel = rootContent();
 		const own = menu.contentRef;
-		if (!parent || !sheetPanel || !own) return;
+		// Opened again, the ref is still the card of the last time, off the page, for a moment.
+		if (!parent || !sheetPanel || !own || !parent.contains(own)) return;
 		if (menu.isOpen) {
 			covered = parent;
 			parent.setAttribute('data-covered', '');
@@ -122,8 +123,10 @@
 	function markUnder(box: Element, card: Element, under: boolean) {
 		for (const node of box.children) {
 			if (node === card) continue;
-			if (node.contains(card)) markUnder(node, card, under);
-			else node.setAttribute('data-under', String(under));
+			if (node.contains(card)) {
+				node.removeAttribute('data-under');
+				markUnder(node, card, under);
+			} else node.setAttribute('data-under', String(under));
 		}
 	}
 

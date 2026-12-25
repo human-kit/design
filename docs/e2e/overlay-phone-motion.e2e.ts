@@ -176,3 +176,39 @@ test('a popover opened by a held finger is placed once, and does not chase its t
 	]);
 	expect(places).toHaveLength(1);
 });
+
+// Each opening mounts a new card. Marked against the one before, the rows' own box faded away with
+// the new card inside it.
+test('a submenu opened again after Back is there to see', async ({ page }) => {
+	await page.goto('/lab/adaptive');
+	await page.locator('main[data-hydrated]').waitFor();
+	await page.getByRole('button', { name: 'Appointment', exact: true }).tap();
+
+	/** The least opacity from the card up to the page: a faded box hides what it holds. */
+	const seen = () =>
+		page
+			.locator('[role="menu"] [role="menu"]')
+			.last()
+			.evaluate((card) => {
+				let least = 1;
+				for (let box: Element | null = card; box; box = box.parentElement)
+					least = Math.min(least, Number(getComputedStyle(box).opacity));
+				return least;
+			});
+
+	for (let turn = 0; turn < 3; turn++) {
+		await page.getByRole('menuitem', { name: 'Send to' }).tap();
+		const back = page.getByRole('menuitem', { name: 'Back' });
+		await expect(back).toBeVisible();
+		// Past the card's way in and the fade under it.
+		await page.waitForTimeout(500);
+		expect(await seen(), `opening ${turn + 1}`).toBe(1);
+		await back.tap();
+		await expect(back).toHaveCount(0);
+		// Long enough for the sheet to settle and drop its marks, as between two presses of a person.
+		await page.waitForTimeout(400);
+	}
+	// Nothing of the menu is left faded once the submenu is gone.
+	await expect(page.locator('[data-under]')).toHaveCount(0);
+	await expect(page.getByRole('menuitem', { name: 'Send to' })).toBeVisible();
+});
