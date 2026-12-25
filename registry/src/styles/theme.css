@@ -467,8 +467,8 @@
 /* The words on glass, the same for every look: the quiet ones a step darker, the coloured ones
    the app's own hue pulled toward the ink. */
 :root {
-	--glass-ink-muted: oklch(0.37 0 0);
-	--glass-ink-subtle: oklch(0.47 0 0);
+	--glass-ink-muted: oklch(0.34 0 0);
+	--glass-ink-subtle: oklch(0.42 0 0);
 	--glass-ink-danger: color-mix(in oklab, var(--danger) 68%, var(--ink));
 	--glass-ink-primary: color-mix(in oklab, var(--primary) 68%, var(--ink));
 	/* The fill of a control on a pane: a button, a field. Part of it, so the pane shows through. */
@@ -478,8 +478,8 @@
 }
 
 .dark {
-	--glass-ink-muted: oklch(0.82 0 0);
-	--glass-ink-subtle: oklch(0.76 0 0);
+	--glass-ink-muted: oklch(0.87 0 0);
+	--glass-ink-subtle: oklch(0.83 0 0);
 	--glass-ink-danger: color-mix(in oklab, var(--danger) 30%, var(--ink));
 	--glass-ink-primary: color-mix(in oklab, var(--primary) 36%, var(--ink));
 	/* A dark fill would sink into a dark pane: a control takes a light tint. */
