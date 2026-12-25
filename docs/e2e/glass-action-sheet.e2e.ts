@@ -23,20 +23,24 @@ test('glass frosts the cards of the action sheet, not the drawer that holds them
 	const menu = page.getByRole('menu').first();
 	const drawer = page.getByRole('dialog');
 	const card = menu.locator(':scope > [data-menu-card]');
+	const surface = card.locator(':scope > [data-menu-surface]');
 	const cancel = menu.locator(':scope > [data-menu-cancel-card]');
 	await expect(cancel).toBeVisible();
 
 	expect(await style(drawer, 'backdrop-filter')).toBe('none');
 	expect(await style(drawer, 'background-color')).toBe('rgba(0, 0, 0, 0)');
-	expect(await style(card, 'backdrop-filter', '::before')).toContain('blur');
-	expect(await style(cancel, 'backdrop-filter')).toContain('blur');
+	// The glass comes back once the sheet is still.
+	await expect.poll(() => style(surface, 'backdrop-filter')).toContain('blur(8px)');
+	await expect.poll(() => style(cancel, 'backdrop-filter')).toContain('blur(8px)');
 
 	const whole = async () => (await menu.boundingBox())!;
 	await page.getByRole('menuitem', { name: 'Send to' }).tap();
 	const submenu = page.getByRole('menu').nth(1);
 	const solid = submenu.locator('[data-menu-card]');
 	await expect(solid).toBeVisible();
-	expect(await style(solid, 'backdrop-filter')).toBe('none');
+	expect(await style(solid.locator(':scope > [data-menu-surface]'), 'backdrop-filter')).toBe(
+		'none'
+	);
 	// Once both have settled, the submenu's card is the size of the sheet.
 	await expect
 		.poll(async () => {
