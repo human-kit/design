@@ -5,18 +5,37 @@
  * - The sheet's height is laid out once, as a page starts to move. What travels is a `translate`
  *   of everything that hangs from its top edge: the surface, the pages and the top of the shadow.
  *   The bottom edge never moves.
- * - A page slides in from the side; the one under it is cut at that page's leading edge, so the
- *   two never overlap and neither needs a fill of its own. Its box moves a whole width while what
- *   it holds moves back 70%, which leaves it 30% along.
+ * - A page slides in from the trailing edge, its rows fading in. The rows of the one under it
+ *   fade out as they shift away, gone before the new ones reach them, so neither needs a fill of its
+ *   own and no edge cuts their text. A submenu's bar stays in place and crossfades.
+ * - The page that travels is there well before the sheet stops.
  * - Each move ends on the style it rests with: nothing is undone once it arrives.
  */
 
-import { inside, rowsShare, speed, undo } from './menu-pages-inside';
+/** The clocks of a push and of its Back, in ms. */
+export const pageTiming = {
+	/** The sheet's height, the rows that shift and the submenu's presence. */
+	duration: 250,
+	easing: 'cubic-bezier(0.32, 0.72, 0, 1)',
+	/** The page coming in or going out, and its bar. */
+	travel: 150,
+	/** The rows that leave, and those that come in. */
+	leave: { duration: 69.4, easing: 'linear' },
+	arrive: { duration: 70.8, easing: 'cubic-bezier(0.33, 0.2, 0.4, 1)' },
+	/** A bar coming in waits for the rows that leave from under it. */
+	bar: { delay: 41.7, duration: 97.2 },
+	/** The one fade left with reduced motion. */
+	reduced: 104.2
+};
 
-/** One clock and one curve for the height, the slide and the fades, both ways. */
-const pageTiming = () => ({ duration: speed(), easing: 'cubic-bezier(0.32, 0.72, 0, 1)' });
-
-const FADE = 150;
+/**
+ * The curves of rows that shift under another page, and back from under it: barely off their place
+ * while they can be read, so the card's edge never cuts their text.
+ */
+const UNDER = 'cubic-bezier(0.45, 0, 0.55, 1)';
+const UNCOVERED = 'cubic-bezier(0, 1, 0, 1)';
+/** How far the rows of a covered page shift, in per cent of their width. */
+const SHIFT = 30;
 /** A move from rest begins a frame in, so the first frame painted after the tap already shows it. */
 const HEAD_START = 16;
 
@@ -55,14 +74,23 @@ function move(
 const part = (from: Element, name: string) =>
 	from.querySelector<HTMLElement>(`[data-menu-${name}]`)!;
 
-/** A page's box, its rows, and the shadow it casts while it slides. */
+/** A page's box, its rows, and a submenu's bar among them. */
 function parts(page: HTMLElement) {
 	return {
 		page,
 		body: part(page, 'body'),
-		edge: page.querySelector<HTMLElement>(':scope > [data-menu-edge]'),
 		bar: page.querySelector<HTMLElement>('[data-menu-bar]')
 	};
+}
+
+/** `share` of the width, in per cent, sideways. */
+const across = (share: number) => `${share}% 0px`;
+
+/** `translate` that undoes those of a page and its rows. */
+function undo(page: string, body: string) {
+	const [a = '0px'] = page.split(' ');
+	const [b = '0px'] = body.split(' ');
+	return `calc(0px - (${a}) - (${b})) 0px`;
 }
 
 export function createPages() {
@@ -133,7 +161,6 @@ export function createPages() {
 		const gone = leaving ? pageOf(leaving) : null;
 		const arriving = entering ? pageOf(entering) : null;
 		const side = getComputedStyle(sheet).direction === 'rtl' ? -1 : 1;
-		const kind = inside(side);
 		const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 		// Every read, before any write: the page is laid out once.
@@ -148,20 +175,20 @@ export function createPages() {
 		const kept = gone ? [...under, gone] : under;
 		const heights = kept.map((page) => page.offsetHeight);
 		const starts = [...pages, ...(gone ? [gone] : [])].map((page) => {
-			const { body, edge, bar } = parts(page);
+			const { body, bar } = parts(page);
 			return {
 				page: drawn(page),
 				body: drawn(body),
-				edge: edge && drawn(edge),
 				bar: bar && { translate: drawn(bar).translate }
 			};
 		});
 
 		// Turned round mid-way, it carries on from the frame it is on, with no head start.
 		const delay = stop(sheet) ? 0 : -HEAD_START;
-		const timing = reduced ? null : { ...pageTiming(), delay, id: 'menu-page' };
+		const { duration, easing, travel, leave, arrive } = pageTiming;
+		const timing = reduced ? null : { duration, easing, delay, id: 'menu-page' };
 		// The page coming in or going out, and its bar, which undoes its slide.
-		const own = timing && { ...timing, duration: timing.duration * rowsShare(kind) };
+		const travelling = timing && { ...timing, duration: travel };
 		// The sheet's height, once. The CSS keeps it within the screen from here on.
 		kept.forEach((page, index) => freeze(page, heights[index]!));
 		release(top);
@@ -179,85 +206,59 @@ export function createPages() {
 		}
 
 		[...pages, ...(gone ? [gone] : [])].forEach((page, index) => {
-			const { body, edge, bar } = parts(page);
+			const { body, bar } = parts(page);
 			const covered = index < pages.length - 1;
 			const away = page === gone;
 			const travels = away || page === arriving;
 			// Covered rows ride the sheet under a resting mouse: hovering one would close the page.
 			body.style.pointerEvents = covered ? 'none' : '';
-			const to = away
-				? kind.away
-				: covered
-					? kind.under
-					: { page: '0px 0px', body: '0px 0px', opacity: 1 };
+			const to = {
+				page: away ? across(100 * side) : '0px 0px',
+				body: covered ? across(-SHIFT * side) : '0px 0px',
+				opacity: covered || away ? '0' : '1'
+			};
 			let from = starts[index]!;
 			if (page === arriving) {
-				let x = kind.away.page.split(' ')[0]!;
-				// From the trailing edge of the page it covers, which may itself still be moving.
-				if (kind.joined && under.length) {
-					x = `calc(${starts[index - 1]!.page.translate.split(' ')[0]!} + ${x})`;
-				}
-				const still = { translate: '0px', opacity: String(kind.from) };
+				const x = `${100 * side}%`;
 				from = {
 					page: { translate: `${x} 0px`, opacity: '1' },
-					body: still,
-					edge: { translate: '0px', opacity: '0' },
+					body: { translate: '0px', opacity: '0' },
 					bar: bar && { translate: undo(x, '0px') }
 				};
 			}
-			move(
-				page,
-				{ translate: from.page.translate },
-				{ translate: to.page },
-				travels ? own : timing
-			);
-			const opacity = String(to.opacity);
-			// Rows going under another page, or back from under it, may have a curve of their own.
+			const slide = travels ? travelling : timing;
+			move(page, { translate: from.page.translate }, { translate: to.page }, slide);
+
 			const uncovered = !covered && !away && from.body.translate !== '0px';
-			const curve = covered ? kind.shift?.under : uncovered ? kind.shift?.back : undefined;
-			const shifting = timing && curve ? { ...timing, easing: curve } : timing;
-			if (!kind.fades) {
-				move(body, from.body, { translate: to.body, opacity }, timing);
-			} else {
-				move(body, { translate: from.body.translate }, { translate: to.body }, shifting);
-				body.style.opacity = opacity;
-				if (timing && from.body.opacity !== opacity) {
-					const fade = covered || away ? kind.fades.out : kind.fades.in;
-					body.animate([{ opacity: from.body.opacity }, { opacity }], {
-						...fade,
-						delay: fade.delay + delay,
-						fill: 'backwards',
-						id: 'menu-page'
-					});
-				}
+			const curve = covered ? UNDER : uncovered ? UNCOVERED : easing;
+			const shifting = timing && { ...timing, easing: curve };
+			move(body, { translate: from.body.translate }, { translate: to.body }, shifting);
+			// The fades keep clocks of their own: the slide's curve would spend them at once.
+			body.style.opacity = to.opacity;
+			if (timing && from.body.opacity !== to.opacity) {
+				body.animate([{ opacity: from.body.opacity }, { opacity: to.opacity }], {
+					...(covered || away ? leave : arrive),
+					delay,
+					fill: 'backwards',
+					id: 'menu-page'
+				});
 			}
-			if (bar && kind.bar) {
-				move(bar, from.bar!, { translate: undo(to.page, to.body) }, travels ? own : shifting);
-				// A bar that stays in place waits for the rows that leave from under it.
+
+			if (bar) {
+				const rest = { translate: undo(to.page, to.body) };
+				move(bar, from.bar!, rest, travels ? travelling : shifting);
 				if (timing && !covered && !away && from.body.opacity !== '1') {
 					bar.animate([{ opacity: 0 }, { opacity: 1 }], {
-						duration: (140 * speed()) / 360,
-						delay: (60 * speed()) / 360 + delay,
+						duration: pageTiming.bar.duration,
+						delay: pageTiming.bar.delay + delay,
 						fill: 'backwards',
 						id: 'menu-page'
 					});
 				}
-			}
-			// The shade by the leading edge of the page that travels: none where it starts or ends,
-			// so it neither pops up nor is left behind. The offsets are shares of the way, eased.
-			if (kind.edge && edge && timing && (page === arriving || away)) {
-				edge.animate(
-					[
-						{ opacity: from.edge!.opacity },
-						{ opacity: 1, offset: away ? 0.9 : 0.1 },
-						{ opacity: 0 }
-					],
-					timing
-				);
 			}
 			// With less motion the pages change places at once, and the one shown fades in.
 			if (reduced && page === top) {
-				body.animate([{ opacity: 0 }, { opacity: 1 }], { duration: (FADE * speed()) / 360 });
+				body.animate([{ opacity: 0 }, { opacity: 1 }], { duration: pageTiming.reduced });
 			}
 		});
 	}

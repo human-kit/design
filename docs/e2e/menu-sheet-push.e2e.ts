@@ -197,3 +197,30 @@ test('a choice two submenus deep closes the whole sheet, which opens again at it
 	await page.getByRole('button', { name: /^Study results/ }).tap();
 	await expect(page.getByRole('menu')).toHaveCount(1);
 });
+
+test('the rows of a pushed page are whole before the sheet stops', async ({ page }) => {
+	await open(page, /^Patient/);
+	// Held 140ms in, and then at the end.
+	const [held, rest] = await page.evaluate(async () => {
+		const named = (name: string) =>
+			[...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find(
+				(row) => row.textContent!.trim() === name
+			)!;
+		named('Assign to').click();
+		await new Promise(requestAnimationFrame);
+		const motions = document.getAnimations();
+		for (const motion of motions) motion.pause();
+		return [140, 1000].map((time) => {
+			for (const motion of motions) motion.currentTime = time;
+			const row = named('Dra. Lucía Fernández');
+			return {
+				x: row.getBoundingClientRect().x,
+				opacity: getComputedStyle(row.closest('[data-menu-body]')!).opacity,
+				top: document.querySelector('[data-menu-mover]')!.getBoundingClientRect().top
+			};
+		});
+	});
+	expect(held!.opacity).toBe('1');
+	expect(held!.x).toBeCloseTo(rest!.x, 1);
+	expect(held!.top - rest!.top).toBeGreaterThan(1);
+});
