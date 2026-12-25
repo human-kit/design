@@ -2,7 +2,7 @@
 '@human-kit/design': patch
 ---
 
-Opening or closing an overlay, and anything else that restyles a whole page, is much cheaper: the kit no longer has a long list of CSS rules that the browser tries on every element. Nothing looks or behaves differently.
+Opening or closing an overlay, and anything else that restyles a whole page, costs the browser less: the kit no longer has a long list of CSS rules that the browser tries on every element. Nothing looks or behaves differently.
 
 **Update `theme.css` together with the components** (Accordion, Dialog and Drawer footers, Tabs, Toggle Group, Toaster, Kanban, Sortable). The line between the Accordion's rows now comes from the theme, so a new Accordion with an old `theme.css` has no lines.
 

@@ -1,5 +1,5 @@
 ---
-'@human-kit/design': patch
+'@human-kit/design': minor
 ---
 
 Glass (`data-material="glass"`) is now a system sheet: a wide blur and vivid colour, so words behind never show through. Every surface in sight is glass, one over another too: a list in a dialog, a desktop submenu, each toast of an open stack. Buttons and fields on a pane take part of its fill, and its quiet words are stronger.
