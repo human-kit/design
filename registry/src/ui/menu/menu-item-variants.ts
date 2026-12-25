@@ -34,7 +34,7 @@ export const menuItemVariants = tv({
 		indicator: optionCheck.slot,
 		label: 'min-w-0 flex-1 truncate',
 		// The keys that do the same, at the far end, quieter than the row.
-		shortcut: ['ml-4 shrink-0 text-ink-subtle tabular-nums', density.text.caption]
+		shortcut: ['ms-4 shrink-0 text-ink-subtle tabular-nums', density.text.caption]
 	},
 	variants: {
 		intent: {

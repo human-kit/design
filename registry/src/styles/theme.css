@@ -2141,45 +2141,65 @@
  * reaches a page outside forced colours.
  */
 @media (forced-colors: active) {
-	:where(
-		[role='option'],
-		[role^='menuitem'],
-		[role='tab'],
-		[role='tabpanel'],
-		[role='treeitem'],
-		[role='grid'] td > *,
-		[role='spinbutton'],
-		[data-type='literal'],
-		[data-rating-item],
-		nav a
-	):not(:focus-visible, [data-focus-visible]) {
+	/* One selector a part, not a list in :where() or :is(): the browser would try that on every
+	   element of the page. */
+	:where([role='option']:not(:focus-visible, [data-focus-visible])),
+	:where([role^='menuitem']:not(:focus-visible, [data-focus-visible])),
+	:where([role='tab']:not(:focus-visible, [data-focus-visible])),
+	:where([role='tabpanel']:not(:focus-visible, [data-focus-visible])),
+	:where([role='treeitem']:not(:focus-visible, [data-focus-visible])),
+	[role='grid'] td > *:not(:focus-visible, [data-focus-visible]),
+	:where([role='spinbutton']:not(:focus-visible, [data-focus-visible])),
+	:where([data-type='literal']:not(:focus-visible, [data-focus-visible])),
+	:where([data-rating-item]:not(:focus-visible, [data-focus-visible])),
+	nav a:not(:focus-visible, [data-focus-visible]) {
 		outline: none;
 	}
 
-	:is(
-		[role='tab'],
-		[role='option']:not([data-color-picker-swatch]),
-		[role='treeitem'],
-		tr
-	)[aria-selected='true'],
+	[role='tab'][aria-selected='true'],
+	[role='option'][aria-selected='true']:not([data-color-picker-swatch]),
+	[role='treeitem'][aria-selected='true'],
+	tr[aria-selected='true'],
 	[role='gridcell'][aria-selected='true'] > [role='button'],
 	button[aria-pressed='true'],
 	button[aria-checked='true'],
-	:is(a, button)[aria-current]:not([aria-current='false']),
-	:is([role='switch'], [data-radio-group-item])[aria-checked='true'],
-	[role='checkbox']:is([aria-checked='true'], [aria-checked='mixed']) {
+	a[aria-current]:not([aria-current='false']),
+	button[aria-current]:not([aria-current='false']),
+	[role='switch'][aria-checked='true'],
+	[data-radio-group-item][aria-checked='true'],
+	[role='checkbox'][aria-checked='true'],
+	[role='checkbox'][aria-checked='mixed'] {
 		forced-color-adjust: none;
 		background: Highlight;
 		color: HighlightText;
+	}
 
-		& * {
-			color: HighlightText;
-		}
+	[role='tab'][aria-selected='true'] *,
+	[role='option'][aria-selected='true']:not([data-color-picker-swatch]) *,
+	[role='treeitem'][aria-selected='true'] *,
+	tr[aria-selected='true'] *,
+	[role='gridcell'][aria-selected='true'] > [role='button'] *,
+	button[aria-pressed='true'] *,
+	button[aria-checked='true'] *,
+	a[aria-current]:not([aria-current='false']) *,
+	button[aria-current]:not([aria-current='false']) *,
+	[role='switch'][aria-checked='true'] *,
+	[data-radio-group-item][aria-checked='true'] *,
+	[role='checkbox'][aria-checked='true'] *,
+	[role='checkbox'][aria-checked='mixed'] * {
+		color: HighlightText;
+	}
 
-		&:is(:disabled, [data-disabled]) {
-			background: GrayText;
-			color: Canvas;
-		}
+	[data-disabled]:is(
+		[aria-selected='true'],
+		[aria-pressed='true'],
+		[aria-checked='true'],
+		[aria-checked='mixed']
+	),
+	button:disabled:is([aria-pressed='true'], [aria-checked='true'], [aria-current]),
+	[role='gridcell'] > [role='button'][data-selected][data-disabled] {
+		background: GrayText;
+		color: Canvas;
 	}
 
 	[role='switch'][aria-checked='false'] {
@@ -2209,7 +2229,8 @@
 		outline-offset: -2px;
 	}
 
-	:is(:focus-visible, [data-focus-visible]) {
+	:focus-visible,
+	[data-focus-visible] {
 		outline: 3px solid Highlight !important;
 		outline-offset: 1px !important;
 	}
