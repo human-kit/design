@@ -55,16 +55,22 @@
 	// Preview only: how long it takes, in ms (`?speed=`).
 	const speeds = [360, 300, 250, 200];
 	let speed = $state(300);
-	const pick = (name: string, ms: number) => {
+	// Preview only: how the rows of the submenu come in (`?rows=`).
+	const ways = ['slide', 'quick', 'near'];
+	let rows = $state('quick');
+	let reduced = $state(false);
+	const pick = (name: string, ms: number, way = rows) => {
+		rows = way;
 		inside = name;
 		speed = ms;
-		history.replaceState(history.state, '', `?inside=${name}&speed=${ms}`);
+		history.replaceState(history.state, '', `?inside=${name}&speed=${ms}&rows=${rows}`);
 	};
 	$effect(() => {
 		if (!hydrated) return;
 		const root = document.documentElement;
 		root.dataset.menuInside = inside;
 		root.dataset.menuSpeed = String(speed);
+		root.dataset.menuRows = rows;
 		root.style.setProperty('--menu-speed', `${speed}ms`);
 	});
 
@@ -78,10 +84,14 @@
 		if (asked && insides.includes(asked)) inside = asked;
 		const ms = Number(query.get('speed'));
 		if (speeds.includes(ms)) speed = ms;
+		const way = query.get('rows');
+		if (way && ways.includes(way)) rows = way;
+		reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 		hydrated = true;
 		return () => {
 			delete root.dataset.menuInside;
 			delete root.dataset.menuSpeed;
+			delete root.dataset.menuRows;
 			root.style.removeProperty('--menu-speed');
 			if (material) root.setAttribute('data-material', material);
 			else root.removeAttribute('data-material');
@@ -240,6 +250,23 @@
 				</button>
 			{/each}
 		</div>
+	</section>
+
+	<section class="flex flex-col gap-2">
+		<p class="text-ink-muted">How the rows come in (fade only)</p>
+		<div class="grid grid-cols-3 gap-2">
+			{#each ways as way (way)}
+				<button
+					type="button"
+					class="border-line text-ink aria-pressed:bg-hover h-9 rounded-md border aria-pressed:font-semibold"
+					aria-pressed={rows === way}
+					onclick={() => pick(inside, speed, way)}
+				>
+					{way}
+				</button>
+			{/each}
+		</div>
+		<p class="text-ink-muted">Reduced motion on this device: {reduced ? 'on' : 'off'}</p>
 	</section>
 
 	<section class="flex flex-col gap-2">
