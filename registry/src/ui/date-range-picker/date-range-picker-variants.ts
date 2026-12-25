@@ -14,6 +14,9 @@ export const dateRangePickerVariants = tv({
 			// On a touch device the dates take a field's 16px and need some 290px: a box set
 			// narrower grows to hold them, rather than leave its button outside it.
 			'flex w-full min-w-0 items-center gap-1 pe-0.5 text-ink touch:min-w-fit',
+			// Under 360px of screen there is no such room: the end date takes a second line, with the
+			// button after it. A large text size brings the same layout to any phone.
+			'touch:max-[22.5rem]:h-auto touch:max-[22.5rem]:min-w-0 touch:max-[22.5rem]:max-w-[calc(100vw-2rem)] touch:max-[22.5rem]:flex-wrap touch:max-[22.5rem]:gap-y-0',
 			field.box.segments,
 			// Either date spells no date, or a `Field` marks the range invalid: each input shows
 			// it in `data-invalid`.
@@ -21,8 +24,11 @@ export const dateRangePickerVariants = tv({
 			'data-disabled:cursor-not-allowed data-disabled:opacity-45',
 			'data-readonly:bg-ink/3'
 		],
-		input: 'flex h-full shrink-0 items-center tabular-nums outline-hidden',
-		dash: 'shrink-0 px-1 text-ink-subtle select-none',
+		input: 'flex h-full shrink-0 items-center tabular-nums outline-hidden touch:max-[22.5rem]:h-9',
+		/** The first date when the two stack: a line of its own, which the dash ends. */
+		start:
+			"touch:max-[22.5rem]:basis-full touch:max-[22.5rem]:after:ps-2 touch:max-[22.5rem]:after:text-ink-subtle touch:max-[22.5rem]:after:content-['–']",
+		dash: 'shrink-0 px-1 text-ink-subtle select-none touch:max-[22.5rem]:hidden',
 		segment: field.segment,
 		trigger: [
 			'ms-auto grid shrink-0 cursor-pointer place-items-center text-ink-subtle outline-hidden',

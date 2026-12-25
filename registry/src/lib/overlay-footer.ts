@@ -23,7 +23,8 @@ export const overlayFooterVariants = tv({
 		// shrink, as a full-width button does (the theme's `press`).
 		orientation: {
 			horizontal:
-				'flex-col-reverse max-sm:*:[--press-full:none] sm:flex-row sm:justify-end touch:flex-row touch:*:flex-1 touch:*:[--press-full:initial]',
+				// On touch a row whose labels do not fit half each breaks in two, the main action on top.
+				'flex-col-reverse max-sm:*:[--press-full:none] sm:flex-row sm:justify-end touch:flex-row touch:flex-wrap-reverse touch:*:min-w-fit touch:*:flex-1 touch:*:[--press-full:initial]',
 			vertical: 'flex-col-reverse *:[--press-full:none]'
 		}
 	},

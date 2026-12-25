@@ -20,7 +20,8 @@ const pill = [
  */
 export const colorPickerVariants = tv({
 	slots: {
-		root: 'flex w-62 flex-col gap-1 text-body text-ink data-disabled:opacity-45',
+		// Its own width, never wider than the screen: under a large text size 15.5rem is.
+		root: 'flex w-[min(--spacing(62),calc(100vw-2rem))] max-w-full flex-col gap-1 text-body text-ink data-disabled:opacity-45',
 		card: 'flex flex-col overflow-hidden rounded-[var(--panel-radius,0.75rem)] bg-surface shadow-sm',
 		// The square, edge to edge: the card's corners round it. White to the hue across, black
 		// up from the foot.
@@ -60,7 +61,8 @@ export const colorPickerVariants = tv({
 		// together. A label, so a press on the colour lands in the input.
 		// It is a label around the input, so its state is read as a box that holds the control.
 		field: [
-			'flex flex-1 items-center gap-1.5',
+			// `min-w-0`: at a touch device's 16px the input's own width is wider than the card.
+			'flex min-w-0 flex-1 items-center gap-1.5',
 			fieldRecipe.box.within,
 			fieldSize.box.sm,
 			'ps-1 pe-1.5',
