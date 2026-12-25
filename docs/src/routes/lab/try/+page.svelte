@@ -1,19 +1,19 @@
 <!--
-	A lab, not a page of the docs: the short list of what is waiting to be tried on a phone.
+	A lab, not a page of the docs: the short list of what to check on a phone.
 -->
 <script lang="ts">
 	import { resolve } from '$app/paths';
 
 	const items = [
 		{
-			title: 'Glass looks',
+			title: 'Glass',
 			path: '/lab/glass',
-			ask: 'Switch between Material, Liquid and Frosted. Open menus, selects and sheets, in light and dark.'
+			ask: 'One glass now. Open menus, selects and sheets, in light and dark.'
 		},
 		{
-			title: 'Toasts: bottom or top',
+			title: 'Toasts',
 			path: '/lab/glass',
-			ask: 'Pick Bottom or Top at "Toasts appear at the". Open a sheet with buttons at the bottom and raise a toast. At the top, swipe up to dismiss it.'
+			ask: 'On a phone they appear at the top. Raise one over a sheet and over a dialog, and swipe it up to dismiss it.'
 		},
 		{
 			title: 'Small screens and large text',

@@ -5,8 +5,9 @@ import { density } from '@registry/lib/density';
 export type ToastData = { action?: { label: string; onClick: () => void } };
 
 /**
- * Toasts stack in the end corner as cards, at the bottom or the top. At rest only the newest
- * shows whole, the ones behind it peek out past it, a step smaller each; under the pointer or
+ * Toasts stack in the end corner as cards, at the bottom, or at the top on a phone (`toast-top:`,
+ * in theme.css). At rest only the newest shows whole, the ones behind it peek out past it, a step
+ * smaller each; under the pointer or
  * the focus the stack spreads into a column. A toast comes in from its edge of the screen and
  * leaves the way it is swiped.
  */
@@ -14,8 +15,13 @@ export const toastVariants = tv({
 	slots: {
 		// 16px off the corner, or off the screen's rounded edge and home bar where it has them.
 		// Over every dialog and drawer: the primitive numbers those from 9990, ten a layer.
-		viewport:
+		viewport: [
 			'fixed end-[max(1rem,env(safe-area-inset-right))] z-100000 w-90 max-w-[calc(100vw-2rem)] outline-hidden rtl:end-[max(1rem,env(safe-area-inset-left))]',
+			'bottom-[max(1rem,env(safe-area-inset-bottom))]',
+			// At the top, under the status bar or the island, and in sight when a phone's keyboard
+			// has panned the page down.
+			'toast-top:top-[calc(var(--visual-viewport-top,0px)+max(1rem,env(safe-area-inset-top)))] toast-top:bottom-auto'
+		],
 		root: [
 			'absolute inset-x-0 flex items-start gap-2.5 rounded-[var(--panel-radius,0.75rem)] bg-surface glass p-3 shadow-lg outline-hidden select-none',
 			'focus-visible:shadow-[var(--shadow-lg),var(--shadow-focus)]',
@@ -47,7 +53,21 @@ export const toastVariants = tv({
 			'data-[swipe-direction=right]:data-ending:[translate:calc(100%+2rem)_var(--toast-swipe-movement-y)]',
 			'motion-reduce:transition-opacity',
 			// The pointer crosses the gap between two spread toasts without leaving the stack.
-			"after:absolute after:inset-x-0 after:h-(--gap) after:content-['']"
+			"after:absolute after:inset-x-0 after:h-(--gap) after:content-['']",
+			// The stack grows away from its edge: upward from the bottom.
+			'bottom-0 origin-bottom after:top-full',
+			'[transform:translateY(calc(var(--toast-index)*var(--peek)*-1))_scale(max(0,calc(1-var(--toast-index)*0.05)))]',
+			'data-expanded:[transform:translateY(calc((var(--toast-offset-y)+var(--toast-index)*var(--gap))*-1))]',
+			'[@container_style(--glass:1)]:not-data-front:not-data-expanded:[clip-path:inset(-3rem_-3rem_calc((var(--toast-frontmost-height)*(1.05-var(--toast-index)*0.05)-var(--peek))/(1-var(--toast-index)*0.05))_-3rem)]',
+			'data-ending:not-data-swipe-dismissed:[translate:0_6px]',
+			// At the top, the same stack upside down.
+			'toast-top:top-0 toast-top:bottom-auto toast-top:origin-top toast-top:[--toast-enter-y:-6px]',
+			'toast-top:after:top-auto toast-top:after:bottom-full',
+			'toast-top:[transform:translateY(calc(var(--toast-index)*var(--peek)))_scale(max(0,calc(1-var(--toast-index)*0.05)))]',
+			'toast-top:data-expanded:[transform:translateY(calc(var(--toast-offset-y)+var(--toast-index)*var(--gap)))]',
+			'toast-top:[@container_style(--glass:1)]:not-data-front:not-data-expanded:[clip-path:inset(calc((var(--toast-frontmost-height)*(1.05-var(--toast-index)*0.05)-var(--peek))/(1-var(--toast-index)*0.05))_-3rem_-3rem_-3rem)]',
+			'toast-top:data-ending:not-data-swipe-dismissed:[translate:0_-6px]',
+			'toast-top:data-[swipe-direction=top]:data-ending:[translate:var(--toast-swipe-movement-x)_calc(-100%-2rem)]'
 		],
 		icon: [
 			'mt-[calc((var(--label-leading,1.25rem)-var(--icon-size,1rem))/2)] shrink-0',
@@ -71,32 +91,5 @@ export const toastVariants = tv({
 			'press [--press:var(--press-scale-icon)] hover:bg-hover hover:text-ink focus-visible:shadow-focus',
 			density.icons.sm
 		]
-	},
-	variants: {
-		position: {
-			bottom: {
-				viewport: 'bottom-[max(1rem,env(safe-area-inset-bottom))]',
-				root: [
-					'bottom-0 origin-bottom after:top-full',
-					'[transform:translateY(calc(var(--toast-index)*var(--peek)*-1))_scale(max(0,calc(1-var(--toast-index)*0.05)))]',
-					'data-expanded:[transform:translateY(calc((var(--toast-offset-y)+var(--toast-index)*var(--gap))*-1))]',
-					'[@container_style(--glass:1)]:not-data-front:not-data-expanded:[clip-path:inset(-3rem_-3rem_calc((var(--toast-frontmost-height)*(1.05-var(--toast-index)*0.05)-var(--peek))/(1-var(--toast-index)*0.05))_-3rem)]',
-					'data-ending:not-data-swipe-dismissed:[translate:0_6px]'
-				]
-			},
-			// The same stack upside down: under the screen's edge, the status bar or the island.
-			top: {
-				viewport: 'top-[max(1rem,env(safe-area-inset-top))]',
-				root: [
-					'top-0 origin-top after:bottom-full [--toast-enter-y:-6px]',
-					'[transform:translateY(calc(var(--toast-index)*var(--peek)))_scale(max(0,calc(1-var(--toast-index)*0.05)))]',
-					'data-expanded:[transform:translateY(calc(var(--toast-offset-y)+var(--toast-index)*var(--gap)))]',
-					'[@container_style(--glass:1)]:not-data-front:not-data-expanded:[clip-path:inset(calc((var(--toast-frontmost-height)*(1.05-var(--toast-index)*0.05)-var(--peek))/(1-var(--toast-index)*0.05))_-3rem_-3rem_-3rem)]',
-					'data-ending:not-data-swipe-dismissed:[translate:0_-6px]',
-					'data-[swipe-direction=top]:data-ending:[translate:var(--toast-swipe-movement-x)_calc(-100%-2rem)]'
-				]
-			}
-		}
-	},
-	defaultVariants: { position: 'bottom' }
+	}
 });

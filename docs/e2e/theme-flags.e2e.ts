@@ -361,46 +361,24 @@ test.describe('glass', () => {
 		expect((await label.evaluateAll(material))[0].fill).toMatch(/\/ 0\.86\)$/);
 	});
 
-	const looks = {
-		material: 'blur(48px) saturate(2.6)',
-		liquid: 'blur(5px) contrast(0.55) brightness(1.5) saturate(2.1)',
-		frosted: 'blur(32px) saturate(0.9) brightness(1.05)'
-	};
-	for (const [look, filter] of Object.entries(looks)) {
-		test(`data-glass="${look}" draws its own values, and nothing with glass off`, async ({
-			page
-		}) => {
-			await open(page);
-			await page.evaluate((value) => (document.documentElement.dataset.glass = value), look);
-			await page.locator('[data-showcase-trigger=menu]').click();
-			const menu = page.locator('[data-menu-content]').first();
-			await expect(menu).toBeVisible();
-			await page.waitForTimeout(200);
-			expect(await page.evaluate(backdrops)).toEqual([]);
-			await page.evaluate(() => (document.documentElement.dataset.material = 'glass'));
-			await expect
-				.poll(() => menu.evaluate((element) => getComputedStyle(element).backdropFilter))
-				.toBe(filter);
-		});
-	}
-
-	test('with no data-glass the look is Material', async ({ page }) => {
+	test('the pane draws its own blur, and nothing with glass off', async ({ page }) => {
 		await open(page);
-		await applyFlags(page, 'glass');
 		await page.locator('[data-showcase-trigger=menu]').click();
 		const menu = page.locator('[data-menu-content]').first();
 		await expect(menu).toBeVisible();
-		await page.waitForTimeout(300);
-		const plain = await menu.evaluateAll(material);
-		await page.evaluate(() => (document.documentElement.dataset.glass = 'material'));
-		expect(await menu.evaluateAll(material)).toEqual(plain);
+		await page.waitForTimeout(200);
+		expect(await page.evaluate(backdrops)).toEqual([]);
+		await page.evaluate(() => (document.documentElement.dataset.material = 'glass'));
+		await expect
+			.poll(() => menu.evaluate((element) => getComputedStyle(element).backdropFilter))
+			.toBe('blur(48px) saturate(2.6)');
 	});
 
 	for (const [name, emulate] of [
 		['reduced transparency', 'transparency'],
 		['forced colours', 'forced-colors']
 	] as const) {
-		test(`falls back to the solid surface under ${name}, in every look`, async ({ page }) => {
+		test(`falls back to the solid surface under ${name}`, async ({ page }) => {
 			if (emulate === 'forced-colors') await page.emulateMedia({ forcedColors: 'active' });
 			else {
 				const session = await page.context().newCDPSession(page);
@@ -413,10 +391,7 @@ test.describe('glass', () => {
 			await page.locator('[data-showcase-trigger=menu]').click();
 			await expect(page.locator('[data-menu-content]')).toBeVisible();
 			await page.waitForTimeout(200);
-			for (const look of ['material', 'liquid', 'frosted']) {
-				await page.evaluate((value) => (document.documentElement.dataset.glass = value), look);
-				expect(await page.evaluate(backdrops), look).toEqual([]);
-			}
+			expect(await page.evaluate(backdrops)).toEqual([]);
 		});
 	}
 });

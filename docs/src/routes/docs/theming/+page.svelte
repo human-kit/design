@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { glassLook } from '$lib/glass-look.svelte';
-	import { flagsCss, flagsHtml, flagsSubtree, lookCss, lookHtml, override } from './snippets';
+	import { flagsCss, flagsHtml, flagsSubtree, glassCss, override } from './snippets';
 	import Eyebrow from '$lib/shell/eyebrow.svelte';
 	import Heading from '$lib/shell/heading.svelte';
 	import DocToolbar from '$lib/shell/doc-toolbar.svelte';
@@ -47,10 +46,6 @@
 		[
 			'data-material="glass"',
 			'Menus, popovers, select and combobox lists, dialogs, drawers, tooltips, toasts and the command palette turn to glass: they keep part of their fill, blur what is behind and catch light along the rim. Pages, cards, scrollers and rows never do.'
-		],
-		[
-			'data-glass="liquid"',
-			'The look of the glass, `material` when absent. `liquid` or `frosted` pick another. It does nothing while glass is off.'
 		]
 	];
 
@@ -163,11 +158,6 @@
 		<div class="doc-block mt-4 max-w-96 rounded-xl p-4 shadow-xs">
 			<ThemeFlags panel />
 		</div>
-		<CodeBlock
-			code={lookHtml(glassLook.value)}
-			label="Glass on, in the look picked"
-			lang="svelte"
-		/>
 	</section>
 
 	<section>
@@ -224,33 +214,18 @@
 		<Heading id="glass" text="Glass" />
 		<p>
 			Glass is for what floats over the page, and only that: a blur repaints all it covers, so it
-			never goes on a page, a card, a scroller or a row. The rest is kept cheap too:
+			never goes on a page, a card, a scroller or a row.
 		</p>
-		<ul>
-			<li>
-				<strong>Material</strong>, the default: a wide blur and vivid colour, as a system sheet. 72%
-				of the surface in light, 72% in dark, so words behind never show through.
-			</li>
-			<li>
-				<strong>Liquid</strong>: thin and nearly clear, with light caught on two opposite corners of
-				its edge. It keeps 52% in light and 42% in dark, behind a 5px blur.
-			</li>
-			<li>
-				<strong>Frosted</strong>: milky and calm, 82% of the surface. The most legible of the three.
-			</li>
-		</ul>
 		<p>
-			Set <code>data-glass="liquid"</code> or <code>data-glass="frosted"</code> beside the material
-			flag, on <code>html</code> or on any element. A floating part opens at the end of the page,
-			thus it takes the look of <code>html</code>. Each look is only values, so any of them can be
-			set again:
+			It is a system sheet: a wide blur and vivid colour, over 72% of the surface, so words behind
+			never show through. It is only values, so any of them can be set again:
 			<code>--glass-tint</code>, <code>--glass-opacity</code>, <code>--glass-filter</code>,
-			<code>--glass-rim</code>, <code>--glass-edge</code>, <code>--glass-sheen</code> and the words
-			on the pane, <code>--glass-ink-muted</code>, <code>-subtle</code>, <code>-danger</code> and
-			<code>-primary</code>. A button or a field on the pane takes part of its fill, set by
-			<code>--glass-control</code>, <code>-hover</code> and <code>-pressed</code>.
+			<code>--glass-rim</code> and the words on the pane, <code>--glass-ink-muted</code>,
+			<code>-subtle</code>, <code>-danger</code> and <code>-primary</code>. A button or a field on
+			the pane takes part of its fill, set by <code>--glass-control</code>, <code>-hover</code> and
+			<code>-pressed</code>.
 		</p>
-		<CodeBlock code={lookCss} label="src/app.css" lang="css" />
+		<CodeBlock code={glassCss} label="src/app.css" lang="css" />
 		<p>
 			Every surface in sight is the same glass, one over another too: a list in a dialog, a submenu
 			beside its menu, each toast of an open stack. Each blur repaints all it covers on every frame

@@ -1,5 +1,5 @@
 ---
-'@human-kit/design': minor
+'@human-kit/design': patch
 ---
 
 The phone's menu action sheet pushes its submenus, as a phone's navigation does, and glass stays

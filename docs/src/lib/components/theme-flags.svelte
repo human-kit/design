@@ -3,18 +3,7 @@
 	import * as ToggleGroup from '@registry/ui/toggle-group';
 	import Shapes from '@lucide/svelte/icons/shapes';
 	import { onMount } from 'svelte';
-	import { glassLook } from '$lib/glass-look.svelte';
-	import {
-		glassLooks,
-		readLook,
-		readScope,
-		scopes,
-		themeFlags,
-		writeLook,
-		writeScope,
-		type FlagScope,
-		type GlassLook
-	} from '$lib/theme-flags';
+	import { readScope, scopes, themeFlags, writeScope, type FlagScope } from '$lib/theme-flags';
 
 	/** `panel` draws the switches in place, for the theming guide; the header opens them. */
 	let { panel = false }: { panel?: boolean } = $props();
@@ -25,14 +14,7 @@
 
 	onMount(() => {
 		picked = Object.fromEntries(themeFlags.map((flag) => [flag.name, readScope(flag)]));
-		glassLook.value = readLook();
 	});
-
-	function pickLook(look: GlassLook | undefined) {
-		if (!look) return;
-		glassLook.value = look;
-		writeLook(look);
-	}
 
 	function pick(name: string, scope: FlagScope | undefined) {
 		const flag = themeFlags.find((each) => each.name === name);
@@ -65,27 +47,6 @@
 				</ToggleGroup.Root>
 			</div>
 		{/each}
-		{#if picked.material !== 'off'}
-			<div class="flex flex-col gap-1.5">
-				<span class="text-small text-ink-muted" id="theme-flag-look{panel ? '-panel' : ''}">
-					Glass look
-				</span>
-				<ToggleGroup.Root
-					variant="segment"
-					size="sm"
-					selectionMode="single"
-					disallowEmptySelection
-					aria-labelledby="theme-flag-look{panel ? '-panel' : ''}"
-					value={[glassLook.value]}
-					onChange={(value) => pickLook(value[0] as GlassLook | undefined)}
-					data-flag="glass"
-				>
-					{#each glassLooks as look (look.value)}
-						<ToggleGroup.Item value={look.value} class="flex-1">{look.label}</ToggleGroup.Item>
-					{/each}
-				</ToggleGroup.Root>
-			</div>
-		{/if}
 	</div>
 {/snippet}
 

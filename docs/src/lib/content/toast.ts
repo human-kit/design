@@ -74,9 +74,9 @@ export const doc: ComponentDoc = {
 				{
 					name: 'position',
 					type: "'bottom' | 'top'",
-					default: "'bottom'",
+					default: "'top' on a phone, 'bottom' elsewhere",
 					description:
-						'The edge of the screen the stack stands at. At the top, the buttons at the foot of a phone’s sheet stay free, and a toast enters, leaves and is swiped away upward.'
+						'The edge of the screen the stack stands at. A phone (a coarse pointer on a small screen) takes the top, so toasts leave the buttons at the foot of a sheet free; a toast there enters, leaves and is swiped away upward. A value forces one edge everywhere.'
 				},
 				{
 					name: 'closeLabel',

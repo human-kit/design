@@ -7,9 +7,9 @@ const paint = 'rounded-lg bg-ink shadow-lg inset-shadow-[0_1px_0_oklch(1_0_0/0.1
 const type = 'text-caption leading-4 font-medium text-canvas';
 const layout = 'inline-flex items-baseline gap-1.5 px-2 py-1';
 // The label is inverted, so the page's glass values do not suit it: a light filter would lift a
-// dark backdrop under its light words. It keeps most of its ink, with no edge and no sheen.
+// dark backdrop under its light words. It keeps most of its ink, with no edge.
 const glass =
-	'glass [--glass-base:var(--ink)] [--glass-opacity:86%] [--glass-filter:blur(16px)_saturate(180%)] [--glass-rim:transparent] [--glass-edge:initial] [--glass-sheen:initial]';
+	'glass [--glass-base:var(--ink)] [--glass-opacity:86%] [--glass-filter:blur(16px)_saturate(180%)] [--glass-rim:transparent]';
 const fade = [overlayMotion.tooltip];
 
 /**

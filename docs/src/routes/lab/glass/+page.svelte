@@ -1,6 +1,6 @@
 <!--
-	A lab to pick the glass of the kit on a phone: the same real parts over the same backdrops, one
-	kind at a time. The kind and the flags go on <html>, since overlays are portalled to <body>.
+	A lab to see the glass of the kit on a phone: the real parts over busy and plain backdrops. The
+	flags go on <html>, since overlays are portalled to <body>.
 -->
 <script lang="ts">
 	import { onMount } from 'svelte';
@@ -26,8 +26,6 @@
 	import { type ToastManager } from '@registry/ui/toast';
 	import * as ToggleGroup from '@registry/ui/toggle-group';
 	import Backdrop from './backdrop.svelte';
-	import { kinds, type Kind } from './kinds';
-	import './glass.css';
 
 	const backdrops = [
 		{ id: 'colour', name: 'Colour' },
@@ -38,23 +36,21 @@
 	const asked = <T extends string>(name: string, list: readonly { id: T }[]) =>
 		list.find((entry) => entry.id === page.url.searchParams.get(name))?.id ?? list[0].id;
 
-	let kind = $state<Kind>(asked('kind', kinds));
 	let backdrop = $state(asked('backdrop', backdrops));
 	let dark = $state(false);
 	let squircle = $state(false);
 	let pill = $state(false);
 	let clinic = $state<string | number | null>('palermo');
 	let manager = $state<ToastManager>();
-	// Where toasts stand, to try both on a phone (`?toasts=top`).
-	let toasts = $state<'bottom' | 'top'>('bottom');
+	// The toaster decides where toasts stand; `?toasts=` forces an edge, for the tests.
+	let position = $state<'bottom' | 'top'>();
 	onMount(() => {
-		if (new URLSearchParams(location.search).get('toasts') === 'top') toasts = 'top';
+		const asked = new URLSearchParams(location.search).get('toasts');
+		if (asked === 'top' || asked === 'bottom') position = asked;
 	});
 	let palette = $state(false);
 	let print = $state<HTMLButtonElement | null>(null);
 	let mounted = $state(false);
-
-	const current = $derived(kinds.find((entry) => entry.id === kind)!);
 
 	const doctors = [
 		{ id: 'ramirez', name: 'Dra. Ana Ramírez' },
@@ -72,7 +68,7 @@
 
 	onMount(() => {
 		const html = document.documentElement;
-		const names = ['data-material', 'data-glass', 'data-glass-lab', 'data-corners', 'data-shape'];
+		const names = ['data-material', 'data-corners', 'data-shape'];
 		const before = names.map((name) => html.getAttribute(name));
 		const wasDark = html.classList.contains('dark');
 		dark = wasDark;
@@ -93,9 +89,6 @@
 	$effect(() => {
 		if (!mounted) return;
 		const html = document.documentElement;
-		// The old look is Material's markup with the old values over it.
-		html.setAttribute('data-glass', kind === 'old' ? 'material' : kind);
-		html.setAttribute('data-glass-lab', kind);
 		html.classList.toggle('dark', dark);
 		if (squircle) html.setAttribute('data-corners', 'squircle');
 		else html.removeAttribute('data-corners');
@@ -124,20 +117,6 @@
 	<title>Glass lab</title>
 	<meta name="robots" content="noindex" />
 </svelte:head>
-
-{#snippet picker()}
-	<div class="grid grid-cols-4 gap-1" role="radiogroup" aria-label="Kind of glass">
-		{#each kinds as entry (entry.id)}
-			<button
-				type="button"
-				role="radio"
-				aria-checked={kind === entry.id}
-				class="text-ink aria-checked:bg-ink aria-checked:text-surface bg-ink/6 h-8 cursor-pointer rounded-[var(--control-radius,0.5rem)] text-[0.8125rem] font-medium"
-				onclick={() => (kind = entry.id)}>{entry.name}</button
-			>
-		{/each}
-	</div>
-{/snippet}
 
 {#snippet stacked()}
 	<div class="flex flex-col items-stretch gap-2">
@@ -199,24 +178,10 @@
 	</div>
 {/snippet}
 
-<Toast.Provider bind:manager closeLabel="Close" position={toasts}>
+<Toast.Provider bind:manager closeLabel="Close" {position}>
 	<CommandPalette.Root bind:open={palette} items={commands} />
-	<main
-		id="main"
-		class="min-h-dvh pb-24"
-		data-material="glass"
-		data-glass={kind === 'old' ? undefined : kind}
-		data-ready={mounted || undefined}
-	>
+	<main id="main" class="min-h-dvh pb-24" data-material="glass" data-ready={mounted || undefined}>
 		<Backdrop variant={backdrop} />
-
-		<!-- Solid on purpose: the picker is read while the glass changes, and costs no blur. -->
-		<header class="bg-surface border-line sticky top-0 z-30 border-b">
-			<div class="mx-auto flex max-w-xl flex-col gap-1.5 px-3 pt-2 pb-2">
-				{@render picker()}
-				<p class="text-ink-muted truncate text-[0.8125rem]" aria-live="polite">{current.line}</p>
-			</div>
-		</header>
 
 		<div class="mx-auto flex max-w-xl flex-col gap-3 px-4 py-3">
 			<h1 class="sr-only">Glass lab</h1>
@@ -239,21 +204,6 @@
 					<Button.Root size="sm" variant="outline" onclick={() => (dark = !dark)}>
 						{dark ? 'Light' : 'Dark'}
 					</Button.Root>
-				</div>
-				<div class="flex items-center justify-between gap-2">
-					<span class="text-label text-ink-muted">Toasts appear at the</span>
-					<ToggleGroup.Root
-						variant="segment"
-						size="sm"
-						selectionMode="single"
-						disallowEmptySelection
-						value={[toasts]}
-						onChange={(value) => (toasts = [...value][0] as typeof toasts)}
-						aria-label="Where toasts appear"
-					>
-						<ToggleGroup.Item value="bottom">Bottom</ToggleGroup.Item>
-						<ToggleGroup.Item value="top">Top</ToggleGroup.Item>
-					</ToggleGroup.Root>
 				</div>
 				<div class="grid grid-cols-3 gap-2">
 					<Menu.Root>
@@ -324,12 +274,9 @@
 						</Drawer.Trigger>
 						<Drawer.Content side="bottom">
 							<Drawer.Header>
-								<Drawer.Title>Compare here</Drawer.Title>
-								<Drawer.Description>{current.line} Drag the sheet down to close.</Drawer.Description
-								>
+								<Drawer.Title>A sheet of glass</Drawer.Title>
+								<Drawer.Description>Drag the sheet down to close.</Drawer.Description>
 							</Drawer.Header>
-							<!-- The picker inside a sheet: the glass changes under the finger. -->
-							<Drawer.Body>{@render picker()}</Drawer.Body>
 							<Drawer.Footer>
 								<Drawer.Close class={buttonVariants({})}>Done</Drawer.Close>
 							</Drawer.Footer>
@@ -406,7 +353,7 @@
 				data-sample
 				class="bg-overlay glass text-body text-ink mt-2 flex flex-col rounded-[var(--panel-radius,0.75rem)] p-[var(--overlay-px,0.75rem)] shadow-lg"
 			>
-				<h2 class="font-semibold">{current.name}</h2>
+				<h2 class="font-semibold">Glass</h2>
 				<p>Lucía Fernández, day 5 blastocyst, graded 4AA.</p>
 				<p class="text-ink-muted">Sanatorio Güemes, Buenos Aires · Thursday 14, 9:30</p>
 				<div class="border-line my-2 border-t"></div>

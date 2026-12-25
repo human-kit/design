@@ -14,10 +14,7 @@ export const override = `:root {
 export const flagsHtml = `<!-- src/app.html: pill and squircle everywhere, glass on a phone only -->
 <html lang="en" data-shape="pill" data-corners="squircle" data-material="touch:glass">`;
 
-export const lookHtml = (look: string) =>
-	`<html lang="en" data-material="glass"${look === 'material' ? '' : ` data-glass="${look}"`}>`;
-
-export const lookCss = `/* A look is only token values: set any of them again, after the theme. */
+export const glassCss = `/* The glass is only token values: set any of them again, after the theme. */
 :root {
 	--glass-opacity: 78%;
 	--glass-filter: blur(24px) saturate(180%);

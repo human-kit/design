@@ -9,14 +9,6 @@ export const themeFlags = [
 	{ name: 'material', label: 'Material', value: 'glass', on: 'Glass' }
 ] as const;
 
-/** The looks of the glass, set on `data-glass`. `material` is the default and needs no attribute. */
-export const glassLooks = [
-	{ value: 'material', label: 'Material' },
-	{ value: 'liquid', label: 'Liquid' },
-	{ value: 'frosted', label: 'Frosted' }
-] as const;
-
-export type GlassLook = (typeof glassLooks)[number]['value'];
 export type ThemeFlag = (typeof themeFlags)[number];
 export type FlagScope = 'off' | 'always' | 'touch' | 'desktop';
 
@@ -45,36 +37,17 @@ export function readScope(flag: ThemeFlag): FlagScope {
 	return 'off';
 }
 
-/** The look of the glass set on <html>. */
-export function readLook(): GlassLook {
-	const value = document.documentElement.getAttribute('data-glass');
-	return value === 'liquid' || value === 'frosted' ? value : 'material';
-}
-
-/** Sets the look of the glass on <html> and keeps it for the next visit. */
-export function writeLook(look: GlassLook) {
-	const html = document.documentElement;
-	if (look === 'material') html.removeAttribute('data-glass');
-	else html.setAttribute('data-glass', look);
-	store();
-}
-
 /** Sets a flag on <html> and keeps it for the next visit. */
 export function writeScope(flag: ThemeFlag, scope: FlagScope) {
 	const value = attributeValue(flag, scope);
 	const html = document.documentElement;
 	if (value) html.setAttribute(`data-${flag.name}`, value);
 	else html.removeAttribute(`data-${flag.name}`);
-	store();
-}
-
-function store() {
-	const html = document.documentElement;
 	try {
 		const stored = Object.fromEntries(
-			[...themeFlags.map((each) => each.name), 'glass'].flatMap((name) => {
-				const set = html.getAttribute(`data-${name}`);
-				return set ? [[name, set]] : [];
+			themeFlags.flatMap((each) => {
+				const set = html.getAttribute(`data-${each.name}`);
+				return set ? [[each.name, set]] : [];
 			})
 		);
 		localStorage.setItem(STORAGE_KEY, JSON.stringify(stored));
