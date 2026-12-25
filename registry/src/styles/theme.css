@@ -1851,6 +1851,10 @@
 			--surface-fill: var(--glass-control);
 			--surface-fill-hover: var(--glass-control-hover);
 			--surface-fill-pressed: var(--glass-control-pressed);
+			/* No light along a button's top: on a fill this thin it reads as a thicker edge, and the
+			   fields beside it have none. */
+			--highlight: transparent;
+			--highlight-strong: transparent;
 		}
 	}
 }
@@ -1873,6 +1877,8 @@
 			--surface-fill: var(--glass-control);
 			--surface-fill-hover: var(--glass-control-hover);
 			--surface-fill-pressed: var(--glass-control-pressed);
+			--highlight: transparent;
+			--highlight-strong: transparent;
 		}
 	}
 }
