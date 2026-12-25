@@ -272,7 +272,7 @@
 {/snippet}
 
 <!--
-	Half of the sheet's shadow, and of the rim of its glass: a box far taller than the sheet, cut at
+	Half of the sheet's shadow, and of the edge of its glass: a box far taller than the sheet, cut at
 	a line across it (`--split`, from the bottom). The upper one rides on the sheet's top edge, the
 	lower one never moves, so no corner is ever stretched.
 -->
@@ -293,7 +293,8 @@
 			data-menu-lid={lid ? '' : undefined}
 			class={cn(
 				'absolute inset-x-0 rounded-[inherit] shadow-xl',
-				'[@container_style(--glass:1)]:inset-ring [@container_style(--glass:1)]:inset-ring-(--glass-rim)',
+				// The whole edge of the look, as a pane draws it: the surface draws none.
+				'[@container_style(--glass:1)]:[--tw-inset-ring-shadow:var(--glass-edge,inset_0_0_0_1px_var(--glass-rim))]',
 				lid ? 'top-0 -bottom-[100vh] will-change-[translate]' : '-top-[100vh] bottom-0'
 			)}
 		></div>
