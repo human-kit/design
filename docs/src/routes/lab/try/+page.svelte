@@ -35,7 +35,7 @@
 			<li>
 				<a
 					href={resolve(item.path)}
-					class="bg-surface shadow-sm flex flex-col gap-1 rounded-xl p-3"
+					class="bg-surface flex flex-col gap-1 rounded-xl p-3 shadow-sm"
 				>
 					<span class="text-body text-ink font-medium">{item.title}</span>
 					<span class="text-small text-ink-muted">{item.ask}</span>
