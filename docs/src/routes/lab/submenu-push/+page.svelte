@@ -51,7 +51,7 @@
 
 	// Preview only: what a push does inside the sheet (`?inside=`).
 	const insides = ['cut', 'fade', 'short', 'soft'];
-	let inside = $state('cut');
+	let inside = $state('fade');
 	const pick = (name: string) => {
 		inside = name;
 		history.replaceState(history.state, '', `?inside=${name}`);

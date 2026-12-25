@@ -1,6 +1,6 @@
 /**
  * Preview only, until one is chosen: what a push does inside the sheet. `<html data-menu-inside>`
- * picks it; without it, `cut`.
+ * picks it; without it, `fade`.
  */
 
 /** Where a page's box and its rows stand, and how much of the rows is seen. */
@@ -101,7 +101,7 @@ const kinds: Record<string, Kind> = {
 
 /** The kind asked for, mirrored for `side` -1. */
 export function inside(side: number): Inside {
-	const kind = kinds[document.documentElement.dataset.menuInside ?? ''] ?? kinds.cut!;
+	const kind = kinds[document.documentElement.dataset.menuInside ?? ''] ?? kinds.fade!;
 	const stand = ([page, body, opacity]: Kind['under']): Stand => ({
 		page: page(side),
 		body: body(side),
