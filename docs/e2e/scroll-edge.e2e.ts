@@ -158,7 +158,7 @@ test('nothing between a pane and what scrolls cuts its backdrop off', async ({ p
 	await page.goto('/docs/components/scroll-edge');
 	const inbox = page.getByRole('region', { name: 'Inbox' });
 	await inbox.scrollIntoViewIfNeeded();
-	const roots = await inbox.locator('[data-pane="4"]').evaluateAll((panes) =>
+	const roots = await inbox.locator('[data-pane="6"]').evaluateAll((panes) =>
 		panes.map((pane) => {
 			const found: string[] = [];
 			for (let box = pane.parentElement; box; box = box.parentElement) {
@@ -174,20 +174,100 @@ test('nothing between a pane and what scrolls cuts its backdrop off', async ({ p
 				};
 				for (const [name, on] of Object.entries(cut)) if (on) found.push(name);
 			}
-			const { backdropFilter: blur, borderRadius: radius } = getComputedStyle(pane);
-			return { found, blur, radius };
+			const css = getComputedStyle(pane);
+			const outer = pane.closest('[data-scroll-edge="top"]')
+				? [css.borderTopLeftRadius, css.borderBottomLeftRadius]
+				: [css.borderBottomLeftRadius, css.borderTopLeftRadius];
+			return { found, radius: outer };
 		})
 	);
 	expect(roots).toEqual([
-		{ found: [], blur: 'blur(8px)', radius: '32px' },
-		{ found: [], blur: 'blur(8px)', radius: '32px' }
+		{ found: [], radius: ['32px', '0px'] },
+		{ found: [], radius: ['32px', '0px'] }
 	]);
+});
+
+// Chrome on some Android phones ignores the mask of a backdrop blur: the whole reach then blurs at
+// full strength up to a hard line. Each pane has to end by its own shape, in small steps.
+test('the blur grows in steps, even where its masks are ignored', async ({ page }) => {
+	await page.goto('/docs/components/scroll-edge');
+	for (const [name, sides] of [
+		['Inbox', ['top', 'bottom']],
+		['Days', ['left', 'right']]
+	] as const) {
+		for (const side of sides) {
+			const panes = await page
+				.getByRole('region', { name })
+				.locator(`[data-scroll-edge="${side}"] [data-pane]`)
+				.evaluateAll((nodes) =>
+					nodes.map((node) => {
+						const css = getComputedStyle(node);
+						const sideways = !!node.closest(
+							'[data-scroll-edge="left"], [data-scroll-edge="right"]'
+						);
+						const size = (box: Element) =>
+							sideways ? (box as HTMLElement).offsetWidth : (box as HTMLElement).offsetHeight;
+						// The clip ends the pane three blurs short of its box.
+						const blur = Number.parseFloat(css.backdropFilter.slice(5));
+						return {
+							clip: css.clipPath,
+							blur,
+							reach: (size(node) - 3 * blur) / size(node.parentElement!)
+						};
+					})
+				);
+			expect(panes).toHaveLength(6);
+			for (const pane of panes) {
+				expect(pane.clip).toMatch(/^inset\(/);
+			}
+			for (const [i, pane] of panes.entries()) {
+				const last = panes[i - 1] ?? { blur: 0, reach: 1 };
+				expect(pane.blur).toBeGreaterThan(last.blur);
+				expect(pane.reach).toBeLessThan(last.reach);
+			}
+			// The blur starts too softly to show a line, and adds up to `blur` at the edge.
+			expect(panes[0].blur).toBeLessThan(0.6);
+			expect(Math.hypot(...panes.map((pane) => pane.blur))).toBeCloseTo(8, 1);
+		}
+	}
+});
+
+test('the playground offers a plain fade, which draws no blur', async ({ page }) => {
+	await docs(page);
+	const visits = page.getByRole('region', { name: 'Visits' });
+	const panes = visits.locator('[data-pane]');
+	await expect(panes).toHaveCount(12);
+	// With nothing on it, an edge is short in both looks: no row is hidden for the sake of a title.
+	const reach = (side: string) =>
+		visits
+			.locator(`[data-scroll-edge="${side}"] > [data-scroll-edge-effect]`)
+			.evaluate((node) => (node as HTMLElement).offsetHeight);
+	expect(await reach('top')).toBe(40);
+	expect(await reach('bottom')).toBe(40);
+	const settings = page.locator('[data-settings-list]').first();
+	const amount = settings.getByRole('combobox', { name: 'Blur amount' });
+	await expect(amount).toBeVisible();
+
+	await settings.getByRole('combobox', { name: 'Variant' }).tap();
+	await page.getByRole('option', { name: 'Fade' }).tap();
+	await expect(panes).toHaveCount(0);
+	// The amount belongs to the blur alone.
+	await expect(amount).toHaveCount(0);
+
+	expect(await reach('top')).toBe(40);
+	expect(await reach('bottom')).toBe(40);
+
+	// It follows the scroll as the blur does.
+	await expect.poll(() => shown(visits.locator('[data-scroll-edge="top"]'))).toBe(0);
+	await expect.poll(() => shown(visits.locator('[data-scroll-edge="bottom"]'))).toBe(1);
+	await visits.evaluate((node) => (node.scrollTop = 150));
+	await expect.poll(() => shown(visits.locator('[data-scroll-edge="top"]'))).toBe(1);
 });
 
 test('with reduced transparency or forced colours the wash stands alone', async ({ page }) => {
 	await lab(page);
 	const top = fixed(page, 'top');
-	const pane = top.locator('[data-pane="4"]');
+	const pane = top.locator('[data-pane="6"]');
 	const wash = top.locator('[data-wash]');
 	await expect(pane).toHaveCSS('display', 'block');
 

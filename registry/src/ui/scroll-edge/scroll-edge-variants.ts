@@ -34,13 +34,13 @@ export const scrollEdgeVariants = tv({
 	},
 	compoundVariants: [
 		// The reach is `size` from the edge, on top of the safe area. Unset, it is the box of what
-		// the edge holds, or 4rem with nothing in it.
+		// the edge holds, or 2.5rem with nothing in it.
 		{
 			side: ['top', 'bottom'],
 			holds: false,
 			class: {
 				root: 'h-0',
-				effect: 'h-[calc(var(--scroll-edge-size,4rem)+var(--scroll-edge-safe,0px))]'
+				effect: 'h-[calc(var(--scroll-edge-size,2.5rem)+var(--scroll-edge-safe,0px))]'
 			}
 		},
 		{
@@ -55,7 +55,7 @@ export const scrollEdgeVariants = tv({
 			holds: false,
 			class: {
 				root: 'w-0',
-				effect: 'w-[calc(var(--scroll-edge-size,4rem)+var(--scroll-edge-safe,0px))]'
+				effect: 'w-[calc(var(--scroll-edge-size,2.5rem)+var(--scroll-edge-safe,0px))]'
 			}
 		},
 		{
@@ -114,4 +114,6 @@ export const scrollEdgeVariants = tv({
 type Variants = VariantProps<typeof scrollEdgeVariants>;
 export type ScrollEdgeSide = NonNullable<Variants['side']>;
 export type ScrollEdgePosition = NonNullable<Variants['position']>;
+/** `blur` blurs the content under the wash, `fade` only washes it away. */
+export type ScrollEdgeVariant = 'blur' | 'fade';
 export type ScrollEdgeWash = NonNullable<Variants['wash']>;
