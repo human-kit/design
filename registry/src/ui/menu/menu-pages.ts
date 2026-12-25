@@ -95,6 +95,7 @@ export function createPages() {
 		sheet.style.height = '';
 		const root = parts(rootPage());
 		root.page.style.translate = root.body.style.translate = root.body.style.opacity = '';
+		root.body.style.pointerEvents = '';
 		root.page.style.height = root.page.style.flex = '';
 		part(sheet, 'mover').style.translate = part(sheet, 'lid').style.translate = '';
 		panel.removeAttribute('data-covered');
@@ -168,6 +169,8 @@ export function createPages() {
 			const { body, edge } = parts(page);
 			const covered = index < pages.length - 1;
 			const away = page === gone;
+			// Covered rows ride the sheet under a resting mouse: hovering one would close the page.
+			body.style.pointerEvents = covered ? 'none' : '';
 			let from = starts[index]!;
 			if (page === arriving) {
 				// From the trailing edge of the page it covers, which may itself still be moving.
