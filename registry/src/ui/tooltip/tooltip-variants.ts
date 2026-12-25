@@ -6,6 +6,10 @@ import { tv } from '@registry/lib/utils';
 const paint = 'rounded-lg bg-ink shadow-lg inset-shadow-[0_1px_0_oklch(1_0_0/0.14)]';
 const type = 'text-caption leading-4 font-medium text-canvas';
 const layout = 'inline-flex items-baseline gap-1.5 px-2 py-1';
+// The label is inverted, so the page's glass values do not suit it: a light filter would lift a
+// dark backdrop under its light words. It keeps most of its ink, with no edge and no sheen.
+const glass =
+	'glass [--glass-base:var(--ink)] [--glass-opacity:86%] [--glass-filter:blur(16px)_saturate(180%)] [--glass-rim:transparent] [--glass-edge:initial] [--glass-sheen:initial]';
 const fade = [overlayMotion.tooltip];
 
 /**
@@ -21,8 +25,7 @@ export const tooltipVariants = tv({
 			layout,
 			type,
 			paint,
-			// Glass on the label alone: the one a group moves changes size every frame.
-			'glass [--glass-base:var(--ink)] [--glass-rim:transparent]',
+			glass,
 			fade
 		],
 		// The keys that do the same, quieter than the text.
@@ -31,7 +34,7 @@ export const tooltipVariants = tv({
 		// inside it travel from the last control to this one.
 		glide: ['z-50 flex w-max [--panel-max-width:16rem]', floatingPanel, type, fade],
 		shell: 'relative isolate flex',
-		surface: ['pointer-events-none absolute inset-0 -z-10', paint],
+		surface: ['pointer-events-none absolute inset-0 -z-10', paint, glass],
 		words: layout
 	}
 });

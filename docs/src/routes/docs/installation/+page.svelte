@@ -72,7 +72,8 @@
 		<p>
 			The kit starts with round corners and solid surfaces. To start it pill, squircle or glass, put
 			the flags on the <code>html</code> tag of <code>src/app.html</code>, beside the viewport tag:
-			they are in the server's first paint, with no script.
+			they are in the server's first paint, with no script. With glass on,
+			<code>data-glass="liquid"</code> or <code>data-glass="frosted"</code> picks another look than Material.
 		</p>
 		<CodeBlock code={flagsHtml} label="src/app.html" lang="svelte" />
 		<p>

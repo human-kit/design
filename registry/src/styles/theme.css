@@ -247,23 +247,6 @@
 	--avatar-edge: oklch(0 0 0 / 0.08);
 	--avatar-count: oklch(0.93 0 0);
 	--avatar-count-ink: oklch(0.45 0 0);
-
-	/*
-	 * Glass (`data-material="glass"`): how much of the surface stays, what the backdrop goes
-	 * through behind it, the light its rim catches, and the quiet words a step darker on it.
-	 *
-	 * The pane keeps the surface's own tone, with no tint: over a plain white page it is white,
-	 * held by its edge and its shadow, and over anything else a third of the backdrop comes
-	 * through, saturated and blurred by 8px: enough to take the words behind out of reading, and
-	 * little enough that a line of text still shows as a soft band, where a wide blur would spread
-	 * it to nothing. The muted words hold 4.5:1 and the subtle ones 3:1 over any backdrop, a black
-	 * one included.
-	 */
-	--glass-opacity: 68%;
-	--glass-filter: blur(8px) saturate(200%);
-	--glass-rim: oklch(1 0 0 / 0.7);
-	--glass-ink-muted: oklch(0.37 0 0);
-	--glass-ink-subtle: oklch(0.47 0 0);
 }
 
 .dark {
@@ -422,14 +405,125 @@
 	--avatar-edge: oklch(1 0 0 / 0.08);
 	--avatar-count: oklch(0.3 0 0);
 	--avatar-count-ink: oklch(0.8 0 0);
+}
 
-	/* A light backdrop shows through a dark glass far more than a dark one through a light glass:
-	   the dark glass keeps more of its surface, saturates less, and its rim is a faint light. */
-	--glass-opacity: 78%;
-	--glass-filter: blur(8px) saturate(160%);
-	--glass-rim: oklch(1 0 0 / 0.1);
-	--glass-ink-muted: oklch(0.81 0 0);
-	--glass-ink-subtle: oklch(0.7 0 0);
+/*
+ * Glass (`data-material="glass"`), in one of three looks, picked by `data-glass` on <html> or on
+ * any element: `material` (the default), `liquid` or `frosted`. A look is only these values, and
+ * any of them can be set again after this file:
+ *
+ *   --glass-tint        the colour the pane keeps; unset, the surface's own (`--overlay`)
+ *   --glass-opacity     how much of that colour stays
+ *   --glass-filter      what the backdrop goes through behind it
+ *   --glass-rim         the line of light along the edge
+ *   --glass-edge        the inner shadows that draw the edge, for more than that one line
+ *   --glass-sheen       a background image over the fill
+ *   --glass-ink-*       the words on the pane: muted, subtle, danger and primary
+ *   --glass-control*    the fill of a button or a field on the pane, at rest, hover and pressed
+ *
+ * `contrast()` then `brightness()` in a filter squeeze what is behind toward the pane's own tone,
+ * which is what lets a thin fill keep its words over black or over white.
+ *
+ * Material is a system sheet: a wide blur and vivid colour, so words behind never show through.
+ * Frosted is milky and calm, the most legible. Liquid is thin and nearly clear, told apart by the
+ * light caught on two opposite corners of its edge.
+ *
+ * The looks come after `.dark` and weigh no more than a class: an app's own `:root` wins.
+ */
+:root,
+[data-glass='material'] {
+	--glass-tint: color-mix(in oklab, var(--overlay) 96%, var(--ink));
+	--glass-opacity: 72%;
+	--glass-filter: blur(48px) saturate(260%);
+	--glass-rim: oklch(1 0 0 / 0.35);
+	--glass-edge: initial;
+	--glass-sheen: initial;
+}
+
+[data-glass='frosted'] {
+	--glass-tint: initial;
+	--glass-opacity: 82%;
+	--glass-filter: blur(32px) saturate(90%) brightness(1.05);
+	--glass-rim: oklch(1 0 0 / 0.85);
+	--glass-edge: initial;
+	--glass-sheen: initial;
+}
+
+[data-glass='liquid'] {
+	--glass-tint: initial;
+	--glass-opacity: 52%;
+	--glass-filter: blur(5px) contrast(0.55) brightness(1.5) saturate(210%);
+	--glass-rim: oklch(1 0 0 / 0.4);
+	/* Offset shadows with a negative spread: they follow any corner shape and end with no line. */
+	--glass-edge:
+		inset 2.5px 2.5px 1px -1.5px oklch(1 0 0), inset -2.5px -2.5px 1px -1.5px oklch(1 0 0 / 0.9),
+		inset 0 0 0 1px var(--glass-rim), inset 0 0 18px 0 oklch(1 0 0 / 0.5),
+		inset 0 -14px 24px -16px oklch(0.3 0.03 270 / 0.3);
+	--glass-sheen:
+		radial-gradient(140% 90% at 0% 0%, oklch(1 0 0 / 0.6), oklch(1 0 0 / 0) 55%),
+		radial-gradient(120% 80% at 100% 100%, oklch(1 0 0 / 0.35), oklch(1 0 0 / 0) 50%);
+}
+
+/* The words on glass, the same for every look: the quiet ones a step darker, the coloured ones
+   the app's own hue pulled toward the ink. */
+:root {
+	--glass-ink-muted: oklch(0.37 0 0);
+	--glass-ink-subtle: oklch(0.47 0 0);
+	--glass-ink-danger: color-mix(in oklab, var(--danger) 68%, var(--ink));
+	--glass-ink-primary: color-mix(in oklab, var(--primary) 68%, var(--ink));
+	/* The fill of a control on a pane: a button, a field. Part of it, so the pane shows through. */
+	--glass-control: color-mix(in oklab, var(--surface) 55%, transparent);
+	--glass-control-hover: color-mix(in oklab, var(--surface) 75%, transparent);
+	--glass-control-pressed: color-mix(in oklab, var(--surface) 40%, transparent);
+}
+
+.dark {
+	--glass-ink-muted: oklch(0.82 0 0);
+	--glass-ink-subtle: oklch(0.76 0 0);
+	--glass-ink-danger: color-mix(in oklab, var(--danger) 30%, var(--ink));
+	--glass-ink-primary: color-mix(in oklab, var(--primary) 36%, var(--ink));
+	/* A dark fill would sink into a dark pane: a control takes a light tint. */
+	--glass-control: color-mix(in oklab, var(--ink) 8%, transparent);
+	--glass-control-hover: color-mix(in oklab, var(--ink) 13%, transparent);
+	--glass-control-pressed: color-mix(in oklab, var(--ink) 5%, transparent);
+}
+
+/* In dark the three stand further apart: Material deep and vivid, Frosted a lighter grey,
+   Liquid thin, with a bright edge. */
+.dark,
+:where(.dark) [data-glass='material'],
+:where([data-glass='material']) .dark:where(:not([data-glass])) {
+	--glass-tint: initial;
+	--glass-opacity: 72%;
+	--glass-filter: blur(48px) saturate(240%) brightness(0.85);
+	--glass-rim: oklch(1 0 0 / 0.09);
+}
+
+:where(.dark)[data-glass='frosted'],
+:where(.dark) [data-glass='frosted'],
+:where([data-glass='frosted']) .dark:where(:not([data-glass])) {
+	--glass-tint: color-mix(in oklab, var(--overlay) 84%, var(--ink));
+	--glass-opacity: 82%;
+	--glass-filter: blur(32px) saturate(70%) brightness(0.9);
+	--glass-rim: oklch(1 0 0 / 0.16);
+	--glass-edge: initial;
+	--glass-sheen: initial;
+}
+
+:where(.dark)[data-glass='liquid'],
+:where(.dark) [data-glass='liquid'],
+:where([data-glass='liquid']) .dark:where(:not([data-glass])) {
+	--glass-tint: initial;
+	--glass-opacity: 42%;
+	--glass-filter: blur(5px) contrast(0.6) brightness(0.55) saturate(210%);
+	--glass-rim: oklch(1 0 0 / 0.14);
+	--glass-edge:
+		inset 2.5px 2.5px 1px -1.5px oklch(1 0 0 / 0.7),
+		inset -2.5px -2.5px 1px -1.5px oklch(1 0 0 / 0.45), inset 0 0 0 1px var(--glass-rim),
+		inset 0 0 18px 0 oklch(1 0 0 / 0.1), inset 0 -14px 24px -16px oklch(0 0 0 / 0.55);
+	--glass-sheen:
+		radial-gradient(140% 90% at 0% 0%, oklch(1 0 0 / 0.14), oklch(1 0 0 / 0) 55%),
+		radial-gradient(120% 80% at 100% 100%, oklch(1 0 0 / 0.08), oklch(1 0 0 / 0) 50%);
 }
 
 /*
@@ -708,10 +802,12 @@
  *
  *   data-shape="pill"         buttons, fields, toggles, groups, badges, kbd: fully round
  *   data-corners="squircle"   every rounded box takes a superellipse corner (`corner-shape`)
- *   data-material="glass"     the floating surfaces turn to frosted glass (`backdrop-filter`)
+ *   data-material="glass"     the floating surfaces turn to glass (`backdrop-filter`), in the
+ *                             look `data-glass` names: material, liquid or frosted
  *
  * Each one goes on <html> or on any element, and holds for what that element holds: the nearest
- * one wins, thus `data-shape="default"` on a subtree takes it back out. A flag can hold on one
+ * one wins, thus `data-shape="default"` on a subtree takes it back out. Overlays are not held:
+ * they open in a portal at the end of <body>, so they take the flags of <html>. A flag can hold on one
  * density only, the kit's own touch rule (`(pointer: coarse)` or `data-density`), written as a
  * Tailwind variant: `data-shape="touch:pill"` is pill on a phone only, `desktop:pill` under a
  * mouse only. Each flag sets two switches, one per density, which a project can also write in CSS
@@ -959,6 +1055,11 @@
 
 	--color-canvas: var(--canvas);
 	--color-surface: var(--surface);
+	/* Backgrounds only: glass gives its controls a part fill (`--surface-fill`), while words, rings
+	   and shadows drawn in the surface colour keep the solid one. */
+	--background-color-surface: var(--surface-fill, var(--surface));
+	--background-color-surface-hover: var(--surface-fill-hover, var(--surface-hover));
+	--background-color-surface-pressed: var(--surface-fill-pressed, var(--surface-pressed));
 	--color-surface-muted: var(--surface-muted);
 	--color-surface-hover: var(--surface-hover);
 	--color-surface-pressed: var(--surface-pressed);
@@ -1778,8 +1879,9 @@
  * drawer, a tooltip, a toast, the command palette. Nothing happens until `--glass` is 1 (the
  * material flag, see above): the surface then keeps `--glass-opacity` of its own fill, in its
  * own tone, blurs and saturates what is behind it, and catches a line of light along its rim
- * (`--glass-rim`), drawn inside its own shadow. The fill it thins is `--glass-base`, the
- * overlay's unless the part says another (a tooltip's ink, a toast's surface).
+ * (`--glass-rim`), drawn inside its own shadow. The fill it thins is `--glass-base` where the
+ * part says one (a tooltip's ink), else the look's `--glass-tint`, else the overlay's.
+ * Every surface in sight is glass, one over another too: each blurs what is under it.
  *
  * The query reads the flag on the surface's parent, where it is inherited, and the property is
  * only set while the flag is on: off, the surface has no `backdrop-filter` at all, thus no layer
@@ -1791,20 +1893,26 @@
 		&:is(.glass) {
 			background-color: color-mix(
 				in oklab,
-				var(--glass-base, var(--overlay)) var(--glass-opacity),
+				var(--glass-base, var(--glass-tint, var(--overlay))) var(--glass-opacity),
 				transparent
 			);
+			background-image: var(--glass-sheen, none);
 			-webkit-backdrop-filter: var(--glass-filter);
 			backdrop-filter: var(--glass-filter);
 			/* Tailwind's inset ring: it composes with the part's own shadow. */
-			--tw-inset-ring-shadow: inset 0 0 0 1px var(--glass-rim);
+			--tw-inset-ring-shadow: var(--glass-edge, inset 0 0 0 1px var(--glass-rim));
 			--ink-muted: var(--glass-ink-muted);
 			--ink-subtle: var(--glass-ink-subtle);
+			--danger-ink: var(--glass-ink-danger);
+			--primary-ink: var(--glass-ink-primary);
 			/* What is drawn on the pane is a tint of ink, not a grey picked for the solid surface: a
 			   separator holds over any backdrop, and a sunken head does not stand opaque in it. */
 			--line: color-mix(in oklab, var(--ink) 10%, transparent);
 			--line-strong: color-mix(in oklab, var(--ink) 16%, transparent);
 			--surface-muted: var(--surface-sunken);
+			--surface-fill: var(--glass-control);
+			--surface-fill-hover: var(--glass-control-hover);
+			--surface-fill-pressed: var(--glass-control-pressed);
 		}
 	}
 }
@@ -1820,25 +1928,15 @@
 		&:is(.glass-behind) {
 			--ink-muted: var(--glass-ink-muted);
 			--ink-subtle: var(--glass-ink-subtle);
+			--danger-ink: var(--glass-ink-danger);
+			--primary-ink: var(--glass-ink-primary);
 			--line: color-mix(in oklab, var(--ink) 10%, transparent);
 			--line-strong: color-mix(in oklab, var(--ink) 16%, transparent);
 			--surface-muted: var(--surface-sunken);
+			--surface-fill: var(--glass-control);
+			--surface-fill-hover: var(--glass-control-hover);
+			--surface-fill-pressed: var(--glass-control-pressed);
 		}
-	}
-}
-
-/*
- * One layer of glass at a time. A surface that opens while another is open (a submenu beside its
- * menu, a select's list in a dialog) and a toast stacked behind the front one are drawn solid: a
- * blur over a blur costs a second pass of all it covers and frosts nothing more. Each overlay
- * comes in a portal of its own at the end of <body>, in the order they opened.
- */
-@layer utilities {
-	:where([data-hk-portal]:has(.glass)) ~ [data-hk-portal] .glass.glass,
-	.glass ~ .glass.glass {
-		background-color: var(--glass-base, var(--overlay));
-		-webkit-backdrop-filter: none;
-		backdrop-filter: none;
 	}
 }
 

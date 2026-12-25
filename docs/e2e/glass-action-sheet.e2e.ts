@@ -30,8 +30,8 @@ test('glass frosts the cards of the action sheet, not the drawer that holds them
 	expect(await style(drawer, 'backdrop-filter')).toBe('none');
 	expect(await style(drawer, 'background-color')).toBe('rgba(0, 0, 0, 0)');
 	// The glass comes back once the sheet is still.
-	await expect.poll(() => style(surface, 'backdrop-filter')).toContain('blur(8px)');
-	await expect.poll(() => style(cancel, 'backdrop-filter')).toContain('blur(8px)');
+	await expect.poll(() => style(surface, 'backdrop-filter')).toContain('blur(48px)');
+	await expect.poll(() => style(cancel, 'backdrop-filter')).toContain('blur(48px)');
 
 	const whole = async () => (await menu.boundingBox())!;
 	await page.getByRole('menuitem', { name: 'Send to' }).tap();

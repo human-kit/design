@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { flagsCss, flagsHtml, flagsSubtree, override } from './snippets';
+	import { glassLook } from '$lib/glass-look.svelte';
+	import { flagsCss, flagsHtml, flagsSubtree, lookCss, lookHtml, override } from './snippets';
 	import Eyebrow from '$lib/shell/eyebrow.svelte';
 	import Heading from '$lib/shell/heading.svelte';
 	import DocToolbar from '$lib/shell/doc-toolbar.svelte';
@@ -45,7 +46,11 @@
 		],
 		[
 			'data-material="glass"',
-			'Menus, popovers, select and combobox lists, dialogs, drawers, tooltips, toasts and the command palette turn to frosted glass: 68% of their surface in its own tone (78% in dark), an 8px blur of what is behind and a line of light along the rim. Pages, cards, scrollers and rows never do.'
+			'Menus, popovers, select and combobox lists, dialogs, drawers, tooltips, toasts and the command palette turn to glass: they keep part of their fill, blur what is behind and catch light along the rim. Pages, cards, scrollers and rows never do.'
+		],
+		[
+			'data-glass="liquid"',
+			'The look of the glass, `material` when absent. `liquid` or `frosted` pick another. It does nothing while glass is off.'
 		]
 	];
 
@@ -119,9 +124,12 @@
 		<Heading id="theme-flags" text="Theme flags" />
 		<p>
 			Three switches change the whole kit at once: the shape of the controls, the shape of every
-			corner and the material of what floats. They are attributes, set on <code>html</code> or on any
-			element, and CSS does the rest: no script, nothing to render, and the server's HTML already carries
-			them, so a page never shows the default shape first. Off, a flag costs nothing.
+			corner and the material of what floats. They are attributes, set on <code>html</code> or on
+			any element, and CSS does the rest: no script, nothing to render, and the server's HTML
+			already carries them, so a page never shows the default shape first. Off, a flag costs
+			nothing. Overlays (menus, popovers, lists, dialogs, drawers, tooltips, toasts) open at the end
+			of <code>body</code>, so they take the flags of <code>html</code>: set there what they should
+			follow.
 		</p>
 		<div class="mt-4 overflow-x-auto">
 			<table class="doc-stack">
@@ -155,6 +163,11 @@
 		<div class="doc-block mt-4 max-w-96 rounded-xl p-4 shadow-xs">
 			<ThemeFlags panel />
 		</div>
+		<CodeBlock
+			code={lookHtml(glassLook.value)}
+			label="Glass on, in the look picked"
+			lang="svelte"
+		/>
 	</section>
 
 	<section>
@@ -215,32 +228,38 @@
 		</p>
 		<ul>
 			<li>
-				One layer at a time. A surface that opens while another is open, as a submenu or a list in a
-				dialog, and a toast stacked behind the front one are solid.
+				<strong>Material</strong>, the default: a wide blur and vivid colour, as a system sheet. 72%
+				of the surface in light, 72% in dark, so words behind never show through.
 			</li>
 			<li>
-				The enter animations fade and scale, which the compositor runs on the blurred layer as it
-				is; a tooltip that glides between controls, and changes its size every frame, stays solid.
+				<strong>Liquid</strong>: thin and nearly clear, with light caught on two opposite corners of
+				its edge. It keeps 52% in light and 42% in dark, behind a 5px blur.
 			</li>
 			<li>
-				The dialog's curtain keeps its light 4px blur, as without the flag: the panel's own blur
-				adds one pass over the panel's area, not the screen's.
+				<strong>Frosted</strong>: milky and calm, 82% of the surface. The most legible of the three.
 			</li>
 		</ul>
 		<p>
-			The pane keeps the surface's own tone, thinned and not tinted. A blur shows what is behind it,
-			and a plain page has nothing to show: over a white page the pane is white, held by its edge,
-			its shadow and a line of light along its rim (<code>--glass-rim</code>). Over text, a photo, a
-			chart or a coloured header a third of the backdrop comes through, saturated and blurred by
-			8px: a line of text behind reads as a soft band, no longer as words. The separators and the
-			sunken heads drawn on a pane are tints of ink, so they hold on any backdrop.
+			Set <code>data-glass="liquid"</code> or <code>data-glass="frosted"</code> beside the material
+			flag, on <code>html</code> or on any element. A floating part opens at the end of the page,
+			thus it takes the look of <code>html</code>. Each look is only values, so any of them can be
+			set again:
+			<code>--glass-tint</code>, <code>--glass-opacity</code>, <code>--glass-filter</code>,
+			<code>--glass-rim</code>, <code>--glass-edge</code>, <code>--glass-sheen</code> and the words
+			on the pane, <code>--glass-ink-muted</code>, <code>-subtle</code>, <code>-danger</code> and
+			<code>-primary</code>. A button or a field on the pane takes part of its fill, set by
+			<code>--glass-control</code>, <code>-hover</code> and <code>-pressed</code>.
+		</p>
+		<CodeBlock code={lookCss} label="src/app.css" lang="css" />
+		<p>
+			Every surface in sight is the same glass, one over another too: a list in a dialog, a submenu
+			beside its menu, each toast of an open stack. Each blur repaints all it covers on every frame
+			that something moves under it, so keep glass on what floats. The toasts behind a collapsed
+			stack are cut to the strip that shows.
 		</p>
 		<p>
 			Glass falls back to the solid surface in a browser without <code>backdrop-filter</code>, when
-			the system asks for reduced transparency, and in forced colours (Windows high contrast). On
-			the glass the muted words are a step darker, so the text holds 4.5:1 over any backdrop, a
-			black one or an image included, and the subtle marks 3:1. The dark theme keeps more of its
-			surface (78%) and saturates less, as a light backdrop shows through a dark glass far more.
+			the system asks for reduced transparency, and in forced colours (Windows high contrast).
 		</p>
 	</section>
 

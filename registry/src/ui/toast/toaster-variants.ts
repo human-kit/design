@@ -12,10 +12,11 @@ export type ToastData = { action?: { label: string; onClick: () => void } };
 export const toastVariants = tv({
 	slots: {
 		// 16px off the corner, or off the screen's rounded edge and home bar where it has them.
+		// Over every dialog and drawer: the primitive numbers those from 9990, ten a layer.
 		viewport:
-			'fixed end-[max(1rem,env(safe-area-inset-right))] bottom-[max(1rem,env(safe-area-inset-bottom))] z-50 w-90 max-w-[calc(100vw-2rem)] outline-hidden rtl:end-[max(1rem,env(safe-area-inset-left))]',
+			'fixed end-[max(1rem,env(safe-area-inset-right))] bottom-[max(1rem,env(safe-area-inset-bottom))] z-100000 w-90 max-w-[calc(100vw-2rem)] outline-hidden rtl:end-[max(1rem,env(safe-area-inset-left))]',
 		root: [
-			'absolute inset-x-0 bottom-0 flex items-start gap-2.5 rounded-[var(--panel-radius,0.75rem)] bg-surface glass [--glass-base:var(--surface)] p-3 shadow-lg outline-hidden select-none',
+			'absolute inset-x-0 bottom-0 flex items-start gap-2.5 rounded-[var(--panel-radius,0.75rem)] bg-surface glass p-3 shadow-lg outline-hidden select-none',
 			'focus-visible:shadow-[var(--shadow-lg),var(--shadow-focus)]',
 			// The place in the stack: behind, 10px up and 5% smaller a step, cut to the front one's
 			// height, its words hidden; spread, the heights in front of it and a gap of 8px each.
@@ -24,6 +25,12 @@ export const toastVariants = tv({
 			'[transform:translateY(calc(var(--toast-index)*var(--peek)*-1))_scale(max(0,calc(1-var(--toast-index)*0.05)))]',
 			'data-expanded:[transform:translateY(calc((var(--toast-offset-y)+var(--toast-index)*var(--gap))*-1))]',
 			'not-data-front:not-data-expanded:h-(--toast-frontmost-height) not-data-front:not-data-expanded:overflow-hidden',
+			// On glass a toast behind would show through the front one and be blurred twice. It is cut
+			// to the strip that peeks over the one in front of it: its own height less, in its own
+			// scale, the top of that one and the 10px it stands above it. Past its sides and top the
+			// cut leaves room for the shadow, and the same shape open lets it move to and from it.
+			'[@container_style(--glass:1)]:[clip-path:inset(-3rem)]',
+			'[@container_style(--glass:1)]:not-data-front:not-data-expanded:[clip-path:inset(-3rem_-3rem_calc((var(--toast-frontmost-height)*(1.05-var(--toast-index)*0.05)-var(--peek))/(1-var(--toast-index)*0.05))_-3rem)]',
 			// A toast past the limit waits behind the stack unseen, spread or not, and fades in
 			// when it comes forward. Its step would otherwise shrink past nothing and flip it.
 			'data-limited:pointer-events-none data-limited:opacity-0',
@@ -35,8 +42,8 @@ export const toastVariants = tv({
 			// leaves the same way, the stack's steps in 400ms and a height in its full 600ms. The
 			// swipe moves it with the finger, and it leaves to the side it was swiped to.
 			'[translate:var(--toast-swipe-movement-x)_var(--toast-swipe-movement-y)]',
-			'transition-[transform,translate,scale,opacity,height] ease-(--ease-spring) data-swiping:transition-none',
-			'[transition-duration:400ms,400ms,400ms,400ms,600ms]',
+			'transition-[transform,translate,scale,opacity,height,clip-path] ease-(--ease-spring) data-swiping:transition-none',
+			'[transition-duration:400ms,400ms,400ms,400ms,600ms,400ms]',
 			'data-entering:animate-toast-enter',
 			'data-ending:opacity-0 data-ending:not-data-swipe-dismissed:[translate:0_6px] data-ending:not-data-swipe-dismissed:scale-95',
 			'data-[swipe-direction=right]:data-ending:[translate:calc(100%+2rem)_var(--toast-swipe-movement-y)]',

@@ -18,6 +18,7 @@
 	import * as Button from '@registry/ui/button';
 	import { buttonVariants } from '@registry/ui/button';
 	import * as Dialog from '@registry/ui/dialog';
+	import * as Drawer from '@registry/ui/drawer';
 	import * as Field from '@registry/ui/field';
 	import * as Input from '@registry/ui/input';
 	import * as Kbd from '@registry/ui/kbd';
@@ -28,6 +29,8 @@
 	import * as SearchField from '@registry/ui/search-field';
 	import * as Select from '@registry/ui/select';
 	import * as Textarea from '@registry/ui/textarea';
+	import * as Toast from '@registry/ui/toast';
+	import { type ToastManager } from '@registry/ui/toast';
 	import * as Toggle from '@registry/ui/toggle';
 	import * as ToggleGroup from '@registry/ui/toggle-group';
 	import Plate from '$lib/landing/plate.svelte';
@@ -41,6 +44,17 @@
 	let clinic = $state<string | number | null>('palermo');
 	let embryos = $state<number | null>(2);
 	let page = $state(3);
+	let manager = $state<ToastManager>();
+
+	function toasts(count = 3) {
+		for (const title of ['Results ready', 'Payment received', 'Transfer booked'].slice(-count))
+			manager?.add({
+				title,
+				description: 'Sofía Acosta, Buenos Aires.',
+				timeout: 0,
+				data: { action: { label: 'Undo', onClick: () => {} } }
+			});
+	}
 	// The tests wait for it: a click before hydration opens nothing.
 	let hydrated = $state(false);
 	onMount(() => {
@@ -59,6 +73,8 @@
 <svelte:head>
 	<meta name="robots" content="noindex" />
 </svelte:head>
+
+<Toast.Provider bind:manager closeLabel="Close" />
 
 <main id="main" class="flex flex-col gap-8 p-6 sm:p-8" data-hydrated={hydrated || undefined}>
 	<section class="flex flex-col gap-4" data-showcase="controls">
@@ -180,6 +196,60 @@
 					</Dialog.Footer>
 				</Dialog.Content>
 			</Dialog.Root>
+			<Dialog.Root>
+				<Dialog.Trigger
+					class={buttonVariants({ variant: 'outline' })}
+					data-showcase-trigger="stack"
+				>
+					Book a visit
+				</Dialog.Trigger>
+				<Dialog.Content size="sm">
+					<Dialog.Header>
+						<Dialog.Title>Book a visit</Dialog.Title>
+					</Dialog.Header>
+					<Dialog.Body>
+						<Select.Root items={clinics} aria-label="Clinic of the visit">
+							<Select.Trigger data-showcase-trigger="stack-select" />
+							<Select.Content>
+								{#each clinics as item (item.id)}
+									<Select.Item id={item.id}>{item.label}</Select.Item>
+								{/each}
+							</Select.Content>
+						</Select.Root>
+						<div class="mt-3 flex gap-2">
+							<Button.Root
+								variant="outline"
+								data-showcase-trigger="stack-toast"
+								onclick={() => toasts(1)}>Notify</Button.Root
+							>
+						</div>
+					</Dialog.Body>
+				</Dialog.Content>
+			</Dialog.Root>
+			<Drawer.Root side="bottom">
+				<Drawer.Trigger
+					class={buttonVariants({ variant: 'outline' })}
+					data-showcase-trigger="sheet"
+				>
+					Cycle notes
+				</Drawer.Trigger>
+				<Drawer.Content side="bottom">
+					<Drawer.Header>
+						<Drawer.Title>Cycle notes</Drawer.Title>
+					</Drawer.Header>
+					<Drawer.Footer>
+						<Button.Root data-showcase-trigger="sheet-toast" onclick={() => toasts(1)}>
+							Save
+						</Button.Root>
+					</Drawer.Footer>
+				</Drawer.Content>
+			</Drawer.Root>
+			<Button.Root variant="outline" data-showcase-trigger="toast" onclick={() => toasts(1)}>
+				One toast
+			</Button.Root>
+			<Button.Root variant="outline" data-showcase-trigger="toasts" onclick={() => toasts()}>
+				Three toasts
+			</Button.Root>
 		</div>
 		<div class="pointer-events-none" aria-hidden="true" inert><Plate /></div>
 	</section>
