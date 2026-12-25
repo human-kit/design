@@ -15,6 +15,8 @@
 export const pageTiming = { duration: 360, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' };
 
 const FADE = 150;
+/** A move from rest begins a frame in, so the first frame painted after the tap already shows it. */
+const HEAD_START = 16;
 
 type Style = { translate?: string; opacity?: string };
 
@@ -27,11 +29,25 @@ function drawn(element: HTMLElement) {
 	};
 }
 
+/**
+ * Ends the moves under way. All at once: `getAnimations` brings the styles up to date, and asked
+ * between two writes it would do so for each.
+ */
+function stop(sheet: HTMLElement) {
+	const moving = sheet.getAnimations({ subtree: true }).filter(({ id }) => id === 'menu-page');
+	for (const motion of moving) motion.cancel();
+	return moving.length > 0;
+}
+
 /** Puts `element` where it rests and draws the way there from `from`. */
-function move(element: HTMLElement, from: Style, to: Style, duration: number) {
-	for (const motion of element.getAnimations()) if (motion.id === 'menu-page') motion.cancel();
+function move(
+	element: HTMLElement,
+	from: Style,
+	to: Style,
+	timing: KeyframeAnimationOptions | null
+) {
 	Object.assign(element.style, to);
-	if (duration) element.animate([from, to], { ...pageTiming, duration, id: 'menu-page' });
+	if (timing) element.animate([from, to], timing);
 }
 
 const part = (from: Element, name: string) =>
@@ -75,11 +91,8 @@ export function createPages() {
 		panel = node;
 		open = [];
 		const sheet = card();
-		for (const motion of sheet.getAnimations({ subtree: true })) {
-			if (motion.id === 'menu-page') motion.cancel();
-		}
+		stop(sheet);
 		sheet.style.height = '';
-		sheet.style.removeProperty('--split');
 		const root = parts(rootPage());
 		root.page.style.translate = root.body.style.translate = root.body.style.opacity = '';
 		root.page.style.height = root.page.style.flex = '';
@@ -115,7 +128,6 @@ export function createPages() {
 		const side = getComputedStyle(sheet).direction === 'rtl' ? -1 : 1;
 		const across = (share: number) => `${share * side}% 0px`;
 		const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-		const duration = reduced ? 0 : pageTiming.duration;
 
 		// Every read, before any write: the page is laid out once.
 		const drop = parseFloat(drawn(mover).translate.split(' ')[1] ?? '0');
@@ -133,21 +145,27 @@ export function createPages() {
 			return { page: drawn(page), body: drawn(body), edge: edge && drawn(edge) };
 		});
 
+		// Turned round mid-way, it carries on from the frame it is on, with no head start.
+		const delay = stop(sheet) ? 0 : -HEAD_START;
+		const timing = reduced ? null : { ...pageTiming, delay, id: 'menu-page' };
 		// The sheet's height, once. The CSS keeps it within the screen from here on.
 		kept.forEach((page, index) => freeze(page, heights[index]!));
 		release(top);
 		sheet.style.height = top === root ? '' : `${natural}px`;
 		const after = top === root ? sheet.offsetHeight : Math.min(natural, limit || Infinity);
-		// The shadow is cut across at a line both of its halves cover.
-		sheet.style.setProperty('--split', `${Math.round(Math.min(before, after) / 2)}px`);
+		// The shadow is cut across at a line both of its halves cover. Set on the two clips alone: a
+		// variable on the card would restyle every row in it.
+		const split = `${Math.round(Math.min(before, after) / 2)}px`;
+		for (const half of sheet.querySelectorAll<HTMLElement>(':scope > [data-menu-half]')) {
+			half.style.setProperty('--split', split);
+		}
 
 		for (const element of [mover, lid]) {
-			move(element, { translate: `0px ${after - before}px` }, { translate: '0px 0px' }, duration);
+			move(element, { translate: `0px ${after - before}px` }, { translate: '0px 0px' }, timing);
 		}
 
 		[...pages, ...(gone ? [gone] : [])].forEach((page, index) => {
 			const { body, edge } = parts(page);
-			edge?.getAnimations().forEach((motion) => motion.cancel());
 			const covered = index < pages.length - 1;
 			const away = page === gone;
 			let from = starts[index]!;
@@ -164,24 +182,24 @@ export function createPages() {
 				page,
 				{ translate: from.page.translate },
 				{ translate: across(away ? 100 : covered ? -100 : 0) },
-				duration
+				timing
 			);
 			move(
 				body,
 				from.body,
 				{ translate: across(covered ? 70 : 0), opacity: covered ? '0.4' : '1' },
-				duration
+				timing
 			);
 			// The shade by the leading edge of the page that travels: none where it starts or ends,
 			// so it neither pops up nor is left behind. The offsets are shares of the way, eased.
-			if (edge && duration && (page === arriving || away)) {
+			if (edge && timing && (page === arriving || away)) {
 				edge.animate(
 					[
 						{ opacity: from.edge!.opacity },
 						{ opacity: 1, offset: away ? 0.9 : 0.1 },
 						{ opacity: 0 }
 					],
-					{ ...pageTiming, id: 'menu-page' }
+					timing
 				);
 			}
 			// With less motion the pages change places at once, and the one shown fades in.

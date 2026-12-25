@@ -15,3 +15,5 @@ glass while anything moves.
   as they open, are dragged and close, instead of turning nearly solid while they move.
 
 Update `theme.css` together with the menu and the drawer.
+
+- Menu: a choice made two or more submenus deep closes the whole menu, not just the two nearest.

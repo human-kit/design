@@ -61,6 +61,21 @@
 		if (menu?.isOpen) return trackVisualViewport();
 	});
 
+	// A choice closes its menu and the one above, no further (@human-kit/ui 1.22): from two levels
+	// down, each menu in between passes it on to the next, until the root closes.
+	let opened = false;
+	$effect(() => {
+		if (!isSubmenu || !menu) return;
+		if (menu.isOpen) opened = true;
+		else if (opened) {
+			opened = false;
+			const above = menu.parent;
+			if (menu.closeReason === 'item-select' && above?.isOpen) {
+				untrack(() => above.close('item-select'));
+			}
+		}
+	});
+
 	// Popover or sheet, decided as the menu opens and kept while it closes. A submenu follows the
 	// menu it opens from.
 	const parentForm = getMenuForm();
@@ -265,6 +280,7 @@
 	<div
 		role="none"
 		aria-hidden="true"
+		data-menu-half
 		class={cn(
 			'pointer-events-none absolute inset-0 z-10 rounded-[var(--panel-radius,0.75rem)]',
 			lid
@@ -401,7 +417,7 @@
 			style="transition-duration: {pageTiming.duration}ms"
 			class={cn(
 				// The box of the sheet's card, above the Cancel.
-				'group/menu pointer-events-none absolute inset-x-0 top-0 bottom-(--far) outline-hidden',
+				'pointer-events-none absolute inset-x-0 top-0 bottom-(--far) outline-hidden',
 				leavesDown
 					? sheetFrame.stay
 					: 'transition-[translate] data-exiting:translate-x-[0.01px] motion-reduce:duration-150! data-entering:starting:translate-x-[0.01px]',

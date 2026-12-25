@@ -174,3 +174,16 @@ test('a row lights as the finger lands', async ({ page }) => {
 	await cdp.send('Input.dispatchTouchEvent', { type: 'touchCancel', touchPoints: [] });
 	await expect(row).not.toHaveAttribute('data-lit');
 });
+
+test('a choice two submenus deep closes the whole sheet, which opens again at its first page', async ({
+	page
+}) => {
+	await open(page, /^Study results/);
+	await page.getByRole('menuitem', { name: 'Share' }).tap();
+	await page.getByRole('menuitem', { name: 'Send to a branch' }).tap();
+	await page.getByRole('menuitem', { name: 'Sede Rosario' }).tap();
+	await expect(page.getByRole('dialog')).toHaveCount(0);
+	await expect(page.getByTestId('action')).toContainText('Sent to Sede Rosario');
+	await page.getByRole('button', { name: /^Study results/ }).tap();
+	await expect(page.getByRole('menu')).toHaveCount(1);
+});
