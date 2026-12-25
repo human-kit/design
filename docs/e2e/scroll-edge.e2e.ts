@@ -237,6 +237,13 @@ test('the playground offers a plain fade, which draws no blur', async ({ page })
 	const visits = page.getByRole('region', { name: 'Visits' });
 	const panes = visits.locator('[data-pane]');
 	await expect(panes).toHaveCount(12);
+	// With nothing on it, an edge is short in both looks: no row is hidden for the sake of a title.
+	const reach = (side: string) =>
+		visits
+			.locator(`[data-scroll-edge="${side}"] > [data-scroll-edge-effect]`)
+			.evaluate((node) => (node as HTMLElement).offsetHeight);
+	expect(await reach('top')).toBe(40);
+	expect(await reach('bottom')).toBe(40);
 	const settings = page.locator('[data-settings-list]').first();
 	const amount = settings.getByRole('combobox', { name: 'Blur amount' });
 	await expect(amount).toBeVisible();
@@ -247,11 +254,6 @@ test('the playground offers a plain fade, which draws no blur', async ({ page })
 	// The amount belongs to the blur alone.
 	await expect(amount).toHaveCount(0);
 
-	// With nothing on it, it is short: no row is hidden for the sake of a title.
-	const reach = (side: string) =>
-		visits
-			.locator(`[data-scroll-edge="${side}"] > [data-scroll-edge-effect]`)
-			.evaluate((node) => (node as HTMLElement).offsetHeight);
 	expect(await reach('top')).toBe(40);
 	expect(await reach('bottom')).toBe(40);
 
