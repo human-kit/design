@@ -224,6 +224,65 @@ for (const device of devices) {
 			await page.clock.resume();
 		});
 
+		// Chromium holds `overscroll-behavior` on a box with nothing to scroll: a wheel or a finger
+		// over text that fits did not move the page.
+		test('text that fits lets the page scroll, and text that scrolls keeps the scroll', async ({
+			page
+		}) => {
+			const pageTop = () =>
+				page.evaluate(() => document.querySelector('.pane-scrollbar')!.scrollTop);
+			const cdp = await page.context().newCDPSession(page);
+			/** Scrolls down over the content, with the device's own input. */
+			const scrollOver = async (content: Locator) => {
+				await content.evaluate((node) =>
+					node.scrollIntoView({ block: 'center', behavior: 'instant' })
+				);
+				const box = (await content.boundingBox())!;
+				const x = box.x + box.width / 2;
+				const y = box.y + box.height / 2;
+				const before = await pageTop();
+				if ('hasTouch' in device.use) {
+					const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', at: number) =>
+						cdp.send('Input.dispatchTouchEvent', {
+							type,
+							touchPoints: type === 'touchEnd' ? [] : [{ x, y: at }]
+						});
+					await touch('touchStart', y);
+					for (let step = 1; step <= 14; step++) {
+						await touch('touchMove', y - (200 * step) / 14);
+						await page.waitForTimeout(16);
+					}
+					// Held still before the lift: no momentum.
+					await page.waitForTimeout(100);
+					await touch('touchEnd', y - 200);
+				} else {
+					await page.mouse.move(x, y);
+					await page.mouse.wheel(0, 200);
+				}
+				return before;
+			};
+
+			const short = demo(page, 'pneumococcal').content;
+			await expect(short).toHaveAttribute('data-fits');
+			const start = await scrollOver(short);
+			await expect.poll(pageTop).toBeGreaterThan(start + 170);
+
+			const { trigger, content, root } = demo(page, 'Hospital Italiano');
+			await trigger.click();
+			const steps = root.locator('[data-reasoning-step] [data-reasoning-step-trigger]');
+			await steps.nth(0).click();
+			await steps.nth(1).click();
+			const blocks = root.locator('[data-reasoning-step-input], [data-reasoning-step-output]');
+			for (const header of await blocks.locator('[data-reasoning-step-trigger]').all())
+				await header.click();
+			await expect(content).not.toHaveAttribute('data-fits');
+			await content.evaluate((node) => (node.scrollTop = node.scrollHeight));
+			const held = await scrollOver(content);
+			// Time for the page to move, if the scroll got to it.
+			await page.waitForTimeout(500);
+			expect(await pageTop()).toBe(held);
+		});
+
 		test("a reader's toggle during the run beats the auto collapse", async ({ page }) => {
 			test.setTimeout(120_000);
 			const live = page.locator('[data-reasoning-root]').nth(1);

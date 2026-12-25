@@ -56,7 +56,10 @@ export const reasoningVariants = tv({
 			'[scrollbar-color:color-mix(in_oklch,var(--ink)_22%,transparent)_transparent]',
 			'focus-visible:shadow-focus-inset',
 			'h-[min(var(--collapsible-panel-height),var(--reasoning-max-height,16rem))] max-h-[var(--reasoning-max-height,16rem)]',
-			'overflow-x-hidden overflow-y-auto overscroll-contain data-fits:overflow-y-hidden',
+			'overflow-x-hidden overflow-y-auto overscroll-contain',
+			// Text that fits keeps no scroll to itself: Chromium holds `overscroll-behavior` also on a
+			// box with nothing to scroll, and the page did not move under a wheel or a finger.
+			'data-fits:overflow-y-hidden data-fits:overscroll-auto',
 			'transition-[height,opacity] duration-200 ease-out',
 			'data-starting-style:h-0 data-starting-style:overflow-hidden data-starting-style:opacity-0',
 			'data-ending-style:h-0 data-ending-style:overflow-hidden data-ending-style:opacity-0',
