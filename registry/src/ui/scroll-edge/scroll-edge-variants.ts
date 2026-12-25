@@ -114,4 +114,6 @@ export const scrollEdgeVariants = tv({
 type Variants = VariantProps<typeof scrollEdgeVariants>;
 export type ScrollEdgeSide = NonNullable<Variants['side']>;
 export type ScrollEdgePosition = NonNullable<Variants['position']>;
+/** `blur` blurs the content under the wash, `fade` only washes it away. */
+export type ScrollEdgeVariant = 'blur' | 'fade';
 export type ScrollEdgeWash = NonNullable<Variants['wash']>;

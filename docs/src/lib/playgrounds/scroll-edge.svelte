@@ -4,8 +4,16 @@
 	export const covers: string[] = [];
 
 	const controls: Control[] = [
+		{ type: 'choice', name: 'variant', options: ['blur', 'fade'], default: 'blur' },
 		{ type: 'choice', name: 'size', options: ['auto', '2rem', '4rem', '6rem'], default: 'auto' },
-		{ type: 'choice', name: 'blur', options: ['0', '4', '8', '16'], default: '8' },
+		{
+			type: 'choice',
+			name: 'blur',
+			title: 'Blur amount',
+			options: ['4', '8', '16'],
+			default: '8',
+			when: (values) => values.variant === 'blur'
+		},
 		{ type: 'choice', name: 'wash', options: ['canvas', 'surface', 'overlay'], default: 'surface' },
 		// A title held by the top edge: unset, `size` then follows its box.
 		{ type: 'boolean', name: 'title', default: false }
@@ -15,7 +23,7 @@
 <script lang="ts">
 	import * as ScrollArea from '@registry/ui/scroll-area';
 	import * as ScrollEdge from '@registry/ui/scroll-edge';
-	import { type ScrollEdgeWash } from '@registry/ui/scroll-edge';
+	import { type ScrollEdgeVariant, type ScrollEdgeWash } from '@registry/ui/scroll-edge';
 	import Playground from '$lib/playground/playground.svelte';
 	import type { Values } from '$lib/playground/types';
 
@@ -42,10 +50,11 @@
 	};
 
 	function code(values: Values) {
+		const variant = values.variant === 'fade' ? ' variant="fade"' : '';
 		const size = values.size === 'auto' ? '' : ` size="${values.size}"`;
-		const blur = values.blur === '8' ? '' : ` blur={${values.blur}}`;
+		const blur = variant || values.blur === '8' ? '' : ` blur={${values.blur}}`;
 		const wash = values.wash === 'canvas' ? '' : ` wash="${values.wash}"`;
-		const edge = `${size}${blur}${wash}`;
+		const edge = `${variant}${size}${blur}${wash}`;
 		const top = values.title
 			? `<ScrollEdge.Root class="px-4 py-3"${edge}>
 			<p class="font-semibold">Visits</p>
@@ -74,6 +83,7 @@
 <Playground {controls} {code}>
 	{#snippet preview(values)}
 		{@const edge = {
+			variant: values.variant as ScrollEdgeVariant,
 			size: values.size === 'auto' ? undefined : (values.size as string),
 			blur: Number(values.blur),
 			wash: values.wash as ScrollEdgeWash

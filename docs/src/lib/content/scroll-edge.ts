@@ -39,6 +39,7 @@ export const doc: ComponentDoc = {
 		'Set `wash` to the surface it stands on: `canvas` for a page, `surface` for a card, `overlay` for a panel.',
 		'In a rounded box, a wrapper between the box and the edge passes the radius on with `rounded-[inherit]`, or the blur shows past the corners.',
 		'Keep it a direct part of what scrolls. A box between the two with `overflow`, `opacity`, `filter` or a mask (`fade` included) cuts the edge off from the content.',
+		'Use `variant="fade"` for a plain fade with no blur: over text alone, on a long list, or where the page already has blurred surfaces. It takes the same `size` and `wash`.',
 		'The blur is drawn on the GPU over the whole area of the edge, on each frame of a scroll. Keep the edges short, and use one at a time on each side.',
 		'With `position="fixed"` on a phone, set `viewport-fit=cover` on the viewport: the effect runs under the notch and the home bar, and what it holds keeps clear of them.'
 	],
@@ -52,6 +53,13 @@ export const doc: ComponentDoc = {
 			part: 'ScrollEdge.Root',
 			note: 'Plus every attribute of a `<div>`. `--scroll-edge-color` on the class gives the wash a colour of its own.',
 			props: [
+				{
+					name: 'variant',
+					type: "'blur' | 'fade'",
+					default: "'blur'",
+					description:
+						'Blurs the content as it washes away, or only washes it into the colour of the surface.'
+				},
 				{
 					name: 'side',
 					type: "'top' | 'bottom' | 'left' | 'right'",
@@ -76,7 +84,7 @@ export const doc: ComponentDoc = {
 					type: 'number',
 					default: '8',
 					description:
-						'The blur at the edge, in pixels, easing to nothing before the end of the reach. 0 leaves the wash alone.'
+						'The blur at the edge, in pixels, easing to nothing before the end of the reach. Only with `variant="blur"`.'
 				},
 				{
 					name: 'wash',

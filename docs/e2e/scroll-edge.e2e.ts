@@ -232,6 +232,28 @@ test('the blur grows in steps, even where its masks are ignored', async ({ page 
 	}
 });
 
+test('the playground offers a plain fade, which draws no blur', async ({ page }) => {
+	await docs(page);
+	const visits = page.getByRole('region', { name: 'Visits' });
+	const panes = visits.locator('[data-pane]');
+	await expect(panes).toHaveCount(12);
+	const settings = page.locator('[data-settings-list]').first();
+	const amount = settings.getByRole('combobox', { name: 'Blur amount' });
+	await expect(amount).toBeVisible();
+
+	await settings.getByRole('combobox', { name: 'Variant' }).tap();
+	await page.getByRole('option', { name: 'Fade' }).tap();
+	await expect(panes).toHaveCount(0);
+	// The amount belongs to the blur alone.
+	await expect(amount).toHaveCount(0);
+
+	// It follows the scroll as the blur does.
+	await expect.poll(() => shown(visits.locator('[data-scroll-edge="top"]'))).toBe(0);
+	await expect.poll(() => shown(visits.locator('[data-scroll-edge="bottom"]'))).toBe(1);
+	await visits.evaluate((node) => (node.scrollTop = 150));
+	await expect.poll(() => shown(visits.locator('[data-scroll-edge="top"]'))).toBe(1);
+});
+
 test('with reduced transparency or forced colours the wash stands alone', async ({ page }) => {
 	await lab(page);
 	const top = fixed(page, 'top');

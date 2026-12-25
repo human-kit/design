@@ -1685,6 +1685,23 @@
 	}
 
 	/*
+	 * The fade alone (`variant='fade'`): solid as far as the middle, where a title stands, as no blur
+	 * softens what shows through.
+	 */
+	[data-scroll-edge][data-variant='fade'] > [data-scroll-edge-effect] > [data-wash] {
+		mask-image: linear-gradient(
+			var(--scroll-edge-to),
+			black 48%,
+			rgb(0 0 0 / 0.93) 57%,
+			rgb(0 0 0 / 0.77) 66%,
+			rgb(0 0 0 / 0.5) 76%,
+			rgb(0 0 0 / 0.23) 86%,
+			rgb(0 0 0 / 0.07) 94%,
+			transparent
+		);
+	}
+
+	/*
 	 * Shown only while the content goes on past its edge: the scroll drives it over its last 2rem,
 	 * so it is at nothing exactly at the end, and a region with nothing to scroll has no timeline
 	 * and stays clear. `nearest` is what scrolls around a sticky edge; a fixed one reads the page.
