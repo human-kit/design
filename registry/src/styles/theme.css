@@ -323,18 +323,15 @@
 	--elevation-panel: oklch(0 0 0 / 0.4);
 	--elevation-float: oklch(0 0 0 / 0.5);
 	--elevation-modal: oklch(0 0 0 / 0.6);
-	/* As on a phone's dark screens, a control is a lighter fill with no line around it. A tint of
-	   the ink, so it stands off the ground, a card and a panel alike. */
-	--control: color-mix(in oklab, var(--ink) 10%, transparent);
-	--control-hover: color-mix(in oklab, var(--ink) 15%, transparent);
-	--control-pressed: color-mix(in oklab, var(--ink) 6%, transparent);
-	--control-edge: transparent;
-	--control-edge-strong: transparent;
+	/* A control is a thin tint of the ink inside one even line: the line says it is a box, which
+	   sets it apart from the filled look. No fall and no light along the top. */
+	--control: color-mix(in oklab, var(--ink) 4.5%, transparent);
+	--control-hover: color-mix(in oklab, var(--ink) 7.5%, transparent);
+	--control-pressed: color-mix(in oklab, var(--ink) 3%, transparent);
+	--control-edge: oklch(1 0 0 / 0.15);
+	--control-edge-strong: oklch(1 0 0 / 0.15);
 	--control-fall: transparent;
 	--control-fall-strong: transparent;
-	/* The filled ones lose their ring as well, so every control in a row is one size. */
-	--primary-ring: transparent;
-	--filled-ring: transparent;
 	--mark-edge: oklch(1 0 0 / 0.24);
 	--mark-edge-strong: oklch(1 0 0 / 0.36);
 	--primary-light: oklch(1 0 0 / 0.12);
@@ -1246,34 +1243,31 @@
 	 * control has, drawn in the fill. A filled part then measures what a primary or an outline one
 	 * does beside it, where without the edge it stood a pixel short on each side.
 	 */
-	--shadow-filled: 0 0 0 1px var(--filled-ring, color-mix(in oklab, var(--ink) 4%, transparent));
-	--shadow-filled-pressed: 0 0 0 1px
-		var(--filled-ring, color-mix(in oklab, var(--ink) 9%, transparent));
+	--shadow-filled: 0 0 0 1px color-mix(in oklab, var(--ink) 4%, transparent);
+	--shadow-filled-pressed: 0 0 0 1px color-mix(in oklab, var(--ink) 9%, transparent);
 	/*
 	 * The primary action: an edge in its own fill, a light along its top, and a fall in its own
 	 * colour. The edge keeps the 1px every boxed control has, so a primary button stands as large
 	 * as an outline one beside it, but in the fill's colour: a darker line around it read as a
 	 * border. In dark a fall in colour is lighter than the ground and glows: `--primary-fall` takes
-	 * it away there, `--primary-ring` the edge, and `--primary-light` softens the light. Unset in light, the colour is read on
+	 * it away there, and `--primary-light` softens the light. Unset in light, the colour is read on
 	 * the button itself, thus a danger button falls in red and its edge is red.
 	 */
 	--shadow-primary:
-		0 0 0 1px var(--primary-ring, var(--primary)), inset 0 1px 0 var(--primary-light),
+		0 0 0 1px var(--primary), inset 0 1px 0 var(--primary-light),
 		0 2px 6px -1px var(--primary-fall, color-mix(in oklch, var(--primary) 35%, transparent));
 	--shadow-primary-pressed:
-		0 0 0 1px var(--primary-ring, var(--primary)), inset 0 1px 0 transparent,
-		0 2px 6px -1px transparent;
+		0 0 0 1px var(--primary), inset 0 1px 0 transparent, 0 2px 6px -1px transparent;
 	/* The primary button at rest: flat, its edge and its fall. The light along its top comes with
 	   the pointer, so the button lifts toward it, and its fill never changes. */
 	--shadow-primary-rest:
-		0 0 0 1px var(--primary-ring, var(--primary)), inset 0 1px 0 transparent,
+		0 0 0 1px var(--primary), inset 0 1px 0 transparent,
 		0 2px 6px -1px var(--primary-fall, color-mix(in oklch, var(--primary) 35%, transparent));
 	/* A painted chip set on the surface: only the contact under it, no edge. */
 	--shadow-contact: 0 1px 2px var(--fall);
 	/* The chip of a segmented control: a control's edge and fall, without the light along the
 	   top. On a chip this short, in the dark, that line reads as a sheen over the edge. */
-	--shadow-control-flat:
-		0 0 0 1px var(--control-edge), 0 1px 2px var(--fall), 0 2px 5px -2px var(--fall);
+	--shadow-control-flat: 0 0 0 1px var(--edge), 0 1px 2px var(--fall), 0 2px 5px -2px var(--fall);
 	/* A switch: its rail off only has an edge, so a translucent grey on grey still shows. */
 	--inset-shadow-2xs: inset 0 0 0 1px var(--edge);
 	/* Its rail on: a light along the top, and an edge in its own fill. */
@@ -1287,8 +1281,7 @@
 	--shadow-dialog: 0 0 0 1px var(--elevation-edge), 0 24px 64px -16px var(--elevation-modal);
 	--shadow-tooltip: inset 0 1px 0 oklch(1 0 0 / 0.14), 0 4px 10px -2px oklch(0 0 0 / 0.18);
 	--shadow-chip: 0 1px 2px var(--fall);
-	--shadow-segment-chip:
-		0 0 0 1px var(--control-edge), 0 1px 2px var(--fall), 0 2px 5px -2px var(--fall);
+	--shadow-segment-chip: 0 0 0 1px var(--edge), 0 1px 2px var(--fall), 0 2px 5px -2px var(--fall);
 	--shadow-switch-rail: inset 0 0 0 1px var(--edge);
 	--shadow-switch-on: inset 0 1px 1px oklch(1 0 0 / 0.25), inset 0 0 0 1px var(--primary);
 	--shadow-switch-thumb:

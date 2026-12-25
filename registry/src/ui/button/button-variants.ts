@@ -4,7 +4,7 @@ import { density } from '@registry/lib/density';
 
 /**
  * A control with a box stands off the page and sinks while it is pressed. In light the shadow
- * says so; in dark, where a shadow does not show, it is a fill that gets lighter and darker.
+ * says so; in dark, where a shadow does not show, one even line draws it and its fill changes.
  */
 const lifted = [
 	'bg-control shadow-control',
