@@ -88,10 +88,10 @@
 					// In the corner as far in as a row sits in a panel, so the two corners run
 					// parallel; under the grab bar on a sheet. On touch, level with the title.
 					class: cn(
-						'touch:right-3 absolute z-10',
+						'touch:end-3 absolute z-10',
 						side === 'bottom'
-							? 'touch:top-6 top-4.5 right-1.5'
-							: 'touch:top-3 top-[var(--panel-pad,0.25rem)] right-[var(--panel-pad,0.25rem)]'
+							? 'touch:top-6 end-1.5 top-4.5'
+							: 'touch:top-3 end-[var(--panel-pad,0.25rem)] top-[var(--panel-pad,0.25rem)]'
 					)
 				})}
 			>

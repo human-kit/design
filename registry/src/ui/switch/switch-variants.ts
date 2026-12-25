@@ -9,7 +9,9 @@ import { tv, type VariantProps } from '@registry/lib/utils';
 export const switchVariants = tv({
 	slots: {
 		root: [
-			'hit-area relative inline-flex shrink-0 cursor-pointer items-center rounded-full pl-[calc(0.125rem*var(--choice-scale,1))] outline-hidden select-none',
+			'hit-area relative inline-flex shrink-0 cursor-pointer items-center rounded-full ps-[calc(0.125rem*var(--choice-scale,1))] outline-hidden select-none',
+			// The thumb travels towards the end of the line, which right to left is the left.
+			'rtl:[--thumb-travel:-1]',
 			'bg-track-strong inset-shadow-2xs transition-[background-color,box-shadow,opacity] duration-200 ease-out',
 			'data-checked:bg-primary data-checked:shadow-primary-inset',
 			// The colour says the state, the halo says the focus.
@@ -30,24 +32,24 @@ export const switchVariants = tv({
 			sm: {
 				root: 'h-[calc(1rem*var(--choice-scale,1))] w-[calc(1.75rem*var(--choice-scale,1))]',
 				thumb: [
-					'size-[calc(0.75rem*var(--choice-scale,1))] data-checked:translate-x-[calc(0.75rem*var(--choice-scale,1))]',
-					'data-pressed:not-data-readonly:w-[calc(1rem*var(--choice-scale,1))] data-checked:data-pressed:not-data-readonly:translate-x-[calc(0.5rem*var(--choice-scale,1))]'
+					'size-[calc(0.75rem*var(--choice-scale,1))] data-checked:translate-x-[calc(0.75rem*var(--choice-scale,1)*var(--thumb-travel,1))]',
+					'data-pressed:not-data-readonly:w-[calc(1rem*var(--choice-scale,1))] data-checked:data-pressed:not-data-readonly:translate-x-[calc(0.5rem*var(--choice-scale,1)*var(--thumb-travel,1))]'
 				]
 			},
 			// Its rail stands 20px: on the line of a label, it is no taller than the text.
 			default: {
 				root: 'h-[calc(1.25rem*var(--choice-scale,1))] w-[calc(2.25rem*var(--choice-scale,1))]',
 				thumb: [
-					'size-[calc(1rem*var(--choice-scale,1))] data-checked:translate-x-[calc(1rem*var(--choice-scale,1))]',
-					'data-pressed:not-data-readonly:w-[calc(1.25rem*var(--choice-scale,1))] data-checked:data-pressed:not-data-readonly:translate-x-[calc(0.75rem*var(--choice-scale,1))]'
+					'size-[calc(1rem*var(--choice-scale,1))] data-checked:translate-x-[calc(1rem*var(--choice-scale,1)*var(--thumb-travel,1))]',
+					'data-pressed:not-data-readonly:w-[calc(1.25rem*var(--choice-scale,1))] data-checked:data-pressed:not-data-readonly:translate-x-[calc(0.75rem*var(--choice-scale,1)*var(--thumb-travel,1))]'
 				]
 			},
 			// The height of the default button, for a setting in a toolbar.
 			lg: {
 				root: 'h-[calc(1.5rem*var(--choice-scale,1))] w-[calc(2.5rem*var(--choice-scale,1))]',
 				thumb: [
-					'size-[calc(1.25rem*var(--choice-scale,1))] data-checked:translate-x-[calc(1rem*var(--choice-scale,1))]',
-					'data-pressed:not-data-readonly:w-[calc(1.5rem*var(--choice-scale,1))] data-checked:data-pressed:not-data-readonly:translate-x-[calc(0.75rem*var(--choice-scale,1))]'
+					'size-[calc(1.25rem*var(--choice-scale,1))] data-checked:translate-x-[calc(1rem*var(--choice-scale,1)*var(--thumb-travel,1))]',
+					'data-pressed:not-data-readonly:w-[calc(1.5rem*var(--choice-scale,1))] data-checked:data-pressed:not-data-readonly:translate-x-[calc(0.75rem*var(--choice-scale,1)*var(--thumb-travel,1))]'
 				]
 			}
 		}
