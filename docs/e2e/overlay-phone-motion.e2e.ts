@@ -84,7 +84,7 @@ test('the glass gives way while the sheet moves and comes back when it is still'
 	const cancel = page.locator('[data-menu-cancel-card]');
 	await expect
 		.poll(() => cancel.evaluate((node) => getComputedStyle(node).backdropFilter))
-		.toContain('blur(8px)');
+		.toContain('blur(48px)');
 	const moving = await page.evaluate(() =>
 		(window as unknown as { seen: [boolean, string][] }).seen.filter(([inMotion]) => inMotion)
 	);
