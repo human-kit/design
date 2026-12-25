@@ -81,8 +81,8 @@ export const toastVariants = tv({
 		// follow, so its hover, press and ring are written on the pseudo-classes.
 		action: [
 			'mt-1.5 self-start',
-			'hover:not-active:bg-surface-hover hover:not-active:text-ink hover:not-active:shadow-control-hover',
-			'active:bg-surface-pressed active:shadow-control-pressed',
+			'hover:not-active:bg-control-hover hover:not-active:text-ink hover:not-active:shadow-control-hover',
+			'active:bg-control-pressed active:shadow-control-pressed',
 			'focus-visible:shadow-focus'
 		],
 		close: [

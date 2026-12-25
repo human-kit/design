@@ -12,7 +12,7 @@ export const checkboxVariants = tv({
 			// showed a white box in a coloured ring for a few frames.
 			'transition-[box-shadow] duration-75 ease-out',
 			// Empty, it is a field: the ring of an input, darker under the pointer.
-			'bg-surface shadow-field hover:shadow-field-hover',
+			'bg-surface shadow-mark hover:shadow-mark-hover',
 			// Ticked, it is the primary colour, since the tick is the answer it gives: flat as a filled
 			// button at rest, its top edge lit under the pointer.
 			'data-checked:bg-primary data-checked:text-on-primary data-checked:shadow-primary-rest data-checked:hover:shadow-primary',
@@ -27,7 +27,7 @@ export const checkboxVariants = tv({
 			'data-invalid:data-focus-visible:hover:shadow-invalid-focus group-data-invalid/checkbox-group:data-focus-visible:hover:shadow-invalid-focus',
 			'data-disabled:cursor-not-allowed data-disabled:opacity-45',
 			// Read-only keeps its state and its focus, and stops looking pressable.
-			'data-readonly:cursor-default data-readonly:hover:shadow-field',
+			'data-readonly:cursor-default data-readonly:hover:shadow-mark',
 			'data-readonly:data-checked:hover:shadow-primary-rest data-readonly:data-indeterminate:hover:shadow-primary-rest'
 		],
 		// Both marks are drawn and the state picks one, so an uncontrolled box shows the right one.

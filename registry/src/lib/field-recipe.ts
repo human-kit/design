@@ -83,7 +83,7 @@ const filledEdge = {
 const looks = {
 	self: {
 		default:
-			'bg-surface hovered:not-data-focused:not-data-invalid:not-data-readonly:shadow-field-hover',
+			'bg-control hovered:not-data-focused:not-data-invalid:not-data-readonly:shadow-field-hover',
 		filled: lines(
 			'bg-ink/4 shadow-none data-readonly:bg-ink/4 hovered:not-data-focused:not-data-readonly:bg-ink/7',
 			filledEdge.self
@@ -99,7 +99,7 @@ const looks = {
 	},
 	within: {
 		default:
-			'bg-surface hover:not-focus-within:not-data-invalid:not-data-readonly:shadow-field-hover',
+			'bg-control hover:not-focus-within:not-data-invalid:not-data-readonly:shadow-field-hover',
 		filled: lines(
 			'bg-ink/4 shadow-none data-readonly:bg-ink/4 hover:not-focus-within:not-data-readonly:bg-ink/7',
 			filledEdge.within
@@ -113,7 +113,7 @@ const looks = {
 		)
 	},
 	segments: {
-		default: 'bg-surface hover:not-data-focus-within:not-data-readonly:shadow-field-hover',
+		default: 'bg-control hover:not-data-focus-within:not-data-readonly:shadow-field-hover',
 		filled: lines(
 			'bg-ink/4 shadow-none data-readonly:bg-ink/4 hover:not-data-focus-within:not-data-readonly:bg-ink/7',
 			filledEdge.segments
@@ -128,7 +128,7 @@ const looks = {
 	},
 	group: {
 		default:
-			'bg-surface hover:not-has-[>[role=group][data-focus-within]]:not-has-[>[role=group][data-readonly]]:shadow-field-hover',
+			'bg-control hover:not-has-[>[role=group][data-focus-within]]:not-has-[>[role=group][data-readonly]]:shadow-field-hover',
 		filled: lines(
 			'bg-ink/4 shadow-none has-[>[role=group][data-readonly]]:bg-ink/4 hover:not-has-[>[role=group][data-focus-within]]:not-has-[>[role=group][data-readonly]]:bg-ink/7',
 			filledEdge.group

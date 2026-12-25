@@ -53,7 +53,7 @@
 	// the shrink of the theme's `press`, which is the finger's alone.
 	const buttonOpen = {
 		outline:
-			'data-[state=open]:bg-surface-pressed data-[state=open]:shadow-control-pressed data-[state=open]:text-ink',
+			'data-[state=open]:bg-control-pressed data-[state=open]:shadow-control-pressed data-[state=open]:text-ink',
 		filled: 'data-[state=open]:bg-ink/9',
 		ghost: 'data-[state=open]:bg-hover data-[state=open]:text-ink'
 	} as const;

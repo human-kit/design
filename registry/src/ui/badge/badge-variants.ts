@@ -74,7 +74,7 @@ export const badgeVariants = tv({
 			default: 'border border-transparent',
 			// A chip like a button, the words in ink and the tone in a dot. For a list where
 			// many badges sit together: a column of tinted chips is loud.
-			outline: 'bg-surface text-ink shadow-control',
+			outline: 'bg-control text-ink shadow-control',
 			// No chip at all: the dot and the words. For a place that already is a box.
 			text: 'text-ink'
 		},

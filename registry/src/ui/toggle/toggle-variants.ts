@@ -30,9 +30,9 @@ export const toggleVariants = tv({
 			// keeps its edge but loses its lift, as a key held down. Its grey is laid over the white
 			// box, not in its place, so a neighbour's edge never shows through it in a group.
 			outline: [
-				'bg-surface not-data-focus-visible:shadow-control',
-				'hovered:not-data-pressed:not-data-selected:bg-surface-hover',
-				'data-pressed:bg-surface data-selected:bg-surface',
+				'bg-control not-data-focus-visible:shadow-control',
+				'hovered:not-data-pressed:not-data-selected:bg-control-hover',
+				'data-pressed:bg-control data-selected:bg-control',
 				'data-pressed:bg-linear-to-b data-pressed:from-hover data-pressed:to-hover',
 				'data-selected:bg-linear-to-b data-selected:from-hover data-selected:to-hover',
 				'data-selected:not-data-focus-visible:shadow-control-pressed'

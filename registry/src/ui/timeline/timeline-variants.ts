@@ -20,7 +20,7 @@ export const timelineVariants = tv({
 		dot: 'size-2 rounded-full',
 		// One tile in every look: a white disc with the control's edge reads on the page, on the
 		// card and on the grey panel alike.
-		icon: 'grid size-5 place-items-center rounded-full bg-surface text-ink-subtle shadow-control [&_svg]:size-3',
+		icon: 'grid size-5 place-items-center rounded-full bg-surface text-ink-subtle shadow-mark [&_svg]:size-3',
 		// From under the mark to the next one, 4px clear of each. The last item is read from the part
 		// itself, not `group-last/item:`: that compiles to `:last-child *`, which makes the browser
 		// restyle the whole page whenever an overlay is added to the body or taken off it.

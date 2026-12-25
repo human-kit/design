@@ -4,12 +4,12 @@ import { density } from '@registry/lib/density';
 
 /**
  * A control with a box stands off the page and sinks while it is pressed. In light the shadow
- * says so; in dark, where a shadow does not show, the box gets lighter and darker.
+ * says so; in dark, where a shadow does not show, it is a fill that gets lighter and darker.
  */
 const lifted = [
-	'bg-surface shadow-control',
-	'hovered:not-data-pressed:bg-surface-hover hovered:not-data-pressed:shadow-control-hover',
-	'data-pressed:bg-surface-pressed data-pressed:shadow-control-pressed'
+	'bg-control shadow-control',
+	'hovered:not-data-pressed:bg-control-hover hovered:not-data-pressed:shadow-control-hover',
+	'data-pressed:bg-control-pressed data-pressed:shadow-control-pressed'
 ].join(' ');
 
 export const buttonVariants = tv({

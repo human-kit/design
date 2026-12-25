@@ -77,7 +77,7 @@ export const stepperVariants = tv({
 		}
 	},
 	compoundVariants: [
-		{ variant: 'outline', status: 'upcoming', class: { marker: 'bg-surface shadow-control' } },
+		{ variant: 'outline', status: 'upcoming', class: { marker: 'bg-surface shadow-mark' } },
 		{ variant: 'filled', status: 'upcoming', class: { marker: 'bg-ink/4' } }
 	],
 	defaultVariants: { variant: 'outline', orientation: 'horizontal', status: 'upcoming' }
