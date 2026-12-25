@@ -1,7 +1,7 @@
 import { devices, expect, test, type Page } from '@playwright/test';
 
-// What a phone pays for while an overlay moves: no layout property animated, no frosted glass
-// worked out on every frame, no restyle of the whole page as a panel is added to it, and no
+// What a phone pays for while an overlay moves: no layout property animated, no change of material
+// while it moves, no restyle of the whole page as a panel is added to it, and no
 // keyboard coming up in the middle of a push.
 
 const { defaultBrowserType: _, ...phone } = devices['Pixel 7'];
@@ -57,39 +57,44 @@ test('a submenu is pushed into the sheet and back with nothing but compositor wo
 		// on the main thread.
 		expect(names.filter((name) => LAYOUT.test(name) || name === 'filter')).toEqual([]);
 	}
-	// The sheet is given its own height back.
-	await expect.poll(() => menu.evaluate((node) => (node as HTMLElement).style.height)).toBe('');
+	// The sheet's card is given its own height back.
+	await expect
+		.poll(() => menu.locator(':scope > [data-menu-card]').evaluate((node) => node.style.height))
+		.toBe('');
 });
 
-test('the glass gives way while the sheet moves and comes back when it is still', async ({
-	page
-}) => {
+test('the glass stays the same from the first frame to the last', async ({ page }) => {
 	await load(page, '/lab/adaptive');
 	await page.evaluate(() => document.documentElement.setAttribute('data-material', 'glass'));
-	// What the Cancel card is drawn with, on every frame of the way in.
+	// What every frosted box of the sheet is drawn with, on every frame: in, a push, back and out.
 	await page.evaluate(() => {
-		const seen: [boolean, string][] = [];
+		const seen = new Set<string>();
 		(window as unknown as { seen: typeof seen }).seen = seen;
 		const frame = () => {
-			const card = document.querySelector('[data-menu-cancel-card]');
-			const drawer = card?.closest('[data-drawer-content]');
-			if (card && drawer) {
-				seen.push([drawer.getAnimations().length > 0, getComputedStyle(card).backdropFilter]);
+			const drawer = document.querySelector('[data-drawer-content]');
+			if (drawer) {
+				const panes = [...drawer.querySelectorAll('.glass')].map((pane) => {
+					const style = getComputedStyle(pane);
+					return `${style.backdropFilter} ${style.backgroundColor}`;
+				});
+				// The sheet's and the Cancel's, and no third one for a submenu.
+				seen.add(`${panes.length}: ${[...new Set(panes)].join(' | ')}`);
 			}
 			requestAnimationFrame(frame);
 		};
 		frame();
 	});
 	await page.getByRole('button', { name: 'Appointment', exact: true }).tap();
-	const cancel = page.locator('[data-menu-cancel-card]');
-	await expect
-		.poll(() => cancel.evaluate((node) => getComputedStyle(node).backdropFilter))
-		.toContain('blur(48px)');
-	const moving = await page.evaluate(() =>
-		(window as unknown as { seen: [boolean, string][] }).seen.filter(([inMotion]) => inMotion)
-	);
-	expect(moving.length).toBeGreaterThan(0);
-	expect(moving.filter(([, filter]) => filter !== 'none')).toEqual([]);
+	await expect(page.getByRole('dialog')).not.toHaveAttribute('data-entering');
+	await page.getByRole('menuitem', { name: 'Send to' }).tap();
+	await page.waitForTimeout(500);
+	await page.getByRole('menuitem', { name: 'Back' }).tap();
+	await page.waitForTimeout(500);
+	await page.getByRole('menuitem', { name: 'Cancel' }).tap();
+	await expect(page.getByRole('dialog')).toHaveCount(0);
+	const seen = await page.evaluate(() => [...(window as unknown as { seen: Set<string> }).seen]);
+	expect(seen).toHaveLength(1);
+	expect(seen[0]).toContain('2: blur(48px)');
 });
 
 test('a searchable submenu takes the keyboard once its card has arrived', async ({ page }) => {
@@ -189,9 +194,9 @@ test('a submenu opened again after Back is there to see', async ({ page }) => {
 		page
 			.locator('[role="menu"] [role="menu"]')
 			.last()
-			.evaluate((card) => {
+			.evaluate((menu) => {
 				let least = 1;
-				for (let box: Element | null = card; box; box = box.parentElement)
+				for (let box = menu.querySelector('[data-menu-body]'); box; box = box.parentElement)
 					least = Math.min(least, Number(getComputedStyle(box).opacity));
 				return least;
 			});
@@ -209,6 +214,6 @@ test('a submenu opened again after Back is there to see', async ({ page }) => {
 		await page.waitForTimeout(400);
 	}
 	// Nothing of the menu is left faded once the submenu is gone.
-	await expect(page.locator('[data-under]')).toHaveCount(0);
+	await expect(page.locator('[data-menu-body]')).toHaveCSS('opacity', '1');
 	await expect(page.getByRole('menuitem', { name: 'Send to' })).toBeVisible();
 });

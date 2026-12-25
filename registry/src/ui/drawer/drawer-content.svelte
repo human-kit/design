@@ -40,9 +40,6 @@
 		closeLabel,
 		grabBar = true,
 		bare = false,
-		ontransitionrun,
-		ontransitionend,
-		ontransitioncancel,
 		...restProps
 	}: Props = $props();
 
@@ -88,20 +85,6 @@
 			viewport.removeEventListener('resize', settle);
 		};
 	}
-
-	// The glass gives way while the panel moves (the theme's rule). The primitive marks the way out
-	// and a drag, but not the way in, which starts with the mount: read from the panel's own
-	// transition. The timer is for an entrance with no transition to end.
-	let moving = $state(true);
-	$effect(() => {
-		const timer = setTimeout(() => (moving = false), 600);
-		return () => clearTimeout(timer);
-	});
-
-	function follow(event: TransitionEvent, running: boolean) {
-		if (event.target !== event.currentTarget) return;
-		if (event.propertyName === 'translate' || event.propertyName === 'opacity') moving = running;
-	}
 </script>
 
 <DrawerPrimitive.Portal>
@@ -124,19 +107,6 @@
 	<DrawerPrimitive.Content
 		{@attach rise}
 		class={drawerContentVariants({ side, size, bare, class: cn(className) })}
-		data-moving={moving || undefined}
-		ontransitionrun={(event) => {
-			follow(event, true);
-			ontransitionrun?.(event);
-		}}
-		ontransitionend={(event) => {
-			follow(event, false);
-			ontransitionend?.(event);
-		}}
-		ontransitioncancel={(event) => {
-			follow(event, false);
-			ontransitioncancel?.(event);
-		}}
 		{...restProps}
 	>
 		{#if side === 'bottom' && grabBar}

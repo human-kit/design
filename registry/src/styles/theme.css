@@ -1919,9 +1919,8 @@
 
 /*
  * The inks and lines of glass for a box whose glass is a layer behind what it holds, a `glass`
- * element of its own: the menu's card of an action sheet, under its submenu. A `backdrop-filter`
- * on the box itself would make it the frame of every absolute child, and the box could not fade
- * its surface without fading that submenu with it.
+ * element of its own: the menu's card of an action sheet, whose surface moves with the sheet's
+ * top edge under pages that do not paint one.
  */
 @utility glass-behind {
 	@container style(--glass: 1) {
@@ -1944,40 +1943,6 @@
 @keyframes overlay-stay {
 	to {
 		transform: translateX(0.01px);
-	}
-}
-
-/*
- * Glass gives way while its sheet moves: a `backdrop-filter` is worked out again, over all it
- * covers, on every frame that the surface or what is under it moves. The fill closes up and the
- * filter is off from the first frame of the way in or out, a drag or a submenu's push; once the
- * sheet is still, the glass comes back in over 200ms, never at once.
- */
-@keyframes glass-settle {
-	from {
-		background-color: color-mix(in oklab, var(--glass-base, var(--overlay)) 94%, transparent);
-		-webkit-backdrop-filter: blur(0) saturate(100%);
-		backdrop-filter: blur(0) saturate(100%);
-	}
-}
-
-@layer utilities {
-	[data-drawer-content] .glass,
-	[data-drawer-content].glass {
-		@container style(--glass: 1) {
-			animation: glass-settle 200ms ease-out;
-		}
-	}
-
-	[data-drawer-content]:is([data-moving], [data-exiting], [data-swiping]) .glass.glass,
-	[data-drawer-content].glass.glass:is([data-moving], [data-exiting], [data-swiping]),
-	[data-drawer-content] .glass.glass[data-under] {
-		@container style(--glass: 1) {
-			animation: none;
-			background-color: color-mix(in oklab, var(--glass-base, var(--overlay)) 94%, transparent);
-			-webkit-backdrop-filter: none;
-			backdrop-filter: none;
-		}
 	}
 }
 
