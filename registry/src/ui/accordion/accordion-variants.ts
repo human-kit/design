@@ -11,7 +11,8 @@ import { density } from '@registry/lib/density';
  */
 export const accordionVariants = tv({
 	slots: {
-		root: 'flex flex-col divide-y divide-line',
+		// The rules between the rows are the theme's, found by the root's `data-accordion-root`.
+		root: 'flex flex-col',
 		// A column, so the row stretches across it, its gap to the rules kept as a margin.
 		header: 'flex flex-col',
 		trigger: ['group/accordion-trigger', disclosure.trigger],

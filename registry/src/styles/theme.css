@@ -1893,7 +1893,16 @@
 			row-gap: 0;
 		}
 	}
-	:where([data-density='touch'], [data-density='touch'] *):not(
+	/* The same on a forced density, in two selectors that start at the attribute, so a page without
+	   one skips them at once. */
+	:where([data-density='touch']):not(
+			:where(
+				[data-density='touch'] [data-density='compact'],
+				[data-density='touch'] [data-density='compact'] *
+			)
+		):has(> [data-choice-row] + [data-choice-row]),
+	:where([data-density='touch'])
+		:where(*):not(
 			:where(
 				[data-density='touch'] [data-density='compact'],
 				[data-density='touch'] [data-density='compact'] *
@@ -1904,36 +1913,67 @@
 }
 
 @layer base {
-	/* Tailwind v4 draws a bare `border` in currentColor. Here it uses the line token. */
+	/*
+	 * Every rule here that is tried on every element costs each full restyle of a page (opening an
+	 * overlay is one), so there are as few as can be: a selector should end in a class, an
+	 * attribute or a tag, one per selector of a list (`:where(a, button)` is tried on all).
+	 *
+	 * Tailwind v4 draws a bare `border` in currentColor. Here it uses the line token. The corner
+	 * is the squircle flag's: `--corner-k` is 1, a circle, until the flag is on, and a browser
+	 * with no `corner-shape` drops the line.
+	 */
 	*,
 	::before,
-	::after,
+	::after {
+		border-color: var(--color-line);
+		corner-shape: superellipse(var(--corner-k, 1));
+	}
 	::backdrop,
 	::file-selector-button {
 		border-color: var(--color-line);
 	}
 
 	/*
-	 * The squircle flag's corner, on every box: `--corner-k` is 1, a circle, until the flag is on.
-	 * What is a pill keeps a round corner (a superellipse at half the height draws a lozenge): a
-	 * `rounded-full` part, and a control or a row, whose corner is a pill under the pill flag. Read
-	 * from the radius it is drawn with, so a project's own `rounded-full` or control-radius part
-	 * follows too. A browser with no `corner-shape` drops these lines.
+	 * The accordion's rules between rows. Here, and not `divide-y` on its root, which is tried on
+	 * every element of a page: the attribute in front lets the browser skip it at once. In the
+	 * components layer with no specificity of the row's own, so any utility still wins.
+	 */
+	:where([data-accordion-root]) > :where(:not(:last-child)) {
+		border-bottom: 1px solid var(--color-line);
+	}
+
+	/*
+	 * What keeps a corner of its own under the squircle flag. A pill stays round (a superellipse at
+	 * half the height draws a lozenge): a `rounded-full` part, and a control or a row, whose corner
+	 * is a pill under the pill flag. Read from the radius it is drawn with, so a project's own
+	 * `rounded-full` or control-radius part follows too. A browser with no `corner-shape` drops
+	 * these lines.
 	 */
 	@supports (corner-shape: superellipse(2)) {
-		:where(*),
-		:where(*)::before,
-		:where(*)::after {
-			corner-shape: superellipse(var(--corner-k, 1));
-		}
-		:where([class*='--control-radius'], [class*='--row-radius'], [class*='--pill-radius']),
-		:where([class*='--control-radius'], [class*='--row-radius'], [class*='--pill-radius'])::before,
-		:where([class*='--control-radius'], [class*='--row-radius'], [class*='--pill-radius'])::after {
+		/*
+		 * No bucket for a part of a class name: these three are tried on every element with one.
+		 * The first `:where()` asks for the common part alone, so most fail after one scan.
+		 */
+		:where([class*='-radius']):where(
+			[class*='--control-radius'],
+			[class*='--row-radius'],
+			[class*='--pill-radius']
+		),
+		:where([class*='-radius']):where(
+				[class*='--control-radius'],
+				[class*='--row-radius'],
+				[class*='--pill-radius']
+			)::before,
+		:where([class*='-radius']):where(
+				[class*='--control-radius'],
+				[class*='--row-radius'],
+				[class*='--pill-radius']
+			)::after {
 			corner-shape: superellipse(var(--control-corner-k, 1));
 		}
-		:where([class~='rounded-full']),
-		:where([class~='before:rounded-full'])::before,
-		:where([class~='after:rounded-full'])::after {
+		:where(.rounded-full),
+		:where(.before\:rounded-full)::before,
+		:where(.after\:rounded-full)::after {
 			corner-shape: round;
 		}
 	}
@@ -1944,27 +1984,25 @@
 	}
 
 	/* A tap on a control acts at once: no wait for a double tap that would zoom. */
-	:where(
-		a,
-		button,
-		input,
-		select,
-		textarea,
-		label,
-		summary,
-		[role='button'],
-		[role='tab'],
-		[role='option'],
-		[role='menuitem'],
-		[role='menuitemcheckbox'],
-		[role='menuitemradio'],
-		[role='checkbox'],
-		[role='radio'],
-		[role='switch'],
-		[role='slider'],
-		[role='gridcell'],
-		[role='treeitem']
-	) {
+	:where(a),
+	:where(button),
+	:where(input),
+	:where(select),
+	:where(textarea),
+	:where(label),
+	:where(summary),
+	:where([role='button']),
+	:where([role='tab']),
+	:where([role='option']),
+	:where([role='menuitem']),
+	:where([role='menuitemcheckbox']),
+	:where([role='menuitemradio']),
+	:where([role='checkbox']),
+	:where([role='radio']),
+	:where([role='switch']),
+	:where([role='slider']),
+	:where([role='gridcell']),
+	:where([role='treeitem']) {
 		touch-action: manipulation;
 	}
 

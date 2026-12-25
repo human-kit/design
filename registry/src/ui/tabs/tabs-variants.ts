@@ -50,7 +50,7 @@ export const tabsVariants = tv({
 				// finger's type a strip that fits a desk runs past a phone's width. A keyboard's halo is
 				// rare there, so the clip it gets is the lesser loss.
 				list: [
-					'w-full gap-2 border-b border-line data-indicator-ready:*:after:hidden',
+					'w-full gap-2 border-b border-line data-indicator-ready:[&>*]:after:hidden',
 					'touch:overflow-x-auto touch:overscroll-x-contain touch:[scrollbar-width:none] touch:[&::-webkit-scrollbar]:hidden'
 				],
 				// A title, not a key: a press does not move it.

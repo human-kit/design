@@ -29,8 +29,8 @@ export const toastVariants = tv({
 			'data-limited:pointer-events-none data-limited:opacity-0',
 			// The words of a toast behind go at once and come back as the stack spreads, without a
 			// wait: the cards are in place within ~150ms, and a delay showed them empty meanwhile.
-			'*:transition-opacity *:duration-200 *:ease-out',
-			'not-data-front:not-data-expanded:*:opacity-0 not-data-front:not-data-expanded:*:duration-50 not-data-front:not-data-expanded:*:delay-0',
+			'[&>*]:transition-opacity [&>*]:duration-200 [&>*]:ease-out',
+			'not-data-front:not-data-expanded:[&>*]:opacity-0 not-data-front:not-data-expanded:[&>*]:duration-50 not-data-front:not-data-expanded:[&>*]:delay-0',
 			// Everything moves on the spring: the toast rises 6px from 95% as it fades in and
 			// leaves the same way, the stack's steps in 400ms and a height in its full 600ms. The
 			// swipe moves it with the finger, and it leaves to the side it was swiped to.

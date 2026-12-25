@@ -48,7 +48,7 @@
 	bind:element
 	bind:context
 	onDragEnd={handleDragEnd}
-	class={cn(pointerDrag && '**:cursor-grabbing', className)}
+	class={cn(pointerDrag && '[&_*]:cursor-grabbing', className)}
 	data-pointer-drag={pointerDrag || undefined}
 	{...restProps}
 >
