@@ -126,6 +126,34 @@ for (const mode of ['covers', 'resizes'] as const) {
 
 // A floating panel is placed by the positioning, which measures the room against the visual
 // viewport: under a field low on the page, it turns up above it rather than under the keyboard.
+test('a bottom sheet slides up over a keyboard that covers the page', async ({ page }) => {
+	await load(page);
+	await page.getByRole('button', { name: 'Assign a patient' }).click();
+	const sheet = page.locator('[data-drawer-content]');
+	await expect.poll(() => sheet.evaluate((node) => node.getAnimations().length)).toBe(0);
+
+	await raiseKeyboard(page, 'covers');
+	// Read two frames on: the frame of the new margin must already be moving from the old place.
+	const moving = await sheet.evaluate(
+		(node) =>
+			new Promise<boolean>((done) =>
+				requestAnimationFrame(() =>
+					requestAnimationFrame(() =>
+						done(
+							node
+								.getAnimations()
+								.some((animation) =>
+									(animation.effect as KeyframeEffect).getKeyframes().some((key) => key.transform)
+								)
+						)
+					)
+				)
+			)
+	);
+	expect(moving).toBe(true);
+	await expectAboveKeyboard(sheet);
+});
+
 test('a combobox list opened with the keyboard up stays above it', async ({ page }) => {
 	await load(page);
 	const input = page.getByRole('combobox', { name: 'Doctor' });

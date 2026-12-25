@@ -49,9 +49,10 @@ export const sheetFrame = {
 	/**
 	 * For a part with a presence of its own held in a sheet (a menu, a popover in place): it
 	 * stays, unchanged, while the sheet slides away. An exit that moves nothing, as long as the
-	 * sheet's slowest.
+	 * sheet's slowest. Its keyframes move a hundredth of a pixel, which the browser can do off the
+	 * main thread; `animate-out` also animates a `filter`, which it cannot.
 	 */
-	stay: 'data-exiting:animate-out data-exiting:animation-duration-[260ms]'
+	stay: 'data-exiting:[animation:overlay-stay_260ms]'
 } as const;
 
 /** The forms an overlay takes. The desktop form is named by each part: `popover`, `dialog`. */
