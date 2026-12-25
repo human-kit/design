@@ -100,7 +100,7 @@ const kinds: Record<string, Kind> = {
 };
 
 /** Preview only: how long a push takes, in ms. `<html data-menu-speed>` picks it. */
-export const speed = () => Number(document.documentElement.dataset.menuSpeed) || 300;
+export const speed = () => Number(document.documentElement.dataset.menuSpeed) || 250;
 
 /**
  * Preview only: how the rows of `fade` come in. `<html data-menu-rows>` picks it: `slide`, on the

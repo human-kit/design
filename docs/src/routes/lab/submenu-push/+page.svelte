@@ -54,7 +54,7 @@
 	let inside = $state('fade');
 	// Preview only: how long it takes, in ms (`?speed=`).
 	const speeds = [360, 300, 250, 200];
-	let speed = $state(300);
+	let speed = $state(250);
 	// Preview only: how the rows of the submenu come in (`?rows=`).
 	const ways = ['slide', 'quick', 'near'];
 	let rows = $state('quick');

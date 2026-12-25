@@ -416,7 +416,7 @@
 			data-presentation="sheet"
 			aria-label={title || undefined}
 			onfocusin={holdKeyboard}
-			style="transition-duration: var(--menu-speed, 300ms)"
+			style="transition-duration: var(--menu-speed, 250ms)"
 			class={cn(
 				// The box of the sheet's card, above the Cancel.
 				'pointer-events-none absolute inset-x-0 top-0 bottom-(--far) outline-hidden',

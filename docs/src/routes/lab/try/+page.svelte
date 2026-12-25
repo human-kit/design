@@ -6,11 +6,6 @@
 
 	const items = [
 		{
-			title: 'Submenus',
-			path: '/lab/submenu-push',
-			ask: 'Open a menu and go into a submenu and back. Try the insides (fade is the default), the rows (quick is the default) and the speeds (300 ms is the default), and say which you want.'
-		},
-		{
 			title: 'Glass looks',
 			path: '/lab/glass',
 			ask: 'Switch between Material, Liquid and Frosted. Open menus, selects and sheets, in light and dark.'
@@ -48,4 +43,9 @@
 			</li>
 		{/each}
 	</ul>
+	<h2 class="text-body text-ink mt-2 font-medium">Settled</h2>
+	<p class="text-small text-ink-muted">
+		Submenus: the inside fades, 250 ms, quick rows. Nothing to choose,
+		<a href={resolve('/lab/submenu-push')} class="underline">only to look at</a>.
+	</p>
 </main>
