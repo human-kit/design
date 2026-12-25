@@ -26,7 +26,8 @@ export const overlayFooterVariants = tv({
 		orientation: {
 			horizontal:
 				// On touch a row whose labels do not fit half each breaks in two, the main action on top.
-				'flex-col-reverse max-sm:[:where(&)>:where(*)]:[--press-full:none] sm:flex-row sm:justify-end touch:flex-row touch:flex-wrap-reverse touch:[:where(&)>:where(*)]:min-w-fit touch:[:where(&)>:where(*)]:flex-1 touch:[:where(&)>:where(*)]:[--press-full:initial]',
+				// The least width is written with a class's weight: it has to win over the button's `min-w-0`.
+				'flex-col-reverse max-sm:[:where(&)>:where(*)]:[--press-full:none] sm:flex-row sm:justify-end touch:flex-row touch:flex-wrap-reverse touch:[&>*]:min-w-fit touch:[:where(&)>:where(*)]:flex-1 touch:[:where(&)>:where(*)]:[--press-full:initial]',
 			vertical: 'flex-col-reverse [:where(&)>:where(*)]:[--press-full:none]'
 		}
 	},
