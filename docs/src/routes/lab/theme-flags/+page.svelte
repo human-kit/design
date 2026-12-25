@@ -18,6 +18,7 @@
 	import * as Button from '@registry/ui/button';
 	import { buttonVariants } from '@registry/ui/button';
 	import * as Dialog from '@registry/ui/dialog';
+	import * as Drawer from '@registry/ui/drawer';
 	import * as Field from '@registry/ui/field';
 	import * as Input from '@registry/ui/input';
 	import * as Kbd from '@registry/ui/kbd';
@@ -47,7 +48,12 @@
 
 	function toasts(count = 3) {
 		for (const title of ['Results ready', 'Payment received', 'Transfer booked'].slice(-count))
-			manager?.add({ title, description: 'Sofía Acosta, Buenos Aires.', timeout: 0 });
+			manager?.add({
+				title,
+				description: 'Sofía Acosta, Buenos Aires.',
+				timeout: 0,
+				data: { action: { label: 'Undo', onClick: () => {} } }
+			});
 	}
 	// The tests wait for it: a click before hydration opens nothing.
 	let hydrated = $state(false);
@@ -220,6 +226,24 @@
 					</Dialog.Body>
 				</Dialog.Content>
 			</Dialog.Root>
+			<Drawer.Root side="bottom">
+				<Drawer.Trigger
+					class={buttonVariants({ variant: 'outline' })}
+					data-showcase-trigger="sheet"
+				>
+					Cycle notes
+				</Drawer.Trigger>
+				<Drawer.Content side="bottom">
+					<Drawer.Header>
+						<Drawer.Title>Cycle notes</Drawer.Title>
+					</Drawer.Header>
+					<Drawer.Footer>
+						<Button.Root data-showcase-trigger="sheet-toast" onclick={() => toasts(1)}>
+							Save
+						</Button.Root>
+					</Drawer.Footer>
+				</Drawer.Content>
+			</Drawer.Root>
 			<Button.Root variant="outline" data-showcase-trigger="toast" onclick={() => toasts(1)}>
 				One toast
 			</Button.Root>
