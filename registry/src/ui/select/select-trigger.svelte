@@ -70,7 +70,7 @@
 	const triggerClass = $derived(
 		look === 'inline'
 			? cn(
-					'inline-flex max-w-full min-w-0 cursor-pointer items-center gap-1 rounded-[var(--control-radius-sm,0.375rem)] text-left',
+					'inline-flex max-w-full min-w-0 cursor-pointer items-center gap-1 rounded-[var(--control-radius-sm,0.375rem)] text-start',
 					density.text.row,
 					'text-ink-muted transition-ink outline-hidden select-none',
 					'hovered:text-ink data-[state=open]:text-ink data-focus-visible:shadow-focus',
@@ -91,7 +91,7 @@
 						variant,
 						size,
 						class: cn(
-							'flex cursor-pointer items-center justify-between gap-1.5 text-left',
+							'flex cursor-pointer items-center justify-between gap-1.5 text-start',
 							'data-[state=open]:shadow-focus data-placeholder:text-ink-subtle',
 							// A line has its halo under it only, as on its focus.
 							variant === 'underline' &&

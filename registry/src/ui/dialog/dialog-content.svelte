@@ -128,7 +128,7 @@
 						// In the corner, as far in as a row sits in a panel, so its corner and the panel's
 						// run parallel. On touch, level with the title.
 						class:
-							'touch:top-4 touch:right-3 absolute top-[var(--panel-pad,0.25rem)] right-[var(--panel-pad,0.25rem)] z-10'
+							'touch:top-4 touch:end-3 absolute end-[var(--panel-pad,0.25rem)] top-[var(--panel-pad,0.25rem)] z-10'
 					})}
 				>
 					<XIcon aria-hidden="true" />

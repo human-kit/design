@@ -85,7 +85,7 @@
 		aria-label={startLabel ?? labels.startDate}
 		aria-describedby={describedBy}
 		aria-invalid={invalid || undefined}
-		class={styles.input()}
+		class={styles.input({ class: styles.start() })}
 	>
 		{#snippet children(segment)}
 			<DateRangePickerPrimitive.Segment part="start" {segment} class={styles.segment()} />

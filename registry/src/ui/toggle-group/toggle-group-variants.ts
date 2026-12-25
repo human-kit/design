@@ -84,7 +84,7 @@ export const toggleGroupVariants = tv({
 			variant: 'outline',
 			orientation: 'horizontal',
 			class: {
-				item: 'first:rounded-l-[var(--control-radius,0.5rem)] last:rounded-r-[var(--control-radius,0.5rem)]'
+				item: 'first:rounded-s-[var(--control-radius,0.5rem)] last:rounded-e-[var(--control-radius,0.5rem)]'
 			}
 		},
 		{

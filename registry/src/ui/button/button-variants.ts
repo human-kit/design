@@ -96,11 +96,11 @@ export const buttonVariants = tv({
 		},
 		// The icon's box carries a margin around its glyph. With the same padding on both sides,
 		// a label led by an icon stands further from its left edge than from its right one.
-		{ iconed: true, size: 'sm', class: 'pl-[calc(var(--control-px-sm,0.375rem)-2px)]' },
-		{ iconed: true, size: 'default', class: 'pl-[calc(var(--control-px,0.5rem)-2px)]' },
-		{ iconed: true, size: 'lg', class: 'pl-[calc(var(--control-px-lg,0.75rem)-4px)]' },
+		{ iconed: true, size: 'sm', class: 'ps-[calc(var(--control-px-sm,0.375rem)-2px)]' },
+		{ iconed: true, size: 'default', class: 'ps-[calc(var(--control-px,0.5rem)-2px)]' },
+		{ iconed: true, size: 'lg', class: 'ps-[calc(var(--control-px-lg,0.75rem)-4px)]' },
 		// The count ends the button as far from its edge as the icon's ink starts it.
-		{ counted: true, size: 'sm', class: 'pr-[calc(var(--control-px-sm,0.375rem)-1px)]' },
+		{ counted: true, size: 'sm', class: 'pe-[calc(var(--control-px-sm,0.375rem)-1px)]' },
 		// On an 18px box the lift of the hover reads as the border swelling. It keeps its rest.
 		{
 			variant: 'outline',

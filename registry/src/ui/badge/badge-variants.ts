@@ -99,9 +99,9 @@ export const badgeVariants = tv({
 		{ variant: ['default', 'outline'], size: 'default', class: 'px-2 py-px' },
 		{ variant: ['default', 'outline'], size: 'lg', class: 'px-2.5 py-px' },
 		// Tighter where the dot is: even padding around it left the words against the far edge.
-		{ variant: ['default', 'outline'], size: 'sm', dot: true, class: 'pl-1' },
-		{ variant: ['default', 'outline'], size: 'default', dot: true, class: 'pl-1.5' },
-		{ variant: ['default', 'outline'], size: 'lg', dot: true, class: 'pl-2' }
+		{ variant: ['default', 'outline'], size: 'sm', dot: true, class: 'ps-1' },
+		{ variant: ['default', 'outline'], size: 'default', dot: true, class: 'ps-1.5' },
+		{ variant: ['default', 'outline'], size: 'lg', dot: true, class: 'ps-2' }
 	],
 	defaultVariants: { variant: 'default', size: 'default' }
 });

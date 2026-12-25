@@ -15,7 +15,7 @@ export const progressCircleVariants = tv({
 		ring: 'relative grid shrink-0 place-items-center',
 		// From the top, clockwise; a right-to-left page mirrors it, as the bar fills from the right.
 		svg: 'absolute inset-0 size-full -rotate-90 rtl:-scale-y-100',
-		track: 'fill-none stroke-track',
+		track: 'fill-none stroke-track forced-colors:stroke-[GrayText]',
 		indicator: [
 			'fill-none transition-[stroke-dashoffset,opacity] duration-300 ease-out motion-reduce:transition-none',
 			// The round cap of an empty arc would still draw a dot.
