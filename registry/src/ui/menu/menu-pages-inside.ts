@@ -102,21 +102,42 @@ const kinds: Record<string, Kind> = {
 /** Preview only: how long a push takes, in ms. `<html data-menu-speed>` picks it. */
 export const speed = () => Number(document.documentElement.dataset.menuSpeed) || 300;
 
+/**
+ * Preview only: how the rows of `fade` come in. `<html data-menu-rows>` picks it: `slide`, on the
+ * sheet's clock from its far side; `quick`, the same way on a shorter clock; `near`, that clock
+ * from a few px away.
+ */
+const rows = () => document.documentElement.dataset.menuRows ?? 'quick';
+const QUICK = 0.6;
+const NEAR = 48;
+
+/** The share of the push that a page coming in or going out takes. */
+export const rowsShare = (kind: Inside) => (kind.bar && rows() !== 'slide' ? QUICK : 1);
+
 /** The fades were drawn for a push of 360ms: they keep their share of it. */
 const paced = (fade: Fade): Fade => {
 	const share = speed() / 360;
 	return { ...fade, delay: fade.delay * share, duration: fade.duration * share };
 };
 
+/** Quick rows are seen from the first frame, and whole well before the sheet stops. */
+const arrival = (fade: Fade): Fade => {
+	const own = paced(fade);
+	return rows() === 'slide' ? own : { ...own, delay: 0, duration: own.duration * QUICK };
+};
+
 /** The kind asked for, mirrored for `side` -1. */
 export function inside(side: number): Inside {
-	const kind = kinds[document.documentElement.dataset.menuInside ?? ''] ?? kinds.fade!;
+	const name = document.documentElement.dataset.menuInside ?? 'fade';
+	const base = kinds[name] ?? kinds.fade!;
+	const near = name === 'fade' && rows() === 'near';
+	const kind: Kind = near ? { ...base, away: [pixels(NEAR), share(0), 0] } : base;
 	const stand = ([page, body, opacity]: Kind['under']): Stand => ({
 		page: page(side),
 		body: body(side),
 		opacity
 	});
-	const fades = kind.fades && { out: paced(kind.fades.out), in: paced(kind.fades.in) };
+	const fades = kind.fades && { out: paced(kind.fades.out), in: arrival(kind.fades.in) };
 	return { ...kind, fades, under: stand(kind.under), away: stand(kind.away) };
 }
 

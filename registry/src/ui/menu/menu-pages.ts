@@ -11,7 +11,7 @@
  * - Each move ends on the style it rests with: nothing is undone once it arrives.
  */
 
-import { inside, speed, undo } from './menu-pages-inside';
+import { inside, rowsShare, speed, undo } from './menu-pages-inside';
 
 /** One clock and one curve for the height, the slide and the fades, both ways. */
 const pageTiming = () => ({ duration: speed(), easing: 'cubic-bezier(0.32, 0.72, 0, 1)' });
@@ -160,6 +160,8 @@ export function createPages() {
 		// Turned round mid-way, it carries on from the frame it is on, with no head start.
 		const delay = stop(sheet) ? 0 : -HEAD_START;
 		const timing = reduced ? null : { ...pageTiming(), delay, id: 'menu-page' };
+		// The page coming in or going out, and its bar, which undoes its slide.
+		const own = timing && { ...timing, duration: timing.duration * rowsShare(kind) };
 		// The sheet's height, once. The CSS keeps it within the screen from here on.
 		kept.forEach((page, index) => freeze(page, heights[index]!));
 		release(top);
@@ -180,6 +182,7 @@ export function createPages() {
 			const { body, edge, bar } = parts(page);
 			const covered = index < pages.length - 1;
 			const away = page === gone;
+			const travels = away || page === arriving;
 			// Covered rows ride the sheet under a resting mouse: hovering one would close the page.
 			body.style.pointerEvents = covered ? 'none' : '';
 			const to = away
@@ -202,7 +205,12 @@ export function createPages() {
 					bar: bar && { translate: undo(x, '0px') }
 				};
 			}
-			move(page, { translate: from.page.translate }, { translate: to.page }, timing);
+			move(
+				page,
+				{ translate: from.page.translate },
+				{ translate: to.page },
+				travels ? own : timing
+			);
 			const opacity = String(to.opacity);
 			// Rows going under another page, or back from under it, may have a curve of their own.
 			const uncovered = !covered && !away && from.body.translate !== '0px';
@@ -224,7 +232,7 @@ export function createPages() {
 				}
 			}
 			if (bar && kind.bar) {
-				move(bar, from.bar!, { translate: undo(to.page, to.body) }, shifting);
+				move(bar, from.bar!, { translate: undo(to.page, to.body) }, travels ? own : shifting);
 				// A bar that stays in place waits for the rows that leave from under it.
 				if (timing && !covered && !away && from.body.opacity !== '1') {
 					bar.animate([{ opacity: 0 }, { opacity: 1 }], {
@@ -249,7 +257,7 @@ export function createPages() {
 			}
 			// With less motion the pages change places at once, and the one shown fades in.
 			if (reduced && page === top) {
-				body.animate([{ opacity: 0 }, { opacity: 1 }], { duration: FADE });
+				body.animate([{ opacity: 0 }, { opacity: 1 }], { duration: (FADE * speed()) / 360 });
 			}
 		});
 	}
