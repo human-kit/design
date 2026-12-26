@@ -11,6 +11,7 @@
 	import { cn } from '@registry/lib/utils';
 	import { buttonVariants } from '@registry/ui/button';
 	import { drawerBarKey, type DrawerBarState } from './drawer-bar-context';
+	import { dropSecondTap } from './drop-second-tap';
 	import { trackVisualViewport } from '@registry/lib/visual-viewport';
 	import { sheetFrame } from '@registry/lib/presentation';
 
@@ -122,7 +123,8 @@
 			sheetFrame.curtain,
 			'transition-opacity duration-260 ease-(--ease-out-cubic)',
 			'data-exiting:opacity-0 data-exiting:duration-180 data-starting-style:opacity-0',
-			// On its way out it takes no press: a tap meant for the page is not lost in the fade.
+			// On its way out it takes no press: a tap meant for the page is not lost in the fade. The
+			// second tap of a double tap is dropped by the panel (`dropSecondTap`).
 			'data-exiting:pointer-events-none',
 			'data-nested:bg-transparent data-swiping:transition-none',
 			// In step with a sheet, which takes longer to travel the whole way.
@@ -131,6 +133,7 @@
 	/>
 	<DrawerPrimitive.Content
 		{@attach rise}
+		{@attach dropSecondTap}
 		class={drawerContentVariants({ side, size, bare, class: cn(className) })}
 		data-moving={moving || undefined}
 		ontransitionrun={(event) => {
