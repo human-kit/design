@@ -156,6 +156,9 @@
 		<Mention.Root triggers={[{ char: '@', items: crowd }]}>
 			<Mention.Input aria-label="Long list" {variant} {size} bind:value={many} />
 			<Mention.Popup>
+				<Mention.Empty>
+					{#snippet children(query)}Nobody called “{query}”{/snippet}
+				</Mention.Empty>
 				<Mention.List>
 					{#snippet children(item)}
 						<Mention.Item {item} description={item.role}>{item.label}</Mention.Item>

@@ -668,3 +668,26 @@ test('the panel is frosted under the glass material, as the other floating panel
 		.locator('xpath=ancestor-or-self::*[contains(@class,"glass")]');
 	await expect(panel).toHaveCSS('backdrop-filter', /blur/);
 });
+
+test.describe('on a narrow phone', () => {
+	test.use({ viewport: { width: 320, height: 640 }, hasTouch: true, isMobile: true });
+
+	test('a long word in the empty line wraps inside the panel', async ({ page }) => {
+		await load(page);
+		await page.getByLabel('Long list').click();
+		await page.keyboard.type(`@${'turno'.repeat(6)}`);
+		const panel = page.locator('[data-mention-popup][data-state=open]');
+		const empty = panel.locator('[data-mention-empty]');
+		await expect(empty).toContainText('Nobody called');
+		// All the words are in the line's own box, and the line is in the panel.
+		const over = () =>
+			empty.evaluate((line) => [
+				line.scrollWidth - line.clientWidth,
+				line.scrollHeight - line.clientHeight
+			]);
+		await expect.poll(over).toEqual([0, 0]);
+		const line = (await empty.boundingBox())!;
+		const box = (await panel.boundingBox())!;
+		expect(line.y + line.height).toBeLessThanOrEqual(box.y + box.height);
+	});
+});

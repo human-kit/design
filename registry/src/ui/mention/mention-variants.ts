@@ -231,10 +231,12 @@ export const mentionPopupVariants = tv({
 		// the row runs short.
 		description:
 			'ms-auto min-w-0 truncate ps-2 text-ink-subtle [font-size:var(--meta-text,0.75rem)]',
-		// The empty and the loading line, where the rows would be, their text at the rows' edge.
+		// The empty and the loading line, where the rows would be, their text at the rows' edge. As
+		// tall as a row, and taller when its words take two lines: an empty line may say the query
+		// back, a long word with no space in it too.
 		status: [
-			density.row,
 			density.text.row,
+			'min-h-[var(--row-height,1.5rem)] py-0.5 wrap-anywhere',
 			'flex shrink-0 items-center gap-[var(--row-gap,0.5rem)] px-[var(--row-px,0.375rem)] text-ink-subtle select-none',
 			'[&_svg]:size-[var(--icon-size-sm,0.875rem)] [&_svg]:shrink-0'
 		]
