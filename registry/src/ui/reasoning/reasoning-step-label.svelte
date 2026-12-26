@@ -22,9 +22,11 @@
 	const shimmer = shimmerVariants();
 </script>
 
-<!-- A Shimmer's text: the sweep crosses it while the step runs, and it settles with the step. -->
+<!-- A Shimmer's text: the sweep crosses it while the step runs, and it settles with the step.
+	Its own direction: on a right-to-left page a label in Latin script is cut at its end. -->
 <ReasoningPrimitive.StepLabel
 	bind:element
 	class={shimmer.text({ class: [styles.stepLabel(), tone.label(), className] })}
+	dir="auto"
 	{...restProps}
 />

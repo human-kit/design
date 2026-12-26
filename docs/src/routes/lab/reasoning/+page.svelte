@@ -16,6 +16,10 @@
 	let jump = $state(false);
 	const word = 'turno-20931-'.repeat(8);
 	const code = `{ "appointment": "${word}" }`;
+	const sources = [
+		{ title: word, url: `https://example.org/${word}/` },
+		{ title: 'Agenda', url: 'https://appointments-and-calendar-of-the-clinic.example.org/a' }
+	];
 	onMount(() => {
 		const query = new URLSearchParams(location.search);
 		max = query.get('max') ?? undefined;
@@ -56,12 +60,12 @@
 					</Reasoning.StepContent>
 				</Reasoning.Step>
 				{#if long}
-					<Reasoning.Step kind="tool" label={word}>
+					<Reasoning.Step kind="tool" label={word} status={streaming ? 'running' : 'done'}>
 						<Reasoning.StepTrigger />
 						<Reasoning.StepContent>
 							<p data-long>{word}</p>
-							<Reasoning.StepInput value={code} open />
-							<Reasoning.Sources sources={[{ title: word, url: `https://example.org/${word}/` }]} />
+							<Reasoning.StepInput label={word} value={code} open />
+							<Reasoning.Sources {sources} />
 						</Reasoning.StepContent>
 					</Reasoning.Step>
 				{/if}

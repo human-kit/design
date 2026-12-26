@@ -616,9 +616,74 @@ test.describe('on a phone and from right to left', () => {
 			await expect(code).toHaveCSS('text-align', /^(start|left)$/);
 		}
 		// An address reads from its start too, at the start of its row.
-		const address = content.locator('[data-reasoning-sources-content] [dir="ltr"]');
-		await expect(address).toHaveCSS('direction', 'ltr');
-		await expect(address).toHaveCSS('text-align', 'right');
+		const addresses = await content.locator('[data-reasoning-sources-content] [dir="ltr"]').all();
+		expect(addresses).toHaveLength(2);
+		for (const address of addresses) {
+			await expect(address).toHaveCSS('direction', 'ltr');
+			await expect(address).toHaveCSS('text-align', 'right');
+		}
+	});
+
+	test('a cut line in Latin script reads from its start on a right to left page', async ({
+		page
+	}) => {
+		const content = await openLab(page, '?long');
+		const step = page.locator('[data-reasoning-step]').nth(1);
+		await step.locator('[data-reasoning-step-trigger]').first().click();
+		await step.locator('[data-reasoning-sources-trigger]').click();
+		const titles = content.locator('[data-reasoning-sources-content] a > span > span:first-child');
+		await expect(titles.last()).toBeVisible();
+		await page.getByRole('button', { name: 'Stream' }).click();
+		await page.evaluate(() => (document.documentElement.dir = 'rtl'));
+		const line = page.locator('[data-reasoning-trigger] [data-shimmer-text]').last();
+		await expect(line).toHaveText(/^turno-/);
+
+		// How far the letters of a line start past the left edge of its box (under 0, the start is
+		// cut off), and how far they end before its right edge.
+		const inset = (node: Element) => {
+			const range = document.createRange();
+			range.selectNodeContents(node);
+			const [text, box] = [range.getBoundingClientRect(), node.getBoundingClientRect()];
+			return { left: text.left - box.left, right: box.right - text.right };
+		};
+		const cut = [
+			line,
+			...(await content.locator('[data-reasoning-step-label]').all()),
+			content.locator('[data-reasoning-step-input] [data-reasoning-step-trigger] > span'),
+			...(await titles.all()),
+			...(await step
+				.locator('[data-reasoning-sources-trigger] [aria-hidden] > span:last-child')
+				.all())
+		];
+		expect(cut).toHaveLength(8);
+		for (const text of cut) {
+			await expect(text).toHaveCSS('direction', 'ltr');
+			expect((await text.evaluate(inset)).left).toBeGreaterThan(-0.5);
+		}
+		// And each stays at the start edge of its row, the right one here.
+		// The row's marks stay at its other end.
+		const row = content.locator('[data-reasoning-step]').first().locator('button').first();
+		const ends = await row.evaluate((n) => {
+			const style = getComputedStyle(n);
+			const box = n.getBoundingClientRect();
+			const label = n.querySelector('[data-reasoning-step-label]')!.getBoundingClientRect();
+			const chevron = n.lastElementChild!.getBoundingClientRect();
+			return {
+				label: box.right - parseFloat(style.paddingRight) - label.right,
+				chevron: chevron.left - box.left - parseFloat(style.paddingLeft)
+			};
+		});
+		expect(Math.abs(ends.label)).toBeLessThan(1);
+		expect(Math.abs(ends.chevron)).toBeLessThan(1);
+		// The ellipsis of a label of two lines stays in its box.
+		const long = content.locator('[data-reasoning-step-label]').last();
+		expect(await long.evaluate((n) => n.scrollWidth - n.clientWidth)).toBe(0);
+		const column = titles.last().locator('..');
+		const edge = await column.evaluate((n) => n.getBoundingClientRect().right);
+		expect(await titles.last().evaluate((n) => n.getBoundingClientRect().right)).toBeCloseTo(
+			edge,
+			0
+		);
 	});
 
 	test('the jump to the latest takes a finger over 44px', async ({ page }) => {

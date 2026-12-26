@@ -115,10 +115,14 @@ export const reasoningVariants = tv({
 			'hovered:bg-hover data-pressed:bg-hover data-focus-visible:shadow-focus',
 			'data-disabled:cursor-not-allowed data-disabled:opacity-45',
 			// With nothing to open the row is not pressed (see the step's trigger).
-			'[[data-reasoning-step]:not(:has([data-reasoning-step-detail]))_&]:pointer-events-none'
+			'[[data-reasoning-step]:not(:has([data-reasoning-step-detail]))_&]:pointer-events-none',
+			// The label is as wide as its words; what follows it takes the far end.
+			'[&>[data-reasoning-step-label]+*]:ms-auto'
 		],
-		// Two lines at most in every status, so a step does not change height as it fails.
-		stepLabel: 'line-clamp-2 min-w-0 flex-1 whitespace-normal',
+		// Two lines at most in every status, so a step does not change height as it fails. Not
+		// stretched: in its own direction, its words would leave the start of a right-to-left row,
+		// and aligning them there pushes the ellipsis of two lines out of the box.
+		stepLabel: 'line-clamp-2 min-w-0 whitespace-normal',
 		// The time, in figures of one width, so a count that runs does not jitter.
 		stepTime: 'shrink-0 text-ink-subtle tabular-nums not-data-active:text-ink-subtle',
 		stepStatus: 'grid size-[1em] shrink-0 place-items-center text-ink-subtle [&_svg]:size-[1em]',
@@ -205,7 +209,8 @@ export const reasoningVariants = tv({
 		sourceFavicon:
 			'mt-[0.15em] size-[1em] shrink-0 rounded-[3px] object-contain text-ink-subtle [&_svg]:size-[1em]',
 		sourceText: 'flex min-w-0 flex-col',
-		sourceTitle: 'truncate text-ink group-hover/source:underline',
+		// As wide as its words, so it starts at the row's start whatever its own direction.
+		sourceTitle: 'max-w-full self-start truncate text-ink group-hover/source:underline',
 		// Left to right on every page, and at the start of the row: a long address is cut at its end.
 		sourceUrl: 'truncate text-ink-subtle rtl:text-right'
 	},

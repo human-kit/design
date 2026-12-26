@@ -64,7 +64,7 @@
 		class={cn('group/reasoning-step', className)}
 		{...restProps}
 	>
-		<span class={styles.ioLabel()}>
+		<span class={styles.ioLabel()} dir="auto">
 			{#if children}{@render children()}{:else}{block.label}{/if}
 		</span>
 		<ChevronDown class={styles.stepChevron()} aria-hidden="true" />

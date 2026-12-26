@@ -88,7 +88,10 @@
 		{#if line}
 			{@render line(state)}
 		{:else}
-			<Shimmer.Text>{state.streaming ? (state.label ?? thinkingLabel) : doneLabel}</Shimmer.Text>
+			<!-- Its own direction: a step's label in Latin script is cut at its end on every page. -->
+			<Shimmer.Text dir="auto"
+				>{state.streaming ? (state.label ?? thinkingLabel) : doneLabel}</Shimmer.Text
+			>
 			<Shimmer.Elapsed {startedAt} {endedAt} />
 		{/if}
 		<!-- Part of the line's crossfade when the words change its place: left alone, it jumped onto

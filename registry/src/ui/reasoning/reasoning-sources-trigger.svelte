@@ -53,7 +53,7 @@
 			{#each shown.chips as [domain, source] (domain)}
 				<span class={styles.chip()} aria-hidden="true">
 					<SourceIcon src={source.favicon} class={styles.favicon()} />
-					<span class={styles.domain()}>{domain}</span>
+					<span class={styles.domain()} dir="ltr">{domain}</span>
 				</span>
 			{/each}
 			{#if shown.rest > 0}

@@ -33,7 +33,7 @@
 						<a class={styles.source()} href={source.url} target="_blank" rel="noreferrer">
 							<SourceIcon src={source.favicon} class={styles.sourceFavicon()} />
 							<span class={styles.sourceText()}>
-								<span class={styles.sourceTitle()}>{source.title}</span>
+								<span class={styles.sourceTitle()} dir="auto">{source.title}</span>
 								<span class={styles.sourceUrl()} dir="ltr">
 									{domainOf(source.url)}{pathOf(source.url)}
 								</span>
