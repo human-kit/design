@@ -690,4 +690,22 @@ test.describe('on a narrow phone', () => {
 		const box = (await panel.boundingBox())!;
 		expect(line.y + line.height).toBeLessThanOrEqual(box.y + box.height);
 	});
+
+	test('a name in Latin script reads from its start on a right to left page', async ({ page }) => {
+		await load(page);
+		await page.evaluate(() => (document.documentElement.dir = 'rtl'));
+		await page.getByLabel('Long list').click();
+		await page.keyboard.type('@Mar');
+		const panel = page.locator('[data-mention-popup][data-state=open]');
+		const name = panel.getByText(/^María de los Ángeles/);
+		// Its own direction: a cut name loses its end, not its start.
+		await expect(name).toHaveCSS('direction', 'ltr');
+		// And it stays at the start of its row, at the right.
+		const row = panel.getByRole('option').first();
+		const short = row.getByText(/^Martín Giménez/);
+		await expect(short).toHaveCSS('direction', 'ltr');
+		const box = (await row.boundingBox())!;
+		const label = (await short.boundingBox())!;
+		expect(box.x + box.width - (label.x + label.width)).toBeLessThan(16);
+	});
 });
