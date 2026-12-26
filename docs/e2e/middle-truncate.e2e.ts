@@ -106,4 +106,65 @@ test.describe('middle truncation on a phone', () => {
 		expect(copied).toContain(SHORT);
 		expect(copied).not.toContain(cut.head + '\n');
 	});
+
+	// The halves are two boxes in a row: they must take the order of the name's own script.
+	for (const { title, name, page: direction, first } of [
+		{ title: 'a Latin name on a right to left page', name: LONG, page: 'rtl', first: 'left' },
+		{
+			title: 'a Hebrew name on a left to right page',
+			name: 'תוצאות-בדיקות-הדם-המלאות-של-המטופל-מחודש-אוגוסט.pdf',
+			page: 'ltr',
+			first: 'right'
+		}
+	]) {
+		test(`${title} reads in its own order, from the start of its row`, async ({ page }) => {
+			await page.goto('/docs/components/dropzone');
+			await page.waitForLoadState('networkidle');
+			const zone = page.locator('main button[aria-label="Lab results"]').nth(1);
+			await zone.scrollIntoViewIfNeeded();
+			const [chooser] = await Promise.all([page.waitForEvent('filechooser'), zone.click()]);
+			await chooser.setFiles([file(name, 7_130_000), file(SHORT, 48_000)]);
+			await page.evaluate((dir) => (document.documentElement.dir = dir), direction);
+			const list = zone.locator('xpath=following::ul[1]');
+			const rows = list.locator('li');
+			await expect(rows).toHaveCount(2);
+
+			const cut = await halves(rows.nth(0));
+			expect(cut.head + cut.tail).toBe(name);
+			expect(cut.headClipped).toBe(true);
+			expect(cut.tailClipped).toBe(false);
+			// The tail follows the head in the name's reading order, with no gap.
+			const gap = first === 'left' ? cut.tailLeft - cut.headRight : cut.headLeft - cut.tailRight;
+			expect(Math.abs(gap)).toBeLessThan(0.5);
+
+			// Each name starts where its row starts, short ones too.
+			for (const row of await rows.all()) {
+				const edge = await row.evaluate((node) => {
+					const style = getComputedStyle(node);
+					const box = node.getBoundingClientRect();
+					const visual = node.querySelector('[aria-hidden="true"]')!.getBoundingClientRect();
+					return style.direction === 'rtl'
+						? box.right - parseFloat(style.paddingRight) - visual.right
+						: visual.left - box.left - parseFloat(style.paddingLeft);
+				});
+				expect(Math.abs(edge)).toBeLessThan(0.5);
+			}
+
+			// The words spoken and copied are the name itself, as it was.
+			await expect(rows.nth(0)).toMatchAriaSnapshot(`
+				- listitem:
+				  - text: ${name} 6.8 MB
+				  - button
+			`);
+			const copied = await list.evaluate((node) => {
+				const range = document.createRange();
+				range.selectNodeContents(node);
+				const selection = getSelection()!;
+				selection.removeAllRanges();
+				selection.addRange(range);
+				return selection.toString();
+			});
+			expect(copied).toContain(name);
+		});
+	}
 });

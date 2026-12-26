@@ -10,9 +10,12 @@
  * {@const { head, tail } = splitMiddle(file.name)}
  * <span class={middleTruncate.root} title={file.name}>
  *   <span class="sr-only">{file.name}</span>
- *   <span class={middleTruncate.visual} aria-hidden="true"><span class={middleTruncate.head}>{head}</span><span class={middleTruncate.tail}>{tail}</span></span>
+ *   <span class={middleTruncate.visual} dir="auto" aria-hidden="true"><span class={middleTruncate.head}>{head}</span><span class={middleTruncate.tail}>{tail}</span></span>
  * </span>
  * ```
+ *
+ * Give the drawn halves `dir="auto"`. The halves then stand in the order in which the name reads.
+ * Without it, a Latin name on a right-to-left page shows its end first.
  *
  * The two halves are flex items, and the browser reads flex items as blocks: a screen reader would
  * hear two words and a copy would hold a line break. So the drawn halves are hidden from assistive
