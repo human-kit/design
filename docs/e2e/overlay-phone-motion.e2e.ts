@@ -212,3 +212,37 @@ test('a submenu opened again after Back is there to see', async ({ page }) => {
 	await expect(page.locator('[data-under]')).toHaveCount(0);
 	await expect(page.getByRole('menuitem', { name: 'Send to' })).toBeVisible();
 });
+
+// WebKit drops a starting style that reads a custom property left at its registered value, as
+// Tailwind's `translate-x-*` does, and the card then appears with no push. Chromium, which runs
+// these tests, does not: read from the style sheet instead.
+test("a submenu's way in does not depend on a variable in its starting style", async ({ page }) => {
+	await load(page, '/lab/adaptive');
+	await page.getByRole('button', { name: 'Appointment', exact: true }).tap();
+	await expect(page.getByRole('dialog')).not.toHaveAttribute('data-entering');
+	await page.getByRole('menuitem', { name: 'Send to' }).tap();
+	const starts = await page
+		.locator('[role="menu"] [role="menu"]')
+		.last()
+		.evaluate((card) => {
+			const wanted = [...card.classList]
+				.filter((name) => name.includes('starting:'))
+				.map((name) => `.${CSS.escape(name)}`);
+			const found: string[] = [];
+			const walk = (rules: CSSRuleList) => {
+				for (const rule of rules) {
+					if (
+						rule instanceof CSSStyleRule &&
+						wanted.some((selector) => rule.selectorText.startsWith(selector))
+					) {
+						found.push(rule.cssText);
+					} else if ('cssRules' in rule) walk(rule.cssRules as CSSRuleList);
+				}
+			};
+			for (const sheet of document.styleSheets) walk(sheet.cssRules);
+			return found;
+		});
+	const declarations = starts.map((text) => text.slice(text.indexOf('{')));
+	expect(declarations.filter((text) => text.includes('translate:')).length).toBeGreaterThan(0);
+	expect(declarations.filter((text) => /translate:[^;}]*var\(/.test(text))).toEqual([]);
+});

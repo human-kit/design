@@ -408,8 +408,10 @@
 						// from where it is. Only `translate`, which the browser can move off the main
 						// thread; `animate-in` also animates a `filter`, which keeps it on it.
 						'transition-[translate,opacity] duration-[360ms] ease-(--ease-drawer) data-exiting:duration-[260ms]',
-						'data-exiting:translate-x-[calc(100%+0.75rem)] data-entering:starting:translate-x-[calc(100%+0.75rem)]',
-						'motion-reduce:data-entering:starting:translate-x-0 motion-reduce:data-entering:starting:opacity-0',
+						// The start is a `translate` written out: WebKit drops a starting style that reads the
+						// variables behind `translate-x-*`, and the card would just appear.
+						'data-exiting:translate-x-[calc(100%+0.75rem)] data-entering:starting:[translate:calc(100%+0.75rem)]',
+						'motion-reduce:data-entering:starting:[translate:none] motion-reduce:data-entering:starting:opacity-0',
 						'motion-reduce:data-exiting:translate-x-0 motion-reduce:data-exiting:opacity-0'
 					],
 			className,
