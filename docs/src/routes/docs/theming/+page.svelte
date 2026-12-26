@@ -118,6 +118,12 @@
 			and inside a <code>data-density</code> subtree. On touch the light theme draws its own inks and
 			primary a step apart, and only for the tokens you leave as they are.
 		</p>
+		<p>
+			A section of a page can have a theme of its own. If it changes the tones, declare the state
+			colors (<code>--danger-*</code>, <code>--success-*</code>, <code>--warning-*</code> and
+			<code>--info-*</code>) in it too. If it has no <code>data-density</code>, also declare
+			<code>--ring</code> and <code>--selected</code> in it.
+		</p>
 	</section>
 
 	<section>
