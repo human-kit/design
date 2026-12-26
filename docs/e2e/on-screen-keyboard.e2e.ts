@@ -154,6 +154,32 @@ test('a bottom sheet slides up over a keyboard that covers the page', async ({ p
 	await expectAboveKeyboard(sheet);
 });
 
+// The slide is for the keyboard alone. A turn of the phone moves the sheet's place as much, and a
+// slide from the old one would send it off the screen and bring it back.
+test('a bottom sheet stays put on screen as the phone turns', async ({ page }) => {
+	await load(page);
+	await page.getByRole('button', { name: 'Assign a patient' }).click();
+	const sheet = page.locator('[data-drawer-content]');
+	await expect.poll(() => sheet.evaluate((node) => node.getAnimations().length)).toBe(0);
+
+	// How far below the screen the sheet's bottom edge gets, over the frames that follow.
+	const below = sheet.evaluate(
+		(node) =>
+			new Promise<number>((done) => {
+				let worst = 0;
+				const end = performance.now() + 700;
+				const frame = () => {
+					worst = Math.max(worst, node.getBoundingClientRect().bottom - innerHeight);
+					if (performance.now() < end) requestAnimationFrame(frame);
+					else done(Math.round(worst));
+				};
+				requestAnimationFrame(frame);
+			})
+	);
+	await page.setViewportSize({ width: 844, height: 390 });
+	expect(await below).toBeLessThanOrEqual(0);
+});
+
 test('a combobox list opened with the keyboard up stays above it', async ({ page }) => {
 	await load(page);
 	const input = page.getByRole('combobox', { name: 'Doctor' });

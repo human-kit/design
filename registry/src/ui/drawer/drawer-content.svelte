@@ -55,20 +55,28 @@
 
 	// The browser says the keyboard is up only once it is, and the new margin then moves a sheet in
 	// one frame, out from behind it. It slides there instead. `transform` is free for it: the
-	// entrance and the drag use `translate`.
+	// entrance and the drag use `translate`. Only for a keyboard that covers the page: a turn of the
+	// phone, a resize of the window and a keyboard that resizes the page change the page's own size,
+	// and the sheet is already where it belongs.
 	function rise(node: HTMLElement) {
 		const viewport = window.visualViewport;
 		if (side !== 'bottom' || !viewport) return;
 		const bottom = () => node.offsetTop + node.offsetHeight;
+		const root = node.ownerDocument.documentElement;
+		const pageSize = () => `${root.clientWidth}x${root.clientHeight}`;
 		let last = bottom();
+		let size = pageSize();
 		let frame = 0;
 		const settle = () => {
 			cancelAnimationFrame(frame);
 			// After the variables of the new view are written and laid out, before the paint.
 			frame = requestAnimationFrame(() => {
 				const moved = last - bottom();
+				const resized = size !== pageSize();
 				last = bottom();
-				if (!moved || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+				size = pageSize();
+				if (!moved || resized) return;
+				if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 				node.animate(
 					[{ transform: `translate3d(0, ${moved}px, 0)` }, { transform: 'translate3d(0, 0, 0)' }],
 					{ duration: 260, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' }
