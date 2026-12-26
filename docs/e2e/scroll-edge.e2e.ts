@@ -232,6 +232,28 @@ test('the blur grows in steps, even where its masks are ignored', async ({ page 
 	}
 });
 
+// A title stands on the content as far as some 70% of the way in. What passes under it must not be
+// read through it, thus most of the blur has to reach that far. A bare edge starts it nearer.
+test('under a title the blur reaches past what stands on it', async ({ page }) => {
+	await lab(page);
+	for (const side of ['top', 'bottom']) {
+		const blur = await fixed(page, side)
+			.locator('[data-pane]')
+			.evaluateAll((panes) => {
+				const reaching = panes.map((pane) => {
+					const radius = Number.parseFloat(getComputedStyle(pane).backdropFilter.slice(5));
+					// The clip ends the pane three blurs short of its box.
+					const reach =
+						((pane as HTMLElement).offsetHeight - 3 * radius) /
+						(pane.parentElement as HTMLElement).offsetHeight;
+					return reach >= 0.7 ? radius : 0;
+				});
+				return Math.hypot(...reaching);
+			});
+		expect(blur, `${side} edge, blur at 70% of its reach`).toBeGreaterThan(5);
+	}
+});
+
 test('the playground offers a plain fade, which draws no blur', async ({ page }) => {
 	await docs(page);
 	const visits = page.getByRole('region', { name: 'Visits' });

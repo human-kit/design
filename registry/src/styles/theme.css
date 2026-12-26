@@ -1667,6 +1667,27 @@
 		--pane-blur: calc(var(--scroll-edge-blur, 8px) * 0.733);
 	}
 
+	/* Holding something, the blur reaches further in: a title stands as far as some 70% of the way,
+	   and what passes under it must not be read through it. */
+	[data-scroll-edge][data-holds] > [data-scroll-edge-effect] > [data-pane='1'] {
+		--rest: 2%;
+	}
+	[data-scroll-edge][data-holds] > [data-scroll-edge-effect] > [data-pane='2'] {
+		--rest: 7%;
+	}
+	[data-scroll-edge][data-holds] > [data-scroll-edge-effect] > [data-pane='3'] {
+		--rest: 12%;
+	}
+	[data-scroll-edge][data-holds] > [data-scroll-edge-effect] > [data-pane='4'] {
+		--rest: 19%;
+	}
+	[data-scroll-edge][data-holds] > [data-scroll-edge-effect] > [data-pane='5'] {
+		--rest: 29%;
+	}
+	[data-scroll-edge][data-holds] > [data-scroll-edge-effect] > [data-pane='6'] {
+		--rest: 41%;
+	}
+
 	[data-scroll-edge-effect] > [data-wash] {
 		background-color: var(--scroll-edge-color, var(--canvas));
 		mask-image: linear-gradient(
