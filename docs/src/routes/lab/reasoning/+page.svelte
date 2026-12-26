@@ -1,7 +1,8 @@
 <!--
 	A fixture for the end-to-end tests of Reasoning, not a page of the docs: a content over the
 	page's own scroll. `?max=` is its `maxHeight`, `?root=` the height of the Root, which a
-	percentage needs, and `?lines=` the lines of text it starts with.
+	percentage needs, and `?lines=` the lines of text it starts with. `?long` adds words with no
+	space in them and code wider than a phone.
 -->
 <script lang="ts">
 	import { onMount } from 'svelte';
@@ -11,11 +12,15 @@
 	let rootHeight = $state<string>();
 	let lines = $state(3);
 	let streaming = $state(false);
+	let long = $state(false);
+	const word = 'turno-20931-'.repeat(8);
+	const code = `{ "appointment": "${word}" }`;
 	onMount(() => {
 		const query = new URLSearchParams(location.search);
 		max = query.get('max') ?? undefined;
 		rootHeight = query.get('root') ?? undefined;
 		lines = Number(query.get('lines') ?? lines);
+		long = query.has('long');
 	});
 </script>
 
@@ -36,6 +41,10 @@
 			{#each { length: lines }, index}
 				<p>Line {index + 1} of the text.</p>
 			{/each}
+			{#if long}
+				<p data-long>{word}</p>
+				<pre data-own-code>{code}</pre>
+			{/if}
 			<Reasoning.Steps aria-label="Steps">
 				<Reasoning.Step kind="search" label="Searching the agenda" duration={2400}>
 					<Reasoning.StepTrigger />
@@ -44,6 +53,16 @@
 						<p>Monday at 9:30 and Wednesday at 16:00.</p>
 					</Reasoning.StepContent>
 				</Reasoning.Step>
+				{#if long}
+					<Reasoning.Step kind="tool" label={word}>
+						<Reasoning.StepTrigger />
+						<Reasoning.StepContent>
+							<p data-long>{word}</p>
+							<Reasoning.StepInput value={code} open />
+							<Reasoning.Sources sources={[{ title: word, url: `https://example.org/${word}/` }]} />
+						</Reasoning.StepContent>
+					</Reasoning.Step>
+				{/if}
 			</Reasoning.Steps>
 		</Reasoning.Content>
 	</Reasoning.Root>

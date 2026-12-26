@@ -68,6 +68,9 @@ export const reasoningVariants = tv({
 		// The rail: a hairline down the middle of the marks' column, under the text and the steps.
 		body: [
 			'relative flex flex-col gap-2 text-ink-muted',
+			// An address or an id has no space to break at, and the content clips sideways: it breaks
+			// where it has to. Code does not wrap: it scrolls in its own box.
+			'wrap-anywhere [&_pre]:overflow-x-auto',
 			'ps-[calc(var(--reasoning-mark)+var(--reasoning-gap))]',
 			"before:absolute before:inset-y-0 before:start-[calc(var(--reasoning-mark)/2-0.5px)] before:w-px before:bg-line before:content-['']",
 			'[&_p]:text-pretty'

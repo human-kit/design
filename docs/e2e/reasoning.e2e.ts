@@ -564,3 +564,46 @@ test.describe('the content that fits, for any maxHeight', () => {
 		});
 	}
 });
+
+test.describe('on a narrow phone', () => {
+	test.use({ viewport: { width: 320, height: 640 }, hasTouch: true, isMobile: true });
+
+	test.beforeEach(() => test.setTimeout(90_000));
+
+	async function openLab(page: Page, query: string) {
+		await page.goto(`/lab/reasoning${query}`);
+		const trigger = page.locator('[data-reasoning-trigger]');
+		await expect(async () => {
+			if ((await trigger.getAttribute('aria-expanded')) !== 'true') await trigger.click();
+			await expect(trigger).toHaveAttribute('aria-expanded', 'true', { timeout: 1000 });
+		}).toPass({ timeout: 45_000 });
+		return page.locator('[data-reasoning-content]');
+	}
+
+	test('words with no space wrap, and code scrolls in its own box', async ({ page }) => {
+		const content = await openLab(page, '?long');
+		const step = page.locator('[data-reasoning-step]').nth(1);
+		await step.locator('[data-reasoning-step-trigger]').first().click();
+		await expect(step.locator('[data-reasoning-step-input] pre')).toBeVisible();
+		await step.locator('[data-reasoning-sources-trigger]').click();
+
+		await expect.poll(() => content.evaluate((n) => n.scrollWidth - n.clientWidth)).toBe(0);
+		const edge = await content.evaluate((n) => n.getBoundingClientRect().right);
+		// Words wrap: the box of each holds all of its own text.
+		for (const text of await page.locator('[data-long]').all()) {
+			expect(await text.evaluate((n) => n.scrollWidth - n.clientWidth)).toBeLessThanOrEqual(0);
+			expect(await text.evaluate((n) => n.getBoundingClientRect().right)).toBeLessThanOrEqual(edge);
+		}
+		// Code does not wrap: its box stays in the content and scrolls sideways.
+		for (const code of await content.locator('pre').all()) {
+			const box = await code.evaluate((n) => ({
+				right: n.getBoundingClientRect().right,
+				scrolls: n.scrollWidth - n.clientWidth,
+				overflow: getComputedStyle(n).overflowX
+			}));
+			expect(box.right).toBeLessThanOrEqual(edge);
+			expect(box.scrolls).toBeGreaterThan(0);
+			expect(box.overflow).toBe('auto');
+		}
+	});
+});
