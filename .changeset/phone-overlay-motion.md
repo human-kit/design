@@ -11,6 +11,10 @@ Overlays move more smoothly on a phone.
   does not shift as it appears.
 - Glass (`data-material="glass"`): a sheet is drawn nearly solid while it moves and frosted once it is still.
 - Drawer and sheets: the curtain takes no press while it fades out.
+- Drawer and sheets: the panel and its curtain are layers from the start, and the strip the library
+  adds past the edge, which the corners hid, is no longer painted.
+- Drawer: on touch a panel from the left or the right travels its whole width, solid, in the time of a bottom
+  sheet, instead of 28px and a fade.
 - Timeline: its CSS no longer makes the browser restyle the whole page each time an overlay opens or closes.
 
 Update `theme.css` together with the menu: `glass-behind` now sets only the inks, and the card's surface is a `glass` element of its own.
