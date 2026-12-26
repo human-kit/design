@@ -30,6 +30,8 @@
 			label: `${team[i % team.length].label} ${i + 1}`,
 			role: team[i % team.length].role
 		})),
+		// A short name whose role is longer than the room left for it.
+		{ id: 'cut', label: 'Mar Rey', role: 'Head of clinical operations, Córdoba and Rosario' },
 		{
 			id: 'long',
 			label: 'María de los Ángeles Fernández Etcheverry de la Fuente',
@@ -156,6 +158,9 @@
 		<Mention.Root triggers={[{ char: '@', items: crowd }]}>
 			<Mention.Input aria-label="Long list" {variant} {size} bind:value={many} />
 			<Mention.Popup>
+				<Mention.Empty>
+					{#snippet children(query)}Nobody called “{query}”{/snippet}
+				</Mention.Empty>
 				<Mention.List>
 					{#snippet children(item)}
 						<Mention.Item {item} description={item.role}>{item.label}</Mention.Item>

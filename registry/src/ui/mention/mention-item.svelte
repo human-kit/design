@@ -23,9 +23,14 @@
 		<span class={styles.icon()} aria-hidden="true">{@render icon()}</span>
 	{/if}
 	<span class={styles.text()}>
-		<span class={styles.label()}>{@render children?.()}</span>
+		<!-- Its own direction: on a right-to-left page a name in Latin script is cut at its end,
+		     and a command keeps its slash before its word. -->
+		<span class={styles.label()} dir="auto">{@render children?.()}</span>
 		{#if description}
-			<span class={styles.description()}>{description}</span>
+			<!-- The direction goes on a box inside: the outer one keeps the row's, which places it. -->
+			<span class={styles.description()}>
+				<span class="block truncate" dir="auto">{description}</span>
+			</span>
 		{/if}
 	</span>
 </MentionPrimitive.Item>

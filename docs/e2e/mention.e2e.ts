@@ -668,3 +668,57 @@ test('the panel is frosted under the glass material, as the other floating panel
 		.locator('xpath=ancestor-or-self::*[contains(@class,"glass")]');
 	await expect(panel).toHaveCSS('backdrop-filter', /blur/);
 });
+
+test.describe('on a narrow phone', () => {
+	test.use({ viewport: { width: 320, height: 640 }, hasTouch: true, isMobile: true });
+
+	test('a long word in the empty line wraps inside the panel', async ({ page }) => {
+		await load(page);
+		await page.getByLabel('Long list').click();
+		await page.keyboard.type(`@${'turno'.repeat(6)}`);
+		const panel = page.locator('[data-mention-popup][data-state=open]');
+		const empty = panel.locator('[data-mention-empty]');
+		await expect(empty).toContainText('Nobody called');
+		// All the words are in the line's own box, and the line is in the panel.
+		const over = () =>
+			empty.evaluate((line) => [
+				line.scrollWidth - line.clientWidth,
+				line.scrollHeight - line.clientHeight
+			]);
+		await expect.poll(over).toEqual([0, 0]);
+		const line = (await empty.boundingBox())!;
+		const box = (await panel.boundingBox())!;
+		expect(line.y + line.height).toBeLessThanOrEqual(box.y + box.height);
+	});
+
+	test('a name in Latin script reads from its start on a right to left page', async ({ page }) => {
+		await load(page);
+		await page.evaluate(() => (document.documentElement.dir = 'rtl'));
+		await page.getByLabel('Long list').click();
+		await page.keyboard.type('@Mar');
+		const panel = page.locator('[data-mention-popup][data-state=open]');
+		const name = panel.getByText(/^María de los Ángeles/);
+		// Its own direction: a cut name loses its end, not its start.
+		await expect(name).toHaveCSS('direction', 'ltr');
+		// And it stays at the start of its row, at the right.
+		const row = panel.getByRole('option').first();
+		const short = row.getByText(/^Martín Giménez/);
+		await expect(short).toHaveCSS('direction', 'ltr');
+		const box = (await row.boundingBox())!;
+		const label = (await short.boundingBox())!;
+		expect(box.x + box.width - (label.x + label.width)).toBeLessThan(16);
+		// So does the second text of a row: it is cut, and at its end.
+		const role = panel.getByRole('option', { name: /^Mar Rey/ }).getByText(/^Head of clinical/);
+		await expect(role).toHaveCSS('direction', 'ltr');
+		const { cut, start } = await role.evaluate((node) => {
+			const range = document.createRange();
+			range.selectNodeContents(node);
+			return {
+				cut: node.scrollWidth - node.clientWidth,
+				start: range.getBoundingClientRect().left - node.getBoundingClientRect().left
+			};
+		});
+		expect(cut).toBeGreaterThan(0);
+		expect(start).toBeGreaterThan(-0.5);
+	});
+});
