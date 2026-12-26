@@ -104,7 +104,7 @@
 				<span class={styles.meta()}>
 					<span class={cn(middleTruncate.root, styles.name())} title={file.name}>
 						<span class="sr-only">{file.name}</span>
-						<span class={middleTruncate.visual} aria-hidden="true"
+						<span class={middleTruncate.visual} dir="auto" aria-hidden="true"
 							><span class={middleTruncate.head}>{head}</span><span class={middleTruncate.tail}
 								>{tail}</span
 							></span
