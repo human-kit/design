@@ -266,7 +266,6 @@
 	>
 		<!-- A submenu's card covers the other, thus it stays solid. -->
 		<div
-			role="none"
 			aria-hidden="true"
 			data-menu-surface
 			class={cn(
