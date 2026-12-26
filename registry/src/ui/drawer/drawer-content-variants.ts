@@ -10,14 +10,19 @@ import { sheetFrame } from '@registry/lib/presentation';
 export const drawerContentVariants = tv({
 	base: [
 		// The primitive pins the panel to its edge; the margin lifts it off the three edges it
-		// touches. The bleed the primitive paints past the edge is clipped by the corners. On a
-		// phone the margin is at least the safe area: the panel clears the rounded corners, the
-		// notch and the home bar. With a phone's keyboard up, the bottom margin rides on it: a sheet
-		// comes up above the keyboard and a side panel ends there, never taller than what is left.
-		// The frame is every sheet's (`lib/presentation`).
+		// touches. On a phone the margin is at least the safe area: the panel clears the rounded
+		// corners, the notch and the home bar. With a phone's keyboard up, the bottom margin rides on
+		// it: a sheet comes up above the keyboard and a side panel ends there, never taller than what
+		// is left. The frame is every sheet's (`lib/presentation`).
 		sheetFrame.edges,
 		sheetFrame.surface,
 		overlayForm,
+		// A panel that floats has no use for the bleed the primitive paints past the edge: the
+		// corners clip it, yet a phone still paints it, and the focus could scroll the panel to it.
+		'*:data-drawer-bleed:hidden',
+		// A layer of its own from the start, not one made, and painted again, as it sets off. Only
+		// `translate`: `opacity` here would cut the glass of the cards inside off from the page.
+		'will-change-[translate]',
 		// Its place: the snap point, the drag and, while it comes and goes, 28px outward.
 		'[translate:calc(var(--drawer-swipe-movement-x)+var(--snap-x,0px)+var(--away-x,0px))_calc(var(--drawer-swipe-movement-y)+var(--snap-y,0px)+var(--away-y,0px))]',
 		'data-starting-style:[--away-x:var(--from-x,0px)] data-starting-style:[--away-y:var(--from-y,0px)] data-starting-style:opacity-0',

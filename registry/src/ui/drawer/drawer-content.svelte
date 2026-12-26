@@ -95,7 +95,7 @@
 		class={cn(
 			'fixed inset-0',
 			sheetFrame.curtain,
-			'transition-opacity duration-260 ease-(--ease-out-cubic)',
+			'transition-opacity duration-260 ease-(--ease-out-cubic) will-change-[opacity]',
 			'data-exiting:opacity-0 data-exiting:duration-180 data-starting-style:opacity-0',
 			// On its way out it takes no press: a tap meant for the page is not lost in the fade.
 			'data-exiting:pointer-events-none',
