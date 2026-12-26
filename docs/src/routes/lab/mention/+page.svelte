@@ -30,6 +30,8 @@
 			label: `${team[i % team.length].label} ${i + 1}`,
 			role: team[i % team.length].role
 		})),
+		// A short name whose role is longer than the room left for it.
+		{ id: 'cut', label: 'Mar Rey', role: 'Head of clinical operations, Córdoba and Rosario' },
 		{
 			id: 'long',
 			label: 'María de los Ángeles Fernández Etcheverry de la Fuente',

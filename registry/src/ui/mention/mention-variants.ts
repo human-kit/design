@@ -229,8 +229,7 @@ export const mentionPopupVariants = tv({
 		label: 'max-w-full shrink-0 truncate',
 		// The handle, the email or what a command does: quiet, at the far end, and the one cut when
 		// the row runs short.
-		description:
-			'ms-auto min-w-0 truncate ps-2 text-ink-subtle [font-size:var(--meta-text,0.75rem)]',
+		description: 'ms-auto min-w-0 ps-2 text-ink-subtle [font-size:var(--meta-text,0.75rem)]',
 		// The empty and the loading line, where the rows would be, their text at the rows' edge. As
 		// tall as a row, and taller when its words take two lines: an empty line may say the query
 		// back, a long word with no space in it too.

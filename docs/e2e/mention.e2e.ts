@@ -707,5 +707,18 @@ test.describe('on a narrow phone', () => {
 		const box = (await row.boundingBox())!;
 		const label = (await short.boundingBox())!;
 		expect(box.x + box.width - (label.x + label.width)).toBeLessThan(16);
+		// So does the second text of a row: it is cut, and at its end.
+		const role = panel.getByRole('option', { name: /^Mar Rey/ }).getByText(/^Head of clinical/);
+		await expect(role).toHaveCSS('direction', 'ltr');
+		const { cut, start } = await role.evaluate((node) => {
+			const range = document.createRange();
+			range.selectNodeContents(node);
+			return {
+				cut: node.scrollWidth - node.clientWidth,
+				start: range.getBoundingClientRect().left - node.getBoundingClientRect().left
+			};
+		});
+		expect(cut).toBeGreaterThan(0);
+		expect(start).toBeGreaterThan(-0.5);
 	});
 });
