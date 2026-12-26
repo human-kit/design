@@ -20,6 +20,10 @@ const TOKENS = [
 ] as const;
 
 type Token = (typeof TOKENS)[number];
+
+/** A section with a look of its own. */
+const BRAND =
+	'.brand { --primary: oklch(0.55 0.15 60); --primary-ink: oklch(0.45 0.15 60); --primary-soft: oklch(0.95 0.04 60); }';
 type Density = 'compact' | 'touch';
 type Colors = Record<Token, string>;
 
@@ -190,6 +194,82 @@ async function check(page: Page, expected: (theme: 'light' | 'dark', density: De
 			}
 		}
 	}
+}
+
+// A section with a look of its own, as a brand's corner of an app: its selection and its focus
+// ring follow its primary, whether the density is forced on the same element, inside or outside.
+for (const [name, use] of [
+	['under a mouse', {}],
+	['on a touch device', phone]
+] as const) {
+	test.describe(name, () => {
+		test.use(use);
+
+		test('a section with its own primary draws its selection and focus ring with it', async ({
+			page
+		}) => {
+			await load(page);
+			await addStyle(page, BRAND);
+
+			const wrong = await page.evaluate(
+				({ chains }) => {
+					const color = (at: HTMLElement, token: string) => {
+						at.style.color = `var(--${token})`;
+						return getComputedStyle(at).color;
+					};
+					return chains.flatMap((chain) => {
+						let leaf: HTMLElement = document.body;
+						let brand: HTMLElement | null = null;
+						for (const step of chain) {
+							const child = leaf.appendChild(document.createElement('div'));
+							for (const part of step.split(' ')) {
+								if (part === 'brand') {
+									child.className = 'brand';
+									brand = child;
+								} else child.dataset.density = part;
+							}
+							leaf = child;
+						}
+						return [
+							['ring', 'primary-ink'],
+							['selected', 'primary-soft']
+						].flatMap(([token, source]) => {
+							const [got, want] = [color(leaf, token), color(brand!, source)];
+							return got === want ? [] : [`${chain.join(' > ')}: --${token} is ${got}`];
+						});
+					});
+				},
+				{
+					chains: (['compact', 'touch'] as const).flatMap((density) => {
+						const other = density === 'touch' ? 'compact' : 'touch';
+						return [
+							[`brand ${density}`],
+							['brand', density],
+							[density, 'brand', other],
+							['brand', density, other]
+						];
+					})
+				}
+			);
+			expect(wrong).toEqual([]);
+		});
+
+		test('a ring and a selection that a project set hold in every section', async ({ page }) => {
+			await load(page);
+			await addStyle(page, `${sheet(['ring', 'selected'])} ${BRAND}`);
+			const got = await page.evaluate(() => {
+				const brand = document.body.appendChild(document.createElement('div'));
+				brand.className = 'brand';
+				const leaf = brand.appendChild(document.createElement('div'));
+				leaf.dataset.density = 'touch';
+				return ['ring', 'selected'].map((token) => {
+					leaf.style.color = `var(--${token})`;
+					return getComputedStyle(leaf).color;
+				});
+			});
+			expect(got).toEqual([app.light.ring, app.light.selected]);
+		});
+	});
 }
 
 for (const [name, use] of [

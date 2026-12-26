@@ -1012,10 +1012,36 @@
 	}
 }
 
-/* The focus ring follows each density's primary, unless the project set one of its own. */
+/*
+ * The focus ring and the selection follow the primary of each density subtree, unless the project
+ * set its own. The one around is still the derived one in two cases: it matches the primary around
+ * it, or what was last derived above (`--hk-ring`), as under a section that changed only its
+ * primary.
+ */
+:root,
+.dark,
+[data-density] {
+	--hk-ring: var(--primary-ink);
+	--hk-selected: var(--primary-soft);
+}
 @container style(--ring: var(--primary-ink)) {
 	:where([data-density]) {
 		--ring: var(--primary-ink);
+	}
+}
+@container style(--ring: var(--hk-ring)) {
+	:where([data-density]) {
+		--ring: var(--primary-ink);
+	}
+}
+@container style(--selected: var(--primary-soft)) {
+	:where([data-density]) {
+		--selected: var(--primary-soft);
+	}
+}
+@container style(--selected: var(--hk-selected)) {
+	:where([data-density]) {
+		--selected: var(--primary-soft);
 	}
 }
 
