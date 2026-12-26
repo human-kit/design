@@ -24,7 +24,9 @@ export const drag = {
 	 * over from there.
 	 */
 	transition:
-		'in-data-[dragging=true]:transition-[translate] in-data-[dragging=true]:duration-150 motion-reduce:transition-none',
+		'in-data-[dragging=true]:transition-[translate] in-data-[dragging=true]:duration-150 motion-reduce:transition-none ' +
+		// The same time for an item whose own transitions its settle holds off (`settleWith`).
+		'in-data-[dragging=true]:[--drag-shift-time:150ms] motion-reduce:[--drag-shift-time:0s]',
 	/**
 	 * A keyboard drag carries the item itself to its target, above the rest. A pointer drag
 	 * leaves it at its place, as a placeholder hidden under the items that make room, and the
@@ -126,16 +128,29 @@ function restingShadow(rest: string, lifted: string) {
 }
 
 /**
+ * The inline `transition` an item had before a settle took it, and the settle that holds it now. A
+ * cancelled settle says so a frame later, when the next one may already hold the item.
+ */
+const held = new WeakMap<HTMLElement, { own: string; by: Animation }>();
+
+/**
  * Runs `keyframes` on `node` with its own CSS transitions held off: a transition sits above an
  * animation in the cascade, and the drop flips the states that ease the shadow (`data-dragging`,
- * the hover), which would take the shadow from the settle halfway.
+ * the hover), which would take the shadow from the settle halfway. All but the slide that makes
+ * room (`drag.transition`): the next drag may open while the item is still settling.
  */
 function settleWith(node: HTMLElement, keyframes: Keyframe[], options: KeyframeAnimationOptions) {
 	settling(node)?.cancel();
-	const transition = node.style.transition;
-	node.style.transition = 'none';
+	const own = held.get(node)?.own ?? node.style.transition;
+	node.style.transition =
+		'translate var(--drag-shift-time, 0s) var(--default-transition-timing-function, ease)';
 	const animation = node.animate(keyframes, { ...options, id: SETTLE_ID });
-	const restore = () => (node.style.transition = transition);
+	held.set(node, { own, by: animation });
+	const restore = () => {
+		if (held.get(node)?.by !== animation) return;
+		node.style.transition = own;
+		held.delete(node);
+	};
 	animation.addEventListener('finish', restore);
 	animation.addEventListener('cancel', restore);
 	return animation;

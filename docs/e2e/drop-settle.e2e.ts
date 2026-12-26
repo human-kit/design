@@ -371,3 +371,86 @@ test('the copy under the pointer reads right to left where its root does', async
 	await expect(page.locator('[data-sortable-overlay] [data-lifted]')).toHaveCSS('direction', 'rtl');
 	await release();
 });
+
+/** Makes every settle from now on last ten times as long. */
+function slowSettle(page: Page) {
+	return page.evaluate(() => {
+		const animate = Element.prototype.animate;
+		Element.prototype.animate = function (keyframes, options) {
+			const motion = animate.call(this, keyframes, options);
+			if (motion.id === 'drag-settle') motion.playbackRate = 0.1;
+			return motion;
+		};
+	});
+}
+
+/** Presses on `from` with the mouse and carries it by `dy` at once, with no wait for the copy. */
+async function flick(page: Page, from: Point, dy: number) {
+	await page.mouse.move(from.x, from.y);
+	await page.mouse.down();
+	await page.mouse.move(from.x, from.y + dy / 2);
+	await page.mouse.move(from.x, from.y + dy);
+}
+
+// The settle holds the row's own transitions off. The next drag opens before it ends, and the row
+// that is still settling has to make room for it like the others.
+test('a row still settling slides out of the way of the next drag', async ({ page }) => {
+	await load(page);
+	const list = page.getByTestId('sortable');
+	const row = list.locator('[data-drag-key="ramirez"]:not([data-lifted])');
+	const next = list.locator('[data-drag-key="ortega"]:not([data-lifted])');
+	const grip = next.locator('[data-sortable-handle]');
+	const first = await centre(row);
+	const pitch = (await centre(next)).y - first.y;
+	const release = await carry(
+		page,
+		row.locator('[data-sortable-handle]'),
+		{ x: (await centre(row.locator('[data-sortable-handle]'))).x, y: first.y + pitch * 2 },
+		false
+	);
+	// The settle is still running through the whole of the next drag.
+	await slowSettle(page);
+	await release();
+	await expect(row).toHaveAttribute('data-settling', '');
+
+	const at = await centre(grip);
+	const places = row.evaluate(
+		(node) =>
+			new Promise<number[]>((done) => {
+				const seen: number[] = [];
+				const end = performance.now() + 700;
+				const frame = () => {
+					const shift = parseFloat(getComputedStyle(node).translate.split(' ')[1] ?? '0');
+					seen.push(Number.isNaN(shift) ? 0 : shift);
+					if (performance.now() < end) requestAnimationFrame(frame);
+					else done(seen);
+				};
+				frame();
+			})
+	);
+	await flick(page, at, pitch * 2.3);
+	const shifts = await places;
+	await page.mouse.up();
+
+	const room = Math.min(...shifts);
+	expect(room, 'the row made no room').toBeLessThan(-pitch / 2);
+	expect(shifts.some((shift) => shift < -1 && shift > room + 1)).toBe(true);
+});
+
+// A second drop while the first settle still runs cancels it, and its transitions came back as the
+// ones held off: the row jumped in every drag from then on.
+test('a row dropped again before it landed gets its own transitions back', async ({ page }) => {
+	await load(page);
+	const row = page.getByTestId('sortable').locator('[data-drag-key="ramirez"]:not([data-lifted])');
+	const grip = row.locator('[data-sortable-handle]');
+	const from = await centre(grip);
+	const release = await carry(page, grip, { x: from.x, y: from.y + 52 }, false);
+	await slowSettle(page);
+	await release();
+	await expect(row).toHaveAttribute('data-settling', '');
+	await flick(page, await centre(grip), -40);
+	await page.mouse.up();
+
+	await expect(row).not.toHaveAttribute('data-settling');
+	await expect.poll(() => row.evaluate((node) => node.style.transition)).toBe('');
+});
