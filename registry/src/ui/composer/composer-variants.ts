@@ -174,8 +174,9 @@ export const composerVariants = tv({
 		// Why the send button waits, on the text's inset.
 		note: 'text-caption text-ink-muted data-failed:text-danger-ink',
 		// A file: its picture, its name cut in the middle, its size or its progress, and a cross.
+		// The cross has the same room at its end as over and under it.
 		attachment: [
-			'group relative flex w-48 shrink-0 items-center gap-2 overflow-hidden bg-surface p-0.5 pe-1 shadow-[inset_0_0_0_1px_var(--color-line)] touch:w-56',
+			'group relative flex w-48 shrink-0 items-center gap-2 overflow-hidden bg-surface p-0.5 pe-2.75 shadow-[inset_0_0_0_1px_var(--color-line)] touch:w-56 touch:pe-3.75',
 			'data-error:shadow-[inset_0_0_0_1px_var(--color-danger-line)]'
 		],
 		thumb: 'size-10 shrink-0 bg-ink/4 object-cover touch:size-12',
