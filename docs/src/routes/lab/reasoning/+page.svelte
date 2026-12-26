@@ -2,7 +2,7 @@
 	A fixture for the end-to-end tests of Reasoning, not a page of the docs: a content over the
 	page's own scroll. `?max=` is its `maxHeight`, `?root=` the height of the Root, which a
 	percentage needs, and `?lines=` the lines of text it starts with. `?long` adds words with no
-	space in them and code wider than a phone.
+	space in them and code wider than a phone; `?jump` adds the pill that goes to the latest.
 -->
 <script lang="ts">
 	import { onMount } from 'svelte';
@@ -13,6 +13,7 @@
 	let lines = $state(3);
 	let streaming = $state(false);
 	let long = $state(false);
+	let jump = $state(false);
 	const word = 'turno-20931-'.repeat(8);
 	const code = `{ "appointment": "${word}" }`;
 	onMount(() => {
@@ -21,6 +22,7 @@
 		rootHeight = query.get('root') ?? undefined;
 		lines = Number(query.get('lines') ?? lines);
 		long = query.has('long');
+		jump = query.has('jump');
 	});
 </script>
 
@@ -64,6 +66,7 @@
 					</Reasoning.Step>
 				{/if}
 			</Reasoning.Steps>
+			{#if jump}<Reasoning.JumpToLatest />{/if}
 		</Reasoning.Content>
 	</Reasoning.Root>
 	<div class="h-[150vh]"></div>

@@ -85,6 +85,11 @@ export const reasoningVariants = tv({
 			'pointer-events-auto -translate-y-[calc(100%+0.375rem)] gap-1 rounded-full bg-surface px-2.5 shadow-md',
 			density.text.meta,
 			'h-[calc(var(--meta-leading,1.125rem)+0.5rem)] [&_svg]:size-[0.875em]',
+			// A finger's target with no change to the pill. The pill stands 0.375rem over the foot of
+			// the scroller, which clips what goes past it: the rest of the target is over the pill.
+			"before:absolute before:inset-x-0 before:content-['']",
+			'before:bottom-[min(0px,max(-0.375rem,50%-var(--tap-target,0px)/2))]',
+			'before:top-[min(0px,100%+0.375rem-var(--tap-target,0px))]',
 			'hover:bg-surface-hover',
 			'transition-[opacity,translate,background-color,color] starting:translate-y-[calc(100%-0.25rem)] starting:opacity-0',
 			'motion-reduce:transition-none'

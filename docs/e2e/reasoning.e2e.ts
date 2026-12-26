@@ -620,4 +620,27 @@ test.describe('on a phone and from right to left', () => {
 		await expect(address).toHaveCSS('direction', 'ltr');
 		await expect(address).toHaveCSS('text-align', 'right');
 	});
+
+	test('the jump to the latest takes a finger over 44px', async ({ page }) => {
+		const content = await openLab(page, '?jump&lines=40&max=12rem');
+		await page.getByRole('button', { name: 'Stream' }).click();
+		await content.evaluate((n) => (n.scrollTop = 0));
+		const jump = content.getByRole('button', { name: 'Jump to latest' });
+		await expect(jump).toBeVisible();
+		// The pill rises into its place: measure it at rest.
+		await jump.evaluate((n) => Promise.all(n.getAnimations().map((a) => a.finished)));
+		const box = (await jump.boundingBox())!;
+		expect(box.height).toBeLessThan(32);
+		// How many pixels down the middle of the pill reach it: the pill and the room around it.
+		const reach = await jump.evaluate((node) => {
+			const rect = node.getBoundingClientRect();
+			const x = rect.left + rect.width / 2;
+			let pixels = 0;
+			for (let y = Math.floor(rect.top) - 30; y < rect.bottom + 30; y += 1) {
+				if (node.contains(document.elementFromPoint(x, y + 0.5))) pixels += 1;
+			}
+			return pixels;
+		});
+		expect(reach).toBeGreaterThanOrEqual(44);
+	});
 });
