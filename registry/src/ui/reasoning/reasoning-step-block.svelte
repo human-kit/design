@@ -60,7 +60,7 @@
 		</div>
 		<ReasoningPrimitive.StepContent forceMount class={styles.stepContent()}>
 			<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-			<pre class={styles.code()} tabindex="0">{value}</pre>
+			<pre class={styles.code()} dir="ltr" tabindex="0">{value}</pre>
 		</ReasoningPrimitive.StepContent>
 	{/if}
 </Part>

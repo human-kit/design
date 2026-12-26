@@ -34,7 +34,9 @@
 							<SourceIcon src={source.favicon} class={styles.sourceFavicon()} />
 							<span class={styles.sourceText()}>
 								<span class={styles.sourceTitle()}>{source.title}</span>
-								<span class={styles.sourceUrl()}>{domainOf(source.url)}{pathOf(source.url)}</span>
+								<span class={styles.sourceUrl()} dir="ltr">
+									{domainOf(source.url)}{pathOf(source.url)}
+								</span>
 							</span>
 						</a>
 					</li>

@@ -565,7 +565,7 @@ test.describe('the content that fits, for any maxHeight', () => {
 	}
 });
 
-test.describe('on a narrow phone', () => {
+test.describe('on a phone and from right to left', () => {
 	test.use({ viewport: { width: 320, height: 640 }, hasTouch: true, isMobile: true });
 
 	test.beforeEach(() => test.setTimeout(90_000));
@@ -605,5 +605,19 @@ test.describe('on a narrow phone', () => {
 			expect(box.scrolls).toBeGreaterThan(0);
 			expect(box.overflow).toBe('auto');
 		}
+	});
+
+	test('code reads from left to right on a right to left page', async ({ page }) => {
+		const content = await openLab(page, '?long');
+		await page.evaluate(() => (document.documentElement.dir = 'rtl'));
+		await expect(content.locator('pre')).toHaveCount(2);
+		for (const code of await content.locator('pre').all()) {
+			await expect(code).toHaveCSS('direction', 'ltr');
+			await expect(code).toHaveCSS('text-align', /^(start|left)$/);
+		}
+		// An address reads from its start too, at the start of its row.
+		const address = content.locator('[data-reasoning-sources-content] [dir="ltr"]');
+		await expect(address).toHaveCSS('direction', 'ltr');
+		await expect(address).toHaveCSS('text-align', 'right');
 	});
 });

@@ -69,8 +69,9 @@ export const reasoningVariants = tv({
 		body: [
 			'relative flex flex-col gap-2 text-ink-muted',
 			// An address or an id has no space to break at, and the content clips sideways: it breaks
-			// where it has to. Code does not wrap: it scrolls in its own box.
-			'wrap-anywhere [&_pre]:overflow-x-auto',
+			// where it has to. Code does not wrap: it scrolls in its own box, from left to right.
+			'wrap-anywhere [&_pre]:overflow-x-auto [&_pre]:[direction:ltr]',
+			'[&_code]:[direction:ltr] [&_code]:[unicode-bidi:isolate]',
 			'ps-[calc(var(--reasoning-mark)+var(--reasoning-gap))]',
 			"before:absolute before:inset-y-0 before:start-[calc(var(--reasoning-mark)/2-0.5px)] before:w-px before:bg-line before:content-['']",
 			'[&_p]:text-pretty'
@@ -200,7 +201,8 @@ export const reasoningVariants = tv({
 			'mt-[0.15em] size-[1em] shrink-0 rounded-[3px] object-contain text-ink-subtle [&_svg]:size-[1em]',
 		sourceText: 'flex min-w-0 flex-col',
 		sourceTitle: 'truncate text-ink group-hover/source:underline',
-		sourceUrl: 'truncate text-ink-subtle'
+		// Left to right on every page, and at the start of the row: a long address is cut at its end.
+		sourceUrl: 'truncate text-ink-subtle rtl:text-right'
 	},
 	variants: {
 		variant: {
