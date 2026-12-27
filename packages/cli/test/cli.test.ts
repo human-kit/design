@@ -8,6 +8,7 @@ import { buildRegistry, type RegistryItem } from '../../../registry/scripts/buil
 import { addStyleImport, addThemeImport, removeStyleImport } from '../src/css.ts';
 import { run } from '../src/index.ts';
 import { buildTimeDependencies, installCommand, runnerOf } from '../src/install.ts';
+import { validateItem } from '../src/registry.ts';
 import type { Logger } from '../src/types.ts';
 
 let registryDir: string;
@@ -870,5 +871,58 @@ describe('printed commands', () => {
 			if (saved === undefined) delete process.env.npm_config_user_agent;
 			else process.env.npm_config_user_agent = saved;
 		}
+	});
+});
+
+describe('an item from a registry that is not trusted', () => {
+	const file = (path: string, type = 'registry:ui') => ({ path, type, content: 'x' });
+	const item = (name: string, changes: object) => ({
+		name,
+		type: 'registry:ui',
+		title: '',
+		description: '',
+		dependencies: [],
+		registryDependencies: [],
+		files: [file(`ui/${name}/index.ts`)],
+		...changes
+	});
+
+	it.each([
+		['a path that goes up', { files: [file('ui/../../../../../escaped.txt')] }],
+		['a path with backslashes', { files: [file('ui/..\\..\\escaped.txt')] }],
+		['an absolute path', { files: [file('/tmp/escaped.txt')] }],
+		['a path outside its folder', { files: [file('lib/bad.ts')] }],
+		['a name that is a path', { name: '/../../escaped', type: 'registry:style' }],
+		['a type from the prototype', { type: 'constructor' }],
+		['a dependency with a command', { dependencies: ['a@1$(touch escaped.txt)'] }],
+		['a dependency with a quote', { dependencies: ['a@1" & echo x & "'] }],
+		['a dependency with a variable', { dependencies: ['a@%PATH%'] }],
+		['a dependency that is a flag', { dependencies: ['--global-dir=/tmp'] }],
+		['a dependency from a URL', { dependencies: ['a@https://example.com/a.tgz'] }],
+		['a registry dependency that is a path', { registryDependencies: ['../bad'] }]
+	])('refuses %s and writes nothing', async (_, changes) => {
+		const registry = await mkdtemp(join(tmpdir(), 'hk-bad-'));
+		await writeFile(join(registry, 'bad.json'), JSON.stringify(item('bad', changes)));
+		await init();
+		const before = await readdir(cwd, { recursive: true });
+		// With the install on: it must stop before the package manager starts.
+		await expect(run(['add', 'bad', '--registry', registry], cwd, logger)).rejects.toThrow(
+			'is not valid'
+		);
+		expect(await readdir(cwd, { recursive: true })).toEqual(before);
+		await rm(registry, { recursive: true, force: true });
+	});
+
+	it('takes the version ranges of npm', () => {
+		const dependencies = ['a@^1.0.0', '@b/c@>=1.2 <3', 'd@1.x || 2.x', 'e@~1.0.0-beta.1', 'f@*'];
+		expect(validateItem(item('good', { dependencies }), 'good').dependencies).toEqual(dependencies);
+	});
+
+	it('refuses an alias that leaves the lib folder', async () => {
+		await init();
+		const config = JSON.parse(await read('human-kit.json'));
+		config.aliases.ui = '$lib/../../..';
+		await writeFile(join(cwd, 'human-kit.json'), JSON.stringify(config));
+		await expect(add('button')).rejects.toThrow('must not contain ".."');
 	});
 });
