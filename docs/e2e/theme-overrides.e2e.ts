@@ -269,6 +269,28 @@ for (const [name, use] of [
 			});
 			expect(got).toEqual([app.light.ring, app.light.selected]);
 		});
+
+		test('a ring and a selection set from a layer on the element with a density hold', async ({
+			page
+		}) => {
+			await load(page);
+			// As a utility class of a project writes them.
+			const names = ['ring', 'selected'] as const;
+			await addStyle(page, `@layer utilities { .picked { ${declarations(app.light, names)} } }`);
+			const got = await page.evaluate((names) => {
+				return ['compact', 'touch'].map((density) => {
+					const own = document.body.appendChild(document.createElement('div'));
+					own.className = 'picked';
+					own.dataset.density = density;
+					return names.map((token) => {
+						own.style.color = `var(--${token})`;
+						return getComputedStyle(own).color;
+					});
+				});
+			}, names);
+			const want = [app.light.ring, app.light.selected];
+			expect(got).toEqual([want, want]);
+		});
 	});
 }
 
