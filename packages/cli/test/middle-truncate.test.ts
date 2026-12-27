@@ -90,13 +90,13 @@ describe('splitMiddle', () => {
 		expect(splitMiddle(long)).toEqual({ head: long, tail: '' });
 	});
 
-	// A run against the direction of the name changes the places of its two parts when cut.
 	it('holds a word of 14 letters whole, and no longer: a narrow row must hold the tail', () => {
 		const stem = (length: number) => `דוח ${'ש'.repeat(length)}`;
 		expect(splitMiddle(`${stem(14)}.pdf`).tail).toBe(`${'ש'.repeat(14)}.pdf`);
 		expect(splitMiddle(`${stem(15)}.pdf`)).toEqual({ head: stem(15), tail: '.pdf' });
 	});
 
+	// A run against the direction of the name changes the places of its two parts when cut.
 	it('does not cut a run that reads against the direction of the name', () => {
 		expect(splitMiddle('scan תוצאות בדיקה.pdf')).toEqual({
 			head: 'scan ',
