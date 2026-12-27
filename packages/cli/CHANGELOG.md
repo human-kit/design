@@ -1,5 +1,11 @@
 # @human-kit/design
 
+## 0.10.1
+
+### Patch Changes
+
+- [#69](https://github.com/human-kit/design/pull/69) [`3c9b9d2`](https://github.com/human-kit/design/commit/3c9b9d296086fa34eb17eac5caae0929291a97e0) Thanks [@Agustin-Delgado](https://github.com/Agustin-Delgado)! - Security: the CLI checks each item that a registry sends before it uses it. An item with a file path outside the folders of the kit, or with a dependency that is not `name@range`, stops the command and nothing is written. The package manager starts without a shell, except on Windows. A project that uses the default registry is not affected.
+
 ## 0.10.0
 
 ### Minor Changes
