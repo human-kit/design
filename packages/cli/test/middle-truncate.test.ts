@@ -106,6 +106,57 @@ describe('splitMiddle', () => {
 		expect(splitMiddle('תוצאות-20261231.pdf')).toEqual({ head: 'תוצאות-', tail: '20261231.pdf' });
 	});
 
+	// The extension alone in the tail would be drawn apart from the words that it ends.
+	it('does not split when the extension is in one run with the end of the stem', () => {
+		for (const name of ['דוח version 2 final.pdf', 'דוח the quarterly report.pdf'])
+			expect(splitMiddle(name)).toEqual({ head: name, tail: '' });
+	});
+
+	// Digits after a Hebrew or Arabic word are ordered with it, also in a Latin name.
+	it('takes a number with the Hebrew or Arabic word before it', () => {
+		expect(splitMiddle('report תוצאות 2026.pdf')).toEqual({
+			head: 'report ',
+			tail: 'תוצאות 2026.pdf'
+		});
+		expect(splitMiddle('invoice فاتورة 12-27.pdf')).toEqual({
+			head: 'invoice ',
+			tail: 'فاتورة 12-27.pdf'
+		});
+		expect(splitMiddle('report תוצאות 20261231.pdf')).toEqual({
+			head: 'report תוצאות 20261231',
+			tail: '.pdf'
+		});
+		expect(splitMiddle('report final 20261231.pdf').tail).toBe('261231.pdf');
+	});
+
+	// A date after Arabic reads right to left: cut from its word, it would read left to right.
+	it('does not take a number away from the Arabic word that orders it', () => {
+		expect(splitMiddle('ملف فاتورة 12-27.pdf')).toEqual({
+			head: 'ملف ',
+			tail: 'فاتورة 12-27.pdf'
+		});
+		expect(splitMiddle('فاتورة 2026-12-27.pdf')).toEqual({
+			head: 'فاتورة 2026-12-27',
+			tail: '.pdf'
+		});
+	});
+
+	// In a Hebrew name a number is a run of its own: a cut beside it keeps the order.
+	it('cuts beside a number that stands apart in a Hebrew name', () => {
+		expect(splitMiddle('דוח 12 final.pdf')).toEqual({ head: 'דוח 12', tail: ' final.pdf' });
+		expect(splitMiddle('דוח 1234567890123456.pdf')).toEqual({
+			head: 'דוח 1234567890123456',
+			tail: '.pdf'
+		});
+	});
+
+	// The two brackets of a pair take their direction together, and a sign takes its number's.
+	it('keeps a pair of brackets, and a number with its sign, in one half', () => {
+		expect(splitMiddle('ה (final).pdf')).toEqual({ head: 'ה ', tail: '(final).pdf' });
+		expect(splitMiddle('דוח 50% done.pdf')).toEqual({ head: 'דוח ', tail: '50% done.pdf' });
+		expect(splitMiddle('דוח #123456.pdf')).toEqual({ head: 'דוח ', tail: '#123456.pdf' });
+	});
+
 	it('leaves the cut where it was in a Latin name with a Hebrew word far from it', () => {
 		expect(splitMiddle('contract תוצאות for the month of August.pdf')).toEqual({
 			head: 'contract תוצאות for the month of ',

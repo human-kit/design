@@ -35,6 +35,17 @@ const LETTER = /^\p{L}/u;
 const LETTER_OR_DIGIT = /^[\p{L}\p{N}]/u;
 const RTL_LETTER =
 	/^(?=\p{L})[\p{scx=Arabic}\p{scx=Hebrew}\p{scx=Syriac}\p{scx=Thaana}\p{scx=Nko}\p{scx=Adlam}]/u;
+/** The letters of the right-to-left scripts that also order the numbers after them. */
+const ARABIC_LETTER = /^(?=\p{L})[\p{scx=Arabic}\p{scx=Syriac}\p{scx=Thaana}]/u;
+/** Digits that read as right-to-left text wherever they stand. */
+const ARABIC_DIGIT = /^[\u0660-\u0669]/;
+/** One of these between two numbers makes them one. */
+const NUMBER_SEPARATOR = /^[+\-,./:\u00a0]$/;
+const NUMBER = /^\p{Nd}/u;
+/** A sign that is read with the number beside it: `#12`, `50%`, `$8`. */
+const NUMBER_SIGN = /^[#%\u00b0\u00b1\u2030-\u2034\u066a\p{Sc}]/u;
+/** The pairs that the bidi algorithm orders together. */
+const BRACKETS: Record<string, string> = { '(': ')', '[': ']', '{': '}' };
 
 const segmenter =
 	typeof Intl !== 'undefined' && 'Segmenter' in Intl
@@ -46,31 +57,67 @@ function graphemes(text: string) {
 	return segmenter ? Array.from(segmenter.segment(text), (part) => part.segment) : Array.from(text);
 }
 
-/**
- * Where to cut so that the two halves do not break a run. A cut inside a Hebrew or Arabic word
- * draws the word in two pieces, and Arabic letters lose their joined shapes. A cut inside a run
- * that reads against the direction of the name (Hebrew in a Latin name, Latin or digits in a
- * Hebrew one) changes the places of its two parts. The answer is the start of that word or run.
- */
-function wholeRuns(chars: string[], cut: number) {
-	const rtlName = RTL_LETTER.test(chars.find((char) => LETTER.test(char)) ?? '');
-	let start = cut;
-	while (start > 0 && RTL_LETTER.test(chars[start - 1]) && RTL_LETTER.test(chars[start] ?? ''))
-		start--;
+/** The last letter before `chars[end]`, empty when there is none. */
+function letterBefore(chars: string[], end: number) {
+	for (let index = end - 1; index >= 0; index--) if (LETTER.test(chars[index])) return chars[index];
+	return '';
+}
 
-	/** Against the name's direction, with it, or neither: a space, a hyphen. */
-	const side = (char: string) => {
-		if (RTL_LETTER.test(char)) return rtlName ? 'with' : 'against';
-		if (rtlName) return LETTER_OR_DIGIT.test(char) ? 'against' : undefined;
-		return LETTER.test(char) ? 'with' : undefined;
-	};
-	if (chars.slice(start).map(side).find(Boolean) !== 'against') return start;
-	for (let index = start - 1; index >= 0; index--) {
-		const at = side(chars[index]);
-		if (at === 'with') break;
-		if (at === 'against') start = index;
+/** Whether a pair of brackets opens before `chars[at]` and closes from it on. */
+function splitsBrackets(chars: string[], at: number) {
+	const open: { closer: string; index: number }[] = [];
+	for (let index = 0; index < chars.length; index++) {
+		if (BRACKETS[chars[index]]) open.push({ closer: BRACKETS[chars[index]], index });
+		let match = open.length - 1;
+		while (match >= 0 && open[match].closer !== chars[index]) match--;
+		if (match < 0) continue;
+		if (open[match].index < at && index >= at) return true;
+		open.length = match;
 	}
-	return start;
+	return false;
+}
+
+/**
+ * Whether two halves cut before `chars[at]` draw a word in two pieces, or the characters in another
+ * order than the whole name. Each half is laid out alone, thus a run that reads against the
+ * direction of the name (Hebrew in a Latin name, Latin or digits in a Hebrew one) must stay in one
+ * of them, and so must a pair of brackets and a number with its sign. A cut inside a Hebrew or
+ * Arabic word also loses the joined shapes of Arabic letters.
+ * A name with nothing that reads right to left draws the same wherever it is cut.
+ */
+function breaks(chars: string[], at: number) {
+	if (at <= 0 || at >= chars.length) return false;
+	if (!chars.some((char) => RTL_LETTER.test(char) || ARABIC_DIGIT.test(char))) return false;
+	const [before, after] = [chars[at - 1], chars[at]];
+	if (RTL_LETTER.test(before) && RTL_LETTER.test(after)) return true;
+	if (NUMBER_SIGN.test(before) && (NUMBER.test(after) || NUMBER_SIGN.test(after))) return true;
+	if (NUMBER_SIGN.test(after) && NUMBER.test(before)) return true;
+	if (splitsBrackets(chars, at)) return true;
+	// The nearest letter or digit on each side: what stands between them has no direction.
+	let left = at - 1;
+	while (left >= 0 && !LETTER_OR_DIGIT.test(chars[left])) left--;
+	let right = at;
+	while (right < chars.length && !LETTER_OR_DIGIT.test(chars[right])) right++;
+	if (left < 0 || right === chars.length) return false;
+	const isNumber = (index: number) => !LETTER.test(chars[index]);
+	// A number after Arabic letters is ordered by them: alone in the tail it would lose that.
+	if (isNumber(right) && ARABIC_LETTER.test(letterBefore(chars, at))) return true;
+
+	const rtlName = RTL_LETTER.test(chars.find((char) => LETTER.test(char)) ?? '');
+	// Digits read with the right-to-left word before them; after a Latin one, with it.
+	const against = (index: number) => {
+		if (!isNumber(index)) return RTL_LETTER.test(chars[index]) !== rtlName;
+		return (
+			rtlName || ARABIC_DIGIT.test(chars[index]) || RTL_LETTER.test(letterBefore(chars, index))
+		);
+	};
+	if (!against(left) || !against(right)) return false;
+	// In a Hebrew or Arabic name a number is a run of its own: what a space or a sign parts from it
+	// does not move with it, unless that joins two numbers into one.
+	const word = letterBefore(chars, left);
+	const apart = rtlName && isNumber(left) && (!word || RTL_LETTER.test(word)) && right - left > 1;
+	const joined = isNumber(right) && right - left === 2 && NUMBER_SEPARATOR.test(chars[left + 1]);
+	return !apart || joined;
 }
 
 /**
@@ -80,9 +127,11 @@ function wholeRuns(chars: string[], cut: number) {
  * `.env` has no extension. A name too short to cut is all tail, and the head is empty.
  *
  * The cut does not go into a Hebrew or Arabic word, nor into a run that reads against the
- * direction of the name: the tail then starts where that word or run starts. If this makes the
+ * direction of the name, and in a name with right-to-left text it does not part two brackets or a
+ * number from its sign: the tail then starts before what the cut would break. If this makes the
  * tail too long, or leaves no head, the tail is the extension only, and the head shows the start
- * of the run and an ellipsis.
+ * of the run and an ellipsis. If the extension is in one run with the end of the stem, the name
+ * is not split: it is all head, and is cut at its end when it does not fit.
  */
 export function splitMiddle(name: string, keep = KEEP) {
 	const chars = graphemes(name);
@@ -90,8 +139,12 @@ export function splitMiddle(name: string, keep = KEEP) {
 	const extension = dot > 0 && chars.length - dot <= MAX_EXTENSION + 1 ? chars.length - dot : 0;
 	const stem = chars.length - extension;
 	let cut = Math.max(0, stem - keep);
-	const whole = wholeRuns(chars, cut);
-	if (whole !== cut) cut = whole === 0 || stem - whole > keep + MAX_GROWTH ? stem : whole;
+	let whole = cut;
+	while (breaks(chars, whole)) whole--;
+	if (whole !== cut) {
+		cut = whole === 0 || stem - whole > keep + MAX_GROWTH ? stem : whole;
+		if (breaks(chars, cut)) cut = chars.length;
+	}
 	return { head: chars.slice(0, cut).join(''), tail: chars.slice(cut).join('') };
 }
 
