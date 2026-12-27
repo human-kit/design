@@ -258,6 +258,36 @@ test('a window resized with no field typed in leaves the sheet in place', async 
 	expect(await slides()).toEqual([]);
 });
 
+// Each takes the focus and brings up no keyboard: a resize under it is one of the window.
+const NO_KEYBOARD = [
+	'<input type="checkbox">',
+	'<input type="radio">',
+	'<input type="range">',
+	'<input type="button">',
+	'<input type="color">',
+	'<input type="file">',
+	'<input readonly>',
+	'<input inputmode="none">',
+	'<div contenteditable="false" tabindex="0">Note</div>'
+];
+
+test('a page resized under a control that takes no keyboard leaves the sheet in place', async ({
+	page
+}) => {
+	const { sheet, slides } = await openWatchedSheet(page);
+	for (const html of NO_KEYBOARD) {
+		await sheet.evaluate((node, html) => {
+			node.insertAdjacentHTML('beforeend', html);
+			(node.lastElementChild as HTMLElement).focus();
+		}, html);
+		await page.setViewportSize({ width: 390, height: 700 });
+		expect(await slides(), html).toEqual([]);
+		await page.setViewportSize({ width: 390, height: 844 });
+		expect(await slides(), html).toEqual([]);
+		await sheet.evaluate((node) => node.lastElementChild!.remove());
+	}
+});
+
 test('a combobox list opened with the keyboard up stays above it', async ({ page }) => {
 	await load(page);
 	const input = page.getByRole('combobox', { name: 'Doctor' });

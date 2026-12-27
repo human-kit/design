@@ -54,7 +54,8 @@
 	// Mounted only while open: a sheet rides up above a phone's keyboard.
 	$effect(() => trackVisualViewport());
 
-	const FIELD = 'input, textarea, [contenteditable]';
+	// What brings up a keyboard: not a checkbox, a range, a file or a read-only field.
+	const FIELD = ':read-write:not([inputmode=none])';
 
 	// The browser says the keyboard is up only once it is, and the new margin then moves a sheet in
 	// one frame, out from behind it. It slides there instead. `transform` is free for it: the
