@@ -253,7 +253,7 @@
 </script>
 
 <!--
-	A name cut in the middle, so its extension always shows. The drawn halves are hidden and cannot
+	A name cut in the middle, so its extension shows. The drawn halves are hidden and cannot
 	be selected; the whole name beside them is what a screen reader reads and a copy takes. Under
 	the pointer the whole name is in a tooltip, unless the preview card is there to say it.
 -->
