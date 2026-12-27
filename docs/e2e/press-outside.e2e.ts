@@ -71,6 +71,37 @@ test('a double tap that closes the sheet presses nothing under it', async ({ pag
 	await expect(page.getByTestId('state')).toHaveText('printed 1, ran none');
 });
 
+// Not only its click: a library for gestures reads the touch, and an app may listen for two.
+test('a dropped second tap reaches the page with no event of its own', async ({ page }) => {
+	await load(page);
+	const button = page.getByRole('button', { name: 'Print the receipt' });
+	await button.evaluate((node) => {
+		const seen: string[] = [];
+		Object.assign(window, { seen });
+		const note = (event: Event) => seen.push(event.type);
+		for (const type of ['pointerdown', 'touchstart', 'pointerup', 'touchend', 'click']) {
+			node.addEventListener(type, note);
+		}
+		// A double click has the nearest box of the two taps for its target.
+		document.addEventListener('dblclick', note);
+	});
+	const seen = () => page.evaluate(() => (window as unknown as { seen: string[] }).seen);
+	const print = await middle(button);
+	const menu = await openMenu(page);
+	await page.touchscreen.tap(print.x, print.y);
+	await page.touchscreen.tap(print.x, print.y);
+
+	await expect(menu).toBeHidden();
+	await expect(page.locator('[data-drawer-content]')).toHaveCount(0);
+	expect(await seen()).toEqual([]);
+	// The next tap is a whole one again.
+	await page.touchscreen.tap(print.x, print.y);
+	await expect.poll(seen).toContain('click');
+	expect(await seen()).toEqual(
+		expect.arrayContaining(['pointerdown', 'touchstart', 'pointerup', 'touchend'])
+	);
+});
+
 test('a tap elsewhere while the sheet leaves reaches the page', async ({ page }) => {
 	await load(page);
 	const print = await middle(page.getByRole('button', { name: 'Print the receipt' }));

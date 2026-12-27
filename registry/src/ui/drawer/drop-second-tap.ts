@@ -7,59 +7,48 @@ const SLOP_PX = 40;
  * An attachment for a drawer's panel. The curtain lets presses through while the panel leaves, so
  * that a tap meant for the page is not lost in the fade. The second tap of a double tap is not one:
  * it lands where the first did, moments later, on something the user could not have aimed at. It
- * is dropped whole, up to its click. Once the panel is gone nothing is in the way, and every tap
- * counts again.
+ * is dropped whole, its touch and its click or double click included. Once the panel is gone
+ * nothing is in the way, and every tap counts again.
  */
 export function dropSecondTap(panel: HTMLElement) {
 	const view = panel.ownerDocument.defaultView;
 	if (!view) return;
-	let release: { x: number; y: number; at: number } | null = null;
+	let release: PointerEvent | undefined;
 	let dropping = false;
 
-	const drop = (event: Event) => {
-		event.preventDefault();
-		event.stopPropagation();
-	};
-	const listeners: Record<string, (event: PointerEvent) => void> = {
-		pointerdown(event) {
-			// The panel says `closed` while it leaves.
-			const leaving = panel.isConnected && panel.dataset.state === 'closed';
+	const listen = (event: PointerEvent) => {
+		const { type, timeStamp, clientX: x, clientY: y } = event;
+		if (type === 'pointerdown') {
 			dropping =
-				leaving &&
+				// The panel says `closed` while it leaves.
+				panel.isConnected &&
+				panel.dataset.state === 'closed' &&
 				!!release &&
-				event.timeStamp - release.at < GAP_MS &&
-				Math.hypot(event.clientX - release.x, event.clientY - release.y) < SLOP_PX;
-			if (dropping) drop(event);
-		},
-		pointerup(event) {
-			release = { x: event.clientX, y: event.clientY, at: event.timeStamp };
-			if (dropping) drop(event);
-		},
-		pointercancel() {
-			dropping = false;
-		},
-		mousedown(event) {
-			if (dropping) drop(event);
-		},
-		mouseup(event) {
-			if (dropping) drop(event);
-		},
-		click(event) {
-			// A click from a key has no detail, and is never part of a tap.
-			if (dropping && event.detail) drop(event);
-			dropping = false;
+				timeStamp - release.timeStamp < GAP_MS &&
+				Math.hypot(x - release.clientX, y - release.clientY) < SLOP_PX;
+		}
+		if (type === 'pointerup') release = event;
+		// A click from a key has no detail, and is never part of a tap.
+		if (dropping && (type !== 'click' || event.detail)) {
+			event.preventDefault();
+			event.stopPropagation();
 		}
 	};
-	for (const [type, listener] of Object.entries(listeners)) {
-		view.addEventListener(type, listener as EventListener, true);
+	// Only stopped, by a passive listener: the finger still scrolls the page.
+	const mute = (event: Event) => {
+		if (dropping) event.stopPropagation();
+	};
+	const listening = new AbortController();
+	const { signal } = listening;
+	// A prevented `pointerdown` brings no `mousedown` or `mouseup`. A `dblclick` follows its
+	// `click`, thus `dropping` holds until the next press.
+	for (const type of ['pointerdown', 'pointerup', 'click', 'dblclick']) {
+		view.addEventListener(type, listen as EventListener, { capture: true, signal });
+	}
+	for (const type of ['touchstart', 'touchend']) {
+		view.addEventListener(type, mute, { capture: true, passive: true, signal });
 	}
 
-	return () => {
-		// A tap dropped just before the panel went may still have its click to come.
-		setTimeout(() => {
-			for (const [type, listener] of Object.entries(listeners)) {
-				view.removeEventListener(type, listener as EventListener, true);
-			}
-		}, GAP_MS);
-	};
+	// A tap dropped just before the panel went may still have its click to come.
+	return () => void setTimeout(() => listening.abort(), GAP_MS);
 }
