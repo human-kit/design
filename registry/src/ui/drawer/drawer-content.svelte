@@ -54,29 +54,38 @@
 	// Mounted only while open: a sheet rides up above a phone's keyboard.
 	$effect(() => trackVisualViewport());
 
+	const FIELD = 'input, textarea, [contenteditable]';
+
 	// The browser says the keyboard is up only once it is, and the new margin then moves a sheet in
 	// one frame, out from behind it. It slides there instead. `transform` is free for it: the
-	// entrance and the drag use `translate`. Only for a keyboard that covers the page: a turn of the
-	// phone, a resize of the window and a keyboard that resizes the page change the page's own size,
-	// and the sheet is already where it belongs.
+	// entrance and the drag use `translate`. A keyboard covers the page, or, with
+	// `resizes-content`, takes some of its height under a field. A turn of the phone changes the
+	// page's width, and a window resized with no field typed in is no keyboard: the sheet is then
+	// where it belongs.
 	function rise(node: HTMLElement) {
 		const viewport = window.visualViewport;
 		if (side !== 'bottom' || !viewport) return;
 		const bottom = () => node.offsetTop + node.offsetHeight;
-		const root = node.ownerDocument.documentElement;
-		const pageSize = () => `${root.clientWidth}x${root.clientHeight}`;
+		const page = node.ownerDocument.documentElement;
+		const typing = () => !!node.ownerDocument.activeElement?.matches(FIELD);
 		let last = bottom();
-		let size = pageSize();
+		let width = page.clientWidth;
+		let height = page.clientHeight;
+		// Typed in at the last resize: the keyboard may be on its way down, the focus gone already.
+		let typed = typing();
 		let frame = 0;
 		const settle = () => {
 			cancelAnimationFrame(frame);
 			// After the variables of the new view are written and laid out, before the paint.
 			frame = requestAnimationFrame(() => {
 				const moved = last - bottom();
-				const resized = size !== pageSize();
+				const turned = width !== page.clientWidth;
+				const keyboard = height === page.clientHeight || typed || typing();
 				last = bottom();
-				size = pageSize();
-				if (!moved || resized) return;
+				width = page.clientWidth;
+				height = page.clientHeight;
+				typed = typing();
+				if (!moved || turned || !keyboard) return;
 				if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 				node.animate(
 					[{ transform: `translate3d(0, ${moved}px, 0)` }, { transform: 'translate3d(0, 0, 0)' }],
@@ -87,7 +96,7 @@
 		// What the sheet holds may have changed its height since: read again as a field is taken.
 		// Only a field: on any other focus the read would lay the sheet out in the middle of a mount.
 		const note = (event: FocusEvent) => {
-			if ((event.target as Element).matches('input, textarea, [contenteditable]')) last = bottom();
+			if ((event.target as Element).matches(FIELD)) last = bottom();
 		};
 		node.addEventListener('focusin', note);
 		viewport.addEventListener('resize', settle);

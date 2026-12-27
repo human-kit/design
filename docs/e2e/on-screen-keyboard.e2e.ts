@@ -180,6 +180,84 @@ test('a bottom sheet stays put on screen as the phone turns', async ({ page }) =
 	expect(await below).toBeLessThanOrEqual(0);
 });
 
+/** Opens the lab's bottom sheet and notes, from now, where each slide of it starts. */
+async function openWatchedSheet(page: Page) {
+	await load(page);
+	await page.getByRole('button', { name: 'Assign a patient' }).click();
+	const sheet = page.locator('[data-drawer-content]');
+	const still = () =>
+		expect.poll(() => sheet.evaluate((node) => node.getAnimations().length)).toBe(0);
+	await still();
+	await sheet.evaluate((node) => {
+		const animate = node.animate.bind(node);
+		const slides: number[] = [];
+		Object.assign(window, { slides });
+		node.animate = (keyframes, options) => {
+			const [first] = keyframes as Keyframe[];
+			slides.push(Math.round(Number(/, (-?[\d.]+)px/.exec(String(first.transform))?.[1])));
+			return animate(keyframes, options);
+		};
+	});
+	return {
+		sheet,
+		field: sheet.getByRole('textbox', { name: 'Patient' }),
+		cancel: sheet.getByRole('button', { name: 'Cancel' }),
+		/** The slides so far, once any of them had time to start and to end. */
+		async slides() {
+			await page.evaluate(
+				() => new Promise((done) => requestAnimationFrame(() => setTimeout(done, 100)))
+			);
+			await still();
+			return page.evaluate(() => (window as unknown as { slides: number[] }).slides);
+		},
+		bottom: () => sheet.evaluate((node) => Math.round(node.getBoundingClientRect().bottom))
+	};
+}
+
+test('a bottom sheet slides with a keyboard that resizes the page, up and down', async ({
+	page
+}) => {
+	const { field, cancel, slides, bottom } = await openWatchedSheet(page);
+	await field.focus();
+	const down = await bottom();
+
+	await page.setViewportSize({ width: 390, height: VISIBLE });
+	const [first] = await slides();
+	const up = await bottom();
+	// From where it was, and once.
+	expect(first).toBe(down - up);
+	expect(await slides()).toHaveLength(1);
+
+	await page.setViewportSize({ width: 390, height: 844 });
+	expect((await slides()).slice(1)).toEqual([up - down]);
+
+	// A tap elsewhere takes the focus off the field before the keyboard is gone.
+	await field.focus();
+	await page.setViewportSize({ width: 390, height: VISIBLE });
+	await slides();
+	await cancel.focus();
+	await page.setViewportSize({ width: 390, height: 844 });
+	expect(await slides()).toHaveLength(4);
+});
+
+test('a keyboard that covers the page and then resizes it slides the sheet once', async ({
+	page
+}) => {
+	const { field, slides } = await openWatchedSheet(page);
+	await field.focus();
+	await raiseKeyboard(page, 'covers');
+	await slides();
+	await raiseKeyboard(page, 'resizes');
+	expect(await slides()).toHaveLength(1);
+});
+
+test('a window resized with no field typed in leaves the sheet in place', async ({ page }) => {
+	const { cancel, slides } = await openWatchedSheet(page);
+	await cancel.focus();
+	await page.setViewportSize({ width: 390, height: 600 });
+	expect(await slides()).toEqual([]);
+});
+
 test('a combobox list opened with the keyboard up stays above it', async ({ page }) => {
 	await load(page);
 	const input = page.getByRole('combobox', { name: 'Doctor' });
