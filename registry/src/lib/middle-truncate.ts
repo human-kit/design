@@ -28,6 +28,13 @@
 const KEEP = 6;
 /** An extension longer than this is part of the name: `notes.about the trip` has none. */
 const MAX_EXTENSION = 10;
+/** The most characters the tail takes over `KEEP` to hold a run whole: it never shrinks. */
+const MAX_GROWTH = 8;
+
+const LETTER = /^\p{L}/u;
+const LETTER_OR_DIGIT = /^[\p{L}\p{N}]/u;
+const RTL_LETTER =
+	/^(?=\p{L})[\p{scx=Arabic}\p{scx=Hebrew}\p{scx=Syriac}\p{scx=Thaana}\p{scx=Nko}\p{scx=Adlam}]/u;
 
 const segmenter =
 	typeof Intl !== 'undefined' && 'Segmenter' in Intl
@@ -40,16 +47,51 @@ function graphemes(text: string) {
 }
 
 /**
+ * Where to cut so that the two halves do not break a run. A cut inside a Hebrew or Arabic word
+ * draws the word in two pieces, and Arabic letters lose their joined shapes. A cut inside a run
+ * that reads against the direction of the name (Hebrew in a Latin name, Latin or digits in a
+ * Hebrew one) changes the places of its two parts. The answer is the start of that word or run.
+ */
+function wholeRuns(chars: string[], cut: number) {
+	const rtlName = RTL_LETTER.test(chars.find((char) => LETTER.test(char)) ?? '');
+	let start = cut;
+	while (start > 0 && RTL_LETTER.test(chars[start - 1]) && RTL_LETTER.test(chars[start] ?? ''))
+		start--;
+
+	/** Against the name's direction, with it, or neither: a space, a hyphen. */
+	const side = (char: string) => {
+		if (RTL_LETTER.test(char)) return rtlName ? 'with' : 'against';
+		if (rtlName) return LETTER_OR_DIGIT.test(char) ? 'against' : undefined;
+		return LETTER.test(char) ? 'with' : undefined;
+	};
+	if (chars.slice(start).map(side).find(Boolean) !== 'against') return start;
+	for (let index = start - 1; index >= 0; index--) {
+		const at = side(chars[index]);
+		if (at === 'with') break;
+		if (at === 'against') start = index;
+	}
+	return start;
+}
+
+/**
  * Splits a name into the head that shrinks and the tail that always shows: the last `keep`
  * characters of the stem and the extension. Only the last extension counts, `.gz` of
  * `archive.tar.gz`; the stem's last characters keep the `.tar` in sight anyway. A dotfile such as
  * `.env` has no extension. A name too short to cut is all tail, and the head is empty.
+ *
+ * The cut does not go into a Hebrew or Arabic word, nor into a run that reads against the
+ * direction of the name: the tail then starts where that word or run starts. If this makes the
+ * tail too long, or leaves no head, the tail is the extension only, and the head shows the start
+ * of the run and an ellipsis.
  */
 export function splitMiddle(name: string, keep = KEEP) {
 	const chars = graphemes(name);
 	const dot = chars.lastIndexOf('.');
 	const extension = dot > 0 && chars.length - dot <= MAX_EXTENSION + 1 ? chars.length - dot : 0;
-	const cut = Math.max(0, chars.length - extension - keep);
+	const stem = chars.length - extension;
+	let cut = Math.max(0, stem - keep);
+	const whole = wholeRuns(chars, cut);
+	if (whole !== cut) cut = whole === 0 || stem - whole > keep + MAX_GROWTH ? stem : whole;
 	return { head: chars.slice(0, cut).join(''), tail: chars.slice(cut).join('') };
 }
 

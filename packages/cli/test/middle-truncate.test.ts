@@ -67,6 +67,52 @@ describe('splitMiddle', () => {
 		expect(/^\p{M}/u.test(split.tail)).toBe(false);
 	});
 
+	// The halves are two boxes: a cut in a Hebrew or Arabic word draws it in two pieces.
+	it('takes a Hebrew or Arabic word whole into the tail', () => {
+		expect(splitMiddle('scan (final) - תוצאות v2.pdf')).toEqual({
+			head: 'scan (final) - ',
+			tail: 'תוצאות v2.pdf'
+		});
+		expect(splitMiddle('תוצאות בדיקות הדם של המטופלים.pdf')).toEqual({
+			head: 'תוצאות בדיקות הדם של ',
+			tail: 'המטופלים.pdf'
+		});
+		expect(splitMiddle('نتائج تحاليل الدم في المستشفى.pdf')).toEqual({
+			head: 'نتائج تحاليل الدم في ',
+			tail: 'المستشفى.pdf'
+		});
+	});
+
+	it('cuts at the extension when the word is too long for the tail, or is the whole stem', () => {
+		const long = 'א'.repeat(30);
+		expect(splitMiddle(`דוח ${long}.pdf`)).toEqual({ head: `דוח ${long}`, tail: '.pdf' });
+		expect(splitMiddle('המטופלים.pdf')).toEqual({ head: 'המטופלים', tail: '.pdf' });
+		expect(splitMiddle(long)).toEqual({ head: long, tail: '' });
+	});
+
+	// A run against the direction of the name changes the places of its two parts when cut.
+	it('holds a word of 14 letters whole, and no longer: a narrow row must hold the tail', () => {
+		const stem = (length: number) => `דוח ${'ש'.repeat(length)}`;
+		expect(splitMiddle(`${stem(14)}.pdf`).tail).toBe(`${'ש'.repeat(14)}.pdf`);
+		expect(splitMiddle(`${stem(15)}.pdf`)).toEqual({ head: stem(15), tail: '.pdf' });
+	});
+
+	it('does not cut a run that reads against the direction of the name', () => {
+		expect(splitMiddle('scan תוצאות בדיקה.pdf')).toEqual({
+			head: 'scan ',
+			tail: 'תוצאות בדיקה.pdf'
+		});
+		expect(splitMiddle('דוח scanned.pdf')).toEqual({ head: 'דוח ', tail: 'scanned.pdf' });
+		expect(splitMiddle('תוצאות-20261231.pdf')).toEqual({ head: 'תוצאות-', tail: '20261231.pdf' });
+	});
+
+	it('leaves the cut where it was in a Latin name with a Hebrew word far from it', () => {
+		expect(splitMiddle('contract תוצאות for the month of August.pdf')).toEqual({
+			head: 'contract תוצאות for the month of ',
+			tail: 'August.pdf'
+		});
+	});
+
 	it('loses nothing at the join', () => {
 		for (const name of ['Informe  final de Tucumán.docx', 'a', '', 'archivo.', 'x.y.z'])
 			expect(joined(name)).toBe(name);
