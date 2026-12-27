@@ -94,9 +94,15 @@ describe('splitMiddle', () => {
 			expect(splitMiddle(name)).toEqual({ head: name, tail: '' });
 	});
 
-	// After Arabic a digit is an Arabic number: alone in the tail it would read in another way.
-	it('does not split an extension that starts with a digit off an Arabic word', () => {
-		for (const name of ['report فاتورة.7z', 'دم.3gp'])
+	// Alone in the tail, such an extension can draw in another order than at the end of the name.
+	it('does not split off an extension that does not start with a left-to-right letter', () => {
+		for (const name of [
+			'report فاتورة.7z',
+			'report דוח.7z',
+			'report תוצאות.2026',
+			'a دم.דוח',
+			'تحاليل.#1'
+		])
 			expect(splitMiddle(name)).toEqual({ head: name, tail: '' });
 		expect(splitMiddle('ecografia-hospital-italiano.3gp').tail).toBe('aliano.3gp');
 	});

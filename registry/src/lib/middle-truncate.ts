@@ -31,8 +31,6 @@ const MAX_EXTENSION = 10;
 
 const RTL_LETTER =
 	/^(?=\p{L})[\p{scx=Arabic}\p{scx=Hebrew}\p{scx=Syriac}\p{scx=Thaana}\p{scx=Nko}\p{scx=Adlam}]/u;
-/** The letters of the right-to-left scripts that also order the numbers after them. */
-const ARABIC_LETTER = /^(?=\p{L})[\p{scx=Arabic}\p{scx=Syriac}\p{scx=Thaana}]/u;
 /** Digits that read as right-to-left text wherever they stand. */
 const ARABIC_DIGIT = /^[\u0660-\u0669]/;
 
@@ -53,10 +51,10 @@ function graphemes(text: string) {
  * `.env` has no extension. A name too short to cut is all tail, and the head is empty.
  *
  * A name with right-to-left text has a different rule. The browser puts each half in order alone,
- * thus two halves of such a name can show in another order than the whole name. If the stem ends
- * with a right-to-left letter, the tail is the extension only. If not, the name is not split: it is
- * all head, and the ellipsis comes at its end. This also occurs when the stem ends with an Arabic
- * letter and the extension starts with a digit, as `.7z`: alone, the digit reads in another way.
+ * thus two halves of such a name can show in another order than the whole name. The tail is the
+ * extension only if the stem ends with a right-to-left letter and the extension starts with a
+ * letter that is not one, as `.pdf`. If not, the name is not split: it is all head, and the
+ * ellipsis comes at its end.
  */
 export function splitMiddle(name: string, keep = KEEP) {
 	const chars = graphemes(name);
@@ -65,8 +63,9 @@ export function splitMiddle(name: string, keep = KEEP) {
 	const stem = chars.length - extension;
 	let cut = Math.max(0, stem - keep);
 	if (chars.some((char) => RTL_LETTER.test(char) || ARABIC_DIGIT.test(char))) {
-		const orders = ARABIC_LETTER.test(chars[stem - 1]) && /^\p{Nd}/u.test(chars[stem + 1] ?? '');
-		cut = RTL_LETTER.test(chars[stem - 1]) && !orders ? stem : chars.length;
+		const first = chars[stem + 1] ?? '';
+		const apart = /^\p{L}/u.test(first) && !RTL_LETTER.test(first);
+		cut = RTL_LETTER.test(chars[stem - 1]) && apart ? stem : chars.length;
 	}
 	return { head: chars.slice(0, cut).join(''), tail: chars.slice(cut).join('') };
 }
