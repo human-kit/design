@@ -536,6 +536,20 @@ test.describe('the content that fits, for any maxHeight', () => {
 		await expect(content).not.toHaveAttribute('data-fits');
 	});
 
+	// The primitive measures the content to set the height of the panel. Whatever it asks for, a
+	// panel that ends its ease short of its text must keep its scroll.
+	test('a panel left short of its text can scroll', async ({ page }) => {
+		const content = await lab(page, { lines: '6' });
+		await expect(content).toHaveAttribute('data-fits');
+		// A measure short of the text, as one that does not count a margin of the text.
+		await content.evaluate((node) => node.style.setProperty('--collapsible-panel-height', '60px'));
+		await rest(content);
+		await expect(content).not.toHaveAttribute('data-fits');
+		await expect(content).toHaveCSS('overflow-y', 'auto');
+		await wheelOver(page, content);
+		await expect.poll(() => scrollTop(content)).toBeGreaterThan(0);
+	});
+
 	// The height eases behind the text: not one painted frame may draw a bar for text that fits.
 	for (const { name, query } of heights) {
 		test(`${name}: no bar while text that fits opens, or grows`, async ({ page }) => {

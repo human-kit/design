@@ -31,7 +31,8 @@
 		const inner = body;
 		if (!panel || !inner) return;
 		let frame = 0;
-		function judge(panel: HTMLElement) {
+		// `later`: once the primitive has had a frame to measure what changed, or an ease has ended.
+		function judge(panel: HTMLElement, later = false) {
 			const motion = panel
 				.getAnimations()
 				.find((each) => each instanceof CSSTransition && each.transitionProperty === 'height');
@@ -41,12 +42,15 @@
 			if (motion) motion.currentTime = Number(motion.effect?.getComputedTiming().endTime) - 0.01;
 			// No height while closed, or as it closes: the last answer stands.
 			if (panel.clientHeight) {
-				// The height the primitive asks for. It comes a moment after the text grows, thus a
-				// panel that gets all of it is not short, whatever it holds by now.
+				// The height the primitive asks for. It comes a moment after the text grows, thus until
+				// then, and while the panel eases to it, a panel that gets all of it is not short,
+				// whatever it holds by now. After that only what it holds counts: a height that is short
+				// of the text must not take its scroll away.
 				const asked = parseFloat(panel.style.getPropertyValue('--collapsible-panel-height'));
 				panel.toggleAttribute(
 					'data-fits',
-					panel.clientHeight >= asked - 1 || panel.scrollHeight - panel.clientHeight <= 1
+					panel.scrollHeight - panel.clientHeight <= 1 ||
+						((!later || !!motion) && panel.clientHeight >= asked - 1)
 				);
 			}
 			if (motion) {
@@ -60,14 +64,18 @@
 			judge(panel);
 			frame ||= requestAnimationFrame(() => {
 				frame = 0;
-				judge(panel);
+				judge(panel, true);
 			});
 		});
 		observer.observe(inner);
 		observer.observe(panel);
+		// The last frame of an ease can change no size.
+		const settle = () => judge(panel, true);
+		panel.addEventListener('transitionend', settle);
 		return () => {
 			cancelAnimationFrame(frame);
 			observer.disconnect();
+			panel.removeEventListener('transitionend', settle);
 		};
 	});
 </script>
