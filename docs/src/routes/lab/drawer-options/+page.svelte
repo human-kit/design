@@ -70,7 +70,30 @@
 				<Drawer.Header>
 					<Drawer.Title>Lucía Fernández</Drawer.Title>
 				</Drawer.Header>
-				<Drawer.Body>The page behind stays in use.</Drawer.Body>
+				<Drawer.Body>
+					<p>The page behind stays in use.</p>
+					<Drawer.Root side="bottom">
+						<Drawer.Trigger class={buttonVariants({ variant: 'outline' })}>Discharge</Drawer.Trigger
+						>
+						<Drawer.Content side="bottom">
+							<Drawer.Header>
+								<Drawer.Title>Discharge the patient</Drawer.Title>
+							</Drawer.Header>
+							<Drawer.Body>
+								<Drawer.Root side="bottom">
+									<Drawer.Trigger class={buttonVariants({ variant: 'outline' })}
+										>Reason</Drawer.Trigger
+									>
+									<Drawer.Content side="bottom">
+										<Drawer.Header>
+											<Drawer.Title>Reason for discharge</Drawer.Title>
+										</Drawer.Header>
+									</Drawer.Content>
+								</Drawer.Root>
+							</Drawer.Body>
+						</Drawer.Content>
+					</Drawer.Root>
+				</Drawer.Body>
 			</Drawer.Content>
 		</Drawer.Root>
 	</div>

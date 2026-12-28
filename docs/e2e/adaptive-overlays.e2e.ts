@@ -499,3 +499,28 @@ test.describe('what takes the focus in a sheet', () => {
 		});
 	}
 });
+
+test('a drawer over one with no curtain draws the curtain, and only one is drawn', async ({
+	page
+}) => {
+	await page.goto('/lab/drawer-options');
+	await page.locator('main[data-hydrated]').waitFor();
+	await page.getByRole('button', { name: 'Side panel' }).click();
+	const drawn = page.locator('[data-drawer-overlay]:visible');
+	await expect(drawn).toHaveCount(0);
+
+	await page.getByRole('button', { name: 'Discharge' }).click();
+	await expect(drawn).toHaveCount(1);
+	await expect(drawn).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+
+	await page.getByRole('button', { name: 'Reason' }).click();
+	await expect(page.getByRole('dialog', { name: 'Reason for discharge' })).toBeVisible();
+	await expect(drawn).toHaveCount(1);
+
+	await page.keyboard.press('Escape');
+	await expect(page.getByRole('dialog', { name: 'Reason for discharge' })).toHaveCount(0);
+	await expect(drawn).toHaveCount(1);
+	await page.keyboard.press('Escape');
+	await expect(drawn).toHaveCount(0);
+	await expect(page.getByRole('dialog', { name: 'Lucía Fernández' })).toBeVisible();
+});

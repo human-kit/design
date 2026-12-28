@@ -91,6 +91,15 @@
 			viewport.removeEventListener('resize', settle);
 		};
 	}
+
+	// The library hides the overlay of a drawer opened over another, whose curtain is there
+	// already. Over one with `curtain={false}` it is not, so this one shows.
+	function shadeAlone(node: HTMLElement) {
+		const drawn = [...document.querySelectorAll<HTMLElement>('[data-drawer-overlay]')].some(
+			(other) => other !== node && !('exiting' in other.dataset)
+		);
+		node.toggleAttribute('data-alone', !drawn);
+	}
 </script>
 
 <DrawerPrimitive.Portal>
@@ -99,6 +108,7 @@
 		     the shade of a shadow, so it darkens the page in the dark theme too. It fades with the
 		     panel, and the curtain of a drawer opened over another stands down. -->
 		<DrawerPrimitive.Overlay
+			{@attach shadeAlone}
 			class={cn(
 				'fixed inset-0',
 				sheetFrame.curtain,
@@ -106,7 +116,7 @@
 				'data-exiting:opacity-0 data-exiting:duration-180 data-starting-style:opacity-0',
 				// On its way out it takes no press: a tap meant for the page is not lost in the fade.
 				'data-exiting:pointer-events-none',
-				'data-nested:bg-transparent data-swiping:transition-none',
+				'data-alone:block! not-data-alone:data-nested:bg-transparent data-swiping:transition-none',
 				// In step with a sheet, which takes longer to travel the whole way.
 				(side === 'top' || side === 'bottom') && 'duration-360 data-exiting:duration-260'
 			)}
@@ -114,7 +124,13 @@
 	{/if}
 	<DrawerPrimitive.Content
 		{@attach rise}
-		class={drawerContentVariants({ side, size, bare, class: cn(className) })}
+		class={drawerContentVariants({
+			side,
+			size,
+			bare,
+			// With no curtain of its own, the one of a drawer over it shades it already.
+			class: cn(!curtain && 'after:hidden', className)
+		})}
 		{...restProps}
 	>
 		{#if side === 'bottom' && grabBar}
