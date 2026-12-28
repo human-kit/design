@@ -33,6 +33,11 @@
 		blur?: number;
 		/** The surface it stands on: the content washes into its colour. */
 		wash?: ScrollEdgeWash;
+		/**
+		 * `scroll` shows the effect only while the content goes on past the edge. `always` shows it
+		 * with no scroll to follow, as over a canvas.
+		 */
+		show?: 'scroll' | 'always';
 		element?: HTMLDivElement | null;
 	};
 
@@ -43,6 +48,7 @@
 		size,
 		blur,
 		wash = 'canvas',
+		show = 'scroll',
 		element = $bindable(null),
 		class: className,
 		children,
@@ -56,7 +62,7 @@
 	let more = $state<boolean>();
 
 	$effect(() => {
-		if (!element) return;
+		if (!element || show === 'always') return;
 		const follow = !CSS.supports('animation-timeline: scroll()');
 		return watchScrollEdge(element, side, position, (next) => (more = next), follow);
 	});
@@ -66,6 +72,8 @@
 	bind:this={element}
 	data-scroll-edge={side}
 	data-variant={variant}
+	data-surface={wash}
+	data-show={show}
 	data-holds={children ? '' : undefined}
 	data-position={position}
 	data-more={more}

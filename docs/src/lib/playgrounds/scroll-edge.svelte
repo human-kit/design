@@ -15,6 +15,7 @@
 			when: (values) => values.variant === 'blur'
 		},
 		{ type: 'choice', name: 'wash', options: ['canvas', 'surface', 'overlay'], default: 'surface' },
+		{ type: 'choice', name: 'show', options: ['scroll', 'always'], default: 'scroll' },
 		// A title held by the top edge: unset, `size` then follows its box.
 		{ type: 'boolean', name: 'title', default: false }
 	];
@@ -54,7 +55,8 @@
 		const size = values.size === 'auto' ? '' : ` size="${values.size}"`;
 		const blur = variant || values.blur === '8' ? '' : ` blur={${values.blur}}`;
 		const wash = values.wash === 'canvas' ? '' : ` wash="${values.wash}"`;
-		const edge = `${variant}${size}${blur}${wash}`;
+		const show = values.show === 'always' ? ' show="always"' : '';
+		const edge = `${variant}${size}${blur}${wash}${show}`;
 		const top = values.title
 			? `<ScrollEdge.Root class="px-4 py-3"${edge}>
 			<p class="font-semibold">Visits</p>
@@ -86,7 +88,8 @@
 			variant: values.variant as ScrollEdgeVariant,
 			size: values.size === 'auto' ? undefined : (values.size as string),
 			blur: Number(values.blur),
-			wash: values.wash as ScrollEdgeWash
+			wash: values.wash as ScrollEdgeWash,
+			show: values.show as 'scroll' | 'always'
 		}}
 		<div class="w-72 rounded-xl shadow-sm {surfaces[edge.wash]}">
 			<ScrollArea.Root label="Visits" class="h-72">

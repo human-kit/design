@@ -37,10 +37,12 @@ export const doc: ComponentDoc = {
 		'The effect ends where the box of the controls ends, so the padding of the root sets how soft the room around them is. Set `size` to reach further or less, as `size="80%"` or `size="6rem"`.',
 		'Lay the controls out on the root, as `class="flex justify-between p-3"`. The root lets the pointer through to the content, and its direct children take it.',
 		'Set `wash` to the surface it stands on: `canvas` for a page, `surface` for a card, `overlay` for a panel.',
+		'With the squircle corners, the box that directly holds a sticky edge is given round corners, `position: relative` and, unless it has a background of its own, that of `wash`: Chrome loses the fade of a backdrop blur under a squircle clip otherwise. Give it a background class if it stands on anything else.',
+		'Over a canvas, a map or anything else that does not scroll, set `show="always"`: there is no scroll to bring the effect in.',
 		'In a rounded box, a wrapper between the box and the edge passes the radius on with `rounded-[inherit]`, or the blur shows past the corners.',
 		'Keep it a direct part of what scrolls. A box between the two with `overflow`, `opacity`, `filter` or a mask (`fade` included) cuts the edge off from the content.',
 		'Use `variant="fade"` for a plain fade with no blur: over text alone, on a long list, or where the page already has blurred surfaces. It takes the same `size` and `wash`.',
-		'The blur is drawn on the GPU over the whole area of the edge, on each frame of a scroll. Keep the edges short, and use one at a time on each side.',
+		'The blur is drawn on the GPU over the whole area of the edge, on each frame of a scroll: six passes under a mouse, three on touch. Keep the edges short, and use one at a time on each side.',
 		'With `position="fixed"` on a phone, set `viewport-fit=cover` on the viewport: the effect runs under the notch and the home bar, and what it holds keeps clear of them.'
 	],
 	accessibility: [
@@ -91,6 +93,13 @@ export const doc: ComponentDoc = {
 					type: "'canvas' | 'surface' | 'overlay'",
 					default: "'canvas'",
 					description: 'The surface it stands on: the content washes into its colour.'
+				},
+				{
+					name: 'show',
+					type: "'scroll' | 'always'",
+					default: "'scroll'",
+					description:
+						"`scroll` shows the effect only while the content goes on past the edge. `always` shows it from the server's HTML on, with no scroll to follow and no script, as over a canvas."
 				},
 				{
 					name: 'element',
