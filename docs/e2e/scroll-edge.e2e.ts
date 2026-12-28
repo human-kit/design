@@ -444,3 +444,21 @@ test.describe('over what does not scroll', () => {
 		}
 	});
 });
+
+test('under the squircle an edge over a canvas does not cover it', async ({ page }) => {
+	await page.goto('/lab/scroll-edge/canvas');
+	await page.evaluate(() => (document.documentElement.dataset.corners = 'squircle'));
+	const holder = page.locator('[data-scroll-edge="bottom"]').locator('..');
+	await expect(holder).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+});
+
+test('under the squircle a glass dialog stays glass behind its edges', async ({ page }) => {
+	await page.goto('/lab/scroll-edge?in=dialog&corners=squircle');
+	await page.locator('html[data-hydrated]').waitFor({ state: 'attached' });
+	const edge = page.locator('[data-host] [data-scroll-edge="top"]');
+	const holder = edge.locator('..');
+	await expect(holder).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+	await page.evaluate(() => (document.documentElement.dataset.material = 'glass'));
+	await expect(holder).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+	await expect(edge.locator('[data-pane]:visible')).toHaveCount(0);
+});

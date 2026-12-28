@@ -1606,9 +1606,14 @@
 	 * Under a squircle clip Chrome drops the mask of a backdrop blur, which then ends in a hard
 	 * line, unless a backdrop root with a background stands between the two. What holds a sticky
 	 * edge is made that root. Its own corners turn round, as its clip would be the squircle one.
+	 * Not over a canvas (`show='always'`): the background would hide it.
 	 */
 	@container not style(--squircle: 0) {
-		:where(:has(> [data-scroll-edge][data-variant='blur']:not([data-position='fixed']))) {
+		:where(
+			:has(
+				> [data-scroll-edge][data-variant='blur'][data-show='scroll']:not([data-position='fixed'])
+			)
+		) {
 			corner-shape: round;
 			/* Both: a root that is not positioned loses its blur under some clips. */
 			position: relative;
@@ -1617,7 +1622,7 @@
 		}
 		:where(
 			:has(
-				> [data-scroll-edge][data-surface='surface'][data-variant='blur']:not(
+				> [data-scroll-edge][data-surface='surface'][data-variant='blur'][data-show='scroll']:not(
 						[data-position='fixed']
 					)
 			)
@@ -1626,7 +1631,7 @@
 		}
 		:where(
 			:has(
-				> [data-scroll-edge][data-surface='overlay'][data-variant='blur']:not(
+				> [data-scroll-edge][data-surface='overlay'][data-variant='blur'][data-show='scroll']:not(
 						[data-position='fixed']
 					)
 			)
@@ -1907,6 +1912,29 @@
 			display: none;
 		}
 		[data-scroll-edge-effect] > [data-wash] {
+			background-image: linear-gradient(
+				var(--scroll-edge-to),
+				var(--wash) 45%,
+				color-mix(in srgb, var(--wash) 84%, transparent) 59%,
+				color-mix(in srgb, var(--wash) 50%, transparent) 73%,
+				color-mix(in srgb, var(--wash) 16%, transparent) 86%,
+				transparent
+			);
+		}
+	}
+	/*
+	 * In glass the background a squircle needs would leave the pane solid. The pane keeps its glass,
+	 * and the edge is the wash alone.
+	 */
+	@container style(--squircle: 1) and style(--glass: 1) {
+		.glass :where(:has(> [data-scroll-edge][data-variant='blur'])) {
+			background-color: transparent;
+			will-change: auto;
+		}
+		.glass [data-scroll-edge][data-variant='blur'] > [data-scroll-edge-effect] > [data-pane] {
+			display: none;
+		}
+		.glass [data-scroll-edge][data-variant='blur'] > [data-scroll-edge-effect] > [data-wash] {
 			background-image: linear-gradient(
 				var(--scroll-edge-to),
 				var(--wash) 45%,
