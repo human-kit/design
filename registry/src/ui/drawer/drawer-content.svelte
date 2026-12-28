@@ -29,6 +29,11 @@
 		grabBar?: boolean;
 		/** No surface of its own, for content that draws its own cards, as that action sheet. */
 		bare?: boolean;
+		/**
+		 * The shade over the page. `false` for a panel that shares the screen with what is behind
+		 * it, on a root with `modal={false}` and `shouldCloseOnInteractOutside={false}`.
+		 */
+		curtain?: boolean;
 	};
 
 	let {
@@ -40,6 +45,7 @@
 		closeLabel,
 		grabBar = true,
 		bare = false,
+		curtain = true,
 		...restProps
 	}: Props = $props();
 
@@ -88,22 +94,24 @@
 </script>
 
 <DrawerPrimitive.Portal>
-	<!-- A light curtain, lighter than a dialog's: the page stays in view beside the panel. It is
-	     the shade of a shadow, so it darkens the page in the dark theme too. It fades with the
-	     panel, and the curtain of a drawer opened over another stands down. -->
-	<DrawerPrimitive.Overlay
-		class={cn(
-			'fixed inset-0',
-			sheetFrame.curtain,
-			'transition-opacity duration-260 ease-(--ease-out-cubic) will-change-[opacity]',
-			'data-exiting:opacity-0 data-exiting:duration-180 data-starting-style:opacity-0',
-			// On its way out it takes no press: a tap meant for the page is not lost in the fade.
-			'data-exiting:pointer-events-none',
-			'data-nested:bg-transparent data-swiping:transition-none',
-			// In step with a sheet, which takes longer to travel the whole way.
-			(side === 'top' || side === 'bottom') && 'duration-360 data-exiting:duration-260'
-		)}
-	/>
+	{#if curtain}
+		<!-- A light curtain, lighter than a dialog's: the page stays in view beside the panel. It is
+		     the shade of a shadow, so it darkens the page in the dark theme too. It fades with the
+		     panel, and the curtain of a drawer opened over another stands down. -->
+		<DrawerPrimitive.Overlay
+			class={cn(
+				'fixed inset-0',
+				sheetFrame.curtain,
+				'transition-opacity duration-260 ease-(--ease-out-cubic) will-change-[opacity]',
+				'data-exiting:opacity-0 data-exiting:duration-180 data-starting-style:opacity-0',
+				// On its way out it takes no press: a tap meant for the page is not lost in the fade.
+				'data-exiting:pointer-events-none',
+				'data-nested:bg-transparent data-swiping:transition-none',
+				// In step with a sheet, which takes longer to travel the whole way.
+				(side === 'top' || side === 'bottom') && 'duration-360 data-exiting:duration-260'
+			)}
+		/>
+	{/if}
 	<DrawerPrimitive.Content
 		{@attach rise}
 		class={drawerContentVariants({ side, size, bare, class: cn(className) })}

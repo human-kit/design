@@ -31,6 +31,11 @@
 		 * squeeze the sheet, which spans the screen.
 		 */
 		sheetClass?: string;
+		/**
+		 * What takes the focus when it shows as a sheet, instead of the first control: a field
+		 * focused there brings the phone's keyboard up over a dialog opened to be read.
+		 */
+		sheetFocus?: ComponentProps<typeof DrawerPrimitive.Content>['initialFocus'];
 	};
 
 	let {
@@ -41,6 +46,7 @@
 		closeLabel,
 		presentation = 'auto',
 		sheetClass,
+		sheetFocus,
 		shouldCloseOnEscape = true,
 		shouldCloseOnInteractOutside,
 		...restProps
@@ -99,6 +105,7 @@
 			aria-labelledby={restProps['aria-labelledby'] ?? dialog.labelledBy}
 			aria-describedby={restProps['aria-describedby'] ?? dialog.describedBy}
 			class={sheetClass}
+			initialFocus={sheetFocus}
 		>
 			{@render children?.()}
 		</Drawer.Content>

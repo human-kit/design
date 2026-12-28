@@ -460,3 +460,42 @@ test.describe('on a phone, at 390', () => {
 		expect(errors).toEqual([]);
 	});
 });
+
+/** The fixture of the options a panel takes: no curtain, and what takes the focus. */
+async function loadOptions(page: Page) {
+	await page.goto('/lab/drawer-options');
+	await page.locator('main[data-hydrated]').waitFor();
+}
+
+test('a panel with no curtain leaves the page behind in use', async ({ page }) => {
+	await loadOptions(page);
+	await page.getByRole('button', { name: 'Side panel' }).click();
+	const panel = page.getByRole('dialog', { name: 'Lucía Fernández' });
+	await expect(panel).not.toHaveAttribute('data-entering');
+	await expect(page.locator('[data-drawer-overlay]')).toHaveCount(0);
+	await page.getByRole('button', { name: 'Count a press' }).click();
+	await expect(page.getByTestId('presses')).toHaveText('Presses: 1');
+	await expect(panel).toHaveAttribute('data-state', 'open');
+});
+
+test.describe('what takes the focus in a sheet', () => {
+	test.use(phone);
+
+	const cases = [
+		['a dialog', 'Read the record', 'Control in Córdoba on Tuesday.'],
+		['a popover', 'Read the coverage', 'Valid until 31/03/2027.']
+	];
+
+	for (const [what, trigger, note] of cases) {
+		test(`${what} gives it to what \`sheetFocus\` says, not to its field`, async ({ page }) => {
+			await loadOptions(page);
+			await page.getByRole('button', { name: trigger }).tap();
+			await expect(page.getByRole('dialog')).not.toHaveAttribute('data-entering');
+			await expect(page.getByText(note)).toBeFocused();
+			// Still there once every trap has had its frame.
+			await page.waitForTimeout(400);
+			await expect(page.getByText(note)).toBeFocused();
+			await expect(page.getByRole('textbox')).not.toBeFocused();
+		});
+	}
+});

@@ -28,6 +28,12 @@
 		 * (`w-80`) would squeeze the sheet, which spans the screen.
 		 */
 		sheetClass?: string;
+		/**
+		 * What takes the focus when it shows as a sheet, instead of the first control: a field
+		 * focused there brings the phone's keyboard up over a panel opened to be read.
+		 * `initialFocus` is the popover's.
+		 */
+		sheetFocus?: ComponentProps<typeof DrawerPrimitive.Content>['initialFocus'];
 	};
 
 	let {
@@ -37,6 +43,7 @@
 		placement = 'bottom-start',
 		presentation = 'auto',
 		sheetClass,
+		sheetFocus,
 		'aria-label': ariaLabel,
 		'aria-labelledby': ariaLabelledby,
 		'aria-describedby': ariaDescribedby,
@@ -100,6 +107,7 @@
 			aria-labelledby={labelledby}
 			aria-describedby={describedby}
 			class={sheetClass}
+			initialFocus={sheetFocus}
 		>
 			<PopoverPrimitive.Content
 				positioning={false}

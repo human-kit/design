@@ -156,6 +156,12 @@ export const doc: ComponentDoc = {
 					description: "Classes for the sheet. `class` is the popover's."
 				},
 				{
+					name: 'sheetFocus',
+					type: 'HTMLElement | string | (() => HTMLElement | null | undefined)',
+					description:
+						'What takes the focus when it shows as a sheet, instead of the first control: a field focused there brings up the phone\'s keyboard over a panel opened to be read. An element that is not a control needs `tabindex="-1"`. `initialFocus` is for the popover.'
+				},
+				{
 					name: 'nonModal',
 					type: 'boolean',
 					default: 'false',
