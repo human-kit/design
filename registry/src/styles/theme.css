@@ -1535,6 +1535,53 @@
 }
 
 /*
+ * What a drawer rewrites on every frame of a drag. Inherited, each write restyles everything the
+ * panel holds, so they stay on the element that says them. A child that follows the panel asks
+ * with `inherit`, as does every element between the two. `--drawer-keyboard-inset` is left
+ * inherited on purpose: footers and bodies read it.
+ */
+@property --drawer-swipe-movement-x {
+	syntax: '*';
+	inherits: false;
+}
+
+@property --drawer-swipe-movement-y {
+	syntax: '*';
+	inherits: false;
+}
+
+@property --drawer-swipe-progress {
+	syntax: '*';
+	inherits: false;
+}
+
+@property --drawer-swipe-strength {
+	syntax: '*';
+	inherits: false;
+}
+
+@property --drawer-overdrag {
+	syntax: '*';
+	inherits: false;
+}
+
+@property --drawer-snap-point-offset {
+	syntax: '*';
+	inherits: false;
+}
+
+/* The snap point on the panel's own axis, from the offset above. */
+@property --snap-x {
+	syntax: '*';
+	inherits: false;
+}
+
+@property --snap-y {
+	syntax: '*';
+	inherits: false;
+}
+
+/*
  * The edge fade of a scroller (Scroll Area's `fade`). Each edge fades over as many pixels as are
  * left to scroll toward it, up to the full size: it thins out continuously and reaches 0 exactly
  * at the edge, never switching off in one step. The scroll drives it in CSS, so the prerendered

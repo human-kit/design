@@ -24,7 +24,7 @@ export const drawerContentVariants = tv({
 		// `translate`: `opacity` here would cut the glass of the cards inside off from the page.
 		'will-change-[translate]',
 		// Its place: the snap point, the drag and, while it comes and goes, 28px outward.
-		'[translate:calc(var(--drawer-swipe-movement-x)+var(--snap-x,0px)+var(--away-x,0px))_calc(var(--drawer-swipe-movement-y)+var(--snap-y,0px)+var(--away-y,0px))]',
+		'[translate:calc(var(--drawer-swipe-movement-x,0px)+var(--snap-x,0px)+var(--away-x,0px))_calc(var(--drawer-swipe-movement-y,0px)+var(--snap-y,0px)+var(--away-y,0px))]',
 		'data-starting-style:[--away-x:var(--from-x,0px)] data-starting-style:[--away-y:var(--from-y,0px)] data-starting-style:opacity-0',
 		'data-exiting:[--away-x:var(--from-x,0px)] data-exiting:[--away-y:var(--from-y,0px)] data-exiting:opacity-0',
 		// It arrives in 260ms and leaves in 180ms. A flick sends it off faster than a slow

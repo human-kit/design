@@ -230,3 +230,57 @@ test('a sheet is a layer before it sets off, and paints no bleed past its edge',
 	await expect(sheet.locator('[data-drawer-bleed]')).toBeHidden();
 	expect(await sheet.evaluate((node) => node.scrollHeight - node.clientHeight)).toBe(0);
 });
+
+// A finger rewrites the panel's variables on every frame: passed down, everything the sheet holds
+// would be restyled with each one.
+test('the place of a dragged sheet is not passed down to what it holds', async ({ page }) => {
+	await load(page, '/lab/drawer-options');
+	await page.getByRole('button', { name: 'Long sheet' }).tap();
+	const sheet = page.locator('[data-drawer-content]');
+	await expect(sheet).not.toHaveAttribute('data-entering');
+	await expect(sheet).toHaveCSS('translate', '0px');
+	const box = (await sheet.boundingBox())!;
+	const x = box.x + box.width / 2;
+	const cdp = await page.context().newCDPSession(page);
+	const touch = (type: 'touchStart' | 'touchMove', y: number) =>
+		cdp.send('Input.dispatchTouchEvent', { type, touchPoints: [{ x, y }] });
+	await touch('touchStart', box.y + 8);
+	for (let step = 1; step <= 6; step++) await touch('touchMove', box.y + 8 + step * 15);
+	await expect(sheet).toHaveAttribute('data-swiping');
+
+	const read = (node: Element) => {
+		const style = getComputedStyle(node);
+		return [
+			'--drawer-swipe-movement-x',
+			'--drawer-swipe-movement-y',
+			'--drawer-swipe-progress',
+			'--drawer-swipe-strength',
+			'--drawer-overdrag',
+			'--drawer-snap-point-offset',
+			'--snap-y'
+		].map((name) => style.getPropertyValue(name).trim());
+	};
+	const own = await sheet.evaluate(read);
+	expect(own.filter((value) => value === '')).toEqual([]);
+	expect(parseFloat(own[1])).toBeGreaterThan(0);
+	const held = await sheet.getByText('Visit 1', { exact: true }).evaluate(read);
+	expect(held.filter((value) => value !== '')).toEqual([]);
+	await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+});
+
+test('a sheet with snap points still rests on its own', async ({ page }) => {
+	await load(page, '/lab/drawer-options');
+	for (const side of ['top', 'right', 'bottom', 'left']) {
+		await page.getByRole('button', { name: `Snap ${side}` }).tap();
+		const sheet = page.locator('[data-drawer-content]');
+		await expect(sheet).not.toHaveAttribute('data-entering');
+		const offset = await sheet.evaluate((node: HTMLElement) =>
+			node.style.getPropertyValue('--drawer-snap-point-offset')
+		);
+		expect(parseFloat(offset), side).not.toBe(0);
+		const place = side === 'left' || side === 'right' ? offset : `0px ${offset}`;
+		await expect(sheet).toHaveCSS('translate', place);
+		await page.keyboard.press('Escape');
+		await expect(sheet).toHaveCount(0);
+	}
+});
