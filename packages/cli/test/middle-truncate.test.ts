@@ -67,8 +67,55 @@ describe('splitMiddle', () => {
 		expect(/^\p{M}/u.test(split.tail)).toBe(false);
 	});
 
+	// Each half is ordered alone: with right-to-left text they can draw unlike the whole name.
+	it('keeps only the extension in the tail of a stem that ends in a right-to-left letter', () => {
+		for (const stem of [
+			'תוצאות בדיקות הדם של המטופלים',
+			'نتائج تحاليل الدم في المستشفى',
+			'scan תוצאות',
+			'המטופלים'
+		])
+			expect(splitMiddle(`${stem}.pdf`)).toEqual({ head: stem, tail: '.pdf' });
+		const long = 'א'.repeat(30);
+		expect(splitMiddle(long)).toEqual({ head: long, tail: '' });
+	});
+
+	it('does not split a name with right-to-left text whose stem ends in anything else', () => {
+		for (const name of [
+			'דוח version 2 final.pdf',
+			'report תוצאות 20261231.pdf',
+			'فاتورة 2026-12-27.pdf',
+			'ה (final).pdf',
+			'דוח 50% done.pdf',
+			'contract תוצאות for the month of August.pdf',
+			// Arabic digits read right to left without a letter beside them.
+			'report ١٢٣٤٥٦٧٨.pdf'
+		])
+			expect(splitMiddle(name)).toEqual({ head: name, tail: '' });
+	});
+
+	// Alone in the tail, such an extension can draw in another order than at the end of the name.
+	it('does not split off an extension that does not start with a left-to-right letter', () => {
+		for (const name of [
+			'report فاتورة.7z',
+			'report דוח.7z',
+			'report תוצאות.2026',
+			'a دم.דוח',
+			'تحاليل.#1'
+		])
+			expect(splitMiddle(name)).toEqual({ head: name, tail: '' });
+		expect(splitMiddle('ecografia-hospital-italiano.3gp').tail).toBe('aliano.3gp');
+	});
+
 	it('loses nothing at the join', () => {
-		for (const name of ['Informe  final de Tucumán.docx', 'a', '', 'archivo.', 'x.y.z'])
+		for (const name of [
+			'Informe  final de Tucumán.docx',
+			'דוח 12.pdf',
+			'a',
+			'',
+			'archivo.',
+			'x.y.z'
+		])
 			expect(joined(name)).toBe(name);
 	});
 });

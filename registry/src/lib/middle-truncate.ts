@@ -10,9 +10,12 @@
  * {@const { head, tail } = splitMiddle(file.name)}
  * <span class={middleTruncate.root} title={file.name}>
  *   <span class="sr-only">{file.name}</span>
- *   <span class={middleTruncate.visual} aria-hidden="true"><span class={middleTruncate.head}>{head}</span><span class={middleTruncate.tail}>{tail}</span></span>
+ *   <span class={middleTruncate.visual} dir="auto" aria-hidden="true"><span class={middleTruncate.head}>{head}</span><span class={middleTruncate.tail}>{tail}</span></span>
  * </span>
  * ```
+ *
+ * Give the drawn halves `dir="auto"`. The halves then stand in the order in which the name reads.
+ * Without it, a Latin name on a right-to-left page shows its end first.
  *
  * The two halves are flex items, and the browser reads flex items as blocks: a screen reader would
  * hear two words and a copy would hold a line break. So the drawn halves are hidden from assistive
@@ -25,6 +28,11 @@
 const KEEP = 6;
 /** An extension longer than this is part of the name: `notes.about the trip` has none. */
 const MAX_EXTENSION = 10;
+
+const RTL_LETTER =
+	/^(?=\p{L})[\p{scx=Arabic}\p{scx=Hebrew}\p{scx=Syriac}\p{scx=Thaana}\p{scx=Nko}\p{scx=Adlam}]/u;
+/** Digits that read as right-to-left text wherever they stand. */
+const ARABIC_DIGIT = /^[\u0660-\u0669]/;
 
 const segmenter =
 	typeof Intl !== 'undefined' && 'Segmenter' in Intl
@@ -41,12 +49,24 @@ function graphemes(text: string) {
  * characters of the stem and the extension. Only the last extension counts, `.gz` of
  * `archive.tar.gz`; the stem's last characters keep the `.tar` in sight anyway. A dotfile such as
  * `.env` has no extension. A name too short to cut is all tail, and the head is empty.
+ *
+ * A name with right-to-left text has a different rule. The browser puts each half in order alone,
+ * thus two halves of such a name can show in another order than the whole name. The tail is the
+ * extension only if the stem ends with a right-to-left letter and the extension starts with a
+ * letter that is not one, as `.pdf`. If not, the name is not split: it is all head, and the
+ * ellipsis comes at its end.
  */
 export function splitMiddle(name: string, keep = KEEP) {
 	const chars = graphemes(name);
 	const dot = chars.lastIndexOf('.');
 	const extension = dot > 0 && chars.length - dot <= MAX_EXTENSION + 1 ? chars.length - dot : 0;
-	const cut = Math.max(0, chars.length - extension - keep);
+	const stem = chars.length - extension;
+	let cut = Math.max(0, stem - keep);
+	if (chars.some((char) => RTL_LETTER.test(char) || ARABIC_DIGIT.test(char))) {
+		const first = chars[stem + 1] ?? '';
+		const apart = /^\p{L}/u.test(first) && !RTL_LETTER.test(first);
+		cut = RTL_LETTER.test(chars[stem - 1]) && apart ? stem : chars.length;
+	}
 	return { head: chars.slice(0, cut).join(''), tail: chars.slice(cut).join('') };
 }
 

@@ -106,4 +106,115 @@ test.describe('middle truncation on a phone', () => {
 		expect(copied).toContain(SHORT);
 		expect(copied).not.toContain(cut.head + '\n');
 	});
+
+	// The halves are two boxes in a row: they must take the order of the name's own script.
+	for (const { title, name, page: direction, first } of [
+		{ title: 'a Latin name on a right to left page', name: LONG, page: 'rtl', first: 'left' },
+		{
+			title: 'a Hebrew name on a left to right page',
+			name: 'תוצאות-בדיקות-הדם-המלאות-של-המטופל-מחודש-אוגוסט.pdf',
+			page: 'ltr',
+			first: 'right'
+		}
+	]) {
+		test(`${title} reads in its own order, from the start of its row`, async ({ page }) => {
+			await page.goto('/docs/components/dropzone');
+			await page.waitForLoadState('networkidle');
+			const zone = page.locator('main button[aria-label="Lab results"]').nth(1);
+			await zone.scrollIntoViewIfNeeded();
+			const [chooser] = await Promise.all([page.waitForEvent('filechooser'), zone.click()]);
+			await chooser.setFiles([file(name, 7_130_000), file(SHORT, 48_000)]);
+			await page.evaluate((dir) => (document.documentElement.dir = dir), direction);
+			const list = zone.locator('xpath=following::ul[1]');
+			const rows = list.locator('li');
+			await expect(rows).toHaveCount(2);
+
+			const cut = await halves(rows.nth(0));
+			expect(cut.head + cut.tail).toBe(name);
+			expect(cut.headClipped).toBe(true);
+			expect(cut.tailClipped).toBe(false);
+			// The tail follows the head in the name's reading order, with no gap.
+			const gap = first === 'left' ? cut.tailLeft - cut.headRight : cut.headLeft - cut.tailRight;
+			expect(Math.abs(gap)).toBeLessThan(0.5);
+
+			// Each name starts where its row starts, short ones too.
+			for (const row of await rows.all()) {
+				const edge = await row.evaluate((node) => {
+					const style = getComputedStyle(node);
+					const box = node.getBoundingClientRect();
+					const visual = node.querySelector('[aria-hidden="true"]')!.getBoundingClientRect();
+					return style.direction === 'rtl'
+						? box.right - parseFloat(style.paddingRight) - visual.right
+						: visual.left - box.left - parseFloat(style.paddingLeft);
+				});
+				expect(Math.abs(edge)).toBeLessThan(0.5);
+			}
+
+			// The words spoken and copied are the name itself, as it was.
+			await expect(rows.nth(0)).toMatchAriaSnapshot(`
+				- listitem:
+				  - text: ${name} 6.8 MB
+				  - button
+			`);
+			const copied = await list.evaluate((node) => {
+				const range = document.createRange();
+				range.selectNodeContents(node);
+				const selection = getSelection()!;
+				selection.removeAllRanges();
+				selection.addRange(range);
+				return selection.toString();
+			});
+			expect(copied).toContain(name);
+		});
+	}
+});
+
+// Each half is laid out alone, yet the characters must stand as in the name written in one piece.
+test('a name with two directions draws in the halves as it does whole', async ({ page }) => {
+	const names = [
+		'דוח version 2 final.pdf',
+		'report תוצאות 20261231.pdf',
+		'ה (final).pdf',
+		'דוח 50% done.pdf'
+	];
+	await page.goto('/docs/components/dropzone');
+	await page.waitForLoadState('networkidle');
+	const zone = page.locator('main button[aria-label="Lab results"]').nth(1);
+	await zone.scrollIntoViewIfNeeded();
+	const [chooser] = await Promise.all([page.waitForEvent('filechooser'), zone.click()]);
+	await chooser.setFiles(names.map((name) => file(name, 48_000)));
+	const rows = zone.locator('xpath=following::ul[1]').locator('li');
+	await expect(rows).toHaveCount(names.length);
+
+	for (const [index, name] of names.entries()) {
+		const visual = rows.nth(index).locator('[aria-hidden="true"]');
+		expect((await halves(rows.nth(index))).headClipped).toBe(false);
+		const [split, whole] = await visual.evaluate((drawn, name) => {
+			// The places of the characters in the name, from the left of the screen to its right.
+			const order = (root: Element) => {
+				const found: [number, number][] = [];
+				const range = document.createRange();
+				const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+				let offset = 0;
+				for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+					const { length } = node.textContent!;
+					for (let at = 0; at < length; at++) {
+						range.setStart(node, at);
+						range.setEnd(node, at + 1);
+						found.push([range.getBoundingClientRect().left, offset + at]);
+					}
+					offset += length;
+				}
+				return found.sort(([a], [b]) => a - b).map(([, at]) => at);
+			};
+			const reference = document.body.appendChild(document.createElement('span'));
+			reference.dir = 'auto';
+			reference.style.cssText = `white-space: pre; font: ${getComputedStyle(drawn).font}`;
+			reference.textContent = name;
+			const both = [order(drawn), order(reference)];
+			reference.remove();
+			return both;
+		}, name);
+		expect(split, name).toEqual(whole);
+	}
 });
