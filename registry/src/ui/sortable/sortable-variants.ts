@@ -41,6 +41,8 @@ export const sortableVariants = tv({
 			'data-disabled:text-ink-muted',
 			// Carried by the keyboard, the row stands on its own panel above the rest.
 			'data-dragging:bg-overlay data-dragging:shadow-md not-has-[[data-sortable-handle]]:data-dragging:data-focus-visible:shadow-[var(--shadow-md),var(--shadow-focus)]',
+			// On its way to its place it passes over other rows: a ground, over the hover's too.
+			'data-settling:bg-overlay!',
 			drag.carried,
 			drag.transition,
 			drag.placeholder,
@@ -57,11 +59,15 @@ export const sortableVariants = tv({
 			'[[data-drop-target=true]>&]:hidden [[data-sortable-list]:has(>[data-sortable-item])>&]:hidden'
 		],
 		// The menu of moves: the ghost icon button, quiet until the row is under the pointer or
-		// holds the focus. A device with no hover always shows it, and an open menu keeps it.
+		// holds the focus. A device with no hover always shows it, and an open menu keeps it. The copy
+		// under the pointer and an item on its way to its place keep it too, at once: without it the
+		// button was missing until the item landed.
 		moveTrigger: [
 			'text-ink-subtle',
 			'[@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover/item:opacity-100',
 			'[@media(hover:hover)]:group-focus-within/item:opacity-100 [@media(hover:hover)]:data-pressed:opacity-100',
+			'[@media(hover:hover)]:group-data-lifted/item:opacity-100',
+			'[@media(hover:hover)]:group-data-settling/item:opacity-100 group-data-settling/item:transition-none',
 			'group-data-dragging/item:opacity-0'
 		],
 		overlay: 'z-50'
