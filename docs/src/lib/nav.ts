@@ -15,6 +15,7 @@ const sections: [label: string, names: string[]][] = [
 			'dropzone',
 			'field',
 			'input',
+			'mention',
 			'number-field',
 			'pin-input',
 			'radio-group',

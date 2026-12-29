@@ -47,6 +47,9 @@ export const settingsListVariants = tv({
 		// the label's, more under a mouse.
 		slot: [
 			'relative z-1 flex h-[var(--row-leading,1.25rem)] max-w-[60%] min-w-0 shrink-0 items-center',
+			// What stands in the slot may be narrower than its words: a select's long value is cut
+			// short, where it would run over the label.
+			'*:min-w-0',
 			density.text.row
 		],
 		text: 'flex min-w-0 flex-1 flex-col gap-0.5',
