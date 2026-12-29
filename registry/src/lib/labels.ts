@@ -118,6 +118,10 @@ export type Labels = {
 	retryUpload: (name: string) => string;
 	/** The composer's send button. */
 	send: string;
+	/** A failed step of an agent's reasoning: what its second line says, and its button. */
+	stepFailed: string;
+	stepFailedAfter: (time: string) => string;
+	retry: string;
 };
 
 export const defaultLabels: Labels = {
@@ -191,7 +195,10 @@ export const defaultLabels: Labels = {
 	sendAfterUpload: 'You can send once the upload finishes.',
 	sendNeedsRetry: 'Retry or remove the failed file to send.',
 	retryUpload: (name) => `Retry ${name}`,
-	send: 'Send'
+	send: 'Send',
+	stepFailed: 'Failed',
+	stepFailedAfter: (time) => `Failed after ${time}`,
+	retry: 'Retry'
 };
 
 const KEY = Symbol('human-kit.labels');
