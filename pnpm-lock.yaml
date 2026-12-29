@@ -420,7 +420,7 @@ packages:
     resolution: {integrity: sha512-ecRclUcYeto9fB7ghkB36H4MtUoaUYFjjornWYYeLCMHzaWEDPk2kIWgZOq0mKBNRxclRSieKcFeLonlMYDTKg==}
 
   '@human-kit/ui@file:vendor/human-kit-ui-preview.tgz':
-    resolution: {integrity: sha512-49eeymUjTMin3sAotbA+L8CXf0ERaOqdz9ofi695sL3ArEB49Fo/qXBNcRazwVe1pCyOL6mTBg1jV0Betln6lQ==, tarball: file:vendor/human-kit-ui-preview.tgz}
+    resolution: {integrity: sha512-0fLlkDPP3c8bTizdooQrkxu1hjnWCJxxn6x6f7C6PPpM0e54DtQvN7AX+c98slxQQSdf/kUVKzaDcWWVyu/Upw==, tarball: file:vendor/human-kit-ui-preview.tgz}
     version: 1.22.3
     engines: {node: '>=20'}
     peerDependencies:
