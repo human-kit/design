@@ -257,7 +257,7 @@ describe('add', () => {
 		expect(line).not.toMatch(/tailwindcss@/);
 	});
 
-	it('copies the Composer with Mention, and gets ProseMirror through @human-kit/ui only', async () => {
+	it('copies the Composer with Mention, with no editor package beside @human-kit/ui', async () => {
 		await init();
 		logs = [];
 		await add('composer');

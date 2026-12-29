@@ -2,7 +2,7 @@
 '@human-kit/design': minor
 ---
 
-Composer: a rich-text box for a message or a comment, on `@human-kit/ui/composer` (ProseMirror). Bold, italic, strikethrough, inline code, links, bulleted and numbered lists, quotes, code blocks, images and mentions, from the toolbar, the keys or Markdown typed as you go.
+Composer: a rich-text box for a message or a comment, on `@human-kit/ui/composer`. Bold, italic, strikethrough, inline code, links, bulleted and numbered lists, quotes, code blocks, images and mentions, from the toolbar, the keys or Markdown typed as you go.
 
 - The frame is the field family's: the four looks, the three sizes and the touch density. It grows with its text up to `maxRows`, then scrolls.
 - The toolbar is one tab stop with the toggle's look, above the text for a comment or in `Composer.Bar` beside the send button for a chat. It never wraps: past its width it scrolls.

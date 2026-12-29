@@ -9,7 +9,7 @@
 
 	type Props = Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'class'> & {
 		class?: string;
-		/** The value, as the composer gives it (ProseMirror JSON). */
+		/** The value, as the composer gives it (JSON). */
 		value: ComposerValue;
 		/** The type of a composer of this size, so a sent message reads as it was typed. */
 		size?: ComposerSize;
