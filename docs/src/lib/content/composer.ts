@@ -112,7 +112,7 @@ export const doc: ComponentDoc = {
 	api: [
 		{
 			part: 'Composer.Root',
-			note: 'And every prop of the primitive’s root: `maxLength`, `readonly`, `attachmentMode`, `accept`, `plugins`, `formatAnnouncement`, `onAttachmentsChange`.',
+			note: 'And every prop of the primitive’s root: `maxLength`, `readonly`, `attachmentMode`, `accept`, `onReject`, `plugins`, `formatAnnouncement`, `onAttachmentsChange`.',
 			props: [
 				{
 					name: 'value',
@@ -280,7 +280,7 @@ export const doc: ComponentDoc = {
 		},
 		{
 			part: 'Composer.Attachments',
-			note: 'The files as tiles under the text: the picture, the name cut in the middle, the size or the progress, a retry after an error, and a cross. Hidden while there are none. Under them, a line says why the send button waits. Without this part, one comes up at the foot when an upload fails. A row with more than fits fades at its end and takes the mouse wheel.',
+			note: 'The files as tiles under the text: the picture, the name cut in the middle, the size or the progress, a retry after an error, and a cross. Hidden while there are none. Under them, a line says why the send button waits. Without this part, one comes up at the foot when an upload fails. A row with more than fits fades at its end and takes the mouse wheel. A file that the composer does not take is named under the text.',
 			props: [
 				{
 					name: 'aria-label',

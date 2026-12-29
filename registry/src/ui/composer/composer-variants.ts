@@ -172,7 +172,7 @@ export const composerVariants = tv({
 			cutFade
 		],
 		// Why the send button waits, on the text's inset.
-		note: 'text-caption text-ink-muted data-failed:text-danger-ink',
+		note: 'text-caption text-ink-muted wrap-anywhere data-failed:text-danger-ink',
 		// A file: its picture, its name cut in the middle, its size or its progress, and a cross.
 		// The cross has the same room at its end as over and under it.
 		attachment: [

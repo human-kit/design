@@ -13,6 +13,7 @@ Composer: a rich-text box for a message or a comment, on `@human-kit/ui/composer
 - With `submitOn="enter"`, Enter starts a line on a phone, where there is no Shift+Enter.
 - A dropped file lands from anywhere in the box. A bare domain given to the link editor is saved with `https://`. `docked` lifts a chat composer above a phone's keyboard. It stands as large as the toolbar's buttons, box and corner, with nothing painted outside its box at rest.
 - `Composer.Prose` draws a value read-only, on the server, with no editor.
+- A file that it does not take is named under the text.
 - New labels for the toolbar, the link editor, the files and the send button.
 
 - `bind:value` takes a plain `$state`.

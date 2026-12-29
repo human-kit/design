@@ -1,5 +1,11 @@
 <script lang="ts">
-	import { Composer as ComposerPrimitive, type ComposerContext } from '@human-kit/ui/composer';
+	import {
+		Composer as ComposerPrimitive,
+		type ComposerAttachment,
+		type ComposerContext,
+		type ComposerFileRejection,
+		type ComposerValue
+	} from '@human-kit/ui/composer';
 	import { untrack, type ComponentProps } from 'svelte';
 	import { trackVisualViewport } from '@registry/lib/visual-viewport';
 	import { getMentionStyle } from '@registry/ui/mention/mention-context';
@@ -37,6 +43,9 @@
 		context = $bindable(),
 		submitOn,
 		onSubmit,
+		onReject,
+		onAttachmentsChange,
+		onValueChange,
 		element = $bindable(null),
 		class: className,
 		children: parts,
@@ -52,6 +61,28 @@
 	);
 
 	let linking = $state(false);
+
+	// The composer announces a file that it does not take, but shows nothing: the kit's line does,
+	// until the text or the files change.
+	let refused = $state<string[]>([]);
+	let fileCount = 0;
+
+	function reject(rejections: ComposerFileRejection[]) {
+		// The files that it takes from the same paste or drop come right after this call.
+		queueMicrotask(() => (refused = rejections.slice(0, 3).map(({ message }) => message)));
+		onReject?.(rejections);
+	}
+
+	function filesChange(attachments: ComposerAttachment[]) {
+		if (attachments.length > fileCount || attachments.length === 0) refused = [];
+		fileCount = attachments.length;
+		onAttachmentsChange?.(attachments);
+	}
+
+	function valueChange(next: ComposerValue) {
+		refused = [];
+		onValueChange?.(next);
+	}
 
 	const noteId = $props.id();
 	// The `Composer.Attachments` among the parts.
@@ -73,6 +104,9 @@
 			return invalid;
 		},
 		openLink: null,
+		get refused() {
+			return refused;
+		},
 		get linking() {
 			return linking;
 		},
@@ -110,6 +144,7 @@
 		'[data-composer-attachments]',
 		'[data-composer-attachments] *',
 		'[data-composer-note]',
+		'[data-composer-refused]',
 		'[role=toolbar]',
 		'[role=toolbar] > *'
 	].join(', ');
@@ -172,6 +207,9 @@
 	schema={kitSchema}
 	submitOn={coarse && submitOn === 'enter' ? 'mod+enter' : submitOn}
 	onSubmit={send}
+	onReject={reject}
+	onAttachmentsChange={filesChange}
+	onValueChange={valueChange}
 	class={styles.root({ class: className })}
 	data-invalid={invalid || undefined}
 	data-docked={docked || undefined}
@@ -179,9 +217,9 @@
 >
 	{#snippet children(composer)}
 		{@render parts?.(composer)}
-		<!-- A failed file holds Send back: with no row of files among the parts (`inline` needs
-		     none while all goes well), one comes up to retry or remove it. -->
-		{#if fileRows === 0 && composer.attachments.some((file) => file.status === 'error')}
+		<!-- A failed file holds Send back, and a refused one must be named: with no row of files
+		     among the parts (`inline` needs none while all goes well), one comes up for them. -->
+		{#if fileRows === 0 && (refused.length || composer.attachments.some((file) => file.status === 'error'))}
 			<div data-composer-fallback="">
 				<Attachments />
 			</div>

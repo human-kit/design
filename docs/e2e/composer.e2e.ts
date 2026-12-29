@@ -338,6 +338,28 @@ for (const config of configs) {
 			await expect(field).toBeFocused();
 		});
 
+		test('a file that the composer does not take is named on screen', async ({ page }) => {
+			// With the files part, and without it.
+			for (const query of ['', '?inline']) {
+				await load(page, query);
+				const field = textbox(page, 'Message');
+				const root = rootOf(field);
+				await root.locator('[data-composer-bar]').evaluate((element) => {
+					const data = new DataTransfer();
+					data.items.add(new File(['x'], 'informe.pdf', { type: 'application/pdf' }));
+					const init = { dataTransfer: data, bubbles: true, cancelable: true };
+					element.dispatchEvent(new DragEvent('drop', init));
+				});
+				const refused = root.locator('[data-composer-refused]');
+				await expect(refused).toContainText('informe.pdf');
+				await expect(refused).toBeVisible();
+				await expect(root.getByRole('listitem')).toHaveCount(0);
+				await field.click();
+				await page.keyboard.type('Hola');
+				await expect(refused).toHaveCount(0);
+			}
+		});
+
 		test('a file dropped on the bar or on the files is attached', async ({ page }) => {
 			await load(page);
 			const root = rootOf(textbox(page, 'Message'));

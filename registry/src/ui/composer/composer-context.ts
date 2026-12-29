@@ -12,6 +12,8 @@ export type ComposerStyleContext = {
 	readonly noteId?: string;
 	/** `Composer.Attachments` says it is there; the answer takes that back. */
 	showFiles?: () => () => void;
+	/** Why the composer did not take the last files, a message for each. */
+	readonly refused?: string[];
 	/** Set by `Composer.Link` while it is in the toolbar: opens its editor (Mod+K). */
 	openLink: (() => void) | null;
 	/** The link editor is open: the focus is in the composer, though not in its text. */

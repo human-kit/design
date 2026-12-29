@@ -164,3 +164,7 @@
 >
 	{note}
 </p>
+<!-- Not a live region: the composer has announced it. -->
+{#if look.refused?.length}
+	<p class={styles.note()} data-composer-refused="" data-failed="">{look.refused.join(' ')}</p>
+{/if}
