@@ -13,6 +13,8 @@ export type ComponentDoc = {
 	/** When to use which form of it. */
 	guidelines?: string[];
 	accessibility?: string[];
+	/** The keys the component answers, as a table: what to press and what it does. */
+	keyboard?: { keys: string; description: string }[];
 	/** The props of each part. `note` closes the table: what else the part takes. */
 	api?: { part: string; note?: string; props: Prop[] }[];
 };

@@ -12,6 +12,7 @@ const sections: [label: string, names: string[]][] = [
 			'button',
 			'checkbox',
 			'checkbox-group',
+			'composer',
 			'dropzone',
 			'field',
 			'input',
