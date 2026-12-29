@@ -21,9 +21,11 @@ export const timelineVariants = tv({
 		// One tile in every look: a white disc with the control's edge reads on the page, on the
 		// card and on the grey panel alike.
 		icon: 'grid size-5 place-items-center rounded-full bg-surface text-ink-subtle shadow-control [&_svg]:size-3',
-		// From under the mark to the next one, 4px clear of each.
-		line: 'my-1 w-px flex-1 bg-line group-last/item:hidden',
-		content: 'flex min-w-0 flex-col gap-0.5 pb-5 group-last/item:pb-0',
+		// From under the mark to the next one, 4px clear of each. The last item is read from the part
+		// itself, not `group-last/item:`: that compiles to `:last-child *`, which makes the browser
+		// restyle the whole page whenever an overlay is added to the body or taken off it.
+		line: 'my-1 w-px flex-1 bg-line [li:last-child>div>&]:hidden',
+		content: 'flex min-w-0 flex-col gap-0.5 pb-5 [li:last-child>&]:pb-0',
 		header: 'flex flex-wrap items-baseline gap-x-2',
 		title: 'font-medium text-ink',
 		time: 'text-small text-ink-subtle tabular-nums',
