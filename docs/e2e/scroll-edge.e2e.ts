@@ -11,7 +11,10 @@ test.use(phone);
 /** How much of the effect of an edge is drawn: the opacity its panes and its wash stand at. */
 const shown = (edge: Locator) =>
 	edge.evaluate((root) => {
-		const parts = [...root.querySelectorAll(':scope > [data-scroll-edge-effect] > *')];
+		// On touch half of the panes are not drawn at all.
+		const parts = [...root.querySelectorAll(':scope > [data-scroll-edge-effect] > *')].filter(
+			(part) => getComputedStyle(part).display !== 'none'
+		);
 		const values = parts.map((part) => {
 			const css = getComputedStyle(part);
 			return css.visibility === 'hidden' ? 0 : Number(css.opacity);
@@ -158,7 +161,7 @@ test('nothing between a pane and what scrolls cuts its backdrop off', async ({ p
 	await page.goto('/docs/components/scroll-edge');
 	const inbox = page.getByRole('region', { name: 'Inbox' });
 	await inbox.scrollIntoViewIfNeeded();
-	const roots = await inbox.locator('[data-pane="4"]').evaluateAll((panes) =>
+	const roots = await inbox.locator('[data-pane="6"]').evaluateAll((panes) =>
 		panes.map((pane) => {
 			const found: string[] = [];
 			for (let box = pane.parentElement; box; box = box.parentElement) {
@@ -174,26 +177,142 @@ test('nothing between a pane and what scrolls cuts its backdrop off', async ({ p
 				};
 				for (const [name, on] of Object.entries(cut)) if (on) found.push(name);
 			}
-			const { backdropFilter: blur, borderRadius: radius } = getComputedStyle(pane);
-			return { found, blur, radius };
+			const css = getComputedStyle(pane);
+			const outer = pane.closest('[data-scroll-edge="top"]')
+				? [css.borderTopLeftRadius, css.borderBottomLeftRadius]
+				: [css.borderBottomLeftRadius, css.borderTopLeftRadius];
+			return { found, radius: outer };
 		})
 	);
 	expect(roots).toEqual([
-		{ found: [], blur: 'blur(8px)', radius: '32px' },
-		{ found: [], blur: 'blur(8px)', radius: '32px' }
+		{ found: [], radius: ['32px', '0px'] },
+		{ found: [], radius: ['32px', '0px'] }
 	]);
+});
+
+// Chrome on some Android phones ignores the mask of a backdrop blur: the whole reach then blurs at
+// full strength up to a hard line. Each pane has to end by its own shape, in small steps.
+for (const [pointer, device, count] of [
+	['touch', phone, 3],
+	['a mouse', { viewport: { width: 1280, height: 720 }, hasTouch: false, isMobile: false }, 6]
+] as const) {
+	test.describe(`with ${pointer}`, () => {
+		test.use(device);
+
+		test(`the blur grows in ${count} steps, even where its masks are ignored`, async ({ page }) => {
+			await docs(page);
+			for (const [name, sides] of [
+				['Inbox', ['top', 'bottom']],
+				['Days', ['left', 'right']]
+			] as const) {
+				for (const side of sides) {
+					const panes = await page
+						.getByRole('region', { name })
+						.locator(`[data-scroll-edge="${side}"] [data-pane]`)
+						.evaluateAll((nodes) =>
+							nodes
+								.filter((node) => getComputedStyle(node).display !== 'none')
+								.map((node) => {
+									const css = getComputedStyle(node);
+									const sideways = !!node.closest(
+										'[data-scroll-edge="left"], [data-scroll-edge="right"]'
+									);
+									const size = (box: Element) =>
+										sideways ? (box as HTMLElement).offsetWidth : (box as HTMLElement).offsetHeight;
+									// The clip ends the pane three blurs short of its box.
+									const blur = Number.parseFloat(css.backdropFilter.slice(5));
+									return {
+										clip: css.clipPath,
+										blur,
+										reach: (size(node) - 3 * blur) / size(node.parentElement!)
+									};
+								})
+						);
+					expect(panes).toHaveLength(count);
+					for (const pane of panes) {
+						expect(pane.clip).toMatch(/^inset\(/);
+					}
+					for (const [i, pane] of panes.entries()) {
+						const last = panes[i - 1] ?? { blur: 0, reach: 1 };
+						expect(pane.blur).toBeGreaterThan(last.blur);
+						expect(pane.reach).toBeLessThan(last.reach);
+					}
+					// The blur starts softly, and adds up to `blur` at the edge.
+					expect(panes[0].blur).toBeLessThan(count === 6 ? 0.6 : 1);
+					expect(Math.hypot(...panes.map((pane) => pane.blur))).toBeCloseTo(8, 1);
+				}
+			}
+		});
+	});
+}
+
+// A title stands on the content as far as some 70% of the way in. What passes under it must not be
+// read through it, thus most of the blur has to reach that far. A bare edge starts it nearer.
+test('under a title the blur reaches past what stands on it', async ({ page }) => {
+	await lab(page);
+	for (const side of ['top', 'bottom']) {
+		const blur = await fixed(page, side)
+			.locator('[data-pane]')
+			.evaluateAll((panes) => {
+				const reaching = panes.map((pane) => {
+					const radius = Number.parseFloat(getComputedStyle(pane).backdropFilter.slice(5));
+					// The clip ends the pane three blurs short of its box.
+					const reach =
+						((pane as HTMLElement).offsetHeight - 3 * radius) /
+						(pane.parentElement as HTMLElement).offsetHeight;
+					return reach >= 0.7 ? radius : 0;
+				});
+				return Math.hypot(...reaching);
+			});
+		expect(blur, `${side} edge, blur at 70% of its reach`).toBeGreaterThan(5);
+	}
+});
+
+test('the playground offers a plain fade, which draws no blur', async ({ page }) => {
+	await docs(page);
+	const visits = page.getByRole('region', { name: 'Visits' });
+	const panes = visits.locator('[data-pane]');
+	await expect(panes).toHaveCount(12);
+	// With nothing on it, an edge is short in both looks: no row is hidden for the sake of a title.
+	const reach = (side: string) =>
+		visits
+			.locator(`[data-scroll-edge="${side}"] > [data-scroll-edge-effect]`)
+			.evaluate((node) => (node as HTMLElement).offsetHeight);
+	expect(await reach('top')).toBe(40);
+	expect(await reach('bottom')).toBe(40);
+	const settings = page.locator('[data-settings-list]').first();
+	const amount = settings.getByRole('combobox', { name: 'Blur amount' });
+	await expect(amount).toBeVisible();
+
+	await settings.getByRole('combobox', { name: 'Variant' }).tap();
+	await page.getByRole('option', { name: 'Fade' }).tap();
+	await expect(panes).toHaveCount(0);
+	// The amount belongs to the blur alone.
+	await expect(amount).toHaveCount(0);
+
+	expect(await reach('top')).toBe(40);
+	expect(await reach('bottom')).toBe(40);
+
+	// It follows the scroll as the blur does.
+	await expect.poll(() => shown(visits.locator('[data-scroll-edge="top"]'))).toBe(0);
+	await expect.poll(() => shown(visits.locator('[data-scroll-edge="bottom"]'))).toBe(1);
+	await visits.evaluate((node) => (node.scrollTop = 150));
+	await expect.poll(() => shown(visits.locator('[data-scroll-edge="top"]'))).toBe(1);
 });
 
 test('with reduced transparency or forced colours the wash stands alone', async ({ page }) => {
 	await lab(page);
 	const top = fixed(page, 'top');
-	const pane = top.locator('[data-pane="4"]');
+	const pane = top.locator('[data-pane="6"]');
 	const wash = top.locator('[data-wash]');
 	await expect(pane).toHaveCSS('display', 'block');
 
 	await page.emulateMedia({ forcedColors: 'active' });
 	await expect(pane).toHaveCSS('display', 'none');
 	await expect(wash).toHaveCSS('display', 'block');
+	// A gradient is dropped there, thus the wash has to be a colour.
+	await expect(wash).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+	await expect(wash).toHaveCSS('background-image', 'none');
 	await page.emulateMedia({ forcedColors: 'none' });
 
 	const session = await page.context().newCDPSession(page);
@@ -238,4 +357,108 @@ test.describe('with no script', () => {
 		await expect.poll(() => shown(inbox.locator('[data-scroll-edge="top"]'))).toBe(0);
 		await expect.poll(() => shown(inbox.locator('[data-scroll-edge="bottom"]'))).toBe(1);
 	});
+});
+
+// Under a squircle clip Chrome drops the mask of a backdrop blur, or the blur with it. Compared as
+// drawn: the middle of the top edge, away from the corners, looks the same with round ones.
+for (const [name, path, region] of [
+	['a card', '/lab/scroll-edge?in=card', '[data-host]'],
+	['a dialog', '/lab/scroll-edge?in=dialog', '[data-host]'],
+	[
+		'a clipping card around a list',
+		'/docs/components/scroll-edge',
+		'[role="region"][aria-label="Inbox"]'
+	]
+] as const) {
+	test(`the squircle leaves the blur of ${name} as it was`, async ({ page }) => {
+		await page.goto(path);
+		await page.locator('html[data-hydrated]').waitFor({ state: 'attached' });
+		const host = page.locator(region);
+		// The top of it on the screen, where the picture is taken.
+		await host.evaluate((node) => node.scrollIntoView({ block: 'start' }));
+		await host.evaluate((node) => {
+			const all = [node, ...node.querySelectorAll('*')];
+			all.find(
+				(box) =>
+					box.scrollHeight > box.clientHeight + 40 &&
+					/auto|scroll/.test(getComputedStyle(box).overflowY)
+			)!.scrollTop = 137;
+		});
+
+		// The layer the fix gives the box smooths its text in grey: a layer under the rows does the
+		// same in both pictures.
+		await page.addStyleTag({ content: '[data-scroll-edge] ~ ul { will-change: transform }' });
+
+		const picture = async (corners: string) => {
+			await page.evaluate((value) => (document.documentElement.dataset.corners = value), corners);
+			// Past the dialog's way in, and the frames the new corners take.
+			await page.waitForTimeout(600);
+			const box = (await host.boundingBox())!;
+			const shot = await page.screenshot({
+				clip: { x: box.x + 72, y: box.y + 8, width: box.width - 144, height: 56 }
+			});
+			return shot.toString('base64');
+		};
+		const round = await picture('default');
+		const squircle = await picture('squircle');
+
+		/** The share of pixels that differ by more than what antialiasing moves. */
+		const changed = await page.evaluate(
+			async (shots) => {
+				const [a, b] = await Promise.all(
+					shots.map(async (shot) => {
+						const image = new Image();
+						image.src = `data:image/png;base64,${shot}`;
+						await image.decode();
+						const context = new OffscreenCanvas(image.width, image.height).getContext('2d')!;
+						context.drawImage(image, 0, 0);
+						return context.getImageData(0, 0, image.width, image.height).data;
+					})
+				);
+				let count = 0;
+				for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i + 1] - b[i + 1]) > 8) count++;
+				return count / (a.length / 4);
+			},
+			[round, squircle]
+		);
+		expect(changed).toBeLessThan(0.005);
+	});
+}
+
+test('on touch the wash is one gradient, with no mask to cut it out', async ({ page }) => {
+	await lab(page);
+	const wash = fixed(page, 'top').locator('[data-wash]');
+	await expect(wash).toHaveCSS('mask-image', 'none');
+	await expect(wash).toHaveCSS('background-image', /^linear-gradient/);
+});
+
+test.describe('over what does not scroll', () => {
+	test.use({ javaScriptEnabled: false });
+
+	test('`show="always"` draws the edges from the server page on', async ({ page }) => {
+		await page.goto('/lab/scroll-edge/canvas');
+		for (const side of ['top', 'bottom']) {
+			const edge = page.locator(`[data-scroll-edge="${side}"]`);
+			await expect(edge).toHaveAttribute('data-show', 'always');
+			await expect.poll(() => shown(edge)).toBe(1);
+		}
+	});
+});
+
+test('under the squircle an edge over a canvas does not cover it', async ({ page }) => {
+	await page.goto('/lab/scroll-edge/canvas');
+	await page.evaluate(() => (document.documentElement.dataset.corners = 'squircle'));
+	const holder = page.locator('[data-scroll-edge="bottom"]').locator('..');
+	await expect(holder).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+});
+
+test('under the squircle a glass dialog stays glass behind its edges', async ({ page }) => {
+	await page.goto('/lab/scroll-edge?in=dialog&corners=squircle');
+	await page.locator('html[data-hydrated]').waitFor({ state: 'attached' });
+	const edge = page.locator('[data-host] [data-scroll-edge="top"]');
+	const holder = edge.locator('..');
+	await expect(holder).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+	await page.evaluate(() => (document.documentElement.dataset.material = 'glass'));
+	await expect(holder).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+	await expect(edge.locator('[data-pane]:visible')).toHaveCount(0);
 });
