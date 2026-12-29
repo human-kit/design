@@ -3,6 +3,20 @@ import { overlayForm } from '@registry/lib/overlay-footer';
 import { sheetFrame } from '@registry/lib/presentation';
 
 /**
+ * A snap point holds the panel partly past its edge. From the left or the top that hides the start
+ * of what it holds, the title and the first words, and shows the end. The parts are moved back by
+ * the same distance, so the visible stretch always starts at the start, as from the other two
+ * sides. A drag that opens it uncovers more of them where they stand; one that closes it takes
+ * them along. The close button stays in its corner, which is in view.
+ */
+const holdStart = {
+	left: '[&>:not([data-drawer-corner])]:[--drawer-swipe-movement-x:inherit] [&>:not([data-drawer-corner])]:[--snap-x:inherit] [&>:not([data-drawer-corner])]:[translate:min(-1*var(--snap-x,0px),max(0px,-1*var(--snap-x,0px)-var(--drawer-swipe-movement-x,0px)))]',
+	top: '[&>:not([data-drawer-corner])]:[--drawer-swipe-movement-y:inherit] [&>:not([data-drawer-corner])]:[--snap-y:inherit] [&>:not([data-drawer-corner])]:[translate:0_min(-1*var(--snap-y,0px),max(0px,-1*var(--snap-y,0px)-var(--drawer-swipe-movement-y,0px)))]',
+	// In step with the panel: its own duration and curve.
+	move: '[&>:not([data-drawer-corner])]:[transition:translate] [&>:not([data-drawer-corner])]:[transition-duration:inherit] [&>:not([data-drawer-corner])]:[transition-timing-function:inherit] data-swiping:[&>:not([data-drawer-corner])]:[transition-property:none]'
+};
+
+/**
  * A card that floats 12px off the edge it hangs on, not a wall: it comes in sliding 28px
  * while it fades, and goes back the same way, quicker than it came. A drag moves it with the
  * finger, and a snap point holds it partly open.
@@ -48,7 +62,11 @@ export const drawerContentVariants = tv({
 		},
 		side: {
 			right: '[--from-x:28px] [--snap-x:var(--drawer-snap-point-offset)]',
-			left: '[--from-x:-28px] [--snap-x:var(--drawer-snap-point-offset)]',
+			left: [
+				'[--from-x:-28px] [--snap-x:var(--drawer-snap-point-offset)]',
+				holdStart.left,
+				holdStart.move
+			],
 			// A sheet at the top or the bottom is wide and short: 28px and a fade would read as a
 			// blink. It travels the whole way from its edge instead, solid, on the drawer's curve,
 			// as a sheet that is pulled and let go. Reduced motion keeps only the fade.
@@ -61,6 +79,8 @@ export const drawerContentVariants = tv({
 			top: [
 				sheetFrame.centred,
 				'[--from-y:calc(-100%-0.75rem)] [--snap-y:var(--drawer-snap-point-offset)]',
+				holdStart.top,
+				holdStart.move,
 				'data-starting-style:opacity-100 data-exiting:opacity-100 motion-reduce:data-starting-style:opacity-0 motion-reduce:data-exiting:opacity-0',
 				'ease-(--ease-drawer) [transition-duration:max(220ms,calc(360ms*var(--drawer-swipe-strength,1)))] data-exiting:ease-(--ease-drawer) data-exiting:[transition-duration:max(200ms,calc(260ms*var(--drawer-swipe-strength,1)))]'
 			]

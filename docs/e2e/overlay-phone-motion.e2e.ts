@@ -284,3 +284,41 @@ test('a sheet with snap points still rests on its own', async ({ page }) => {
 		await expect(sheet).toHaveCount(0);
 	}
 });
+
+// Hung on the left or the top, a half-open panel shows its far half: what it holds has to start in
+// view all the same, and stand still while a drag uncovers the rest.
+for (const { side, axis } of [
+	{ side: 'left', axis: 'x' },
+	{ side: 'top', axis: 'y' }
+] as const) {
+	test(`a half-open sheet on the ${side} shows the start of what it holds`, async ({ page }) => {
+		await load(page, '/lab/drawer-options');
+		await page.getByRole('button', { name: `Snap ${side}` }).tap();
+		const sheet = page.locator('[data-drawer-content]');
+		const title = sheet.getByRole('heading', { name: `Snap ${side}` });
+		const start = async () => (await title.boundingBox())![axis];
+		await expect(sheet).not.toHaveAttribute('data-entering');
+		await expect.poll(start).toBeGreaterThan(12);
+		await expect.poll(start).toBeLessThan(60);
+		const visit = sheet.getByText('Visit 1', { exact: true });
+		await expect(visit).toBeInViewport({ ratio: side === 'top' ? 1 : 0.1 });
+		await page.waitForTimeout(500);
+		const rest = await start();
+
+		// By the title: the library leaves a finger in the body to its scroll.
+		const box = (await title.boundingBox())!;
+		const from = { x: box.x + 10, y: box.y + box.height / 2 };
+		const at = (by: number) => ({ ...from, [axis]: from[axis] + by });
+		const cdp = await page.context().newCDPSession(page);
+		const touch = (type: 'touchStart' | 'touchMove', by: number) =>
+			cdp.send('Input.dispatchTouchEvent', { type, touchPoints: [at(by)] });
+		await touch('touchStart', 0);
+		for (let step = 1; step <= 8; step++) await touch('touchMove', step * 12);
+		await expect(sheet).toHaveAttribute('data-swiping');
+		expect(Math.abs((await start()) - rest), 'while it opens').toBeLessThan(1);
+		// Pulled back past where it rested, it takes its content along.
+		for (let step = 7; step >= -5; step--) await touch('touchMove', step * 12);
+		expect(await start(), 'while it closes').toBeLessThan(rest - 20);
+		await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+	});
+}

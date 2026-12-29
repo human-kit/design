@@ -145,6 +145,7 @@
 		     a key pressed out of habit does not close the panel that just opened. -->
 		{#if showCloseButton && !bar.present}
 			<DrawerPrimitive.Close
+				data-drawer-corner=""
 				class={buttonVariants({
 					variant: 'ghost',
 					size: 'icon-sm',
