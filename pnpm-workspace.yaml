@@ -8,4 +8,4 @@ minimumReleaseAgeExclude:
   - '@human-kit/*'
 # Preview only: the library as it will ship in 1.23.0, not on npm yet.
 overrides:
-  '@human-kit/ui': file:./vendor/human-kit-ui-preview.tgz
+  '@human-kit/ui': file:./vendor/human-kit-ui-preview-2.tgz
