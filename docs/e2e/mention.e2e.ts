@@ -620,6 +620,69 @@ for (const config of configs) {
 				)
 				.toBeLessThanOrEqual(1);
 		});
+
+		// Chrome 159 and Firefox leave an input's padding out of `clientWidth`, older ones count it.
+		for (const padding of ['the browser’s way', 'left out'] as const) {
+			test(`a pick in the middle of a long line scrolls no further than the caret, padding ${padding}`, async ({
+				page
+			}) => {
+				if (padding === 'left out')
+					await page.addInitScript(() => {
+						Object.defineProperty(HTMLInputElement.prototype, 'clientWidth', {
+							configurable: true,
+							get(this: HTMLInputElement) {
+								const css = getComputedStyle(this);
+								return Math.round(
+									this.offsetWidth -
+										parseFloat(css.borderLeftWidth) -
+										parseFloat(css.borderRightWidth) -
+										parseFloat(css.paddingLeft) -
+										parseFloat(css.paddingRight)
+								);
+							}
+						});
+					});
+				await load(page);
+				const field = page.getByLabel('Single line');
+				await field.click();
+				await field.fill('word '.repeat(40));
+				/** How far the caret, or the character `at`, is short of the end of the line's room. */
+				const room = (at?: number) =>
+					field.evaluate((element: HTMLInputElement, at) => {
+						const css = getComputedStyle(element);
+						const context = document.createElement('canvas').getContext('2d')!;
+						context.font = css.font;
+						context.letterSpacing = css.letterSpacing;
+						const width = context.measureText(
+							element.value.slice(0, at ?? element.selectionStart!)
+						).width;
+						const inner =
+							element.getBoundingClientRect().width -
+							parseFloat(css.borderLeftWidth) -
+							parseFloat(css.borderRightWidth) -
+							parseFloat(css.paddingLeft) -
+							parseFloat(css.paddingRight);
+						return inner - (width - element.scrollLeft);
+					}, at);
+				// Close enough to the end that the query fits and the name does not.
+				await field.evaluate((element) => (element.scrollLeft = 0));
+				let at = 0;
+				while ((await room(at + 5)) > 55) at += 5;
+				await field.evaluate((element: HTMLInputElement, at) => {
+					element.setSelectionRange(at, at);
+					element.scrollLeft = 0;
+				}, at);
+				await page.keyboard.type('@tom');
+				await expect(page.locator('[data-mention-popup][data-state=open]')).toBeVisible();
+				expect(await field.evaluate((element) => element.scrollLeft)).toBe(0);
+				await page.keyboard.press('Enter');
+				await expect(field).toHaveValue(/@Tomás Acosta /);
+				await expect.poll(() => field.evaluate((element) => element.scrollLeft)).toBeGreaterThan(0);
+				const left = await room();
+				expect(left, 'the caret is in sight').toBeGreaterThan(-1.5);
+				expect(left, 'and no further in than it takes').toBeLessThan(4);
+			});
+		}
 	});
 }
 
