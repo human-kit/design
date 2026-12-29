@@ -21,7 +21,12 @@ export async function revealCaret(
 	if (field instanceof HTMLInputElement) {
 		const x = caret.left - box.left - px(style.borderLeftWidth);
 		const start = px(style.paddingLeft);
-		const end = field.clientWidth - px(style.paddingRight);
+		// Not `clientWidth`: on an input some browsers leave the padding out of it.
+		const end =
+			field.offsetWidth -
+			px(style.borderLeftWidth) -
+			px(style.borderRightWidth) -
+			px(style.paddingRight);
 		if (x > end) field.scrollLeft += Math.ceil(x - end);
 		else if (x < start) field.scrollLeft -= Math.ceil(start - x);
 		return;
