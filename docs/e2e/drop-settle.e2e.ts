@@ -333,6 +333,45 @@ test('a row settles on a ground of its own', async ({ page }) => {
 	await expect(row).not.toHaveAttribute('data-settling');
 });
 
+// The ground stayed until the spring had run out, well after the row looked still, and then went at
+// once: the row seemed to take a moment more to land.
+for (const touch of [false, true]) {
+	test.describe(touch ? 'finger' : 'mouse', () => {
+		if (touch) test.use(phone);
+		test('the ground of a settling row fades out as it arrives', async ({ page }) => {
+			await load(page);
+			const row = page.getByTestId('sortable').locator('[data-drag-key="ramirez"]');
+			const grip = row.locator('[data-sortable-handle]');
+			const from = await centre(grip);
+			const release = await carry(page, grip, { x: from.x, y: from.y + 52 }, touch);
+			await row.evaluate((node) => {
+				const grounds: { t: number; color: string }[] = [];
+				(window as unknown as { grounds: typeof grounds }).grounds = grounds;
+				let start = 0;
+				const tick = () => {
+					if (node.hasAttribute('data-settling')) start ||= performance.now();
+					if (start) {
+						const color = getComputedStyle(node).backgroundColor;
+						grounds.push({ t: performance.now() - start, color });
+					}
+					if (!start || performance.now() - start < 600) requestAnimationFrame(tick);
+				};
+				tick();
+			});
+			await release();
+			await page.waitForTimeout(800);
+			const grounds = await page.evaluate(
+				() => (window as unknown as { grounds: { t: number; color: string }[] }).grounds
+			);
+			const rest = grounds.at(-1)!.color;
+			expect(grounds[0].color).not.toBe(rest);
+			// On its way out it passes through shades between the two, and it is out by the arrival.
+			expect(new Set(grounds.map(({ color }) => color)).size).toBeGreaterThan(2);
+			expect(grounds.findLast(({ color }) => color !== rest)!.t).toBeLessThan(260);
+		});
+	});
+}
+
 // Under a mouse the button of the menu of moves shows on hover, and neither the copy nor a settling
 // card is hovered: it popped up only once the card had landed.
 test('the menu of moves stays with a card carried and settling', async ({ page }) => {

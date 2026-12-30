@@ -17,6 +17,8 @@ export const sortableVariants = tv({
 			'data-[orientation=vertical]:flex-col data-[orientation=horizontal]:flex-row data-[orientation=horizontal]:flex-wrap data-[orientation=horizontal]:gap-1',
 			'data-[dragging=true]:data-[orientation=vertical]:pb-[calc(var(--panel-pad,0.25rem)+max(0px,var(--sortable-list-shift,0px)))]',
 			'data-[dragging=true]:data-[orientation=horizontal]:pe-[calc(var(--panel-pad,0.25rem)+max(0px,var(--sortable-list-shift,0px)))]',
+			// A row that wraps grows by a line instead, when the item needs a new one.
+			'data-[dragging=true]:data-[orientation=horizontal]:pb-[calc(var(--panel-pad,0.25rem)+max(0px,var(--sortable-list-shift-y,0px)))]',
 			'data-receiving:bg-linear-to-b data-receiving:from-hover data-receiving:to-hover',
 			drag.listRoom
 		],
@@ -41,8 +43,6 @@ export const sortableVariants = tv({
 			'data-disabled:text-ink-muted',
 			// Carried by the keyboard, the row stands on its own panel above the rest.
 			'data-dragging:bg-overlay data-dragging:shadow-md not-has-[[data-sortable-handle]]:data-dragging:data-focus-visible:shadow-[var(--shadow-md),var(--shadow-focus)]',
-			// On its way to its place it passes over other rows: a ground, over the hover's too.
-			'data-settling:bg-overlay!',
 			drag.carried,
 			drag.transition,
 			drag.placeholder,
