@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { Composer as ComposerPrimitive } from '@human-kit/ui/composer';
 	import type { ComponentProps } from 'svelte';
+	import { isComposing } from '@registry/lib/composition';
 	import { getComposerStyle } from './composer-context';
 	import { composerVariants } from './composer-variants';
 
@@ -40,7 +41,7 @@
 	aria-invalid={look.invalid || undefined}
 	onkeydown={(event) => {
 		onkeydown?.(event);
-		if (event.defaultPrevented || event.isComposing) return;
+		if (event.defaultPrevented || isComposing(event)) return;
 		const mod = event.metaKey || event.ctrlKey;
 		if (mod && !event.shiftKey && !event.altKey && event.key.toLowerCase() === 'k') {
 			if (!look.openLink) return;
