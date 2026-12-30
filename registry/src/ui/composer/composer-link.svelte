@@ -7,6 +7,7 @@
 	import XIcon from '@lucide/svelte/icons/x';
 	import AlertIcon from '@lucide/svelte/icons/circle-alert';
 	import * as Button from '@registry/ui/button';
+	import { isComposing } from '@registry/lib/composition';
 	import { useLabels } from '@registry/lib/labels';
 	import { cn } from '@registry/lib/utils';
 	import { getComposerRow, getComposerStyle } from './composer-context';
@@ -187,8 +188,9 @@
 			// The editor's alone: a dialog around the composer stays open.
 			event.preventDefault();
 			event.stopPropagation();
-			close();
-		} else if (event.key === 'Enter' && event.target === input && !event.isComposing) {
+			// The Escape of an input method cancels its composition, not the link.
+			if (!isComposing(event)) close();
+		} else if (event.key === 'Enter' && event.target === input && !isComposing(event)) {
 			event.preventDefault();
 			save();
 		}

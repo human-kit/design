@@ -1188,3 +1188,59 @@ test.describe('a value bound to a plain $state', () => {
 		});
 	}
 });
+
+// A key of an input method composition belongs to the input method: no handler of the composer
+// acts on it. `keyCode` 229 alone is what Safari gives for the key that ends a composition.
+for (const [sign, composing] of [
+	['isComposing', { isComposing: true }],
+	['keyCode 229', { keyCode: 229 }]
+] as const) {
+	/** Opens the link editor on the whole text of a chat, with an address typed in it. */
+	async function editLink(page: Page) {
+		await load(page);
+		const field = textbox(page, 'Message');
+		await field.click();
+		await page.keyboard.type('Hola');
+		await page.keyboard.press('ControlOrMeta+a');
+		const root = field.locator('xpath=ancestor::*[@data-composer-root][1]');
+		await root.getByRole('button', { name: 'Link', exact: true }).click();
+		const row = root.getByRole('group', { name: 'Link' });
+		const address = row.getByRole('textbox', { name: 'Link address' });
+		await address.fill('human-kit.com');
+		return { field, row, address };
+	}
+
+	test(`Escape of a composition leaves the link editor open (${sign})`, async ({ page }) => {
+		const { row, address } = await editLink(page);
+		await address.dispatchEvent('keydown', { key: 'Escape', code: 'Escape', ...composing });
+		await expect(row).toHaveAttribute('data-open', 'true');
+		await address.press('Escape');
+		await expect(row).toBeHidden();
+	});
+
+	test(`Enter of a composition does not save the link (${sign})`, async ({ page }) => {
+		const { field, row, address } = await editLink(page);
+		await address.dispatchEvent('keydown', { key: 'Enter', code: 'Enter', ...composing });
+		await expect(row).toHaveAttribute('data-open', 'true');
+		await expect(field.locator('a')).toHaveCount(0);
+		await address.press('Enter');
+		await expect(field.locator('a')).toHaveAttribute('href', 'https://human-kit.com');
+	});
+
+	test(`Mod+K of a composition does not open the link editor (${sign})`, async ({ page }) => {
+		await load(page);
+		const field = textbox(page, 'Message');
+		await field.click();
+		await page.keyboard.type('Hola');
+		const address = page.getByRole('textbox', { name: 'Link address' });
+		const key = { key: 'k', code: 'KeyK', ctrlKey: true, bubbles: true, cancelable: true };
+		await field.dispatchEvent('keydown', { ...key, ...composing });
+		// Two frames: the row opens with the next one.
+		await page.evaluate(
+			() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))
+		);
+		await expect(address).toBeHidden();
+		await field.dispatchEvent('keydown', key);
+		await expect(address).toBeFocused();
+	});
+}
