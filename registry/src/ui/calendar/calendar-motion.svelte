@@ -63,10 +63,14 @@
 			);
 		}
 		if (from !== null && Math.abs(next - from) > 0.5) {
+			// Only the bottom edge cuts, and straight: the last week waits under it. `overflow: clip`
+			// follows the rounded corners, and Chrome compiles that clip on its first use, which held
+			// the screen for 80 to 240ms in the middle of the first change.
+			const clipPath = 'inset(-100vmax -100vmax 0 -100vmax)';
 			root.animate(
 				[
-					{ height: `${from}px`, overflow: 'clip' },
-					{ height: `${next}px`, overflow: 'clip' }
+					{ height: `${from}px`, clipPath },
+					{ height: `${next}px`, clipPath }
 				],
 				{ ...timing, id: 'calendar-height' }
 			);
