@@ -17,6 +17,16 @@ const usage = `<script lang="ts">
 export const doc: ComponentDoc = {
 	usage,
 	examples: {
+		basic: {
+			title: 'A day',
+			description:
+				'Events have a start and an end with an offset. Drag one to move it, or its edge to resize it.'
+		},
+		agenda: {
+			title: 'Agenda with details',
+			description:
+				'`view="agenda"` lists the days. The `detail` snippet is what opens when an event is pressed.'
+		},
 		resources: {
 			title: 'A column for each room',
 			description:
@@ -34,6 +44,17 @@ export const doc: ComponentDoc = {
 		'Give `onCreate` for the reader to select empty time.',
 		'Change the geometry with its CSS variables on the root: `--scheduler-slot-height`, `--scheduler-event-height`, `--scheduler-column-width`, `--scheduler-day-label-height` and `--scheduler-axis-width`.',
 		'On a phone a week shows three days at a time, unless `days` says otherwise, and a month shows dots, with the events of the day tapped listed under it. With a column per resource the grid scrolls sideways at `--scheduler-column-width`, and a swipe scrolls it in place of turning the page.'
+	],
+	keyboard: [
+		{ keys: '`Tab`', description: 'Into and out of the events, which are one stop.' },
+		{ keys: 'Arrow keys', description: 'Move between events.' },
+		{ keys: '`Enter`', description: 'Press an event.' },
+		{
+			keys: '`Space`',
+			description:
+				'Pick an event up and put it down. Arrows move it, `Shift` with arrows resizes it.'
+		},
+		{ keys: '`Escape`', description: 'Put a picked-up event back.' }
 	],
 	accessibility: [
 		'The events are one stop for `Tab`, and the arrows move between them. `Enter` presses one and `Space` picks it up, to move with the arrows and to resize with `Shift`.',

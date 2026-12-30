@@ -15,7 +15,7 @@ const current = (page: Page, id: string) =>
 test('only a slide really cut at a side is blurred, inside its own shape', async ({ page }) => {
 	// Narrow, the demo shows a slide and a part of the next: three to a view cut nothing.
 	await page.setViewportSize({ width: 420, height: 800 });
-	await page.goto('/docs/components/carousel');
+	await page.goto('/lab/new/carousel');
 	const root = page.locator('[aria-label="Clinics"]').first();
 	const viewport = root.locator('[data-carousel-viewport]');
 	const edge = (side: string) => root.locator(`[data-scroll-edge="${side}"]`);

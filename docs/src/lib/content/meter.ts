@@ -16,6 +16,16 @@ export const doc: ComponentDoc = {
 			description:
 				'`low` and `high` cut the range in three, and `optimum` says which part is the good one, as in the HTML `<meter>`. The fill takes its colour from that. With no bound it is the primary.'
 		},
+		segments: {
+			title: 'Segments',
+			description:
+				'`segments` cuts the bar in equal parts, for a count of steps such as the strength of a password.'
+		},
+		format: {
+			title: 'Units and money',
+			description:
+				'`format` takes the options of `Intl.NumberFormat`, and `tone` sets the colour by hand.'
+		},
 		sizes: {
 			title: 'A ring',
 			description:

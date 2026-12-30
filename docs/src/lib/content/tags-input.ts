@@ -12,6 +12,31 @@ const usage = `<script lang="ts">
 
 export const doc: ComponentDoc = {
 	usage,
+	examples: {
+		variants: {
+			title: 'Variants',
+			description: 'The four looks of the text fields.'
+		},
+		sizes: {
+			title: 'Sizes',
+			description:
+				'`sm`, `default` and `lg`, as tall as the other controls while the tags fit on one line.'
+		},
+		content: {
+			title: 'Your own tags',
+			description:
+				'The `tag` snippet draws each one. `editable` changes a tag in place and `clearable` removes them all.'
+		},
+		invitations: {
+			title: 'In a field, with rules',
+			description:
+				'`validate`, `normalize`, `max` and `delimiters` decide what becomes a tag. A rejected entry is told and stays in the input.'
+		},
+		states: {
+			title: 'Invalid, read only and disabled',
+			description: 'The same three states as any field.'
+		}
+	},
 	guidelines: [
 		'A typed tag forms around its text, the others slide to make room or close up, and the box grows with them. A text already in the list shakes its tag once.',
 		'Use it for values the user makes up, such as labels or email addresses. When they can only be chosen from a list, use a combobox.',
@@ -19,6 +44,12 @@ export const doc: ComponentDoc = {
 		'At one line it is as tall as an input of the same size, and it grows by a line when the tags wrap. Do not put it where its height must not change.',
 		'Turn on `clearable` when the list gets long enough that removing it one by one is work.',
 		'The placeholder shows only while there is no tag. Say what a tag is in the label, not only there.'
+	],
+	keyboard: [
+		{ keys: '`Enter` or a delimiter', description: 'Add what is written as a tag.' },
+		{ keys: '`ArrowLeft`', description: 'At the start of the text, move onto the tags.' },
+		{ keys: '`Backspace` / `Delete`', description: 'Remove the marked tag.' },
+		{ keys: '`Enter` / `F2`', description: 'With `editable`, edit the marked tag.' }
 	],
 	accessibility: [
 		'The tags are a list with a name, and the focus stays in the text field.',

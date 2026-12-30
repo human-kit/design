@@ -3,7 +3,7 @@
 	import { onMount, tick } from 'svelte';
 	import * as Gantt from '@registry/ui/gantt';
 	import * as ToggleGroup from '@registry/ui/toggle-group';
-	import { dependencies, tasks as initial } from './data';
+	import { dependencies, tasks as initial } from '../demos/gantt/data';
 
 	// The server and the first paint draw the plan as written, so they agree. After that it moves
 	// to have started two weeks ago, and today's line crosses it.

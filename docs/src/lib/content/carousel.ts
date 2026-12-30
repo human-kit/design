@@ -18,12 +18,45 @@ const usage = `<script lang="ts">
 
 export const doc: ComponentDoc = {
 	usage,
+	examples: {
+		basic: {
+			title: 'Arrows and dots',
+			description: 'Each `Carousel.Item` is a slide. Swipe, use the arrows or press a dot.'
+		},
+		cards: {
+			title: 'Several in view',
+			description:
+				'`--carousel-slides-per-view` sets how many show, so a media query changes it. `edgeFade` washes out the ones leaving.'
+		},
+		thumbnails: {
+			title: 'Thumbnails',
+			description:
+				'`thumbnails` on `SlideTriggers` draws what you give it for each slide instead of a dot.'
+		},
+		vertical: {
+			title: 'Vertical',
+			description: '`orientation="vertical"` moves the slides up and down.'
+		},
+		fade: {
+			title: 'Stacked, on its own',
+			description:
+				'`stacked` keeps the slides in one place and `Carousel.Autoplay` moves them, with a button to stop it.'
+		}
+	},
 	guidelines: [
 		'Use it for pictures or cards that are fine to miss. What everyone has to read should not wait off to a side.',
 		'For several per view, set `--carousel-slides-per-view` in `class` with a breakpoint, not the prop: the server then draws the right layout.',
 		'Put `Carousel.Autoplay` before the viewport, so a keyboard finds the stop button before what moves.',
 		'On a touch device the arrows are left out of view; `touchArrows` keeps them.',
 		'Give `count` with `loop` or `stacked`, so the server draws them right.'
+	],
+	keyboard: [
+		{
+			keys: '`ArrowRight` / `ArrowLeft`',
+			description: 'On the slides, the next or the previous one. Up and down when vertical.'
+		},
+		{ keys: '`Home` / `End`', description: 'The first or the last slide.' },
+		{ keys: '`Tab`', description: 'To the slides, the arrows and the dots.' }
 	],
 	accessibility: [
 		'It is a region named by `aria-label`, and each slide says its place, as "2 of 5".',

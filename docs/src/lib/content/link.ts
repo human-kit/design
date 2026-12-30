@@ -10,6 +10,11 @@ const usage = `<script lang="ts">
 export const doc: ComponentDoc = {
 	usage,
 	examples: {
+		variants: {
+			title: 'Default, muted and external',
+			description:
+				'`muted` suits a line of secondary text. `external` adds the arrow, opens a new tab and says so.'
+		},
 		states: {
 			title: 'Where you are, and not available',
 			description:
@@ -22,6 +27,10 @@ export const doc: ComponentDoc = {
 		'Use `default` inside a paragraph. Use `muted` in captions, footers and metadata, where the words around it are muted too.',
 		'Make the linked words say where they go: "the consent guide", not "here" or "click this".',
 		'Set `external` for a link to another site: it opens in a new tab and says so.'
+	],
+	keyboard: [
+		{ keys: '`Tab`', description: 'Focus the link.' },
+		{ keys: '`Enter`', description: 'Follow it.' }
 	],
 	accessibility: [
 		"It renders a native `<a href>`, so it is reached with Tab, opened with Enter, and keeps the browser's own menu.",

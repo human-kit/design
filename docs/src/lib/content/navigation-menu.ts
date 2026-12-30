@@ -21,6 +21,18 @@ const usage = `<script lang="ts">
 
 export const doc: ComponentDoc = {
 	usage,
+	examples: {
+		featured: {
+			title: 'Icons, descriptions and a featured link',
+			description:
+				'A `Link` takes an `icon` and a `description`, and a `featured` one is a card with its own `media`. `active` marks the current page.'
+		},
+		vertical: {
+			title: 'Down a side',
+			description:
+				'`orientation="vertical"` stacks the names. `variant="outline"` draws the bar as a box.'
+		}
+	},
 	guidelines: [
 		'Use it for the pages of a site. For the commands of an app use a menu bar, and for the sections of a sidebar a nav list.',
 		'Keep a panel to links and short descriptions. It closes when the pointer leaves, so it is no place for a form.',
@@ -28,6 +40,12 @@ export const doc: ComponentDoc = {
 		'Set `active` on the link of the current page.',
 		'On a phone the panels are a sheet, drilled into as a list: give a panel of columns one column there, with `sm:grid-cols-*`.',
 		'Use `ghost` in a header, and `outline` where the menu stands alone on the page.'
+	],
+	keyboard: [
+		{ keys: '`Tab`', description: 'From a name into its open panel, then to the next name.' },
+		{ keys: 'Arrow keys', description: 'Move along the bar.' },
+		{ keys: '`ArrowDown`', description: 'Open a panel.' },
+		{ keys: '`Escape`', description: 'Close the panel and focus its name.' }
 	],
 	accessibility: [
 		'It is a `<nav>` with a list of links and buttons, not a `menu`: each link stays a link for a screen reader.',

@@ -13,6 +13,18 @@ const usage = `<script lang="ts">
 
 export const doc: ComponentDoc = {
 	usage,
+	examples: {
+		horizontal: {
+			title: 'Sideways, with a fade',
+			description:
+				'`orientation="horizontal"` scrolls across, and `fade` washes out the edge that has more.'
+		},
+		both: {
+			title: 'Both ways',
+			description:
+				'`orientation="both"` draws both bars, and `visibility="always"` keeps them in view.'
+		}
+	},
 	guidelines: [
 		'The thumb shows while scrolling and fades at rest. A mouse near the edge brings it back, wider, to be taken; pulled past an end it shrinks against it.',
 		'Use it for a part of the screen that holds more than its box: a list in a panel, a sidebar, the body of a dialog. Let the page itself scroll as the browser does.',
@@ -21,6 +33,11 @@ export const doc: ComponentDoc = {
 		'Where content passes under floating controls, use `ScrollEdge` instead: it blurs and washes what runs beneath them.',
 		'Use `horizontal` for a row of items, as chips or days, and `both` for a wide table. `fade` does nothing with `both`.',
 		'Keep one scrolling region per direction in a view. A region inside a region traps the wheel.'
+	],
+	keyboard: [
+		{ keys: '`Tab`', description: 'Focus the area while its content overflows.' },
+		{ keys: 'Arrow keys', description: 'Scroll.' },
+		{ keys: '`Page Up` / `Page Down`', description: 'Scroll by a page.' }
 	],
 	accessibility: [
 		"It keeps the browser's own scrolling: the wheel, touch and the keyboard work as they do on the page. The bar is drawn over the content and hidden from assistive technology, which reads the scroller itself.",

@@ -1,7 +1,7 @@
 <script lang="ts">
 	/* eslint-disable svelte/no-navigation-without-resolve -- preview only, plain addresses */
 	import { onMount } from 'svelte';
-	import Screen from '$lib/demos/scheduler/screen.svelte';
+	import Screen from '$lib/screens/scheduler.svelte';
 	import type { SchedulerView } from '@human-kit/ui/scheduler';
 
 	let hydrated = $state(false);

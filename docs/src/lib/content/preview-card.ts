@@ -16,10 +16,27 @@ const usage = `<script lang="ts">
 
 export const doc: ComponentDoc = {
 	usage,
+	examples: {
+		basic: {
+			title: 'A card for a link',
+			description:
+				'Rest the pointer on the link, or reach it with the keyboard. A tap follows the link.'
+		},
+		shared: {
+			title: 'One card for several links',
+			description:
+				'Each `Trigger` gives a `payload` to the same card, which moves from one to the next.'
+		}
+	},
 	guidelines: [
 		'A finger that holds a link peeks at the card, the page dimmed behind; a tap follows the link. Dragged away, the card is dismissed.',
 		'A hold is not discoverable: what the card says must also be on the page of the link.',
 		'Use a `Tooltip` to name a control, and a `Popover` for a panel that opens with a press.'
+	],
+	keyboard: [
+		{ keys: '`Tab`', description: 'Focus the link, which opens the card, and go on into it.' },
+		{ keys: '`Escape`', description: 'Close the card.' },
+		{ keys: '`Enter`', description: 'Follow the link.' }
 	],
 	accessibility: [
 		'It opens for keyboard focus after the same delay as for the pointer. `Tab` goes on into the card, and `Escape` closes it.',

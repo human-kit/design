@@ -1,7 +1,7 @@
 <script lang="ts">
 	/* eslint-disable svelte/no-navigation-without-resolve -- preview only, plain addresses */
 	import { onMount } from 'svelte';
-	import Screen from '$lib/demos/navigation-menu/screen.svelte';
+	import Screen from '$lib/screens/navigation-menu.svelte';
 
 	let hydrated = $state(false);
 	onMount(() => {

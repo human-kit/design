@@ -200,7 +200,7 @@ test.describe('a chip that begins with an avatar', () => {
 				touch ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true } : {}
 			);
 			const page = await context.newPage();
-			await page.goto('/docs/components/tags-input');
+			await page.goto('/lab/new/tags-input');
 			const chip = page.locator('[data-tags-input-tag]:has([data-avatar-root])').first();
 			await chip.scrollIntoViewIfNeeded();
 			const room = await chip.evaluate((tag) => {

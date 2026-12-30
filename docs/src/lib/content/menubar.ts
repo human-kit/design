@@ -16,12 +16,40 @@ const usage = `<script lang="ts">
 
 export const doc: ComponentDoc = {
 	usage,
+	examples: {
+		basic: {
+			title: 'A bar of menus',
+			description:
+				'Each `Menubar.Menu` has a `value`, a trigger and its content. With one open, the pointer or the arrows open the next.'
+		},
+		submenu: {
+			title: 'Submenu, icons and shortcuts',
+			description:
+				'The rows are the rows of Menu: `icon`, `shortcut`, `intent` and `SubmenuRoot`. On a phone the submenu is pushed over the sheet.'
+		},
+		checkable: {
+			title: 'Checkboxes and radios',
+			description: '`CheckboxItem` turns something on and off, `RadioGroup` picks one.'
+		},
+		vertical: {
+			title: 'Down a side',
+			description:
+				'`orientation="vertical"` stacks the names and opens the menus beside them. `variant="outline"` draws the bar as a box.'
+		}
+	},
 	guidelines: [
 		'Name the bar with `aria-label`.',
 		'Pressing a name opens its menu at once: dragged onto a row and released, it chooses it.',
 		'On a phone a menu is a sheet from the bottom, with its submenus pushed in place. `presentation` on `Content` forces either form.',
 		'Use `Menubar.Content` for the panel of a menu and of a submenu, so the arrows go on to the next menu.',
 		'Use it for the commands of an application. The links of a site are a navigation menu.'
+	],
+	keyboard: [
+		{ keys: '`Tab`', description: 'Into and out of the bar, which is one stop.' },
+		{ keys: '`ArrowLeft` / `ArrowRight`', description: 'Move along the bar.' },
+		{ keys: '`Enter`, `Space`, `ArrowDown`', description: 'Open a menu on its first item.' },
+		{ keys: '`ArrowUp`', description: 'Open a menu on its last item.' },
+		{ keys: '`Escape`', description: 'Close the menu and go back to its name.' }
 	],
 	accessibility: [
 		'The bar is one stop for `Tab`. The arrows move along it, and open the next menu while one is open.',

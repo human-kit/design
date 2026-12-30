@@ -189,7 +189,7 @@ test('a long title stays beside the names, and a narrow one leaves with its bar'
 for (const width of [390, 1280])
 	test(`today’s pill stays whole in the timeline, or goes, at ${width}`, async ({ page }) => {
 		await page.setViewportSize({ width, height: 900 });
-		await page.goto('/docs/components/gantt');
+		await page.goto('/lab/new/gantt');
 		const chart = page.locator('.doc-block').first().locator('[data-gantt-chart]');
 		// The chart is a new one once the plan has moved to today.
 		await page.locator('.doc-block').first().locator('.arrived').waitFor();
@@ -245,7 +245,7 @@ test('the title of a narrow bar stands after it, not over it', async ({ page }) 
 
 test('a title beside its bar stays beside it after a change of scale', async ({ page }) => {
 	await page.setViewportSize({ width: 390, height: 844 });
-	await page.goto('/docs/components/gantt');
+	await page.goto('/lab/new/gantt');
 	const demo = page.locator('.doc-block').first();
 	const chart = demo.locator('[data-gantt-chart]');
 	await demo.locator('.arrived').waitFor();
@@ -291,7 +291,7 @@ test('the plan of the server’s day is never seen to jump to today', async ({ b
 		await page.route('**/*', (route) =>
 			route.request().resourceType() === 'script' ? route.abort() : route.continue()
 		);
-		await page.goto('/docs/components/gantt', { waitUntil: 'domcontentloaded' });
+		await page.goto('/lab/new/gantt', { waitUntil: 'domcontentloaded' });
 		const root = page.locator('.doc-block').first().locator('[data-gantt-root]');
 		await root.scrollIntoViewIfNeeded();
 		const held = root.locator('> *').first();

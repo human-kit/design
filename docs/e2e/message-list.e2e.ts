@@ -85,7 +85,7 @@ test('no errors in the console', async ({ page }) => {
 
 // The demo of the docs: it has a field to send from and a time on each message.
 async function chat(page: Page) {
-	await page.goto('/docs/components/message-list');
+	await page.goto('/lab/new/message-list');
 	const root = page
 		.locator('[data-message-list-root]')
 		.filter({ has: page.getByRole('feed', { name: 'Lucía Fernández' }) });
@@ -176,7 +176,7 @@ test('the edges blur only where the messages go on', async ({ page }) => {
 });
 
 test('the question just asked rests below the top edge, not under it', async ({ page }) => {
-	await page.goto('/docs/components/message-list');
+	await page.goto('/lab/new/message-list');
 	const card = page
 		.getByRole('feed', { name: 'Assistant' })
 		.locator('xpath=ancestor::*[@data-message-list-root]/..');

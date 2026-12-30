@@ -17,6 +17,20 @@ const usage = `<script lang="ts">
 export const doc: ComponentDoc = {
 	usage,
 	examples: {
+		basic: {
+			title: 'A conversation',
+			description:
+				'It opens at the newest message and follows it. Scroll away and a button leads back.'
+		},
+		variants: {
+			title: 'Variants',
+			description: 'An item is `plain`, `outline` or `filled`.'
+		},
+		history: {
+			title: 'Dates, groups and older messages',
+			description:
+				'`messageGroup` joins the messages of one person, `DateSeparator` and `StickyDate` say the day, and `onReachStart` loads what came before without moving what you read.'
+		},
 		assistant: {
 			title: 'An answer that streams',
 			description:
@@ -28,6 +42,10 @@ export const doc: ComponentDoc = {
 		'Leave space with padding inside a message, not with margins around your own wrappers: the list measures each row.',
 		'Put a composer below the list, not over it.',
 		'Keep other authors on `plain` in a conversation with an assistant, whose answers are long. Between people, give them `outline`.'
+	],
+	keyboard: [
+		{ keys: '`Page Up` / `Page Down`', description: 'Move between messages.' },
+		{ keys: '`Home` / `End`', description: 'The first or the last message.' }
 	],
 	accessibility: [
 		'The viewport is a `role="feed"` of articles. `Page Up` and `Page Down` move between messages, `Home` and `End` go to the ends.',

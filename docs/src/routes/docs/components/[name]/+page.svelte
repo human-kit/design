@@ -11,17 +11,13 @@
 
 	const doc = $derived(data.doc);
 
-	// A `screen` demo, the component at work, leads the page, and the playground follows it.
-	// Without one the playground leads, and without that the first demo. The demos that the
-	// playground covers go. The rest are the examples, in the order the content file names them.
+	// The playground leads the page, and without one the first demo. The demos that the playground
+	// covers go. The rest are the examples, in the order the content file names them.
 	const playground = $derived(data.playground);
-	const screen = $derived(data.demos.find((demo) => demo.name === 'screen'));
-	const demos = $derived(
-		data.demos.filter((demo) => demo !== screen && !playground?.covers.includes(demo.name))
-	);
-	const lead = $derived(screen ?? (playground ? undefined : demos[0]));
+	const demos = $derived(data.demos.filter((demo) => !playground?.covers.includes(demo.name)));
+	const lead = $derived(playground ? undefined : demos[0]);
 	const examples = $derived.by(() => {
-		const rest = screen || playground ? demos : demos.slice(1);
+		const rest = playground ? demos : demos.slice(1);
 		const order = Object.keys(doc.examples ?? {});
 		const rank = (name: string) => (order.includes(name) ? order.indexOf(name) : order.length);
 		return [...rest].sort((a, b) => rank(a.name) - rank(b.name));

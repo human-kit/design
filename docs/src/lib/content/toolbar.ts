@@ -15,6 +15,11 @@ const usage = `<script lang="ts">
 export const doc: ComponentDoc = {
 	usage,
 	examples: {
+		groups: {
+			title: 'Groups that open and a moving fill',
+			description:
+				'`collapsed` shuts a group and opens it again, such as the tools of a selection. `pill` slides one fill to the chosen toggle.'
+		},
 		actions: {
 			title: 'What does not fit',
 			description:
@@ -36,6 +41,11 @@ export const doc: ComponentDoc = {
 		'Name each group with `aria-label`, and set the groups apart with a `Separator`.',
 		'Give a group `pill` for a choice of one, and `collapsed` for controls that only apply some of the time.',
 		'Do not put one inside `Composer.Toolbar`: that one is already a toolbar.'
+	],
+	keyboard: [
+		{ keys: '`Tab`', description: 'Into and out of the toolbar, which is one stop.' },
+		{ keys: 'Arrow keys', description: 'Move between the controls.' },
+		{ keys: '`Home` / `End`', description: 'The first or the last control.' }
 	],
 	accessibility: [
 		'It renders a `role="toolbar"` with one stop for `Tab`. The arrows move between the controls, `Home` and `End` go to the ends.',

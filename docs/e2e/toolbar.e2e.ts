@@ -100,7 +100,7 @@ test.describe('a floating bar with more than it has room for', () => {
 				isMobile: touch
 			});
 			const page = await context.newPage();
-			await page.goto('/docs/components/toolbar');
+			await page.goto('/lab/new/toolbar');
 			const demo = page.locator('.doc-block').first();
 			const bar = demo.getByRole('toolbar').first();
 			await bar.scrollIntoViewIfNeeded();
