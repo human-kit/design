@@ -16,8 +16,12 @@ import { tick } from 'svelte';
 export const drag = {
 	/** The items that make room along a column. */
 	shiftY: 'translate-y-(--sortable-shift)',
-	/** The items that make room along a row. */
-	shiftX: 'translate-x-(--sortable-shift)',
+	/**
+	 * The items that make room along a row. In a row that wraps an item may go to another line, so
+	 * the primitive gives both distances; an older one gives only the one along the row.
+	 */
+	shiftX:
+		'translate-x-[var(--sortable-shift-x,var(--sortable-shift))] translate-y-[var(--sortable-shift-y,0px)]',
 	/**
 	 * The slide, only while a drag is open (the root and each list show `data-dragging`): at the
 	 * drop the shifts go away in the same frame as the order changes, and the slide on drop takes
