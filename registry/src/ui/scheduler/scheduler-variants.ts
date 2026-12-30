@@ -86,8 +86,8 @@ export const schedulerClasses = {
 	agendaDay:
 		'flex flex-col gap-0.5 border-b border-line p-[var(--panel-pad,0.25rem)] last:border-b-0',
 	agendaHeader: `flex items-center gap-1.5 px-2 py-1 ${caption} font-medium text-ink-muted first-letter:uppercase in-data-today:text-ink in-data-today:after:size-1 in-data-today:after:rounded-full in-data-today:after:bg-primary in-data-today:after:content-['']`,
-	// The edge to pull, with a short grip under the pointer, or on the event a finger tapped. A
-	// short event keeps all of itself for moving under a finger.
+	// The edge to pull, with a short grip under the pointer, or on the event a finger holds or
+	// tapped. There the block is the tone at full strength, so the grip is white.
 	resizeHandle:
-		"z-1 flex items-center justify-center opacity-0 group-hover/event:opacity-100 group-data-focused/event:opacity-100 touch:[@container(max-height:2.25rem)]:hidden after:rounded-full after:bg-current after:opacity-40 after:content-[''] in-data-bar:after:h-3 in-data-bar:after:w-0.5 not-in-data-bar:after:h-0.5 not-in-data-bar:after:w-4"
+		"z-1 flex items-center justify-center opacity-0 group-hover/event:opacity-100 group-data-focused/event:opacity-100 group-data-handles-active/event:text-white group-data-handles-active/event:opacity-100 group-data-handles-active/event:after:opacity-80 group-data-dragging/event:invisible after:rounded-full after:bg-current after:opacity-40 after:content-[''] in-data-bar:after:h-3 in-data-bar:after:w-0.5 not-in-data-bar:after:h-0.5 not-in-data-bar:after:w-4"
 };

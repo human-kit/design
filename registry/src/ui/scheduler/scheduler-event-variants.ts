@@ -10,7 +10,9 @@ export const schedulerEventVariants = tv({
 	slots: {
 		base: [
 			'group/event cursor-pointer outline-hidden select-none data-editable:cursor-grab',
-			'data-focus-visible:z-2 data-focus-visible:shadow-focus data-pending:opacity-60'
+			'data-focus-visible:z-2 data-focus-visible:shadow-focus data-pending:opacity-60',
+			// Under a finger the primitive's handles reach past the edges: nothing may cut them.
+			'data-handles-active:overflow-visible'
 		],
 		content:
 			'relative flex min-h-0 min-w-0 group-data-selected/event:text-white group-data-handles-active/event:text-white',
@@ -32,6 +34,9 @@ export const schedulerEventVariants = tv({
 					'min-h-4.5 overflow-hidden [container-type:size] touch:min-h-6',
 					'[--scheduler-event-inset:calc(var(--scheduler-event-column)*min(55%,100%-100%/var(--scheduler-event-columns))/max(1,var(--scheduler-event-columns)-1))] [--scheduler-event-width:auto]',
 					'z-[var(--scheduler-event-column)]! shadow-[0_0_0_1px_var(--surface)] active:z-20! data-focus-visible:z-20!',
+					// With its handles out it comes over its neighbours, so that both can be taken. Not
+					// while its detail is open: there it is only marked.
+					'[&[data-handles-active]:not([data-selected])]:z-20!',
 					// Its neighbours slide over when one comes or goes.
 					'transition-[filter,opacity,inset-inline-start,width,top,height]! duration-(--duration-spring-default)! ease-spring-default! motion-reduce:transition-none!'
 				],

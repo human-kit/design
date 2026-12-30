@@ -52,7 +52,9 @@ export function titles(chart: HTMLElement) {
 	const placeNow = (edge: number, rtl: boolean) => {
 		const line = chart.querySelector<HTMLElement>('[data-gantt-now]');
 		const pill = chart.querySelector<HTMLElement>('[data-gantt-now-label]');
-		if (!line || !pill) return;
+		if (!pill) return;
+		// The primitive draws no line once it is scrolled under the names.
+		if (!line) return void (pill.style.visibility = 'hidden');
 		const { left, right } = chart.getBoundingClientRect();
 		const [from, to] = rtl ? [left, edge] : [edge, right];
 		// From its place in the body, which no animation of the line moves.

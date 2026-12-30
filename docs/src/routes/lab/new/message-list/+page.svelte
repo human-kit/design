@@ -17,5 +17,5 @@
 		<a class="py-2 pe-3" href="/lab/new">← All</a>
 		<a class="py-2 ps-3" href="/docs/components/message-list">Docs</a>
 	</p>
-	<div class="[&>div]:h-[calc(100dvh-5rem)]"><Screen /></div>
+	<div class="[&>div]:h-[calc(100dvh-5rem)]"><Screen older /></div>
 </main>

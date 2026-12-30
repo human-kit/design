@@ -37,7 +37,7 @@ export const ganttVariants = tv({
 export type GanttVariant = NonNullable<VariantProps<typeof ganttVariants>['variant']>;
 
 const handle =
-	"z-1 flex items-center justify-center opacity-0 group-hover/bar:opacity-100 group-data-focused/bar:opacity-100 after:h-3 after:w-0.5 after:rounded-full after:bg-current after:opacity-40 after:content-['']";
+	"z-1 flex items-center justify-center opacity-0 group-hover/bar:opacity-100 group-data-focused/bar:opacity-100 group-data-handles-active/bar:opacity-100 group-data-dragging/bar:invisible after:h-3 after:w-0.5 after:rounded-full after:bg-current after:opacity-40 after:content-['']";
 
 /** The header of the names starts where they do: past the toggle, where there are groups. */
 export const groupedLabelHeader = 'ps-8 touch:ps-10 group-data-folded/chart:ps-2.5!';
@@ -50,8 +50,8 @@ export const groupedLabelHeader = 'ps-8 touch:ps-10 group-data-folded/chart:ps-2
 export const narrowTitle = {
 	// Its own ground starts past where the connector leaves the bar.
 	beside:
-		'@max-[4.5rem]:absolute @max-[4.5rem]:start-full @max-[4.5rem]:ms-3 @max-[4.5rem]:overflow-visible @max-[4.5rem]:rounded-[var(--control-radius-sm,0.375rem)] @max-[4.5rem]:bg-surface @max-[4.5rem]:px-1 @max-[4.5rem]:text-ink-muted',
-	onDemand: `@max-[3rem]:absolute @max-[3rem]:start-full @max-[3rem]:z-3 @max-[3rem]:ms-1 @max-[3rem]:hidden @max-[3rem]:overflow-visible @max-[3rem]:rounded-[var(--control-radius-sm,0.375rem)] @max-[3rem]:bg-overlay @max-[3rem]:px-1.5 @max-[3rem]:text-ink @max-[3rem]:shadow-md @max-[3rem]:group-hover/bar:block @max-[3rem]:group-data-focused/bar:block`
+		'@max-[4.5rem]:absolute! @max-[4.5rem]:start-full! @max-[4.5rem]:ms-3 @max-[4.5rem]:overflow-visible @max-[4.5rem]:rounded-[var(--control-radius-sm,0.375rem)] @max-[4.5rem]:bg-surface @max-[4.5rem]:px-1 @max-[4.5rem]:text-ink-muted',
+	onDemand: `@max-[3rem]:absolute! @max-[3rem]:start-full! @max-[3rem]:z-3 @max-[3rem]:ms-1 @max-[3rem]:hidden @max-[3rem]:overflow-visible @max-[3rem]:rounded-[var(--control-radius-sm,0.375rem)] @max-[3rem]:bg-overlay @max-[3rem]:px-1.5 @max-[3rem]:text-ink @max-[3rem]:shadow-md @max-[3rem]:group-hover/bar:block @max-[3rem]:group-data-focused/bar:block`
 };
 
 /** The kit's class for each element that the chart makes. */
@@ -78,7 +78,7 @@ export const ganttClasses: Required<GanttClasses> = {
 		// The slot a lifted bar would take glides from one to the next, unseen while it is in the air.
 		'data-preview:transition-[inset-inline-start,width]! data-preview:duration-(--duration-spring-snappy) data-preview:ease-spring-snappy',
 		'data-lifted:shadow-xl data-lifted:opacity-100 data-lifted:transition-none! in-data-lifting:data-preview:border in-data-lifting:data-preview:border-current in-data-lifting:data-preview:border-dashed in-data-lifting:data-preview:shadow-none in-data-lifting:data-preview:*:invisible in-data-lifting:data-dragging:opacity-20',
-		'data-focus-visible:z-2 data-focus-visible:shadow-focus data-pending:opacity-60',
+		'data-handles-active:z-2 data-focus-visible:z-2 data-focus-visible:shadow-focus data-pending:opacity-60',
 		// The part that is done.
 		'before:pointer-events-none before:absolute before:inset-y-0 before:start-0 before:w-(--gantt-progress,0%) before:rounded-s-[inherit] before:bg-current before:opacity-15 data-complete:before:rounded-[inherit]',
 		// A group: a thin line over its tasks, opaque so no grid line shows through.
@@ -86,7 +86,10 @@ export const ganttClasses: Required<GanttClasses> = {
 		// A milestone: a diamond on its day.
 		'data-milestone:overflow-visible data-milestone:bg-transparent! data-milestone:before:inset-[15%] data-milestone:before:w-auto data-milestone:before:rotate-45 data-milestone:before:rounded-[0.1875rem] data-milestone:before:opacity-100 data-milestone:data-focus-visible:rounded-full'
 	].join(' '),
-	barTitle: 'relative truncate px-2 font-medium group-data-summary/bar:hidden',
+	// The primitive makes it sticky inline. `titles.ts` holds it beside the names instead, cut with
+	// an ellipsis, and a narrow bar puts it outside: both need the position back.
+	barTitle:
+		'relative! start-auto! truncate px-2 font-medium group-data-handles-active/bar:ps-3 group-data-summary/bar:hidden',
 	resizeHandle: `${handle} group-data-summary/bar:hidden`,
 	link: '[stroke-width:1.25] [stroke-linecap:round] [stroke-linejoin:round] [transition:d_220ms_var(--ease-out-strong)] motion-reduce:transition-none text-ink-subtle data-broken:text-danger-ink data-broken:[stroke-dasharray:4_2]',
 	// Under the bars and their titles, which it would cross: the primitive draws it over them.

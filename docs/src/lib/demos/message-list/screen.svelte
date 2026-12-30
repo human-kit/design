@@ -1,6 +1,7 @@
 <script lang="ts">
 	import * as MessageList from '@registry/ui/message-list';
 	import * as Avatar from '@registry/ui/avatar';
+	import * as Spinner from '@registry/ui/spinner';
 	import ArrowUp from '@lucide/svelte/icons/arrow-up';
 	import { field } from '@registry/lib/field-recipe';
 
@@ -64,6 +65,39 @@
 			text: 'Confirmed for Thursday at 8:30. She will come fasting.'
 		}
 	]);
+
+	// With `older`, reaching the start brings the days before, as a server would.
+	let { older = false }: { older?: boolean } = $props();
+
+	const earlier = [
+		'The first scan is booked in Córdoba.',
+		'Her consent form is signed.',
+		'I sent the medication schedule.',
+		'The pharmacy in Rosario has it in stock.',
+		'Blood test on Monday at 8:00.',
+		'Results look good, same dose.',
+		'The embryologist can do Thursday.',
+		'She asked about the travel from Salta.',
+		'I told her to come fasting.',
+		'The room is free at 10:00.',
+		'Her partner will come too.',
+		'Added to the calendar.'
+	];
+	let pages = $state(0);
+	async function loadOlder() {
+		await new Promise((done) => setTimeout(done, 900));
+		const day = ['Monday', 'Sunday', 'Saturday'][pages++];
+		const first = messages[0].id;
+		messages.unshift(
+			...Array.from({ length: 12 }, (_, index) => ({
+				id: first - 12 + index,
+				own: index % 3 === 2,
+				day,
+				time: `${10 + Math.floor(index / 2)}:${index % 2 ? '40' : '10'}`,
+				text: earlier[index % earlier.length]
+			}))
+		);
+	}
 
 	const together = (a: Message, b: Message) => a.own === b.own && a.day === b.day;
 	const now = () =>
@@ -129,7 +163,13 @@
 			items={messages}
 			isOwn={(message) => message.own}
 			aria-label="Lucía Fernández"
+			onReachStart={older && pages < 3 ? loadOlder : undefined}
 		>
+			{#snippet header()}
+				{#if older && pages < 3}
+					<div class="flex justify-center py-2"><Spinner.Root size="sm" /></div>
+				{/if}
+			{/snippet}
 			{#snippet children(message, index)}
 				{#if index === 0 || messages[index - 1].day !== message.day}
 					<MessageList.DateSeparator>{message.day}</MessageList.DateSeparator>

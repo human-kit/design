@@ -180,9 +180,10 @@ test.describe('under a finger', () => {
 		// It is marked where it is, under what overlaps it.
 		const selected = page.locator('[data-scheduler-event][data-selected]');
 		await expect(selected).toHaveCount(1);
-		expect(await selected.evaluate((node) => Number(getComputedStyle(node).zIndex))).toBeLessThan(
-			10
-		);
+		// Polled: the press raises it until the finger's state is gone.
+		await expect
+			.poll(() => selected.evaluate((node) => Number(getComputedStyle(node).zIndex)))
+			.toBeLessThan(10);
 		await dialog.getByRole('button', { name: 'Done' }).tap();
 		await expect(dialog).toBeHidden();
 	});
@@ -196,6 +197,25 @@ test.describe('under a finger', () => {
 		await expect(page.locator('[data-scheduler-lifted]')).toHaveCount(0);
 		await expect(meeting).not.toContainText('10:00');
 		await expect(page.getByRole('dialog')).toHaveCount(0);
+	});
+
+	test('a held event shows its grips, and one pulls its end', async ({ page }) => {
+		await load(page, '?view=day');
+		const meeting = own(page, /Consultation/);
+		await meeting.scrollIntoViewIfNeeded();
+		await page.waitForTimeout(400);
+		const box = (await meeting.boundingBox())!;
+		const { drag } = await finger(page);
+		await drag([box.x + 60, box.y + box.height / 2], [0, 0], 500);
+		const end = meeting.locator('[data-scheduler-resize="end"]');
+		await expect(end).toHaveCSS('opacity', '1');
+		// The handle reaches past the block, and is not cut there.
+		const grip = (await end.boundingBox())!;
+		expect(grip.y + grip.height).toBeGreaterThan(box.y + box.height);
+		await drag([grip.x + grip.width / 2, grip.y + grip.height - 3], [0, 44], 60);
+		await expect
+			.poll(async () => (await meeting.boundingBox())!.height)
+			.toBeGreaterThan(box.height);
 	});
 });
 

@@ -108,6 +108,33 @@ test.describe('on a phone', () => {
 		await expect(page.locator('[data-gantt-root]')).toHaveAttribute('data-scale', 'month');
 	});
 
+	test('a held bar shows its grips, and one pulls its end', async ({ page }) => {
+		await load(page, '?scale=week');
+		const task = bar(page, /City permit/);
+		await task.scrollIntoViewIfNeeded();
+		const box = (await task.boundingBox())!;
+		const cdp = await page.context().newCDPSession(page);
+		const send = (type: 'touchStart' | 'touchMove' | 'touchEnd', x?: number, y?: number) =>
+			cdp.send('Input.dispatchTouchEvent', {
+				type,
+				touchPoints: x === undefined ? [] : [{ x, y: y! }]
+			});
+		await send('touchStart', box.x + box.width / 2, box.y + box.height / 2);
+		await page.waitForTimeout(600);
+		await send('touchEnd');
+		const end = task.locator('[data-gantt-resize="end"]');
+		await expect(end).toHaveCSS('opacity', '1');
+		const grip = (await end.boundingBox())!;
+		const [x, y] = [grip.x + grip.width / 2, grip.y + grip.height / 2];
+		await send('touchStart', x, y);
+		for (let step = 1; step <= 8; step++) {
+			await send('touchMove', x + step * 3, y);
+			await page.waitForTimeout(16);
+		}
+		await send('touchEnd');
+		await expect.poll(async () => (await task.boundingBox())!.width).toBeGreaterThan(box.width);
+	});
+
 	test('the names fold to a rail and come back', async ({ page }) => {
 		await load(page);
 		const names = page.locator('[data-gantt-label-header]');
@@ -168,14 +195,18 @@ for (const width of [390, 1280])
 		await page.locator('.doc-block').first().locator('.arrived').waitFor();
 		await chart.scrollIntoViewIfNeeded();
 		await chart.locator('[data-gantt-now]').waitFor({ state: 'attached' });
+		// Where the chart is scrolled to when the line meets the names: read while it is drawn, which
+		// it is not once scrolled under them.
+		const met = await chart.evaluate((node) => {
+			const line = node.querySelector('[data-gantt-now]')!;
+			const names = node.querySelector('[data-gantt-label-header]')!;
+			return (
+				node.scrollLeft + line.getBoundingClientRect().left - names.getBoundingClientRect().right
+			);
+		});
 		// How far the line is put past the names, and what the pill does then.
 		for (const gap of [100, 4, -12, -90, 100]) {
-			await chart.evaluate((node, gap) => {
-				const line = node.querySelector('[data-gantt-now]')!;
-				const names = node.querySelector('[data-gantt-label-header]')!;
-				node.scrollLeft +=
-					line.getBoundingClientRect().left - names.getBoundingClientRect().right - gap;
-			}, gap);
+			await chart.evaluate((node, left) => (node.scrollLeft = left), met - gap);
 			await expect
 				.poll(() =>
 					chart.evaluate((node) => {
@@ -192,6 +223,25 @@ for (const width of [390, 1280])
 				.toBe(gap < 0 ? 'gone' : 'whole');
 		}
 	});
+
+test('the title of a narrow bar stands after it, not over it', async ({ page }) => {
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.goto('/lab/new/gantt');
+	await page.locator('main[data-hydrated]').waitFor();
+	await page.getByRole('button', { name: 'View options' }).click();
+	await page.getByRole('menuitem', { name: 'Zoom out' }).click();
+	const gaps = () =>
+		page.locator('[data-gantt-bar]:not([data-summary])').evaluateAll((bars) =>
+			bars.flatMap((bar) => {
+				const title = bar.querySelector('[data-gantt-bar-title]');
+				const box = bar.getBoundingClientRect();
+				if (!title || box.width > 72) return [];
+				return Math.round(title.getBoundingClientRect().left - box.right);
+			})
+		);
+	await expect.poll(async () => Math.min(...(await gaps()))).toBeGreaterThanOrEqual(0);
+	expect((await gaps()).length).toBeGreaterThan(0);
+});
 
 test('a title beside its bar stays beside it after a change of scale', async ({ page }) => {
 	await page.setViewportSize({ width: 390, height: 844 });

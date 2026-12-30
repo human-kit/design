@@ -115,19 +115,23 @@ export function lift(options: LiftOptions, onLift?: () => void) {
 			);
 			// Measured where they will be, not on their way there.
 			for (const place of places) {
-				place.style.transition = 'none';
+				place.style.setProperty('transition', 'none', 'important');
 				for (const animation of place.getAnimations()) animation.finish();
 			}
 			const target = places.sort((a, b) => distance(a) - distance(b))[0];
 			const done = () => {
 				node.remove();
 				if (!target) return;
-				target.style.visibility = '';
+				target.style.opacity = '';
+				// Seen at once: with the transition back in the same frame it would fade in.
+				void target.offsetWidth;
 				target.style.transition = '';
 			};
 			if (!target || reducedMotion()) return done();
 			const rect = target.getBoundingClientRect();
-			target.style.visibility = 'hidden';
+			// Unseen but still there for a pointer: let go after a hold that moved nothing, the
+			// finger's click comes now, and must not fall through to what lies under.
+			target.style.opacity = '0';
 			node.setAttribute('data-settling', '');
 			// The two axes are springs of their own, drawn together.
 			const hidden = () => ({});
