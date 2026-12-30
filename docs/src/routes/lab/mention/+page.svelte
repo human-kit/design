@@ -184,4 +184,28 @@
 			</Mention.Popup>
 		</Mention.Root>
 	</div>
+
+	<!-- Every size as the server sends it: the look above is read from the address in the browser. -->
+	{#each ['sm', 'default', 'lg'] as const as served (served)}
+		{#each ['default', 'underline'] as const as look (look)}
+			<div class="flex w-full max-w-sm flex-col gap-2">
+				<Mention.Root {triggers}>
+					<Mention.Input
+						aria-label="Served line {served} {look}"
+						size={served}
+						variant={look}
+						value="Ask @[Lucía Fernández](lfernandez) about #[release](release)"
+					/>
+				</Mention.Root>
+				<Mention.Root {triggers}>
+					<Mention.Textarea
+						aria-label="Served comment {served} {look}"
+						size={served}
+						variant={look}
+						value="Ask @[Lucía Fernández](lfernandez) about #[release](release)"
+					/>
+				</Mention.Root>
+			</div>
+		{/each}
+	{/each}
 </main>

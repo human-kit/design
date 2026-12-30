@@ -51,7 +51,6 @@
 	data-readonly={readonly || undefined}
 	data-token-selected={selected.start !== null || undefined}
 >
-	<Highlight class={styles.layer()} selected={selected.start} />
 	<MentionPrimitive.Input
 		bind:value
 		bind:element
@@ -62,4 +61,6 @@
 		class={cn(styles.control(), selected.start !== null && 'selection:bg-transparent', className)}
 		{...restProps}
 	/>
+	<!-- After the control: the server renders in order, and the layer reads its text from the control. -->
+	<Highlight class={cn(styles.control(), className, styles.layer())} selected={selected.start} />
 </div>

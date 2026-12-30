@@ -24,7 +24,8 @@ export const mentionVariants = tv({
 			'disabled:cursor-not-allowed read-only:cursor-default'
 		],
 		// Behind the control's text: only the tokens' tint shows, the words are the control's.
-		layer: 'pointer-events-none absolute start-0 top-0 -z-10 text-transparent select-none'
+		layer:
+			'pointer-events-none absolute start-0 top-0 -z-10 h-full overflow-hidden text-transparent select-none'
 	},
 	variants: {
 		variant: {
@@ -44,9 +45,9 @@ export const mentionVariants = tv({
 			// ellipsis: the layer cannot draw one, and a chip would reach past it.
 			// The layer clips where the input clips its text, so a chip that scrolls out does not run on
 			// over the padding to the box's edge. A hair wider, for the chip's own reach.
-			false: { control: 'h-full', layer: '[clip-path:inset(0_-2px)_content-box]' },
+			false: { control: 'h-full', layer: 'whitespace-pre [clip-path:inset(0_-2px)_content-box]' },
 			// Paragraphs: the box grows with its lines; no handle, which would only fight it.
-			true: { control: 'resize-none' }
+			true: { control: 'resize-none', layer: 'wrap-break-word whitespace-pre-wrap' }
 		}
 	},
 	compoundVariants: [
