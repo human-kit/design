@@ -72,6 +72,13 @@ const LAND_MS = 200;
 const SETTLE_MS = 320;
 const FADE_MS = 150;
 const SETTLE_ID = 'drag-settle';
+/**
+ * How long the ground of the dropped item takes to go: it holds while the item crosses its
+ * neighbours and is gone as it arrives. The spring's tail lasts longer than what shows of it, and
+ * a ground kept to its end read as a row that takes a moment more to land.
+ */
+const GROUND_MS = 200;
+const GROUND_HOLD = 0.4;
 
 const reducedMotion = () =>
 	typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -165,11 +172,22 @@ function settleWith(node: HTMLElement, keyframes: Keyframe[], options: KeyframeA
  * transform, so an item picked up again mid-settle is measured at its place, and keeps moving
  * under the finger until the copy takes over. The `rotate` property would still count.
  */
-function settle(node: HTMLElement, dx: number, dy: number, lifted: Pose | null, reduced: boolean) {
+function settle(
+	node: HTMLElement,
+	dx: number,
+	dy: number,
+	lifted: Pose | null,
+	ground: string,
+	reduced: boolean
+) {
 	// Read with the transitions off: the drop has just flipped the states that ease them.
 	const inline = node.style.transition;
 	node.style.transition = 'none';
-	const { rotate: restRotate, boxShadow: restShadow } = getComputedStyle(node);
+	const {
+		rotate: restRotate,
+		boxShadow: restShadow,
+		backgroundColor: restGround
+	} = getComputedStyle(node);
 	node.style.transition = inline;
 	if (reduced) {
 		if (!lifted || lifted.shadow === restShadow) return;
@@ -183,7 +201,7 @@ function settle(node: HTMLElement, dx: number, dy: number, lifted: Pose | null, 
 	const tilt = lifted ? lifted.angle - degreesOf(restRotate) : 0;
 	if (!lifted && Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
 	// It passes over its neighbours on its way, not under them. A part that is see-through at rest
-	// takes a ground of its own meanwhile, so the two do not read through each other.
+	// keeps the ground it was carried on meanwhile, so the two do not read through each other.
 	const from: Keyframe = {
 		transform: `translate(${dx}px, ${dy}px) rotate(${tilt}deg)`,
 		zIndex: '10'
@@ -194,8 +212,21 @@ function settle(node: HTMLElement, dx: number, dy: number, lifted: Pose | null, 
 		to.boxShadow = restingShadow(restShadow, lifted.shadow);
 	}
 	const animation = settleWith(node, [from, to], { duration: SETTLE_MS, easing: springOf(node) });
+	// To whatever it has by then, the hover's grey included: no last keyframe.
+	const carried =
+		ground === restGround
+			? null
+			: node.animate(
+					[
+						{ backgroundColor: ground },
+						{ backgroundColor: ground, offset: GROUND_HOLD, easing: 'ease-out' },
+						{}
+					],
+					GROUND_MS
+				);
 	node.setAttribute('data-settling', '');
 	const landed = () => {
+		carried?.cancel();
 		if (!settling(node)) node.removeAttribute('data-settling');
 	};
 	animation.addEventListener('finish', landed);
@@ -249,7 +280,8 @@ function settleOver(
 	node: HTMLElement,
 	dx: number,
 	dy: number,
-	lifted: Pose | null
+	lifted: Pose | null,
+	ground: string
 ) {
 	const doc = node.ownerDocument;
 	const scope = overlayScope(container);
@@ -275,7 +307,7 @@ function settleOver(
 	place();
 	layer.append(stand);
 	doc.body.append(layer);
-	const flight = settle(stand, dx, dy, lifted, false);
+	const flight = settle(stand, dx, dy, lifted, ground, false);
 	if (!flight) return layer.remove();
 	stands.set(node, stand);
 	const hidden = node.animate([{ opacity: 0 }, { opacity: 0 }], {
@@ -344,6 +376,9 @@ export function slideOnDrop(
 	const dragged = items.get(draggedKey);
 	const copy = dragged && copies.get(dragged);
 	const lifted = copy?.isConnected ? liftedPose(copy) : null;
+	// A copy the app draws is not known here: the item itself has the ground of a carried one.
+	const carried = copy?.isConnected ? copy : dragged;
+	const ground = carried ? getComputedStyle(carried).backgroundColor : '';
 	const before = new Map<string, DOMRect>();
 	if (!reduced) {
 		for (const [key, node] of items) before.set(key, node.getBoundingClientRect());
@@ -363,8 +398,8 @@ export function slideOnDrop(
 			if (key === draggedKey) {
 				const start = new DOMRect(to.x + dx, to.y + dy, to.width, to.height);
 				if (!reduced && clipped(node, start) && !clipped(node, to)) {
-					settleOver(container, node, dx, dy, lifted);
-				} else settle(node, dx, dy, lifted, reduced);
+					settleOver(container, node, dx, dy, lifted, ground);
+				} else settle(node, dx, dy, lifted, ground, reduced);
 				continue;
 			}
 			if (Math.abs(dx) < 1 && Math.abs(dy) < 1) continue;
