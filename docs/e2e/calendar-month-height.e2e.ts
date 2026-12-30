@@ -155,3 +155,48 @@ test('the first step in a date picker leaves a height that does not change alone
 	expect(Math.min(...heights)).toBeGreaterThanOrEqual(Math.min(...ends) - 1);
 	expect(Math.max(...heights)).toBeLessThanOrEqual(Math.max(...ends) + 1);
 });
+
+// The box's border is a shadow: a cut on the box while it grew took the line at its bottom away.
+// Nothing cuts it, so the new last week keeps out of sight until the box reaches it.
+test('the box keeps its bottom border while it grows, and no day shows past it', async ({
+	page
+}) => {
+	await load(page);
+	const next = page.locator('article .doc-block').getByRole('button', { name: 'Next month' });
+	const seen = await next.first().evaluate(async (button) => {
+		const root = button.closest<HTMLElement>('[role="group"]')!;
+		for (let month = 0; month < 12; month++) {
+			(button as HTMLElement).click();
+			await new Promise((done) => requestAnimationFrame(done));
+			const running = root.getAnimations({ subtree: true });
+			for (const animation of running) animation.pause();
+			if (running.some((animation) => animation.id === 'calendar-week')) {
+				const frames = [];
+				for (let time = 0; time < 220; time += 10) {
+					for (const animation of running) animation.currentTime = time;
+					const box = root.getBoundingClientRect().bottom;
+					const { clipPath, overflowY } = getComputedStyle(root);
+					// How far the lowest number in sight reaches past the box.
+					let past = -Infinity;
+					for (const day of root.querySelectorAll('tbody *')) {
+						if (day.childElementCount > 0 || !day.textContent?.trim()) continue;
+						if (getComputedStyle(day).visibility === 'hidden') continue;
+						const words = document.createRange();
+						words.selectNodeContents(day);
+						past = Math.max(past, words.getBoundingClientRect().bottom - box);
+					}
+					frames.push({ cut: clipPath + overflowY, past });
+				}
+				return frames;
+			}
+			for (const animation of running) animation.finish();
+			await new Promise((done) => setTimeout(done, 30));
+		}
+		return [];
+	});
+	expect(seen.length, 'no month of the year gained a week').toBeGreaterThan(0);
+	for (const { cut, past } of seen) {
+		expect(cut).toBe('nonevisible');
+		expect(past).toBeLessThanOrEqual(0);
+	}
+});
