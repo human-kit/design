@@ -335,8 +335,10 @@ for (const config of configs) {
 		}) => {
 			await page.goto('/docs/components/mention');
 			const field = page.locator('[data-mention-field][aria-label="Share with"]');
-			// Hydrated, then in the middle of the screen, with room under it.
-			await expect(page.locator('[data-mention-token]').first()).toBeAttached({ timeout: 30_000 });
+			// Hydrated (the layer has the field's size), then in the middle of the screen, with room under it.
+			await expect(page.locator('[data-mention-highlight][style*=width]').first()).toBeAttached({
+				timeout: 30_000
+			});
 			await field.evaluate((element) => element.scrollIntoView({ block: 'center' }));
 			await field.click();
 			await page.keyboard.type('@ca');
@@ -785,3 +787,27 @@ test.describe('on a narrow phone', () => {
 		expect(start).toBeGreaterThan(-0.5);
 	});
 });
+
+for (const config of configs) {
+	test.describe(`${config.name}, before the script runs`, () => {
+		test.use({ ...config.use, javaScriptEnabled: false });
+
+		test('the server draws the chips on their characters', async ({ page }) => {
+			await page.goto('/lab/mention');
+			for (const kind of ['line', 'comment']) {
+				for (const size of ['sm', 'default', 'lg']) {
+					for (const look of ['default', 'underline']) {
+						const name = `Served ${kind} ${size} ${look}`;
+						const field = page.getByRole('textbox', { name, exact: true });
+						const layer = field.locator('xpath=..').locator('[data-mention-highlight]');
+						await expect(layer).toBeVisible();
+						await expect(layer.locator('[data-mention-token]')).toHaveCount(2);
+						const chips = await chipsAgainstMirror(field);
+						expect(chips.length, name).toBe(2);
+						expectAligned(chips, name);
+					}
+				}
+			}
+		});
+	});
+}

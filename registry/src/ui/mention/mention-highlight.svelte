@@ -12,6 +12,10 @@
 	let { class: className, selected }: Props = $props();
 
 	const style = getMentionStyle();
+
+	// The primitive hides the layer in the server's HTML until it can copy the control's styles.
+	// Here the layer has the control's own classes, thus the chips are in their place from the start.
+	const inBrowser = typeof document !== 'undefined';
 </script>
 
 <!--
@@ -19,7 +23,7 @@
 	chip shows, behind the same characters in the control. The primitive copies the control's
 	type, padding and size onto it and keeps it on the control's scroll.
 -->
-<MentionPrimitive.Highlight class={className}>
+<MentionPrimitive.Highlight class={className} syncStyles={inBrowser}>
 	{#snippet token(range, text)}<span
 			data-mention-token=""
 			data-trigger={range.token.trigger}
