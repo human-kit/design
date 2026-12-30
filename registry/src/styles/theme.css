@@ -1485,6 +1485,152 @@
 		1
 	);
 
+	/* The springs of lib/motion.ts (`springEasing`), for what CSS moves: the two curves match. */
+	--duration-spring-default: 475ms;
+	--ease-spring-default: linear(
+		0,
+		0.03,
+		0.1,
+		0.191,
+		0.288,
+		0.385,
+		0.475,
+		0.556,
+		0.628,
+		0.691,
+		0.745,
+		0.79,
+		0.828,
+		0.86,
+		0.887,
+		0.908,
+		0.926,
+		0.94,
+		0.952,
+		0.962,
+		0.969,
+		0.976,
+		0.98,
+		0.984,
+		0.988,
+		0.99,
+		0.992,
+		0.994,
+		0.995,
+		0.996,
+		0.997,
+		0.998,
+		1
+	);
+	--duration-spring-snappy: 342ms;
+	--ease-spring-snappy: linear(
+		0,
+		0.03,
+		0.102,
+		0.193,
+		0.291,
+		0.388,
+		0.478,
+		0.56,
+		0.632,
+		0.695,
+		0.748,
+		0.794,
+		0.831,
+		0.863,
+		0.889,
+		0.91,
+		0.928,
+		0.942,
+		0.953,
+		0.963,
+		0.97,
+		0.976,
+		0.981,
+		0.985,
+		0.988,
+		0.991,
+		0.993,
+		0.994,
+		0.995,
+		0.996,
+		0.997,
+		0.998,
+		1
+	);
+	--duration-spring-soft: 650ms;
+	--ease-spring-soft: linear(
+		0,
+		0.03,
+		0.1,
+		0.19,
+		0.288,
+		0.384,
+		0.474,
+		0.555,
+		0.627,
+		0.69,
+		0.744,
+		0.789,
+		0.828,
+		0.859,
+		0.886,
+		0.908,
+		0.925,
+		0.94,
+		0.952,
+		0.961,
+		0.969,
+		0.975,
+		0.98,
+		0.984,
+		0.988,
+		0.99,
+		0.992,
+		0.994,
+		0.995,
+		0.996,
+		0.997,
+		0.998,
+		1
+	);
+	--duration-spring-throw: 467ms;
+	--ease-spring-throw: linear(
+		0,
+		0.026,
+		0.091,
+		0.181,
+		0.284,
+		0.391,
+		0.495,
+		0.593,
+		0.681,
+		0.758,
+		0.824,
+		0.879,
+		0.923,
+		0.957,
+		0.984,
+		1.003,
+		1.016,
+		1.025,
+		1.03,
+		1.031,
+		1.031,
+		1.03,
+		1.027,
+		1.024,
+		1.02,
+		1.017,
+		1.014,
+		1.011,
+		1.008,
+		1.006,
+		1.004,
+		1.003,
+		1
+	);
+
 	/*
 	 * The press of a button: it gives a little under the finger and springs back. In fast on the
 	 * strong ease-out, back slower on a spring that runs about half a step past its rest, so the
@@ -1523,7 +1669,35 @@
 		1
 	);
 
+	/* A chip that was asked for twice says where it already is. */
+	--animate-chip-bump: chip-bump 250ms var(--ease-out-cubic);
+
+	@keyframes chip-bump {
+		50% {
+			scale: 1.08;
+		}
+	}
+
 	/* A bar with no known end: a stretch of it crosses the track, again and again. */
+	/* TagsInput: the chip that already holds the typed text shakes once, as a wrong password. */
+	--animate-chip-shake: chip-shake 420ms var(--ease-out-cubic);
+	--shadow-chip-selected: inset 0 0 0 1.5px color-mix(in oklab, var(--color-ink) 45%, transparent);
+
+	@keyframes chip-shake {
+		20% {
+			transform: translateX(-5px);
+		}
+		40% {
+			transform: translateX(4px);
+		}
+		60% {
+			transform: translateX(-2.5px);
+		}
+		80% {
+			transform: translateX(1px);
+		}
+	}
+
 	--animate-progress-slide: progress-slide 1.6s var(--ease-move) infinite;
 
 	@keyframes progress-slide {
@@ -1574,6 +1748,18 @@
 			scale: 0.95;
 		}
 	}
+
+	/* The current dot of a carousel fills with the time of its slide. */
+	--animate-carousel-time: carousel-time var(--carousel-autoplay-interval, 5s) linear forwards;
+
+	@keyframes carousel-time {
+		from {
+			scale: 0 1;
+		}
+		to {
+			scale: 1;
+		}
+	}
 }
 
 /*
@@ -1581,6 +1767,60 @@
  * what says where the pointer is; a fill that fades lags behind the arrows on a list run through
  * by keyboard. The text and its icon easing into the darker ink is the polish.
  */
+/*
+ * Meter's fill, from 0 to 1, as one number for the bar, the steps and the ring: `--meter-to` is
+ * the value, `--meter-now` what script is drawing on the way there. The value is what paints
+ * first, script or not. The animation changes nothing: its clock tells the script whether the
+ * box was already painted.
+ */
+[data-meter-gauge] {
+	--meter-n: var(--meter-now, var(--meter-to));
+	animation: meter-painted 1ms forwards;
+}
+
+/* The number on its way, painted over the real one, which stays in the text unseen. */
+[data-meter-count][data-drawing] {
+	position: relative;
+	-webkit-text-fill-color: transparent;
+}
+
+[data-meter-count][data-drawing]::after {
+	content: attr(data-drawing) / '';
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	translate: -50% -50%;
+	white-space: nowrap;
+	-webkit-text-fill-color: currentColor;
+}
+
+/* At the end of a line it counts against that end. */
+[data-meter-count='end'][data-drawing]::after {
+	inset-inline: auto 0;
+	translate: 0 -50%;
+}
+
+/* Paper has no later: the value, whether it was seen or not. */
+@media print {
+	[data-meter-gauge] {
+		--meter-n: var(--meter-to);
+	}
+
+	[data-meter-count][data-drawing] {
+		-webkit-text-fill-color: currentColor;
+	}
+
+	[data-meter-count][data-drawing]::after {
+		content: none;
+	}
+}
+
+@keyframes meter-painted {
+	to {
+		--meter-painted: 1;
+	}
+}
+
 @utility transition-ink {
 	transition-property: color, fill, stroke;
 	transition-duration: 150ms;
@@ -1702,6 +1942,41 @@
 }
 
 /*
+ * A scroll area writes how far each edge is on every frame of a scroll. Inherited, each write
+ * restyles everything inside it, most of the cost of scrolling a long list. So they stay on the
+ * area, and the viewport takes them where its fade is drawn from them.
+ */
+@property --scroll-area-overflow-x-start {
+	syntax: '<length>';
+	inherits: false;
+	initial-value: 0px;
+}
+@property --scroll-area-overflow-x-end {
+	syntax: '<length>';
+	inherits: false;
+	initial-value: 0px;
+}
+@property --scroll-area-overflow-y-start {
+	syntax: '<length>';
+	inherits: false;
+	initial-value: 0px;
+}
+@property --scroll-area-overflow-y-end {
+	syntax: '<length>';
+	inherits: false;
+	initial-value: 0px;
+}
+
+@supports not (animation-timeline: scroll()) {
+	[data-scroll-area-viewport] {
+		--scroll-area-overflow-x-start: inherit;
+		--scroll-area-overflow-x-end: inherit;
+		--scroll-area-overflow-y-start: inherit;
+		--scroll-area-overflow-y-end: inherit;
+	}
+}
+
+/*
  * The edge fade of a scroller (Scroll Area's `fade`). Each edge fades over as many pixels as are
  * left to scroll toward it, up to the full size: it thins out continuously and reaches 0 exactly
  * at the edge, never switching off in one step. The scroll drives it in CSS, so the prerendered
@@ -1739,6 +2014,45 @@
 	}
 }
 
+/*
+ * A scroller that draws its own bar, thin and in the kit's grey, as ScrollArea's thumb is: for
+ * the ones a ScrollArea cannot wrap. Only for a mouse, so a phone keeps its overlay bar.
+ */
+@utility scroll-thin {
+	@media (pointer: fine) {
+		&::-webkit-scrollbar {
+			width: 0.625rem;
+			height: 0.625rem;
+		}
+
+		&::-webkit-scrollbar-track {
+			margin: 0.25rem;
+			background: transparent;
+		}
+
+		&::-webkit-scrollbar-corner {
+			background: transparent;
+		}
+
+		&::-webkit-scrollbar-thumb {
+			border: 2px solid transparent;
+			border-radius: 9999px;
+			background-color: color-mix(in oklab, var(--color-ink) 22%, transparent);
+			background-clip: padding-box;
+		}
+
+		&::-webkit-scrollbar-thumb:hover {
+			background-color: color-mix(in oklab, var(--color-ink) 40%, transparent);
+		}
+
+		/* The standard properties switch the ones above off, so only where those do not exist. */
+		@supports not selector(::-webkit-scrollbar) {
+			scrollbar-width: thin;
+			scrollbar-color: color-mix(in oklab, var(--color-ink) 22%, transparent) transparent;
+		}
+	}
+}
+
 @utility scroll-fade-y {
 	--scroll-fade-size: 1.5rem;
 	mask-image: linear-gradient(
@@ -1761,7 +2075,7 @@
 }
 
 @utility scroll-fade-x {
-	--scroll-fade-size: 1.5rem;
+	--scroll-fade-size: 0.75rem;
 	mask-image: linear-gradient(
 		to right,
 		transparent,
@@ -2016,8 +2330,13 @@
 		}
 	}
 
+	/* `--scroll-edge-wash` thins the wash, for content whose colour should reach the edge. */
 	[data-scroll-edge-effect] > [data-wash] {
-		--wash: var(--scroll-edge-color, var(--canvas));
+		--wash: color-mix(
+			in srgb,
+			var(--scroll-edge-color, var(--canvas)) calc(var(--scroll-edge-wash, 1) * 100%),
+			transparent
+		);
 		background-image: linear-gradient(
 			var(--scroll-edge-to),
 			color-mix(in srgb, var(--wash) 92%, transparent),
@@ -2134,6 +2453,18 @@
 			opacity: 1;
 			visibility: visible;
 		}
+	}
+
+	/* Told by its owner (`more`), not read from a scroll: it eases in and out. */
+	[data-scroll-edge][data-told] > [data-scroll-edge-effect] > * {
+		animation: none;
+		transition:
+			opacity 250ms ease,
+			visibility 250ms ease;
+	}
+	[data-scroll-edge][data-told][data-more='true'] > [data-scroll-edge-effect] > * {
+		opacity: 1;
+		visibility: visible;
 	}
 
 	/* The wash alone, held further in, where there is no blur to keep the controls readable. */
@@ -2454,6 +2785,29 @@
 	:where([role='gridcell']),
 	:where([role='treeitem']) {
 		touch-action: manipulation;
+	}
+
+	/*
+	 * A navigation menu with no script: nothing opens a panel, so the pointer or the focus on its
+	 * name shows it, under the name. It is here, in the base layer, to beat the `[hidden]` rule of
+	 * the reset, which no utility can.
+	 */
+	@media (scripting: none) {
+		li[data-navigation-menu-item] {
+			position: relative;
+		}
+
+		li[data-navigation-menu-item]:is(:hover, :focus-within) > [data-navigation-menu-content] {
+			position: absolute !important;
+			top: 100%;
+			left: 0;
+			z-index: 50;
+			display: flex !important;
+			padding: var(--panel-pad, 0.25rem);
+			border-radius: var(--panel-radius, 0.75rem);
+			background-color: var(--color-overlay);
+			box-shadow: var(--shadow-lg);
+		}
 	}
 
 	body {

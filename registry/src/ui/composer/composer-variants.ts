@@ -135,7 +135,7 @@ export const composerVariants = tv({
 		row: [
 			'relative min-w-0',
 			// The fade back weighs nothing (`:where`): a button's own transition stays its own.
-			'[:where(&>:not([data-composer-link]))]:transition-opacity [:where(&>:not([data-composer-link]))]:duration-150 [:where(&>:not([data-composer-link]))]:ease-in-out motion-reduce:[&>:not([data-composer-link])]:transition-none',
+			'[:where(&)>:where(:not([data-composer-link]))]:transition-opacity [:where(&)>:where(:not([data-composer-link]))]:duration-150 [:where(&)>:where(:not([data-composer-link]))]:ease-in-out motion-reduce:[&>:not([data-composer-link])]:transition-none',
 			'data-linking:[&>:not([data-composer-link])]:invisible data-linking:[&>:not([data-composer-link])]:opacity-0 data-linking:[&>:not([data-composer-link])]:transition-[opacity,visibility] data-linking:[&>:not([data-composer-link])]:duration-75'
 		],
 		// The link editor: over the row, at the row's own inset. It comes in from 4px along the row

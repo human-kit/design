@@ -4,7 +4,6 @@
 	import ChevronLeft from '@lucide/svelte/icons/chevron-left';
 	import { onDestroy, untrack, type ComponentProps } from 'svelte';
 	import { density } from '@registry/lib/density';
-	import { floatingPanel } from '@registry/lib/floating';
 	import { useLabels } from '@registry/lib/labels';
 	import {
 		isPhone,
@@ -13,8 +12,8 @@
 		type Presentation
 	} from '@registry/lib/presentation';
 	import { sheetActionVariants, sheetBarVariants } from '@registry/lib/sheet-bar';
+	import { menuPanel } from './menu-panel';
 	import { trackVisualViewport } from '@registry/lib/visual-viewport';
-	import { overlayMotion } from '@registry/lib/overlay-motion';
 	import { cn } from '@registry/lib/utils';
 	import * as Drawer from '@registry/ui/drawer';
 	import { menuItemVariants } from './menu-item-variants';
@@ -38,6 +37,8 @@
 		cancelLabel?: string;
 		/** The words of a submenu's way back, in a sheet. */
 		backLabel?: string;
+		/** The library's panel that the sheet draws. The menubar passes its own. */
+		sheetPrimitive?: typeof MenuPrimitive.Content;
 	};
 
 	let {
@@ -47,6 +48,7 @@
 		presentation = 'auto',
 		cancelLabel,
 		backLabel,
+		sheetPrimitive: SheetPanel = MenuPrimitive.Content,
 		children,
 		...restProps
 	}: Props = $props();
@@ -278,7 +280,6 @@
 -->
 {#snippet shadow(lid: boolean)}
 	<div
-		role="none"
 		aria-hidden="true"
 		data-menu-half
 		class={cn(
@@ -366,7 +367,7 @@
 			aria-label={title || undefined}
 			bare
 		>
-			<MenuPrimitive.Content
+			<SheetPanel
 				positioning={false}
 				data-presentation="sheet"
 				class={cn(
@@ -394,7 +395,7 @@
 						{cancelLabel ?? labels.cancel}
 					</MenuPrimitive.Item>
 				</div>
-			</MenuPrimitive.Content>
+			</SheetPanel>
 		</Drawer.Content>
 	</DrawerPrimitive.Root>
 {:else if sheet}
@@ -404,7 +405,7 @@
 		page's way out.
 	-->
 	<div role="none" class="contents" use:intoSheet>
-		<MenuPrimitive.Content
+		<SheetPanel
 			positioning={false}
 			data-presentation="sheet"
 			aria-label={title || undefined}
@@ -433,28 +434,19 @@
 			>
 				{@render body()}
 			</div>
-		</MenuPrimitive.Content>
+		</SheetPanel>
 	</div>
 {:else}
 	<!--
-		The panel of a select: the same surface, shadow and entrance. It grows from the edge that
-		faces the trigger, read from the side it opened on (the primitive gives the side only). Its
-		way in and out is the kit's overlay motion: only opacity and scale move. Past 320px a long
-		row is cut with an ellipsis rather than stretching the panel: the cap is kept against the
-		positioning's inline size by `floatingPanel`. `flush` drops the padding for content with its
-		own inset, such as an Autocomplete.
+		The panel of a menu, its surface and motion shared with the menubar (`menu-panel.ts`). Past
+		320px a long row is cut with an ellipsis rather than stretching the panel: the cap is kept
+		against the positioning's inline size by `floatingPanel`. `flush` drops the padding for
+		content with its own inset, such as an Autocomplete.
 	-->
 	<MenuPrimitive.Content
 		{offset}
 		data-presentation="popover"
-		class={cn(
-			'bg-overlay glass text-body text-ink z-50 flex min-w-48 flex-col gap-0.5 overflow-hidden rounded-[var(--panel-radius,0.75rem)] p-[var(--panel-pad,0.25rem)] shadow-lg outline-hidden [--panel-max-width:20rem]',
-			overlayMotion.menu,
-			'data-[placement=bottom]:origin-top data-[placement=left]:origin-right data-[placement=right]:origin-left data-[placement=top]:origin-bottom',
-			floatingPanel,
-			flush && 'p-0',
-			className
-		)}
+		class={cn(menuPanel, flush && 'p-0', className)}
 		{...restProps}
 	>
 		{@render children?.()}

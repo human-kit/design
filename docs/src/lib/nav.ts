@@ -25,6 +25,7 @@ const sections: [label: string, names: string[]][] = [
 			'settings-list',
 			'slider',
 			'switch',
+			'tags-input',
 			'textarea',
 			'toggle',
 			'toggle-group'
@@ -46,8 +47,24 @@ const sections: [label: string, names: string[]][] = [
 			'transfer-list'
 		]
 	],
-	['Overlays', ['command-palette', 'dialog', 'drawer', 'menu', 'popover', 'toast', 'tooltip']],
-	['Navigation', ['breadcrumbs', 'link', 'nav-list', 'pagination', 'stepper', 'tabs']],
+	[
+		'Overlays',
+		[
+			'command-palette',
+			'dialog',
+			'drawer',
+			'menu',
+			'menubar',
+			'popover',
+			'preview-card',
+			'toast',
+			'tooltip'
+		]
+	],
+	[
+		'Navigation',
+		['breadcrumbs', 'link', 'nav-list', 'navigation-menu', 'pagination', 'stepper', 'tabs']
+	],
 	[
 		'Layout',
 		[
@@ -58,7 +75,8 @@ const sections: [label: string, names: string[]][] = [
 			'resizable',
 			'scroll-area',
 			'scroll-edge',
-			'separator'
+			'separator',
+			'toolbar'
 		]
 	],
 	[
@@ -66,16 +84,20 @@ const sections: [label: string, names: string[]][] = [
 		[
 			'avatar',
 			'badge',
+			'carousel',
 			'description-list',
+			'gantt',
 			'kanban',
 			'kbd',
+			'message-list',
+			'scheduler',
 			'sortable',
 			'table',
 			'timeline',
 			'tree'
 		]
 	],
-	['Feedback', ['alert', 'empty-state', 'progress', 'reasoning', 'shimmer', 'spinner']]
+	['Feedback', ['alert', 'empty-state', 'meter', 'progress', 'reasoning', 'shimmer', 'spinner']]
 ];
 
 const byName = new Map(components.map((entry) => [entry.name, entry]));

@@ -235,6 +235,9 @@ function findViolations({
 }
 
 async function check(page: Page, path: string) {
+	// A demo far from view starts its entrance only when the measure first lays it out: with
+	// reduced motion there is none to catch mid-scale.
+	await page.emulateMedia({ reducedMotion: 'reduce' });
 	const violations: Violation[] = [];
 	await page.goto(path);
 	await page.locator('main').first().waitFor();

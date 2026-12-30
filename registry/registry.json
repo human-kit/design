@@ -61,6 +61,11 @@
 			"title": "Presentation",
 			"description": "How an overlay shows: its desktop form or a sheet on a phone, decided as it opens, and the frame every sheet shares. Shared by Menu, Select, Popover, Dialog and Drawer."
 		},
+		"material": {
+			"type": "registry:lib",
+			"title": "Material",
+			"description": "The surface of what floats over the page, and how such a panel grows from its trigger and moves from one content to the next."
+		},
 		"sheet-bar": {
 			"type": "registry:lib",
 			"title": "Sheet Bar",
@@ -452,6 +457,83 @@
 			"type": "registry:ui",
 			"title": "Tree",
 			"description": "Nested rows that open and close, to pick one or several."
+		},
+		"motion": {
+			"type": "registry:lib",
+			"title": "Motion",
+			"description": "The kit's springs and what a finger needs from them: an interruptible spring that keeps its speed, rubber band, throw projection, velocity, siblings that make room and a travelling pill. Reduced motion built in."
+		},
+		"carousel": {
+			"type": "registry:ui",
+			"title": "Carousel",
+			"description": "Slides that scroll and snap, with arrows, dots or thumbnails, autoplay and a loop."
+		},
+		"timeline-recipe": {
+			"type": "registry:lib",
+			"title": "Timeline Recipe",
+			"description": "What the Scheduler and the Gantt share: the card, the row of controls, the drag states and the mark of the current time."
+		},
+		"lift": {
+			"type": "registry:lib",
+			"title": "Lift",
+			"description": "A dragged event or task comes off the page, follows the pointer and springs into its place."
+		},
+		"gantt": {
+			"type": "registry:ui",
+			"title": "Gantt",
+			"description": "Tasks on a time scale, with groups, milestones, progress and dependencies.",
+			"dependencies": ["@lucide/svelte"],
+			"registryDependencies": ["badge", "button", "lift", "menu", "motion"]
+		},
+		"scheduler": {
+			"type": "registry:ui",
+			"title": "Scheduler",
+			"description": "An event calendar by day, week, month or agenda, with drag to move and resize.",
+			"dependencies": ["@lucide/svelte"],
+			"registryDependencies": ["badge", "button", "drawer", "lift", "motion", "popover"]
+		},
+		"menubar": {
+			"type": "registry:ui",
+			"title": "Menubar",
+			"description": "A row of menus, as at the top of a desktop application. On a phone each menu is a sheet.",
+			"registryDependencies": ["button", "drawer", "menu"]
+		},
+		"message-list": {
+			"type": "registry:ui",
+			"title": "Message List",
+			"description": "A chat's transcript: virtualized, following the latest message, with dates and turns."
+		},
+		"meter": {
+			"type": "registry:ui",
+			"title": "Meter",
+			"description": "A measurement in a known range, as storage in use, coloured by how good it is."
+		},
+		"navigation-menu": {
+			"type": "registry:ui",
+			"title": "Navigation Menu",
+			"description": "The navigation of a site: links, and names that open a panel of links which slides from one to the next."
+		},
+		"preview-card": {
+			"type": "registry:ui",
+			"title": "Preview Card",
+			"description": "A card about where a link leads, on hover or keyboard focus."
+		},
+		"chip-recipe": {
+			"type": "registry:lib",
+			"title": "Chip recipe",
+			"description": "The look of a removable chip inside a field."
+		},
+		"tags-input": {
+			"type": "registry:ui",
+			"title": "Tags Input",
+			"description": "A field that makes removable tags from what the user types or pastes."
+		},
+		"toolbar": {
+			"type": "registry:ui",
+			"title": "Toolbar",
+			"description": "A row of controls behind one stop of Tab, moved between with the arrows.",
+			"dependencies": ["@lucide/svelte"],
+			"registryDependencies": ["button", "menu", "toggle-group"]
 		}
 	}
 }

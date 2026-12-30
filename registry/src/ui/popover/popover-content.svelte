@@ -2,12 +2,11 @@
 	import { Popover as PopoverPrimitive, getPopoverContext } from '@human-kit/ui/popover';
 	import { Drawer as DrawerPrimitive } from '@human-kit/ui/drawer';
 	import type { ComponentProps } from 'svelte';
-	import { floatingPanel } from '@registry/lib/floating';
 	import { useLabels } from '@registry/lib/labels';
 	import { presentationLatch, sheetFrame, type Presentation } from '@registry/lib/presentation';
 	import * as Drawer from '@registry/ui/drawer';
+	import { popoverPanel } from './popover-panel';
 	import { trackVisualViewport } from '@registry/lib/visual-viewport';
-	import { overlayMotion } from '@registry/lib/overlay-motion';
 	import { cn } from '@registry/lib/utils';
 	import { setPopoverLabels } from './context';
 
@@ -130,8 +129,8 @@
 {:else}
 	<!--
 	The panel of a menu or a select, with room for what it holds: 12px around, 288px wide. It
-	grows from the edge that faces the trigger, read from the side it opened on. Its way in
-	and out is the kit's overlay motion: only opacity and scale move.
+	grows from the edge that faces the trigger, read from the side it opened on. Its surface and
+	motion are in `popover-panel.ts`.
 -->
 	<PopoverPrimitive.Content
 		{offset}
@@ -140,14 +139,7 @@
 		aria-label={ariaLabel}
 		aria-labelledby={labelledby}
 		aria-describedby={describedby}
-		class={cn(
-			'bg-overlay glass text-body text-ink z-50 flex w-72 flex-col gap-3 rounded-[var(--panel-radius,0.75rem)] p-[var(--overlay-px,0.75rem)] shadow-lg outline-hidden [--panel-max-width:calc(100vw-1rem)]',
-			overlayMotion.panel,
-			'data-[placement=bottom]:origin-top data-[placement=left]:origin-right data-[placement=right]:origin-left data-[placement=top]:origin-bottom',
-			floatingPanel,
-			flush && 'gap-0 p-0',
-			className
-		)}
+		class={cn(popoverPanel, flush && 'gap-0 p-0', className)}
 		{...restProps}
 	>
 		{@render children?.()}

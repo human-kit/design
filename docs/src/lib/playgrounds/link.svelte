@@ -7,7 +7,9 @@
 	const controls: Control[] = [
 		{ type: 'choice', name: 'variant', options: ['default', 'muted'], default: 'default' },
 		{ type: 'text', name: 'label', default: 'consent guide' },
-		{ type: 'boolean', name: 'external', default: false }
+		{ type: 'boolean', name: 'external', default: false },
+		{ type: 'boolean', name: 'current', default: false },
+		{ type: 'boolean', name: 'disabled', default: false }
 	];
 </script>
 
@@ -36,7 +38,9 @@
 			<Link.Root
 				href={href(values)}
 				variant={values.variant as LinkVariant}
-				external={values.external as boolean}>{values.label}</Link.Root
+				external={values.external as boolean}
+				current={values.current as boolean}
+				disabled={values.disabled as boolean}>{values.label}</Link.Root
 			>
 			before the visit.
 		</p>

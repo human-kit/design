@@ -1,0 +1,81 @@
+<script lang="ts">
+	import * as TagsInput from '@registry/ui/tags-input';
+	import * as Avatar from '@registry/ui/avatar';
+	import * as Button from '@registry/ui/button';
+	import Send from '@lucide/svelte/icons/send';
+
+	let to = $state(['Lucía Fernández', 'Martín Sosa']);
+	let cc = $state<string[]>([]);
+	let studies = $state(['Espermograma', 'AMH', 'Ecografía 3D']);
+	let topics = $state(['FIV', 'Ovodonación']);
+
+	const row = 'border-line flex items-start gap-2 border-b px-3 py-1.5 last:border-b-0';
+	const rowLabel =
+		'text-ink-muted w-14 shrink-0 pt-[calc(var(--control-height,1.625rem)/2-0.625rem)]';
+</script>
+
+<div class="text-body text-ink flex w-full max-w-lg flex-col gap-5 text-left">
+	<header class="flex flex-col gap-1">
+		<p class="text-title font-semibold tracking-tight">New referral</p>
+	</header>
+
+	<section class="bg-surface overflow-hidden rounded-xl shadow-sm">
+		<div class={row}>
+			<span class={rowLabel}>To</span>
+			<TagsInput.Root
+				aria-label="To"
+				variant="ghost"
+				class="flex-1"
+				placeholder="Doctor's name"
+				editable
+				bind:value={to}
+			>
+				{#snippet tag({ value })}
+					<Avatar.Root name={value} size="sm" decorative />{value}
+				{/snippet}
+			</TagsInput.Root>
+		</div>
+		<div class={row}>
+			<span class={rowLabel}>Cc</span>
+			<TagsInput.Root
+				aria-label="Cc"
+				variant="ghost"
+				class="flex-1"
+				placeholder="Add a colleague"
+				delimiters={[',', ';']}
+				bind:value={cc}
+			/>
+		</div>
+		<div class={row}>
+			<span class={rowLabel}>About</span>
+			<p
+				class="min-w-0 flex-1 truncate ps-0.5 pt-[calc(var(--control-height,1.625rem)/2-0.625rem)]"
+			>
+				Camila Ríos, second transfer
+			</p>
+		</div>
+	</section>
+
+	<section class="flex flex-col gap-1.5">
+		<p class="text-small text-ink-muted px-1">Studies requested</p>
+		<TagsInput.Root
+			aria-label="Studies requested"
+			size="lg"
+			placeholder="Add a study"
+			clearable
+			editable
+			bind:value={studies}
+		/>
+		<p class="text-small text-ink-muted mt-3 px-1">Topics, up to four</p>
+		<TagsInput.Root
+			aria-label="Topics"
+			variant="filled"
+			placeholder="Add a topic"
+			max={4}
+			addOnBlur
+			bind:value={topics}
+		/>
+	</section>
+
+	<Button.Root class="w-full" size="lg" icon={Send}>Send referral</Button.Root>
+</div>

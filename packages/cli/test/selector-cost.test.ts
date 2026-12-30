@@ -19,7 +19,9 @@ const ALLOWED = [
 	// A project's own control-radius part takes the theme's corner: no bucket for a part of a class.
 	/^:where\(\[class\*=/,
 	// A stack of choice rows under a finger: its parent is the app's element, any tag, any class.
-	/^:where\(:not\(.*:has\(\s*>\s*\[data-choice-row\]/
+	/^:where\(:not\(.*:has\(\s*>\s*\[data-choice-row\]/,
+	// Under the squircle flag only, what scrolls around a blurred Scroll Edge: the app's element.
+	/^:where\(:has\(\s*>\s*\[data-scroll-edge\]/
 ];
 
 const HELP = `These selectors are tried on every element of a page. End each in a class, an attribute or a tag:

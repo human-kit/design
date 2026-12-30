@@ -10,13 +10,14 @@ const usage = `<script lang="ts">
 export const doc: ComponentDoc = {
 	usage,
 	examples: {
-		muted: {
-			title: 'Among quiet words',
+		states: {
+			title: 'Where you are, and not available',
 			description:
-				'`variant="muted"` takes the grey of a caption or a footer, and its line shows only under the pointer. Use it where a full link in each line would be louder than the text around it.'
+				'`current` marks the link to the page or step being shown: full ink, a full line and `aria-current`. `disabled` takes the address away and leaves the words in the quiet ink.'
 		}
 	},
 	guidelines: [
+		'It dims the moment it is pressed, and reaches a little past its words, more on touch, without moving the line.',
 		'Use a link to go somewhere, a page or a place on it. For an action that changes something, use a `Button.Root`, with `variant="link"` if it has to sit in a sentence.',
 		'Use `default` inside a paragraph. Use `muted` in captions, footers and metadata, where the words around it are muted too.',
 		'Make the linked words say where they go: "the consent guide", not "here" or "click this".',
@@ -27,14 +28,32 @@ export const doc: ComponentDoc = {
 		'It is underlined, not only coloured, so it is found by people who do not tell the colours apart.',
 		'With `external`, the arrow is hidden from assistive technology and the words in `externalLabel` are read in its place. Translate them with the rest of the page.',
 		'An external link gets `rel="noopener noreferrer"`, so the new tab cannot reach back to the page.',
-		'Mark the link to the page being shown with `aria-current="page"`, which it passes through.'
+		'Mark the link to the page being shown with `current`, or pass `aria-current` yourself.',
+		'A `disabled` link has no `href`. It is still read as a link, marked as not available, and is no stop for `Tab`.'
 	],
 	api: [
 		{
 			part: 'Link.Root',
 			note: 'Plus every attribute of a native `<a>`.',
 			props: [
-				{ name: 'href', type: 'string', description: 'Where it goes. Required.' },
+				{ name: 'href', type: 'string', description: 'Where it goes.' },
+				{
+					name: 'current',
+					type: "boolean | 'page' | 'step' | 'location' | 'date' | 'time'",
+					default: 'false',
+					description: 'The link to where the user is. `true` is the page.'
+				},
+				{
+					name: 'disabled',
+					type: 'boolean',
+					default: 'false',
+					description: 'Takes the address away. The words stay, quiet.'
+				},
+				{
+					name: 'element',
+					type: 'HTMLAnchorElement | null',
+					description: 'The rendered anchor. Bindable.'
+				},
 				{
 					name: 'variant',
 					type: "'default' | 'muted'",

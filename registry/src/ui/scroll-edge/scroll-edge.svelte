@@ -39,6 +39,11 @@
 		 */
 		show?: 'scroll' | 'always';
 		element?: HTMLDivElement | null;
+		/**
+		 * Says whether the content goes on past the edge, for what the edge cannot read itself: it
+		 * stands over the scroller and not inside it. It eases in and out with this.
+		 */
+		more?: boolean;
 	};
 
 	let {
@@ -50,6 +55,7 @@
 		wash = 'canvas',
 		show = 'scroll',
 		element = $bindable(null),
+		more: told,
 		class: className,
 		children,
 		...restProps
@@ -59,12 +65,12 @@
 
 	// Whether the content goes on past the edge (theme.css). Where CSS reads the scroll, only whether
 	// there is anything to scroll. Unset on the server, where the look is that of a page at its start.
-	let more = $state<boolean>();
+	let watched = $state<boolean>();
 
 	$effect(() => {
-		if (!element || show === 'always') return;
+		if (!element || show === 'always' || told !== undefined) return;
 		const follow = !CSS.supports('animation-timeline: scroll()');
-		return watchScrollEdge(element, side, position, (next) => (more = next), follow);
+		return watchScrollEdge(element, side, position, (next) => (watched = next), follow);
 	});
 </script>
 
@@ -76,7 +82,8 @@
 	data-show={show}
 	data-holds={children ? '' : undefined}
 	data-position={position}
-	data-more={more}
+	data-more={told ?? watched}
+	data-told={told !== undefined || undefined}
 	style:--scroll-edge-size={size}
 	style:--scroll-edge-blur={blur === undefined ? undefined : `${blur}px`}
 	class={styles.root({ class: className })}
