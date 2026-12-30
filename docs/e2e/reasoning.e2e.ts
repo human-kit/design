@@ -276,11 +276,22 @@ for (const device of devices) {
 			for (const header of await blocks.locator('[data-reasoning-step-trigger]').all())
 				await header.click();
 			await expect(content).not.toHaveAttribute('data-fits');
+			// The steps and their blocks ease open, and the page moves while they do, with a swipe or
+			// without one. Only a page at rest shows what the swipe moves.
+			await expect
+				.poll(() =>
+					root.evaluate(
+						(node) =>
+							node.getAnimations({ subtree: true }).filter((a) => a instanceof CSSTransition).length
+					)
+				)
+				.toBe(0);
 			await content.evaluate((node) => (node.scrollTop = node.scrollHeight));
 			const held = await scrollOver(content);
 			// Time for the page to move, if the scroll got to it.
 			await page.waitForTimeout(500);
-			expect(await pageTop()).toBe(held);
+			// A swipe that gets to the page moves it by far more than one pixel.
+			expect(Math.abs((await pageTop()) - held)).toBeLessThanOrEqual(1);
 		});
 
 		test("a reader's toggle during the run beats the auto collapse", async ({ page }) => {
