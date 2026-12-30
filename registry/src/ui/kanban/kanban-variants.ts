@@ -107,6 +107,6 @@ export const kanbanVariants = tv({
 			drag.handle,
 			'rounded-[max(calc(var(--row-radius,0.5rem)-var(--panel-pad,0.25rem)*var(--corner-scale,1)),var(--pill-radius,0px))]'
 		],
-		overlay: 'z-50'
+		overlay: ''
 	}
 });

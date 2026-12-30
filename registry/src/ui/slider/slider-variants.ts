@@ -37,6 +37,9 @@ export const sliderVariants = tv({
 			'hit-area block size-4 rounded-full bg-white shadow-knob outline-hidden touch:size-6',
 			'transition-[scale,box-shadow] duration-150 ease-out motion-reduce:transition-none',
 			'data-dragging:scale-110',
+			// The server does not know the page's direction: without this a thumb is off by its own
+			// width in a right-to-left page until it hydrates (the library's own rule).
+			'data-[orientation=horizontal]:rtl:[translate:50%_-50%]!',
 			'forced-colors:bg-[CanvasText]',
 			'data-focus-visible:shadow-[var(--shadow-knob),var(--shadow-focus)]',
 			'data-invalid:shadow-[var(--shadow-knob),var(--shadow-invalid)]',

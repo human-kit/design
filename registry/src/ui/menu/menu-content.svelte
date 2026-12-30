@@ -63,21 +63,6 @@
 		if (menu?.isOpen) return trackVisualViewport();
 	});
 
-	// A choice closes its menu and the one above, no further (@human-kit/ui 1.22): from two levels
-	// down, each menu in between passes it on to the next, until the root closes.
-	let opened = false;
-	$effect(() => {
-		if (!isSubmenu || !menu) return;
-		if (menu.isOpen) opened = true;
-		else if (opened) {
-			opened = false;
-			const above = menu.parent;
-			if (menu.closeReason === 'item-select' && above?.isOpen) {
-				untrack(() => above.close('item-select'));
-			}
-		}
-	});
-
 	// Popover or sheet, decided as the menu opens and kept while it closes. A submenu follows the
 	// menu it opens from.
 	const parentForm = getMenuForm();

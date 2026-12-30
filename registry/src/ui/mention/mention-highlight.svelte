@@ -12,18 +12,16 @@
 	let { class: className, selected }: Props = $props();
 
 	const style = getMentionStyle();
-
-	// The primitive hides the layer in the server's HTML until it can copy the control's styles.
-	// Here the layer has the control's own classes, thus the chips are in their place from the start.
-	const inBrowser = typeof document !== 'undefined';
 </script>
 
 <!--
 	The layer of the tokens, behind the control's text. Its words are clear: only each token's
 	chip shows, behind the same characters in the control. The primitive copies the control's
-	type, padding and size onto it and keeps it on the control's scroll.
+	type, padding and size onto it and keeps it on the control's scroll. With `matchesField` the
+	layer's own classes stand for the control's until then, thus the chips are in their place in
+	the server's HTML too.
 -->
-<MentionPrimitive.Highlight class={className} syncStyles={inBrowser}>
+<MentionPrimitive.Highlight class={className} matchesField>
 	{#snippet token(range, text)}<span
 			data-mention-token=""
 			data-trigger={range.token.trigger}

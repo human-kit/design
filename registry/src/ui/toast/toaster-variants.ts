@@ -14,9 +14,8 @@ export type ToastData = { action?: { label: string; onClick: () => void } };
 export const toastVariants = tv({
 	slots: {
 		// 16px off the corner, or off the screen's rounded edge and home bar where it has them.
-		// Over every dialog and drawer: the primitive numbers those from 9990, ten a layer.
 		viewport: [
-			'fixed end-[max(1rem,env(safe-area-inset-right))] z-100000 w-90 max-w-[calc(100vw-2rem)] outline-hidden rtl:end-[max(1rem,env(safe-area-inset-left))]',
+			'fixed end-[max(1rem,env(safe-area-inset-right))] w-90 max-w-[calc(100vw-2rem)] outline-hidden rtl:end-[max(1rem,env(safe-area-inset-left))]',
 			'bottom-[max(1rem,env(safe-area-inset-bottom))]',
 			// At the top, under the status bar or the island, and in sight when a phone's keyboard
 			// has panned the page down.

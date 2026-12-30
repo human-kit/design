@@ -49,10 +49,7 @@ for (const [name, options] of [
 				expect(await onTop(toast.getByRole('button', { name: 'Close' }))).toBe(true);
 			});
 
-			// The primitive's click-outside takes a press on a toast for one outside the panel: its
-			// portal comes before the panel's in <body>. It closes the panel and eats the press.
-			// To be fixed in @human-kit/ui.
-			test.fixme(`raised from ${what} closes on its own, and leaves it open`, async ({ page }) => {
+			test(`raised from ${what} closes on its own, and leaves it open`, async ({ page }) => {
 				const { panel, toast } = await raise(page, host);
 				await toast.getByRole('button', { name: 'Close' }).click();
 				await expect(toast).toHaveCount(0);

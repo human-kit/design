@@ -117,8 +117,8 @@
 
 	const styles = $derived(composerVariants({ variant, size }));
 
-	// Workaround for @human-kit/ui: `submit()` calls `onSubmit` for a blank text and while a file
-	// uploads or has failed, and clearing then loses the file. Both the button and the key stop here.
+	// Workaround for @human-kit/ui: `submit()` calls `onSubmit` for a blank text, and clearing then
+	// empties the box. Both the button and the key stop here, on the one rule.
 	const send = $derived(
 		onSubmit &&
 			((detail: Parameters<typeof onSubmit>[0]) => {
@@ -156,35 +156,12 @@
 		if (target.matches(GAPS)) event.preventDefault();
 	}
 
-	// Workaround for @human-kit/ui: only the text takes a dropped file; anywhere else in the box
-	// the browser opens it, and the message is lost.
-	function takes(event: DragEvent) {
-		const composer = context as ComposerContext | undefined;
-		return event.dataTransfer?.types.includes('Files') && composer?.canUpload ? composer : null;
-	}
-
-	function onDragover(event: DragEvent) {
-		if (takes(event)) event.preventDefault();
-	}
-
-	function onDrop(event: DragEvent) {
-		const composer = takes(event);
-		// A drop on the text is the editor's, which has taken it already.
-		if (!composer || event.defaultPrevented) return;
-		event.preventDefault();
-		composer.uploadFiles([...(event.dataTransfer?.files ?? [])]);
-	}
-
 	$effect(() => {
 		const node = element;
 		if (!node) return;
 		node.addEventListener('mousedown', keepFocus);
-		node.addEventListener('dragover', onDragover);
-		node.addEventListener('drop', onDrop);
 		return () => {
 			node.removeEventListener('mousedown', keepFocus);
-			node.removeEventListener('dragover', onDragover);
-			node.removeEventListener('drop', onDrop);
 		};
 	});
 

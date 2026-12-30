@@ -70,7 +70,7 @@ export const sortableVariants = tv({
 			'[@media(hover:hover)]:group-data-settling/item:opacity-100 group-data-settling/item:transition-none',
 			'group-data-dragging/item:opacity-0'
 		],
-		overlay: 'z-50'
+		overlay: ''
 	},
 	variants: {
 		variant: {
