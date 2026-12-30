@@ -131,14 +131,17 @@
 		class={cn(
 			'fixed inset-0',
 			sheetFrame.curtain,
-			'transition-opacity duration-260 ease-(--ease-out-cubic)',
+			'transition-opacity duration-260 ease-(--ease-out-cubic) will-change-[opacity]',
 			'data-exiting:opacity-0 data-exiting:duration-180 data-starting-style:opacity-0',
 			// On its way out it takes no press: a tap meant for the page is not lost in the fade. The
 			// second tap of a double tap is dropped by the panel (`dropSecondTap`).
 			'data-exiting:pointer-events-none',
 			'data-nested:bg-transparent data-swiping:transition-none',
-			// In step with a sheet, which takes longer to travel the whole way.
-			(side === 'top' || side === 'bottom') && 'duration-360 data-exiting:duration-260'
+			// In step with a panel that travels the whole way, which takes longer: a sheet, and on
+			// touch the side panels too.
+			side === 'top' || side === 'bottom'
+				? 'duration-360 data-exiting:duration-260'
+				: 'touch:motion-safe:duration-360 touch:motion-safe:data-exiting:duration-260'
 		)}
 	/>
 	<DrawerPrimitive.Content
