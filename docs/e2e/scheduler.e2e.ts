@@ -259,7 +259,7 @@ test('the plan of the server’s day is never seen to jump to today', async ({ b
 			route.request().resourceType() === 'script' ? route.abort() : route.continue()
 		);
 		await page.goto('/lab/new/scheduler', { waitUntil: 'domcontentloaded' });
-		const root = page.locator('.doc-block').first().locator('[data-scheduler-root]');
+		const root = page.locator('main').locator('[data-scheduler-root]');
 		await root.scrollIntoViewIfNeeded();
 		const held = root.locator('> *').first();
 		// Its room is kept either way; only without script is the day it was drawn for read.

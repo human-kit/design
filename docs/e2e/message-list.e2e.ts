@@ -176,7 +176,7 @@ test('the edges blur only where the messages go on', async ({ page }) => {
 });
 
 test('the question just asked rests below the top edge, not under it', async ({ page }) => {
-	await page.goto('/lab/new/message-list');
+	await page.goto('/docs/components/message-list');
 	const card = page
 		.getByRole('feed', { name: 'Assistant' })
 		.locator('xpath=ancestor::*[@data-message-list-root]/..');

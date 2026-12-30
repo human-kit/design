@@ -101,7 +101,7 @@ test.describe('a floating bar with more than it has room for', () => {
 			});
 			const page = await context.newPage();
 			await page.goto('/lab/new/toolbar');
-			const demo = page.locator('.doc-block').first();
+			const demo = page.locator('main');
 			const bar = demo.getByRole('toolbar').first();
 			await bar.scrollIntoViewIfNeeded();
 			const over = () => bar.evaluate((node) => node.scrollWidth - node.clientWidth);

@@ -11,7 +11,7 @@ export const menubarVariants = tv({
 		variant: {
 			ghost: '',
 			outline: [
-				'rounded-[calc(var(--control-radius,0.5rem)+var(--panel-pad,0.25rem))] p-[var(--panel-pad,0.25rem)] shadow-md',
+				'rounded-[calc(var(--control-radius,0.5rem)+var(--panel-pad,0.25rem)*var(--corner-scale,1))] p-[var(--panel-pad,0.25rem)] shadow-md',
 				material
 			]
 		}

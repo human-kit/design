@@ -10,7 +10,7 @@ export const timeline = {
 	card: 'overflow-clip rounded-[var(--panel-radius,0.75rem)] bg-surface shadow-sm',
 	// The controls sit in the card's corner, thus theirs goes round inside it.
 	toolbar:
-		'flex flex-wrap items-center gap-1 border-b border-line p-[calc(var(--panel-pad,0.25rem)+2px)] [--control-radius:calc(var(--panel-radius,0.75rem)-var(--panel-pad,0.25rem)-2px)]',
+		'flex flex-wrap items-center gap-1 border-b border-line p-[calc(var(--panel-pad,0.25rem)+2px)] [--control-radius:calc(var(--panel-radius,0.75rem)-(var(--panel-pad,0.25rem)+2px)*var(--corner-scale,1))]',
 	heading:
 		'me-auto min-w-0 truncate ps-2 text-[length:var(--row-text,0.8125rem)]/[var(--row-leading,1.25rem)] font-medium first-letter:uppercase',
 	drag: [

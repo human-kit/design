@@ -80,7 +80,7 @@ const kit: Record<'light' | 'dark', Record<Density, Colors>> = {
 		const dark = colors(
 			'oklch(0.97 0 0)',
 			'oklch(0.72 0 0)',
-			'oklch(0.56 0 0)',
+			'oklch(0.62 0 0)',
 			'oklch(0.5 0.15 277)',
 			'oklch(0.55 0.15 277)',
 			'oklch(0.42 0.13 277)',

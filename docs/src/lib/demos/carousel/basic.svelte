@@ -4,7 +4,7 @@
 	const cities = ['Buenos Aires', 'Córdoba', 'Rosario'];
 </script>
 
-<Carousel.Root class="max-w-sm" aria-label="Clinics">
+<Carousel.Root class="max-w-sm" aria-label="Cities">
 	<Carousel.Viewport>
 		{#each cities as city (city)}
 			<Carousel.Item>

@@ -68,7 +68,7 @@ export const navigationMenuVariants = tv({
 		variant: {
 			ghost: {},
 			outline: {
-				root: 'rounded-[calc(var(--control-radius,0.5rem)+var(--panel-pad,0.25rem))] bg-surface p-[var(--panel-pad,0.25rem)] shadow-sm'
+				root: 'rounded-[calc(var(--control-radius,0.5rem)+var(--panel-pad,0.25rem)*var(--corner-scale,1))] bg-surface p-[var(--panel-pad,0.25rem)] shadow-sm'
 			}
 		}
 	},

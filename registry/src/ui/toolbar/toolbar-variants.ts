@@ -66,7 +66,7 @@ export const toolbarVariants = tv({
 			ghost: { root: '-m-0.5 p-0.5' },
 			outline: {
 				root: [
-					'rounded-[calc(var(--control-radius,0.5rem)+var(--panel-pad,0.375rem))] p-[var(--panel-pad,0.375rem)] shadow-lg',
+					'rounded-[calc(var(--control-radius,0.5rem)+var(--panel-pad,0.375rem)*var(--corner-scale,1))] p-[var(--panel-pad,0.375rem)] shadow-lg',
 					material
 				]
 			}

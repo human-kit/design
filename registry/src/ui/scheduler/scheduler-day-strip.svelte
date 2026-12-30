@@ -77,7 +77,7 @@
 	{#each days as date (date)}
 		<button
 			type="button"
-			class="group focus-visible:shadow-focus relative flex cursor-pointer flex-col items-center gap-0.5 rounded-lg outline-hidden"
+			class="group focus-visible:shadow-focus relative flex cursor-pointer flex-col items-center gap-0.5 rounded-[max(calc(0.5rem*var(--corner-scale,1)),var(--pill-radius,0px))] outline-hidden"
 			aria-label={text(date, { weekday: 'long', month: 'long', day: 'numeric' })}
 			aria-pressed={date === current}
 			aria-current={date === now ? 'date' : undefined}
