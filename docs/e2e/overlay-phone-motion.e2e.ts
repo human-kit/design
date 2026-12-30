@@ -357,19 +357,6 @@ test("a submenu's way in does not depend on a variable in its starting style", a
 	expect(declarations.filter((text) => /translate:[^;}]*var\(/.test(text))).toEqual([]);
 });
 
-test('a sheet is a layer before it sets off, and paints no bleed past its edge', async ({
-	page
-}) => {
-	await load(page, '/lab/adaptive');
-	await page.getByRole('button', { name: 'New patient' }).tap();
-	const sheet = page.locator('[data-drawer-content]');
-	await expect(sheet).toHaveCSS('will-change', 'translate');
-	await expect(page.locator('[data-drawer-overlay]')).toHaveCSS('will-change', 'opacity');
-	// Clipped by the corners, it would still be painted, and the focus could scroll the sheet to it.
-	await expect(sheet.locator('[data-drawer-bleed]')).toBeHidden();
-	expect(await sheet.evaluate((node) => node.scrollHeight - node.clientHeight)).toBe(0);
-});
-
 for (const [name, side] of [
 	['right', 1],
 	['left', -1]

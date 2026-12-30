@@ -453,7 +453,8 @@ test.describe('on a phone, at 390', () => {
 			}
 		});
 		const response = await page.request.get('/lab/adaptive');
-		const html = await response.text();
+		// The dev server inlines the stylesheet, whose selectors name these attributes.
+		const html = (await response.text()).replace(/<style[\s\S]*?<\/style>/g, '');
 		expect(html).not.toContain('data-presentation');
 		expect(html).not.toContain('role="menu"');
 		await load(page);
