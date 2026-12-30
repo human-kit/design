@@ -17,6 +17,8 @@ export const sortableVariants = tv({
 			'data-[orientation=vertical]:flex-col data-[orientation=horizontal]:flex-row data-[orientation=horizontal]:flex-wrap data-[orientation=horizontal]:gap-1',
 			'data-[dragging=true]:data-[orientation=vertical]:pb-[calc(var(--panel-pad,0.25rem)+max(0px,var(--sortable-list-shift,0px)))]',
 			'data-[dragging=true]:data-[orientation=horizontal]:pe-[calc(var(--panel-pad,0.25rem)+max(0px,var(--sortable-list-shift,0px)))]',
+			// A row that wraps grows by a line instead, when the item needs a new one.
+			'data-[dragging=true]:data-[orientation=horizontal]:pb-[calc(var(--panel-pad,0.25rem)+max(0px,var(--sortable-list-shift-y,0px)))]',
 			'data-receiving:bg-linear-to-b data-receiving:from-hover data-receiving:to-hover',
 			drag.listRoom
 		],
