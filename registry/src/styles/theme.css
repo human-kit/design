@@ -491,30 +491,15 @@
 
 /*
  * What derives from other tokens: the selection and the focus ring from the primary, and the
- * states from the tones. Declared on `.dark` and on each `[data-density]` too: a custom property
- * that points at another one is resolved where it is declared, thus a `.dark` subtree, or one with
- * a density of its own, has to resolve it again.
+ * states from the tones. Declared on `.dark` too: a custom property that points at another one is
+ * resolved where it is declared, thus a `.dark` subtree has to resolve it again. What changes with
+ * the density is resolved again on each `[data-density]`, further down and after this block.
  */
 :root,
-.dark,
-[data-density] {
+.dark {
 	/* The selected row is the primary's soft fill; the focus ring is its ink. */
 	--selected: var(--primary-soft);
 	--ring: var(--primary-ink);
-
-	/*
-	 * The name over a field: the ink under a mouse; on touch a grey between the ink and the muted
-	 * words, so the value typed in the field, not its name, is what reads first. A mix of the two
-	 * inks rather than a grey of its own, thus it turns with them in the dark. Declared with the
-	 * derived tokens and on each [data-density], as the mix is a density step.
-	 */
-	--label-ink: color-mix(in oklch, var(--ink) var(--label-ink-mix, 100%), var(--ink-muted));
-
-	/* The empty rail of a value that runs along it (a slider, a progress bar) and the rail of a
-	   switch, a step deeper: a white thumb stands on it and has to read off. Tints of the ink, so
-	   they fall on the ground and on a box alike, and turn in the dark. */
-	--track: color-mix(in oklch, var(--ink) 8%, transparent);
-	--track-strong: color-mix(in oklch, var(--ink) 16%, transparent);
 
 	--danger-soft: var(--tone-red-soft);
 	--danger-line: var(--tone-red-line);
@@ -535,6 +520,24 @@
 	--info-line: var(--tone-blue-line);
 	--info-ink: var(--tone-blue-ink);
 	--info-solid: var(--tone-blue-solid);
+}
+
+:root,
+.dark,
+[data-density] {
+	/*
+	 * The name over a field: the ink under a mouse; on touch a grey between the ink and the muted
+	 * words, so the value typed in the field, not its name, is what reads first. A mix of the two
+	 * inks rather than a grey of its own, thus it turns with them in the dark. Declared on each
+	 * [data-density] too, as the mix is a density step.
+	 */
+	--label-ink: color-mix(in oklch, var(--ink) var(--label-ink-mix, 100%), var(--ink-muted));
+
+	/* The empty rail of a value that runs along it (a slider, a progress bar) and the rail of a
+	   switch, a step deeper: a white thumb stands on it and has to read off. Tints of the ink, so
+	   they fall on the ground and on a box alike, and turn in the dark. */
+	--track: color-mix(in oklch, var(--ink) 8%, transparent);
+	--track-strong: color-mix(in oklch, var(--ink) 16%, transparent);
 }
 
 /*
@@ -835,6 +838,11 @@
 	inherits: true;
 	initial-value: 0;
 }
+@property --squircle {
+	syntax: '<number>';
+	inherits: true;
+	initial-value: 0;
+}
 
 /*
  * What the flags derive. Declared on every element that sets a flag or a density, as the derived
@@ -949,48 +957,160 @@
  * The light theme on touch: the greys of a phone, a step further apart (the ink a hair darker,
  * the quiet words and the placeholders a step lighter), and a primary a step deeper and calmer,
  * which holds its words better on a small bright screen. Light only: the dark theme keeps its own.
- * Under a mouse nothing changes. A project that changes one of these tokens in :root changes it
- * here too.
+ * Under a mouse nothing changes.
+ *
+ * These are defaults, and a project's own `:root` value has to win over them everywhere. On the
+ * page's root they weigh as much as `:root` alone, so a rule written later beats them. A subtree
+ * with a density of its own cannot be done by specificity, as what an element declares beats what
+ * it inherits: it swaps a grey or a primary only while the one around it is still the kit's own
+ * for the other density, which a style query on its parent says, and otherwise inherits.
  */
+:root {
+	--hk-ink: oklch(0.205 0 0);
+	--hk-ink-muted: oklch(0.52 0 0);
+	--hk-ink-subtle: oklch(0.64 0 0);
+	--hk-primary: oklch(0.55 0.2 277);
+	--hk-primary-hover: oklch(0.5 0.2 277);
+	--hk-primary-edge: oklch(0.45 0.2 277);
+	--hk-primary-ink: oklch(0.5 0.2 277);
+	--hk-ink-touch: oklch(0.2 0 0);
+	--hk-ink-muted-touch: oklch(0.5 0 0);
+	--hk-ink-subtle-touch: oklch(0.7 0 0);
+	--hk-primary-touch: oklch(0.52 0.18 277);
+	--hk-primary-hover-touch: oklch(0.47 0.18 277);
+	--hk-primary-edge-touch: oklch(0.42 0.18 277);
+	--hk-primary-ink-touch: oklch(0.47 0.18 277);
+}
+
 @media (pointer: coarse) {
-	:root:not([data-density='compact'], .dark) {
-		--ink: oklch(0.2 0 0);
-		--ink-muted: oklch(0.5 0 0);
-		--ink-subtle: oklch(0.7 0 0);
-		--primary: oklch(0.52 0.18 277);
-		--primary-hover: oklch(0.47 0.18 277);
-		--primary-edge: oklch(0.42 0.18 277);
-		--primary-ink: oklch(0.47 0.18 277);
-	}
-	:root:not([data-density='compact']) [data-density='compact']:not(.dark, .dark *) {
-		--ink: oklch(0.205 0 0);
-		--ink-muted: oklch(0.52 0 0);
-		--ink-subtle: oklch(0.64 0 0);
-		--primary: oklch(0.55 0.2 277);
-		--primary-hover: oklch(0.5 0.2 277);
-		--primary-edge: oklch(0.45 0.2 277);
-		--primary-ink: oklch(0.5 0.2 277);
+	:root:where(:not([data-density='compact'], .dark)) {
+		--ink: var(--hk-ink-touch);
+		--ink-muted: var(--hk-ink-muted-touch);
+		--ink-subtle: var(--hk-ink-subtle-touch);
+		--primary: var(--hk-primary-touch);
+		--primary-hover: var(--hk-primary-hover-touch);
+		--primary-edge: var(--hk-primary-edge-touch);
+		--primary-ink: var(--hk-primary-ink-touch);
 	}
 }
 
-[data-density='touch']:not(.dark, .dark *) {
-	--ink: oklch(0.2 0 0);
-	--ink-muted: oklch(0.5 0 0);
-	--ink-subtle: oklch(0.7 0 0);
-	--primary: oklch(0.52 0.18 277);
-	--primary-hover: oklch(0.47 0.18 277);
-	--primary-edge: oklch(0.42 0.18 277);
-	--primary-ink: oklch(0.47 0.18 277);
+:root:where([data-density='touch']:not(.dark)) {
+	--ink: var(--hk-ink-touch);
+	--ink-muted: var(--hk-ink-muted-touch);
+	--ink-subtle: var(--hk-ink-subtle-touch);
+	--primary: var(--hk-primary-touch);
+	--primary-hover: var(--hk-primary-hover-touch);
+	--primary-edge: var(--hk-primary-edge-touch);
+	--primary-ink: var(--hk-primary-ink-touch);
 }
 
-[data-density='touch'] [data-density='compact']:not(.dark, .dark *) {
-	--ink: oklch(0.205 0 0);
-	--ink-muted: oklch(0.52 0 0);
-	--ink-subtle: oklch(0.64 0 0);
-	--primary: oklch(0.55 0.2 277);
-	--primary-hover: oklch(0.5 0.2 277);
-	--primary-edge: oklch(0.45 0.2 277);
-	--primary-ink: oklch(0.5 0.2 277);
+/* A touch subtree in compact surroundings. */
+@container style(--ink: var(--hk-ink)) {
+	:where([data-density='touch']:not(:root, .dark, .dark *)) {
+		--ink: var(--hk-ink-touch);
+	}
+}
+@container style(--ink-muted: var(--hk-ink-muted)) {
+	:where([data-density='touch']:not(:root, .dark, .dark *)) {
+		--ink-muted: var(--hk-ink-muted-touch);
+	}
+}
+@container style(--ink-subtle: var(--hk-ink-subtle)) {
+	:where([data-density='touch']:not(:root, .dark, .dark *)) {
+		--ink-subtle: var(--hk-ink-subtle-touch);
+	}
+}
+@container style(--primary: var(--hk-primary)) {
+	:where([data-density='touch']:not(:root, .dark, .dark *)) {
+		--primary: var(--hk-primary-touch);
+	}
+}
+@container style(--primary-hover: var(--hk-primary-hover)) {
+	:where([data-density='touch']:not(:root, .dark, .dark *)) {
+		--primary-hover: var(--hk-primary-hover-touch);
+	}
+}
+@container style(--primary-edge: var(--hk-primary-edge)) {
+	:where([data-density='touch']:not(:root, .dark, .dark *)) {
+		--primary-edge: var(--hk-primary-edge-touch);
+	}
+}
+@container style(--primary-ink: var(--hk-primary-ink)) {
+	:where([data-density='touch']:not(:root, .dark, .dark *)) {
+		--primary-ink: var(--hk-primary-ink-touch);
+	}
+}
+
+/* A compact subtree in touch surroundings. */
+@container style(--ink: var(--hk-ink-touch)) {
+	:where([data-density='compact']:not(:root, .dark, .dark *)) {
+		--ink: var(--hk-ink);
+	}
+}
+@container style(--ink-muted: var(--hk-ink-muted-touch)) {
+	:where([data-density='compact']:not(:root, .dark, .dark *)) {
+		--ink-muted: var(--hk-ink-muted);
+	}
+}
+@container style(--ink-subtle: var(--hk-ink-subtle-touch)) {
+	:where([data-density='compact']:not(:root, .dark, .dark *)) {
+		--ink-subtle: var(--hk-ink-subtle);
+	}
+}
+@container style(--primary: var(--hk-primary-touch)) {
+	:where([data-density='compact']:not(:root, .dark, .dark *)) {
+		--primary: var(--hk-primary);
+	}
+}
+@container style(--primary-hover: var(--hk-primary-hover-touch)) {
+	:where([data-density='compact']:not(:root, .dark, .dark *)) {
+		--primary-hover: var(--hk-primary-hover);
+	}
+}
+@container style(--primary-edge: var(--hk-primary-edge-touch)) {
+	:where([data-density='compact']:not(:root, .dark, .dark *)) {
+		--primary-edge: var(--hk-primary-edge);
+	}
+}
+@container style(--primary-ink: var(--hk-primary-ink-touch)) {
+	:where([data-density='compact']:not(:root, .dark, .dark *)) {
+		--primary-ink: var(--hk-primary-ink);
+	}
+}
+
+/*
+ * The focus ring and the selection follow the primary of each density subtree, unless the project
+ * set its own. The one around is still the derived one in two cases: it matches the primary around
+ * it, or what was last derived above (`--hk-ring`), as under a section that changed only its
+ * primary. The rules are in the base layer, thus any rule of a project wins, a utility class too.
+ */
+:root,
+.dark,
+[data-density] {
+	--hk-ring: var(--primary-ink);
+	--hk-selected: var(--primary-soft);
+}
+@layer base {
+	@container style(--ring: var(--primary-ink)) {
+		:where([data-density]) {
+			--ring: var(--primary-ink);
+		}
+	}
+	@container style(--ring: var(--hk-ring)) {
+		:where([data-density]) {
+			--ring: var(--primary-ink);
+		}
+	}
+	@container style(--selected: var(--primary-soft)) {
+		:where([data-density]) {
+			--selected: var(--primary-soft);
+		}
+	}
+	@container style(--selected: var(--hk-selected)) {
+		:where([data-density]) {
+			--selected: var(--primary-soft);
+		}
+	}
 }
 
 /* Exposes each token as a Tailwind utility: --color-ink -> text-ink, bg-ink, border-ink, ... */
@@ -1676,10 +1796,14 @@
  * Scroll edge (`ScrollEdge`): content that passes under floating controls blurs more the closer
  * it gets to the edge, under a wash of the surface it stands on.
  *
- * The blur is four panes stacked, each blurring what the ones before it drew: the radius doubles
- * from one to the next and each mask reaches less far than the last, so the sum grows from
- * nothing with no step. The wash is one flat colour under an eased mask, so no grey creeps into
- * it and it has no line where it starts.
+ * The blur is six panes stacked, each blurring what the ones before it drew and reaching less far
+ * than the last, so the sum grows from nothing. A mask eases the end of each, and a clip path ends
+ * it at the same place: Chrome on some Android phones ignores the mask of a backdrop blur, and
+ * without the clip the whole reach blurs at full strength up to a hard line. Past its clip a pane
+ * runs on for three times its blur, so the blur reads the content on both sides of the cut.
+ *
+ * The wash is one colour in an eased gradient of its alpha, so no grey creeps into it and it has
+ * no line where it starts. A flat colour under a mask would look the same and cost one more pass.
  *
  * The panes fade in with the scroll, each on its own. An opacity, a mask or a filter on any box
  * around them would make that box the backdrop root, and they would blur nothing.
@@ -1710,13 +1834,52 @@
 	}
 
 	/* Each pane takes the radius of what holds the edge: Chrome lets a backdrop blur spill over
-	   the rounded clip of a box around it. */
+	   the rounded clip of a box around it. Round, as the clip of that box is (below). */
 	[data-scroll-edge-effect] > * {
 		position: absolute;
 		inset: 0;
 		border-radius: inherit;
+		corner-shape: round;
 		opacity: 0;
 		visibility: hidden;
+	}
+
+	/*
+	 * Under a squircle clip Chrome drops the mask of a backdrop blur, which then ends in a hard
+	 * line, unless a backdrop root with a background stands between the two. What holds a sticky
+	 * edge is made that root. Its own corners turn round, as its clip would be the squircle one.
+	 * Not over a canvas (`show='always'`): the background would hide it.
+	 */
+	@container not style(--squircle: 0) {
+		:where(
+			:has(
+				> [data-scroll-edge][data-variant='blur'][data-show='scroll']:not([data-position='fixed'])
+			)
+		) {
+			corner-shape: round;
+			/* Both: a root that is not positioned loses its blur under some clips. */
+			position: relative;
+			will-change: opacity;
+			background-color: var(--canvas);
+		}
+		:where(
+			:has(
+				> [data-scroll-edge][data-surface='surface'][data-variant='blur'][data-show='scroll']:not(
+						[data-position='fixed']
+					)
+			)
+		) {
+			background-color: var(--surface);
+		}
+		:where(
+			:has(
+				> [data-scroll-edge][data-surface='overlay'][data-variant='blur'][data-show='scroll']:not(
+						[data-position='fixed']
+					)
+			)
+		) {
+			background-color: var(--overlay);
+		}
 	}
 
 	/* A scrolling box draws its focus ring just inside its edge: the effect stands clear of the line. */
@@ -1724,54 +1887,178 @@
 		margin: 1px;
 	}
 
-	/* The panes: opaque up to `--from`, then eased away over the next `--tail` of the reach. All of
-	   them are gone a little short of its end, so nothing past what an edge holds looks soft. */
+	/* The panes: `--rest` is what each leaves clear of the reach, `--over` how far it runs on under
+	   its clip. The blurs add up as squares, to `--scroll-edge-blur` at the edge. The corners at the
+	   inner end are square: only the outer ones meet the frame. */
 	[data-scroll-edge-effect] > [data-pane] {
+		--over: calc(3 * var(--pane-blur));
+		--end: calc(var(--rest) - var(--over));
 		-webkit-backdrop-filter: blur(var(--pane-blur));
 		backdrop-filter: blur(var(--pane-blur));
 		mask-image: linear-gradient(
 			var(--scroll-edge-to),
-			black var(--from),
-			rgb(0 0 0 / 0.84) calc(var(--from) + var(--tail) * 0.25),
-			rgb(0 0 0 / 0.5) calc(var(--from) + var(--tail) * 0.5),
-			rgb(0 0 0 / 0.16) calc(var(--from) + var(--tail) * 0.75),
-			transparent calc(var(--from) + var(--tail))
+			black calc(70% - var(--over)),
+			rgb(0 0 0 / 0.84) calc(77.5% - var(--over)),
+			rgb(0 0 0 / 0.5) calc(85% - var(--over)),
+			rgb(0 0 0 / 0.16) calc(92.5% - var(--over)),
+			transparent calc(100% - var(--over))
 		);
 	}
+	[data-scroll-edge='top'] > [data-scroll-edge-effect] > [data-pane] {
+		bottom: var(--end);
+		border-bottom-left-radius: 0;
+		border-bottom-right-radius: 0;
+		clip-path: inset(0 0 var(--over) 0);
+	}
+	[data-scroll-edge='bottom'] > [data-scroll-edge-effect] > [data-pane] {
+		top: var(--end);
+		border-top-left-radius: 0;
+		border-top-right-radius: 0;
+		clip-path: inset(var(--over) 0 0 0);
+	}
+	[data-scroll-edge='left'] > [data-scroll-edge-effect] > [data-pane] {
+		right: var(--end);
+		border-top-right-radius: 0;
+		border-bottom-right-radius: 0;
+		clip-path: inset(0 var(--over) 0 0);
+	}
+	[data-scroll-edge='right'] > [data-scroll-edge-effect] > [data-pane] {
+		left: var(--end);
+		border-top-left-radius: 0;
+		border-bottom-left-radius: 0;
+		clip-path: inset(0 0 0 var(--over));
+	}
 	[data-scroll-edge-effect] > [data-pane='1'] {
-		--from: 60%;
-		--tail: 38%;
-		--pane-blur: calc(var(--scroll-edge-blur, 8px) / 8);
+		--rest: 8%;
+		--pane-blur: calc(var(--scroll-edge-blur, 8px) * 0.06);
 	}
 	[data-scroll-edge-effect] > [data-pane='2'] {
-		--from: 50%;
-		--tail: 42%;
-		--pane-blur: calc(var(--scroll-edge-blur, 8px) / 4);
+		--rest: 18%;
+		--pane-blur: calc(var(--scroll-edge-blur, 8px) * 0.115);
 	}
 	[data-scroll-edge-effect] > [data-pane='3'] {
-		--from: 36%;
-		--tail: 46%;
-		--pane-blur: calc(var(--scroll-edge-blur, 8px) / 2);
+		--rest: 28%;
+		--pane-blur: calc(var(--scroll-edge-blur, 8px) * 0.202);
 	}
 	[data-scroll-edge-effect] > [data-pane='4'] {
-		--from: 18%;
-		--tail: 52%;
-		--pane-blur: var(--scroll-edge-blur, 8px);
+		--rest: 39%;
+		--pane-blur: calc(var(--scroll-edge-blur, 8px) * 0.345);
+	}
+	[data-scroll-edge-effect] > [data-pane='5'] {
+		--rest: 51%;
+		--pane-blur: calc(var(--scroll-edge-blur, 8px) * 0.535);
+	}
+	[data-scroll-edge-effect] > [data-pane='6'] {
+		--rest: 63%;
+		--pane-blur: calc(var(--scroll-edge-blur, 8px) * 0.733);
+	}
+
+	/* Holding something, the blur reaches further in: a title stands as far as some 70% of the way,
+	   and what passes under it must not be read through it. */
+	[data-scroll-edge][data-holds] > [data-scroll-edge-effect] > [data-pane='1'] {
+		--rest: 2%;
+	}
+	[data-scroll-edge][data-holds] > [data-scroll-edge-effect] > [data-pane='2'] {
+		--rest: 7%;
+	}
+	[data-scroll-edge][data-holds] > [data-scroll-edge-effect] > [data-pane='3'] {
+		--rest: 12%;
+	}
+	[data-scroll-edge][data-holds] > [data-scroll-edge-effect] > [data-pane='4'] {
+		--rest: 19%;
+	}
+	[data-scroll-edge][data-holds] > [data-scroll-edge-effect] > [data-pane='5'] {
+		--rest: 29%;
+	}
+	[data-scroll-edge][data-holds] > [data-scroll-edge-effect] > [data-pane='6'] {
+		--rest: 41%;
+	}
+
+	/*
+	 * A phone draws each blurred pane again on every frame of a scroll, and six at each edge leave
+	 * it late with the content that comes in. Three do it there, each over a longer fade, fitted
+	 * to look as the six do. Their squares still add up to the blur at the edge.
+	 */
+	@media (pointer: coarse) {
+		[data-scroll-edge-effect] > [data-pane]:is([data-pane='1'], [data-pane='3'], [data-pane='5']) {
+			display: none;
+		}
+		[data-scroll-edge-effect] > [data-pane] {
+			mask-image: linear-gradient(
+				var(--scroll-edge-to),
+				black calc(62.5% - var(--over)),
+				rgb(0 0 0 / 0.84) calc(71.875% - var(--over)),
+				rgb(0 0 0 / 0.5) calc(81.25% - var(--over)),
+				rgb(0 0 0 / 0.16) calc(90.625% - var(--over)),
+				transparent calc(100% - var(--over))
+			);
+		}
+		[data-scroll-edge-effect] > [data-pane='2'] {
+			--rest: 6%;
+			--pane-blur: calc(var(--scroll-edge-blur, 8px) * 0.12);
+		}
+		[data-scroll-edge-effect] > [data-pane='4'] {
+			--rest: 22%;
+			--pane-blur: calc(var(--scroll-edge-blur, 8px) * 0.335);
+		}
+		[data-scroll-edge-effect] > [data-pane='6'] {
+			--rest: 48%;
+			--pane-blur: calc(var(--scroll-edge-blur, 8px) * 0.934);
+		}
+		[data-scroll-edge][data-holds] > [data-scroll-edge-effect] > [data-pane='2'] {
+			--rest: 1%;
+		}
+		[data-scroll-edge][data-holds] > [data-scroll-edge-effect] > [data-pane='4'] {
+			--rest: 6%;
+		}
+		[data-scroll-edge][data-holds] > [data-scroll-edge-effect] > [data-pane='6'] {
+			--rest: 23%;
+		}
 	}
 
 	[data-scroll-edge-effect] > [data-wash] {
-		background-color: var(--scroll-edge-color, var(--canvas));
-		mask-image: linear-gradient(
+		--wash: var(--scroll-edge-color, var(--canvas));
+		background-image: linear-gradient(
 			var(--scroll-edge-to),
-			rgb(0 0 0 / 0.92),
-			rgb(0 0 0 / 0.9) 12%,
-			rgb(0 0 0 / 0.85) 25%,
-			rgb(0 0 0 / 0.76) 38%,
-			rgb(0 0 0 / 0.63) 50%,
-			rgb(0 0 0 / 0.46) 62%,
-			rgb(0 0 0 / 0.27) 73%,
-			rgb(0 0 0 / 0.12) 83%,
-			rgb(0 0 0 / 0.03) 92%,
+			color-mix(in srgb, var(--wash) 92%, transparent),
+			color-mix(in srgb, var(--wash) 90%, transparent) 12%,
+			color-mix(in srgb, var(--wash) 85%, transparent) 25%,
+			color-mix(in srgb, var(--wash) 76%, transparent) 38%,
+			color-mix(in srgb, var(--wash) 63%, transparent) 50%,
+			color-mix(in srgb, var(--wash) 46%, transparent) 62%,
+			color-mix(in srgb, var(--wash) 27%, transparent) 73%,
+			color-mix(in srgb, var(--wash) 12%, transparent) 83%,
+			color-mix(in srgb, var(--wash) 3%, transparent) 92%,
+			transparent
+		);
+	}
+
+	/*
+	 * The fade alone (`variant='fade'`). It thins from the very edge, so no row is hidden. Holding
+	 * something, it is solid as far as the middle, where a title stands: no blur softens what would
+	 * show through behind it.
+	 */
+	[data-scroll-edge][data-variant='fade'] > [data-scroll-edge-effect] > [data-wash] {
+		background-image: linear-gradient(
+			var(--scroll-edge-to),
+			var(--wash),
+			color-mix(in srgb, var(--wash) 95%, transparent) 12%,
+			color-mix(in srgb, var(--wash) 81%, transparent) 28%,
+			color-mix(in srgb, var(--wash) 50%, transparent) 50%,
+			color-mix(in srgb, var(--wash) 19%, transparent) 72%,
+			color-mix(in srgb, var(--wash) 5%, transparent) 88%,
+			transparent
+		);
+	}
+	[data-scroll-edge][data-variant='fade'][data-holds] > [data-scroll-edge-effect] > [data-wash] {
+		background-image: linear-gradient(
+			var(--scroll-edge-to),
+			var(--wash) 48%,
+			color-mix(in srgb, var(--wash) 93%, transparent) 57%,
+			color-mix(in srgb, var(--wash) 77%, transparent) 66%,
+			color-mix(in srgb, var(--wash) 50%, transparent) 76%,
+			color-mix(in srgb, var(--wash) 23%, transparent) 86%,
+			color-mix(in srgb, var(--wash) 7%, transparent) 94%,
 			transparent
 		);
 	}
@@ -1823,6 +2110,13 @@
 		}
 	}
 
+	/* `show='always'`: over what does not scroll there is no scroll to follow. */
+	[data-scroll-edge][data-show='always'] > [data-scroll-edge-effect] > * {
+		animation: none;
+		opacity: 1;
+		visibility: visible;
+	}
+
 	/*
 	 * Without scroll-driven animations the component says what is past the edge (`data-more`).
 	 * Before it can, a page stands at its start: nothing above, more below.
@@ -1845,12 +2139,12 @@
 	/* The wash alone, held further in, where there is no blur to keep the controls readable. */
 	@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
 		[data-scroll-edge-effect] > [data-wash] {
-			mask-image: linear-gradient(
+			background-image: linear-gradient(
 				var(--scroll-edge-to),
-				black 45%,
-				rgb(0 0 0 / 0.84) 59%,
-				rgb(0 0 0 / 0.5) 73%,
-				rgb(0 0 0 / 0.16) 86%,
+				var(--wash) 45%,
+				color-mix(in srgb, var(--wash) 84%, transparent) 59%,
+				color-mix(in srgb, var(--wash) 50%, transparent) 73%,
+				color-mix(in srgb, var(--wash) 16%, transparent) 86%,
 				transparent
 			);
 		}
@@ -1860,6 +2154,44 @@
 			display: none;
 		}
 		[data-scroll-edge-effect] > [data-wash] {
+			background-image: linear-gradient(
+				var(--scroll-edge-to),
+				var(--wash) 45%,
+				color-mix(in srgb, var(--wash) 84%, transparent) 59%,
+				color-mix(in srgb, var(--wash) 50%, transparent) 73%,
+				color-mix(in srgb, var(--wash) 16%, transparent) 86%,
+				transparent
+			);
+		}
+	}
+	/*
+	 * In glass the background a squircle needs would leave the pane solid. The pane keeps its glass,
+	 * and the edge is the wash alone.
+	 */
+	@container style(--squircle: 1) and style(--glass: 1) {
+		.glass :where(:has(> [data-scroll-edge][data-variant='blur'])) {
+			background-color: transparent;
+			will-change: auto;
+		}
+		.glass [data-scroll-edge][data-variant='blur'] > [data-scroll-edge-effect] > [data-pane] {
+			display: none;
+		}
+		.glass [data-scroll-edge][data-variant='blur'] > [data-scroll-edge-effect] > [data-wash] {
+			background-image: linear-gradient(
+				var(--scroll-edge-to),
+				var(--wash) 45%,
+				color-mix(in srgb, var(--wash) 84%, transparent) 59%,
+				color-mix(in srgb, var(--wash) 50%, transparent) 73%,
+				color-mix(in srgb, var(--wash) 16%, transparent) 86%,
+				transparent
+			);
+		}
+	}
+	/* Forced colours drop a gradient: the flat colour they keep, cut by a mask. */
+	@media (forced-colors: active) {
+		[data-scroll-edge] > [data-scroll-edge-effect] > [data-wash][data-wash] {
+			background-color: Canvas;
+			background-image: none;
 			mask-image: linear-gradient(
 				var(--scroll-edge-to),
 				black 45%,
@@ -1868,11 +2200,6 @@
 				rgb(0 0 0 / 0.16) 86%,
 				transparent
 			);
-		}
-	}
-	@media (forced-colors: active) {
-		[data-scroll-edge-effect] > [data-wash] {
-			background-color: Canvas;
 		}
 	}
 }

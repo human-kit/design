@@ -154,11 +154,18 @@ export function installCommand(manager: PackageManager, specs: string[], { dev =
 
 export function install(cwd: string, specs: string[], options: { dev?: boolean } = {}) {
 	const [command, ...args] = installCommand(detectPackageManager(cwd), specs, options);
-	// A shell finds `pnpm.cmd` and `npm.cmd` on Windows. The specs are `name@range` from the
-	// registry. They are quoted, thus a `^` or a `>` stays a part of the argument. One string,
-	// because Node 24+ deprecates an args array together with `shell: true` (DEP0190).
-	const line = [command, ...args.map((arg) => (arg.startsWith('-') ? arg : `"${arg}"`))].join(' ');
-	const result = spawnSync(line, { cwd, stdio: 'inherit', shell: true });
+	const spawnOptions = { cwd, stdio: 'inherit' } as const;
+	// Without a shell, an argument is never read as a command. Windows needs one, to find `pnpm.cmd`
+	// and `npm.cmd`. There the specs are quoted, thus a `^` or a `>` stays a part of the argument, and
+	// `validateItem` refuses a quote or a `%` in a spec. One string, because Node 24+ deprecates an
+	// args array together with `shell: true` (DEP0190).
+	const result =
+		process.platform === 'win32'
+			? spawnSync(
+					[command, ...args.map((arg) => (arg.startsWith('-') ? arg : `"${arg}"`))].join(' '),
+					{ ...spawnOptions, shell: true }
+				)
+			: spawnSync(command, args, spawnOptions);
 	if (result.status !== 0) {
 		throw new Error(`${command} ${args.join(' ')} failed.`);
 	}

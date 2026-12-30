@@ -212,11 +212,15 @@ export const fieldSize = {
 	},
 	/** The corner and the type alone, for a box that grows with its content, as the textarea. */
 	face,
-	/** The lines of a box that holds several: their height and the room above and below them. */
+	/**
+	 * The lines of a box that holds several: their height and the room above and below them. On a
+	 * touch device, where the type is one, the room makes the step: one line stands as tall as the
+	 * single-line field of its size, 32, 40 and 44px.
+	 */
 	block: {
-		sm: 'py-1 leading-4 touch:leading-5',
-		default: 'py-1.5 leading-5',
-		lg: 'py-1.5 leading-6'
+		sm: 'py-1 leading-4 touch:py-1.5 touch:leading-5',
+		default: 'py-1.5 leading-5 touch:py-2.5',
+		lg: 'py-1.5 leading-6 touch:py-2.5'
 	},
 	/** Where the text starts and ends inside the box, on both sides. */
 	inline: { sm: 'px-1.5 touch:px-2', default: 'px-2 touch:px-2.5', lg: 'px-2.5 touch:px-3' },

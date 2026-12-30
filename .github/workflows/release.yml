@@ -11,12 +11,17 @@ name: Release
 # Deliberately does NOT open the pull request itself. That call is the one thing
 # GitHub refuses from the default token unless "Allow GitHub Actions to create and
 # approve pull requests" is on, and that single switch also grants approval —
-# letting a workflow approve its own PR. The branch push is allowed, so the job
+# letting a workflow approve its own PR. The branch push is allowed, so a job
 # pushes it and links the PR instead: one click, no new permission, no credential
 # to store and rotate.
 #
 # Only `@human-kit/design` is published: `docs` and `@human-kit/design-registry`
 # are private, and `.changeset/config.json` ignores them.
+#
+# The jobs are apart so that no job has both the code of the dependencies and a
+# permission that can change something. `prepare` installs and builds with a token
+# that only reads. The jobs that push or publish install nothing: they use the files
+# that `prepare` made. Thus a bad dependency cannot get the npm token or push a tag.
 
 on:
   push:
@@ -27,41 +32,32 @@ concurrency:
   group: release-${{ github.ref }}
   cancel-in-progress: false
 
-# The whole permission surface: push the release branch, publish, tag.
-permissions:
-  contents: write
-  # npm trusted publishing: the job asks GitHub for an OIDC token, and pnpm
-  # exchanges it for a short npm token that can publish `@human-kit/design` only.
-  # There is no npm secret.
-  id-token: write
+# Each job asks for what it needs.
+permissions: {}
 
 jobs:
-  release:
-    name: Release
+  prepare:
+    name: Prepare
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      versioned: ${{ steps.version.outputs.versioned }}
+      version: ${{ steps.version.outputs.version }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           # `changeset version` reads the tags to work out what is already released.
           fetch-depth: 0
+          persist-credentials: false
 
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
-          cache: pnpm
-
-      # Trusted publishing needs npm 11.5.1 or later; Node 22 ships npm 10, which
-      # skips the OIDC exchange and gets a bare 404 from the registry.
-      - run: npm install -g npm@^11.5.1
 
       - run: pnpm install --frozen-lockfile
-
-      - name: Configure git
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
       - name: Version
         id: version
@@ -72,52 +68,151 @@ jobs:
           # touching anything.
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          mkdir -p "$RUNNER_TEMP/release"
           pnpm exec changeset version
 
-          # Asking whether the version command changed anything, rather than
-          # counting `.changeset/*.md`, also holds in prerelease mode, where the
-          # consumed changesets stay on disk.
+          # Counting `.changeset/*.md` would be wrong: in prerelease mode consumed
+          # changesets stay on disk and are tracked in `pre.json` instead. Asking
+          # whether the version command actually changed anything holds in both
+          # modes.
           if git diff --quiet; then
             echo "versioned=false" >> "$GITHUB_OUTPUT"
             echo "No unreleased changesets — nothing to version."
-            exit 0
+          else
+            echo "versioned=true" >> "$GITHUB_OUTPUT"
+            git add -A
+            git diff --cached --binary > "$RUNNER_TEMP/release/version.patch"
           fi
+          echo "version=$(node -p "require('./packages/cli/package.json').version")" >> "$GITHUB_OUTPUT"
 
-          echo "versioned=true" >> "$GITHUB_OUTPUT"
-          git add -A
+      # `pnpm pack` writes the file that `publish` sends to npm.
+      - name: Build the package
+        if: steps.version.outputs.versioned == 'false'
+        run: |
+          pnpm --filter @human-kit/design pack --out "$RUNNER_TEMP/release/package.tgz"
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: release
+          path: ${{ runner.temp }}/release
+          if-no-files-found: error
+          retention-days: 7
+
+  release-branch:
+    name: Release branch
+    needs: prepare
+    if: needs.prepare.outputs.versioned == 'true' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: release
+          path: ${{ runner.temp }}/release
+
+      - name: Push the release branch
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git apply --index "$RUNNER_TEMP/release/version.patch"
           git commit -m "chore: version packages"
           git push --force origin HEAD:changeset-release/main
-
-          VERSION=$(node -p "require('./packages/cli/package.json').version")
           {
             echo "### Release ready: \`$VERSION\`"
             echo
-            echo "[Open the release pull request](${{ github.server_url }}/${{ github.repository }}/compare/main...changeset-release/main?expand=1)"
+            echo "[Open the release pull request]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/main...changeset-release/main?expand=1)"
             echo
             echo "Merging it publishes to npm."
           } >> "$GITHUB_STEP_SUMMARY"
 
-      # Only when there was nothing left to version — that is, the release branch
-      # has been merged. `changeset publish` skips versions already on npm, so a
-      # rerun is a no-op, and it recovers a release whose version commit landed
-      # but whose publish did not. No `.npmrc` carries a token, so a failed OIDC
-      # exchange stops the publish instead of falling back to a stale credential.
-      - name: Publish
-        if: steps.version.outputs.versioned == 'false'
-        run: pnpm run release
+  # Only when there was nothing left to version — that is, the release branch has been
+  # merged. A version that is already on npm is skipped, so a rerun is a no-op, and it
+  # recovers a release whose version commit landed but whose publish did not.
+  publish:
+    name: Publish
+    needs: prepare
+    if: needs.prepare.outputs.versioned == 'false'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # Read the CI runs of the commit, to hold the publish until they pass.
+      actions: read
+      # npm trusted publishing: npm asks GitHub for an OIDC token and exchanges it
+      # for a short token that can publish `@human-kit/design` only. There is no npm
+      # secret, so a failed exchange stops the publish.
+      id-token: write
+    steps:
+      # The publish waits for the CI of this commit and stops if it did not pass. Branch
+      # protection only guards the pull request: an admin merge, or a CI that failed after the
+      # merge, would otherwise reach npm.
+      - name: Require a green CI
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SHA: ${{ github.sha }}
+        run: |
+          for attempt in $(seq 1 90); do
+            result=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow ci.yml --commit "$SHA" \
+              --json status,conclusion --jq '.[0] | "\(.status) \(.conclusion)"' || true)
+            echo "CI of $SHA: ${result:-none yet}"
+            case "$result" in
+              "completed success") exit 0 ;;
+              "completed "*) echo "CI did not pass: the release is not published."; exit 1 ;;
+            esac
+            sleep 20
+          done
+          echo "CI did not finish in 30 minutes."
+          exit 1
 
-      # `changeset publish` creates the `@human-kit/design@<version>` tags locally;
-      # nothing else pushes them.
-      - name: Push tags
-        if: steps.version.outputs.versioned == 'false'
-        run: git push origin --tags
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      # Trusted publishing needs npm 11.5.1 or later, which comes with Node 24.
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: release
+          path: ${{ runner.temp }}/release
+
+      - name: Publish
+        run: node scripts/publish.mjs "$RUNNER_TEMP/release/package.tgz"
+
+  tag:
+    name: Tag and GitHub release
+    needs: [prepare, publish]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+
+      # Tags are not covered by the branch ruleset, so this is allowed.
+      - name: Push the tag
+        env:
+          TAG: '@human-kit/design@${{ needs.prepare.outputs.version }}'
+        run: |
+          if git rev-parse --quiet --verify "refs/tags/$TAG" > /dev/null; then
+            echo "$TAG is already there."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag --annotate "$TAG" --message "$TAG"
+          git push origin "refs/tags/$TAG"
 
       # A tag is not a Release. The script is idempotent, so it also backfills
       # anything an earlier run missed.
       - name: Create GitHub releases
-        if: steps.version.outputs.versioned == 'false'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: node scripts/gh-releases.mjs

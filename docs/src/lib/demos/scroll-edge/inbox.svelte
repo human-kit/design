@@ -108,7 +108,7 @@
 
 <div class="bg-canvas w-full max-w-[22.5rem] overflow-hidden rounded-[2rem] shadow-md">
 	<ScrollArea.Root label="Inbox" class="h-[36rem] scroll-pt-16 scroll-pb-20">
-		<ScrollEdge.Root class="flex items-center justify-between gap-3 p-3">
+		<ScrollEdge.Root class="flex items-center justify-between gap-3 px-4 pt-4 pb-3">
 			<Button.Root variant="outline" size="icon-lg" class="rounded-full" aria-label="Filter">
 				<FilterIcon />
 			</Button.Root>
@@ -144,7 +144,7 @@
 			{/each}
 		</ul>
 
-		<ScrollEdge.Root side="bottom" class="flex justify-center p-3">
+		<ScrollEdge.Root side="bottom" class="flex justify-center px-4 pt-3 pb-4">
 			<nav aria-label="Sections" class="bg-surface flex gap-1 rounded-full p-1 shadow-lg">
 				{#each tabs as item (item.id)}
 					<Button.Root

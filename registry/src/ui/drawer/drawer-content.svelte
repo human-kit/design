@@ -11,6 +11,7 @@
 	import { cn } from '@registry/lib/utils';
 	import { buttonVariants } from '@registry/ui/button';
 	import { drawerBarKey, type DrawerBarState } from './drawer-bar-context';
+	import { dropSecondTap } from './drop-second-tap';
 	import { trackVisualViewport } from '@registry/lib/visual-viewport';
 	import { sheetFrame } from '@registry/lib/presentation';
 
@@ -56,22 +57,40 @@
 	// Mounted only while open: a sheet rides up above a phone's keyboard.
 	$effect(() => trackVisualViewport());
 
+	// What brings up a keyboard: not a checkbox, a range, a file or a read-only field.
+	const FIELD = ':read-write:not([inputmode=none])';
+
 	// The browser says the keyboard is up only once it is, and the new margin then moves a sheet in
 	// one frame, out from behind it. It slides there instead. `transform` is free for it: the
-	// entrance and the drag use `translate`.
+	// entrance and the drag use `translate`. A keyboard covers the page, or, with
+	// `resizes-content`, takes some of its height under a field. A turn of the phone changes the
+	// page's width, and a window resized with no field typed in is no keyboard: the sheet is then
+	// where it belongs.
 	function rise(node: HTMLElement) {
 		const viewport = window.visualViewport;
 		if (side !== 'bottom' || !viewport) return;
 		const bottom = () => node.offsetTop + node.offsetHeight;
+		const page = node.ownerDocument.documentElement;
+		const typing = () => !!node.ownerDocument.activeElement?.matches(FIELD);
 		let last = bottom();
+		let width = page.clientWidth;
+		let height = page.clientHeight;
+		// Typed in at the last resize: the keyboard may be on its way down, the focus gone already.
+		let typed = typing();
 		let frame = 0;
 		const settle = () => {
 			cancelAnimationFrame(frame);
 			// After the variables of the new view are written and laid out, before the paint.
 			frame = requestAnimationFrame(() => {
 				const moved = last - bottom();
+				const turned = width !== page.clientWidth;
+				const keyboard = height === page.clientHeight || typed || typing();
 				last = bottom();
-				if (!moved || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+				width = page.clientWidth;
+				height = page.clientHeight;
+				typed = typing();
+				if (!moved || turned || !keyboard) return;
+				if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 				node.animate(
 					[{ transform: `translate3d(0, ${moved}px, 0)` }, { transform: 'translate3d(0, 0, 0)' }],
 					{ duration: 260, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' }
@@ -81,7 +100,7 @@
 		// What the sheet holds may have changed its height since: read again as a field is taken.
 		// Only a field: on any other focus the read would lay the sheet out in the middle of a mount.
 		const note = (event: FocusEvent) => {
-			if ((event.target as Element).matches('input, textarea, [contenteditable]')) last = bottom();
+			if ((event.target as Element).matches(FIELD)) last = bottom();
 		};
 		node.addEventListener('focusin', note);
 		viewport.addEventListener('resize', settle);
@@ -114,7 +133,8 @@
 				sheetFrame.curtain,
 				'transition-opacity duration-260 ease-(--ease-out-cubic) will-change-[opacity]',
 				'data-exiting:opacity-0 data-exiting:duration-180 data-starting-style:opacity-0',
-				// On its way out it takes no press: a tap meant for the page is not lost in the fade.
+				// On its way out it takes no press: a tap meant for the page is not lost in the fade. The
+				// second tap of a double tap is dropped by the panel (`dropSecondTap`).
 				'data-exiting:pointer-events-none',
 				'data-alone:block! not-data-alone:data-nested:bg-transparent data-swiping:transition-none',
 				// In step with a sheet, which takes longer to travel the whole way.
@@ -124,6 +144,7 @@
 	{/if}
 	<DrawerPrimitive.Content
 		{@attach rise}
+		{@attach dropSecondTap}
 		class={drawerContentVariants({
 			side,
 			size,

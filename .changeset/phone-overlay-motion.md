@@ -6,7 +6,7 @@ Overlays move more smoothly on a phone.
 
 - Menu action sheet: a searchable submenu takes the keyboard once it has arrived, and it is as wide
   as the sheet.
-- Bottom sheets: they slide up over an on-screen keyboard that covers the page, instead of jumping.
+- Bottom sheets: they slide with the on-screen keyboard, whether it covers the page or resizes it, instead of jumping.
 - Popovers: a trigger takes its size back at once when it opens, so the panel is placed once and
   does not shift as it appears.
 - Drawer and sheets: the curtain takes no press while it fades out.

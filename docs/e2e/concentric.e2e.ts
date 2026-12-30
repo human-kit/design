@@ -45,6 +45,7 @@ const pages = [
 	'/lab/adaptive',
 	'/lab/drag',
 	'/lab/settings',
+	'/lab/composer',
 	'/lab/theme-flags'
 ];
 

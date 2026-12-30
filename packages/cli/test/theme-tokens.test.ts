@@ -11,7 +11,10 @@ import { describe, expect, it } from 'vitest';
 // by the theme flags' block, which also scales them for squircle and rounds them for pill.
 
 const here = dirname(fileURLToPath(import.meta.url));
-const theme = readFileSync(join(here, '../../../registry/src/styles/theme.css'), 'utf8');
+const theme = readFileSync(join(here, '../../../registry/src/styles/theme.css'), 'utf8').replace(
+	/\r\n/g,
+	'\n'
+);
 
 /** The declarations of the first rule whose selector starts as given, as a map. */
 function block(selectorStart: string) {
@@ -126,5 +129,23 @@ describe('the touch density', () => {
 			controlHeight: 40,
 			sectionHeight: 40
 		});
+	});
+});
+
+// A density subtree swaps a light grey or primary only while the one around it is still the kit's
+// own, which the theme tells by comparing with `--hk-*`: a value changed in one place only would
+// silently stop the swap.
+describe('the light colours that change with the density', () => {
+	const base = block(':root {\n\tcolor-scheme: light;');
+	const references = block(':root {\n\t--hk-ink:');
+	const compact = [...references].filter(([name]) => !name.endsWith('-touch'));
+
+	it('has a touch value for every compact one', () => {
+		expect(references.size).toBe(compact.length * 2);
+		for (const [name] of compact) expect(references.has(`${name}-touch`)).toBe(true);
+	});
+
+	it.each(compact)('%s is the value of the base theme', (name, value) => {
+		expect(value).toBe(base.get(name.replace('--hk-', '--')));
 	});
 });

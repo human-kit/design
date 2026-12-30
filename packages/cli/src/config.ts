@@ -40,6 +40,9 @@ function validateConfig(config: Config) {
 				`${CONFIG_FILE}: "aliases.${key}" must start with "$lib" or "#lib". Found: ${JSON.stringify(alias)}.`
 			);
 		}
+		if (alias.split(/[\\/]/).includes('..')) {
+			throw new Error(`${CONFIG_FILE}: "aliases.${key}" must not contain "..".`);
+		}
 	}
 	if (config.aliases.lib[0] !== config.aliases.ui[0]) {
 		throw new Error(`${CONFIG_FILE}: "aliases.lib" and "aliases.ui" must both use $lib or #lib.`);

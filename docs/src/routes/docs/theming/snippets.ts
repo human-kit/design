@@ -2,6 +2,7 @@
 export const override = `:root {
 	--primary: oklch(0.55 0.2 260);
 	--primary-hover: oklch(0.51 0.21 260);
+	--primary-edge: oklch(0.46 0.2 260);
 	--primary-ink: oklch(0.47 0.2 260);
 	--ring: oklch(0.55 0.2 260);
 }

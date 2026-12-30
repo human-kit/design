@@ -12,16 +12,18 @@
 	let {
 		variant = 'default',
 		size = 'default',
-		// It grows with its text from three lines, and scrolls past twelve: a note never hides
+		// It grows with its text from three lines, two when small, and scrolls past twelve: a note never hides
 		// its end, and a long one does not push the form off the screen.
 		autoResize = true,
-		minRows = 3,
+		minRows: minRowsProp,
 		maxRows = 12,
 		class: className,
 		value = $bindable(),
 		element = $bindable(null),
 		...restProps
 	}: Props = $props();
+
+	const minRows = $derived(minRowsProp ?? (size === 'sm' ? 2 : 3));
 
 	// The box is fitted to its text on the client. Until then (the server's paint) it stands at
 	// `minRows` lines, the height the fitting starts from, so nothing moves when it runs.

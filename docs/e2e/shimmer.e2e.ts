@@ -329,6 +329,55 @@ test('the root is not busy: aria-busy is on the region the work fills', async ({
 	await expect(page.locator('article[aria-busy="true"]')).toContainText('Thinking');
 });
 
+// A label longer than its line is cut at its end, in the direction of its own words.
+test('a cut label reads from its start, whatever way the page reads', async ({ page }) => {
+	// With reduced motion a Status holds its label, so it is not replaced while it is measured.
+	await page.emulateMedia({ reducedMotion: 'reduce' });
+	await page.reload();
+	await expect(page.locator('[data-shimmer-text][data-text]').first()).toBeAttached({
+		timeout: 45_000
+	});
+	const labels = [
+		page.locator('[data-shimmer-root] [data-shimmer-text]').first(),
+		page.locator('[data-shimmer-root] [data-shimmer-label]').first()
+	];
+	// How far the first letter is inside the box of the label: under 0, it is cut off.
+	const start = (node: Element) => {
+		const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+		let text = walker.nextNode()!;
+		while (!text.textContent?.trim()) text = walker.nextNode()!;
+		const range = document.createRange();
+		range.setStart(text, 0);
+		range.setEnd(text, 1);
+		const [letter, box] = [range.getBoundingClientRect(), node.getBoundingClientRect()];
+		return getComputedStyle(node).direction === 'rtl'
+			? box.right - letter.right
+			: letter.left - box.left;
+	};
+	for (const label of labels) {
+		await label.evaluate((node) => {
+			node.closest<HTMLElement>('[data-shimmer-root]')!.style.width = '7rem';
+		});
+	}
+	for (const [reading, words, own] of [
+		['rtl', 'Comparing the lab results of August', 'ltr'],
+		['ltr', 'משווה את תוצאות המעבדה של אוגוסט', 'rtl']
+	]) {
+		await page.evaluate((dir) => (document.documentElement.dir = dir), reading);
+		for (const label of labels) {
+			await label.evaluate((node, value) => {
+				const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+				let text = walker.nextNode()!;
+				while (!text.textContent?.trim()) text = walker.nextNode()!;
+				text.textContent = value;
+			}, words);
+			await expect(label).toHaveCSS('direction', own);
+			expect(await label.evaluate((n) => n.scrollWidth - n.clientWidth)).toBeGreaterThan(0);
+			expect(await label.evaluate(start)).toBeGreaterThan(-0.5);
+		}
+	}
+});
+
 test.describe('with reduced motion', () => {
 	test('there is no sweep, and the labels hold still', async ({ page }) => {
 		await page.emulateMedia({ reducedMotion: 'reduce' });

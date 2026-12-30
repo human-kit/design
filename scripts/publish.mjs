@@ -1,38 +1,55 @@
-// Publishes @human-kit/design with the npm CLI instead of `changeset publish`.
+// Publishes a packed `@human-kit/design` to npm.
 //
-// `changeset publish` goes through `pnpm publish`, whose trusted publishing
-// exchange got a bare E404 from the registry. npm 11.5.1+ does the OIDC exchange
-// itself, so the tarball is packed with pnpm (which rewrites `workspace:`
-// ranges) and handed to `npm publish`.
+//   node scripts/publish.mjs <package.tgz> [--dry-run]
 //
-// Idempotent: a version already on npm is skipped, and the git tag that
-// `changeset publish` used to create is created here when missing.
+// It uses only Node and npm, because the job that runs it can publish: it must not run
+// the code of a dependency. The Release workflow builds and packs in a different job.
+//
+// A prerelease goes to the dist-tag of its identifier (`1.0.0-beta.5` → `beta`), and a
+// stable version goes to `latest`. An old version never takes `latest` from a newer one.
 
-import { execSync } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 
-const dir = new URL('../packages/cli/', import.meta.url);
-const pkg = JSON.parse(readFileSync(new URL('package.json', dir), 'utf8'));
-const spec = `${pkg.name}@${pkg.version}`;
-const run = (cmd, opts = {}) => execSync(cmd, { stdio: 'inherit', ...opts });
+const [file, ...flags] = process.argv.slice(2);
+if (!file) throw new Error('Usage: node scripts/publish.mjs <package.tgz> [--dry-run]');
+const tarball = resolve(file);
 
-let published = false;
-try {
-	published = execSync(`npm view ${spec} version`, { encoding: 'utf8' }).trim() === pkg.version;
-} catch {
-	// `npm view` exits non-zero for a version that does not exist yet.
+const { name, version } = JSON.parse(
+	readFileSync(new URL('../packages/cli/package.json', import.meta.url), 'utf8')
+);
+const packed = JSON.parse(
+	execFileSync('tar', ['-xzOf', tarball, 'package/package.json'], { encoding: 'utf8' })
+);
+if (packed.name !== name || packed.version !== version) {
+	throw new Error(
+		`The file has ${packed.name}@${packed.version}, and the commit has ${name}@${version}.`
+	);
 }
 
-if (published) {
-	console.log(`${spec} is already on npm, skipping publish.`);
-} else {
-	const tarball = execSync('pnpm pack --pack-destination ..', { cwd: dir, encoding: 'utf8' })
-		.trim()
-		.split('\n')
-		.at(-1);
-	run(`npm publish "${tarball}" --access public --provenance`, { cwd: dir });
+const response = await fetch(`https://registry.npmjs.org/${name.replace('/', '%2F')}`);
+if (!response.ok) throw new Error(`npm did not give the versions of ${name}: ${response.status}.`);
+const published = await response.json();
+if (published.versions[version]) {
+	console.log(`${name}@${version} is already on npm.`);
+	process.exit(0);
 }
 
-const tag = spec;
-const hasTag = execSync(`git tag --list "${tag}"`, { encoding: 'utf8' }).trim() !== '';
-if (!hasTag) run(`git tag "${tag}"`);
+const numbers = (text) => text.split('-')[0].split('.').map(Number);
+const isOlder = (a, b) => {
+	const [left, right] = [numbers(a), numbers(b)];
+	const at = left.findIndex((part, index) => part !== right[index]);
+	return at !== -1 && left[at] < right[at];
+};
+
+const prerelease = version.split('-')[1]?.split('.')[0];
+const [major, minor] = numbers(version);
+const tag =
+	prerelease ??
+	(isOlder(version, published['dist-tags'].latest) ? `release-${major}.${minor}` : 'latest');
+
+console.log(`Publishing ${name}@${version} under the dist-tag "${tag}".`);
+execFileSync('npm', ['publish', tarball, '--access', 'public', '--tag', tag, ...flags], {
+	stdio: 'inherit'
+});

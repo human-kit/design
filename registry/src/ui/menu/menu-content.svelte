@@ -326,7 +326,6 @@
 				class="pointer-events-auto relative -mb-(--far) flex min-h-0 grow flex-col overflow-clip rounded-t-[var(--panel-radius,0.75rem)] pb-(--far) will-change-[translate]"
 			>
 				<div
-					role="none"
 					aria-hidden="true"
 					data-menu-surface
 					class="bg-overlay glass absolute inset-0 -z-10 rounded-t-[var(--panel-radius,0.75rem)]"
@@ -416,7 +415,7 @@
 				'pointer-events-none absolute inset-x-0 top-0 bottom-(--far) outline-hidden',
 				leavesDown
 					? sheetFrame.stay
-					: 'transition-[translate] data-exiting:translate-x-[0.01px] motion-reduce:duration-150! data-entering:starting:translate-x-[0.01px]',
+					: 'transition-[translate] data-exiting:translate-x-[0.01px] motion-reduce:duration-150! data-entering:starting:[translate:0.01px]',
 				className,
 				// As wide as the sheet: a width given for the popover would leave a narrow page.
 				'w-auto! max-w-none!'

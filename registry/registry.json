@@ -179,6 +179,12 @@
 			"title": "Command Palette",
 			"description": "Every page and action a search away, opened with Ctrl K."
 		},
+		"composer": {
+			"type": "registry:ui",
+			"title": "Composer",
+			"description": "A rich-text box for a message or a comment: bold, italic, lists, quotes, code, links, images and mentions, with a toolbar, files and a send button.",
+			"registryDependencies": ["mention", "theme"]
+		},
 		"date-picker": {
 			"type": "registry:ui",
 			"title": "Date Picker",
@@ -247,6 +253,11 @@
 			"title": "Listbox",
 			"description": "A list on the page to pick one row or several, with the keyboard or the pointer."
 		},
+		"mention": {
+			"type": "registry:ui",
+			"title": "Mention",
+			"description": "A text field that suggests people, tags or commands after a character such as @, # or /, and keeps each pick as a token in its text."
+		},
 		"menu": {
 			"type": "registry:ui",
 			"title": "Menu",
@@ -303,6 +314,12 @@
 			"type": "registry:ui",
 			"title": "Rating",
 			"description": "A score on a small scale, given with a press on a star or with the arrows."
+		},
+		"reasoning": {
+			"type": "registry:ui",
+			"title": "Reasoning",
+			"description": "The thinking of an agent behind its status line: \"Thinking…\" opens on the streamed reasoning, a timeline of its steps, the input and output of its tools, and its sources.",
+			"registryDependencies": ["shimmer", "theme"]
 		},
 		"resizable": {
 			"type": "registry:ui",

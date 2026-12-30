@@ -3,6 +3,7 @@ import {
 	scrollEdgeVariants,
 	type ScrollEdgePosition,
 	type ScrollEdgeSide,
+	type ScrollEdgeVariant,
 	type ScrollEdgeWash
 } from './scroll-edge-variants';
 
@@ -11,5 +12,6 @@ export {
 	scrollEdgeVariants,
 	type ScrollEdgePosition,
 	type ScrollEdgeSide,
+	type ScrollEdgeVariant,
 	type ScrollEdgeWash
 };

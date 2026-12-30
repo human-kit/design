@@ -31,6 +31,8 @@ export const kanbanVariants = tv({
 			drag.placeholder,
 			'data-dragging:bg-canvas data-dragging:bg-linear-to-b data-dragging:from-ink/4 data-dragging:to-ink/4 data-dragging:shadow-md',
 			'data-lifted:bg-canvas data-lifted:bg-linear-to-b data-lifted:from-ink/4 data-lifted:to-ink/4',
+			// Settling, it passes over the other columns: the same ground.
+			'data-settling:bg-canvas data-settling:bg-linear-to-b data-settling:from-ink/4 data-settling:to-ink/4',
 			'data-lifted:shadow-lg data-lifted:rotate-1 starting:data-lifted:shadow-none starting:data-lifted:rotate-0 motion-reduce:data-lifted:rotate-0',
 			drag.lift
 		],
