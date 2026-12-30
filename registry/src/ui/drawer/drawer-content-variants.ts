@@ -3,6 +3,17 @@ import { overlayForm } from '@registry/lib/overlay-footer';
 import { sheetFrame } from '@registry/lib/presentation';
 
 /**
+ * On touch a side panel is about as wide as the screen, and the finger can pull it the whole way:
+ * 28px and a fade would read as a blink. It comes from its edge and goes back to it, solid, on the
+ * drawer's curve and in the time of a sheet at the bottom. Reduced motion keeps only the fade.
+ */
+const travel = [
+	'touch:motion-safe:data-starting-style:opacity-100 touch:motion-safe:data-exiting:opacity-100',
+	'touch:motion-safe:ease-(--ease-drawer) touch:motion-safe:[transition-duration:max(220ms,calc(360ms*var(--drawer-swipe-strength,1)))]',
+	'touch:motion-safe:data-exiting:ease-(--ease-drawer) touch:motion-safe:data-exiting:[transition-duration:max(200ms,calc(260ms*var(--drawer-swipe-strength,1)))]'
+];
+
+/**
  * A snap point holds the panel partly past its edge. From the left or the top that hides the start
  * of what it holds, the title and the first words, and shows the end. The parts are moved back by
  * the same distance, so the visible stretch always starts at the start, as from the other two
@@ -18,7 +29,8 @@ const holdStart = {
 
 /**
  * A card that floats 12px off the edge it hangs on, not a wall: it comes in sliding 28px
- * while it fades, and goes back the same way, quicker than it came. A drag moves it with the
+ * while it fades, and goes back the same way, quicker than it came. On touch it travels its whole
+ * width instead (`travel`). A drag moves it with the
  * finger, and a snap point holds it partly open.
  */
 export const drawerContentVariants = tv({
@@ -61,9 +73,15 @@ export const drawerContentVariants = tv({
 			true: 'overflow-visible rounded-none bg-transparent shadow-none'
 		},
 		side: {
-			right: '[--from-x:28px] [--snap-x:var(--drawer-snap-point-offset)]',
+			right: [
+				'[--from-x:28px] [--snap-x:var(--drawer-snap-point-offset)]',
+				'touch:motion-safe:[--from-x:calc(100%+max(0.75rem,env(safe-area-inset-right)))]',
+				travel
+			],
 			left: [
 				'[--from-x:-28px] [--snap-x:var(--drawer-snap-point-offset)]',
+				'touch:motion-safe:[--from-x:calc(-100%-max(0.75rem,env(safe-area-inset-left)))]',
+				travel,
 				holdStart.left,
 				holdStart.move
 			],

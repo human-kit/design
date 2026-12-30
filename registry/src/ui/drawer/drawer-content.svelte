@@ -137,8 +137,11 @@
 				// second tap of a double tap is dropped by the panel (`dropSecondTap`).
 				'data-exiting:pointer-events-none',
 				'data-alone:block! not-data-alone:data-nested:bg-transparent data-swiping:transition-none',
-				// In step with a sheet, which takes longer to travel the whole way.
-				(side === 'top' || side === 'bottom') && 'duration-360 data-exiting:duration-260'
+				// In step with a panel that travels the whole way, which takes longer: a sheet, and on
+				// touch the side panels too.
+				side === 'top' || side === 'bottom'
+					? 'duration-360 data-exiting:duration-260'
+					: 'touch:motion-safe:duration-360 touch:motion-safe:data-exiting:duration-260'
 			)}
 		/>
 	{/if}

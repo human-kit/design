@@ -356,3 +356,60 @@ test("a submenu's way in does not depend on a variable in its starting style", a
 	expect(declarations.filter((text) => text.includes('translate:')).length).toBeGreaterThan(0);
 	expect(declarations.filter((text) => /translate:[^;}]*var\(/.test(text))).toEqual([]);
 });
+
+test('a sheet is a layer before it sets off, and paints no bleed past its edge', async ({
+	page
+}) => {
+	await load(page, '/lab/adaptive');
+	await page.getByRole('button', { name: 'New patient' }).tap();
+	const sheet = page.locator('[data-drawer-content]');
+	await expect(sheet).toHaveCSS('will-change', 'translate');
+	await expect(page.locator('[data-drawer-overlay]')).toHaveCSS('will-change', 'opacity');
+	// Clipped by the corners, it would still be painted, and the focus could scroll the sheet to it.
+	await expect(sheet.locator('[data-drawer-bleed]')).toBeHidden();
+	expect(await sheet.evaluate((node) => node.scrollHeight - node.clientHeight)).toBe(0);
+});
+
+for (const [name, side] of [
+	['right', 1],
+	['left', -1]
+] as const) {
+	// 28px and a fade, as beside a page on a desktop, read as a blink on a phone, where the panel
+	// is as wide as the screen.
+	test(`on a phone the ${name} panel travels its whole width, solid`, async ({ page }) => {
+		await load(page, '/lab/overlays');
+		await page.evaluate(() => {
+			const seen: { x: number; opacity: string }[] = [];
+			(window as unknown as { seen: typeof seen }).seen = seen;
+			const tick = () => {
+				const panel = document.querySelector('[data-drawer-content]');
+				if (panel) {
+					seen.push({
+						x: panel.getBoundingClientRect().x,
+						opacity: getComputedStyle(panel).opacity
+					});
+				}
+				requestAnimationFrame(tick);
+			};
+			tick();
+		});
+		const panel = page.locator('[data-drawer-content]');
+		const read = () =>
+			page.evaluate(() => {
+				const { seen } = window as unknown as { seen: { x: number; opacity: string }[] };
+				return seen.splice(0);
+			});
+		await page.getByRole('button', { name: `Drawer ${name}`, exact: true }).tap();
+		await expect(panel).toBeVisible();
+		await panel.evaluate((node) => Promise.all(node.getAnimations().map((run) => run.finished)));
+		const { x: rest, width } = (await panel.boundingBox())!;
+		const entering = await read();
+		await page.keyboard.press('Escape');
+		await expect(panel).toHaveCount(0);
+		const leaving = await read();
+		for (const frames of [entering, leaving]) {
+			expect(Math.max(...frames.map(({ x }) => (x - rest) * side))).toBeGreaterThan(width * 0.6);
+			expect(new Set(frames.map(({ opacity }) => opacity))).toEqual(new Set(['1']));
+		}
+	});
+}

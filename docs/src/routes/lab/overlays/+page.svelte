@@ -97,6 +97,18 @@
 		</Dialog.Content>
 	</Dialog.Root>
 
+	<!-- A side panel and nothing else, from each side: how it travels on touch. -->
+	{#each ['right', 'left'] as const as side (side)}
+		<Drawer.Root {side}>
+			<Drawer.Trigger class={buttonVariants({ variant: 'outline' })}>Drawer {side}</Drawer.Trigger>
+			<Drawer.Content {side}>
+				<Drawer.Header>
+					<Drawer.Title>From the {side}</Drawer.Title>
+				</Drawer.Header>
+			</Drawer.Content>
+		</Drawer.Root>
+	{/each}
+
 	<Drawer.Root side="right">
 		<Drawer.Trigger class={buttonVariants({ variant: 'outline' })}>Open drawer</Drawer.Trigger>
 		<Drawer.Content side="right">
