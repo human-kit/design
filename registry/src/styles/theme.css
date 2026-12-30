@@ -1930,6 +1930,12 @@
 	inherits: false;
 }
 
+/* 0 while the panel leaves for good: the drag and the snap point no longer count. */
+@property --stay {
+	syntax: '*';
+	inherits: false;
+}
+
 /* The snap point on the panel's own axis, from the offset above. */
 @property --snap-x {
 	syntax: '*';

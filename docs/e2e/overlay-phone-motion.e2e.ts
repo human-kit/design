@@ -400,3 +400,69 @@ for (const [name, side] of [
 		}
 	});
 }
+
+// The way out was a whole panel past the finger: let go half way, what was in view left in two
+// frames. It ends where the panel is just out of view, and takes the exit's own time to get there.
+for (const { name, axis } of [
+	{ name: 'Open patient', axis: 'x' },
+	{ name: 'Lab results', axis: 'y' }
+] as const) {
+	test(`${name}, let go half way, leaves no further than the edge`, async ({ page }) => {
+		await page.goto('/docs/components/drawer');
+		await page.waitForFunction(() => 'hydrated' in document.documentElement.dataset);
+		await page.locator('article').getByRole('button', { name }).first().tap();
+		const panel = page.getByRole('dialog');
+		await expect(panel).toBeVisible();
+		await expect(panel).not.toHaveAttribute('data-entering');
+		await expect
+			.poll(() => panel.evaluate((node) => node.getAnimations().length), { timeout: 5000 })
+			.toBe(0);
+		const box = (await panel.boundingBox())!;
+		const along = axis === 'x' ? box.width : box.height;
+		const at = (moved: number) =>
+			axis === 'x'
+				? { x: box.x + 40 + moved, y: box.y + 24 }
+				: { x: box.x + box.width / 2, y: box.y + 24 + moved };
+		const cdp = await page.context().newCDPSession(page);
+		const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', moved?: number) =>
+			cdp.send('Input.dispatchTouchEvent', {
+				type,
+				touchPoints: moved === undefined ? [] : [at(moved)]
+			});
+		// The exit is held at its first frame, so nothing here depends on how fast the machine is.
+		await panel.evaluate((node) => {
+			node.addEventListener('transitionrun', (event) => {
+				if (event.target !== node || !node.hasAttribute('data-exiting')) return;
+				for (const animation of node.getAnimations()) animation.pause();
+			});
+		});
+		await touch('touchStart', 0);
+		for (let step = 1; step <= 20; step++) {
+			await touch('touchMove', (along * 0.65 * step) / 20);
+			await page.waitForTimeout(12);
+		}
+		await page.waitForTimeout(150);
+		await touch('touchEnd');
+		await expect(panel).toHaveAttribute('data-exiting', 'true');
+		const shown = await panel.evaluate(async (node, axis) => {
+			const move = () =>
+				node
+					.getAnimations()
+					.find((animation) => (animation as CSSTransition).transitionProperty === 'translate');
+			while (move()?.playState !== 'paused') await new Promise(requestAnimationFrame);
+			const animation = move()!;
+			const inView = (time: number) => {
+				animation.currentTime = time;
+				const { x, y } = node.getBoundingClientRect();
+				return axis === 'x' ? innerWidth - x : innerHeight - y;
+			};
+			const end = Number(animation.effect!.getComputedTiming().endTime);
+			return { start: inView(0), quarter: inView(end / 4), end: inView(end - 0.01) };
+		}, axis);
+		expect(shown.start).toBeGreaterThan(60);
+		// A quarter of the way through it is still in view, and at the end only just out of it.
+		expect(shown.quarter).toBeGreaterThan(10);
+		expect(shown.end).toBeLessThanOrEqual(1);
+		expect(shown.end).toBeGreaterThan(-40);
+	});
+}

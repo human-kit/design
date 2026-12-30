@@ -21,3 +21,6 @@ Overlays move more smoothly on a phone.
 - Timeline: its CSS no longer makes the browser restyle the whole page each time an overlay opens or closes.
 
 Update `theme.css` together with the menu: `glass-behind` now sets only the inks, and the card's surface is a `glass` element of its own.
+
+- Drawer and sheets: a panel let go half way out leaves through the half that is left, in the time of the exit. It
+  aimed a whole panel past the finger, so what was in view was gone in two frames.

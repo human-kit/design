@@ -3,11 +3,19 @@ import { overlayForm } from '@registry/lib/overlay-footer';
 import { sheetFrame } from '@registry/lib/presentation';
 
 /**
+ * A panel let go half way out has only the other half left to go. Its exit ends where the panel is
+ * just out of view, not a whole panel past the finger: that far, on a curve that starts fast, what
+ * was in view left in a frame or two. With reduced motion it fades where it was let go.
+ */
+const leaves = 'motion-safe:data-exiting:[--stay:0]';
+
+/**
  * On touch a side panel is about as wide as the screen, and the finger can pull it the whole way:
  * 28px and a fade would read as a blink. It comes from its edge and goes back to it, solid, on the
  * drawer's curve and in the time of a sheet at the bottom. Reduced motion keeps only the fade.
  */
 const travel = [
+	'touch:motion-safe:data-exiting:[--stay:0]',
 	'touch:motion-safe:data-starting-style:opacity-100 touch:motion-safe:data-exiting:opacity-100',
 	'touch:motion-safe:ease-(--ease-drawer) touch:motion-safe:[transition-duration:max(220ms,calc(360ms*var(--drawer-swipe-strength,1)))]',
 	'touch:motion-safe:data-exiting:ease-(--ease-drawer) touch:motion-safe:data-exiting:[transition-duration:max(200ms,calc(260ms*var(--drawer-swipe-strength,1)))]'
@@ -49,8 +57,9 @@ export const drawerContentVariants = tv({
 		// A layer of its own from the start, not one made, and painted again, as it sets off. Only
 		// `translate`: `opacity` here would cut the glass of the cards inside off from the page.
 		'will-change-[translate]',
-		// Its place: the snap point, the drag and, while it comes and goes, 28px outward.
-		'[translate:calc(var(--drawer-swipe-movement-x,0px)+var(--snap-x,0px)+var(--away-x,0px))_calc(var(--drawer-swipe-movement-y,0px)+var(--snap-y,0px)+var(--away-y,0px))]',
+		// Its place: the snap point, the drag and, while it comes and goes, the way outward. `--stay`
+		// is 0 where that way is the whole panel's (`leaves`), and 1 where it is 28px more.
+		'[translate:calc((var(--drawer-swipe-movement-x,0px)+var(--snap-x,0px))*var(--stay,1)+var(--away-x,0px))_calc((var(--drawer-swipe-movement-y,0px)+var(--snap-y,0px))*var(--stay,1)+var(--away-y,0px))]',
 		'data-starting-style:[--away-x:var(--from-x,0px)] data-starting-style:[--away-y:var(--from-y,0px)] data-starting-style:opacity-0',
 		'data-exiting:[--away-x:var(--from-x,0px)] data-exiting:[--away-y:var(--from-y,0px)] data-exiting:opacity-0',
 		// It arrives in 260ms and leaves in 180ms. A flick sends it off faster than a slow
@@ -90,12 +99,14 @@ export const drawerContentVariants = tv({
 			// as a sheet that is pulled and let go. Reduced motion keeps only the fade.
 			bottom: [
 				sheetFrame.centred,
+				leaves,
 				'[--from-y:calc(100%+0.75rem)] [--snap-y:var(--drawer-snap-point-offset)]',
 				'data-starting-style:opacity-100 data-exiting:opacity-100 motion-reduce:data-starting-style:opacity-0 motion-reduce:data-exiting:opacity-0',
 				'ease-(--ease-drawer) [transition-duration:max(220ms,calc(360ms*var(--drawer-swipe-strength,1)))] data-exiting:ease-(--ease-drawer) data-exiting:[transition-duration:max(200ms,calc(260ms*var(--drawer-swipe-strength,1)))]'
 			],
 			top: [
 				sheetFrame.centred,
+				leaves,
 				'[--from-y:calc(-100%-0.75rem)] [--snap-y:var(--drawer-snap-point-offset)]',
 				holdStart.top,
 				holdStart.move,
