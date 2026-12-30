@@ -31,7 +31,10 @@ const size = {
 		density.inset.sm,
 		'rounded-[calc(var(--control-radius-sm,0.375rem)-2px*var(--corner-scale,1))] text-caption touch:text-label'
 	],
-	default: [density.inset.default, 'rounded-[calc(var(--control-radius,0.5rem)-2px*var(--corner-scale,1))]'],
+	default: [
+		density.inset.default,
+		'rounded-[calc(var(--control-radius,0.5rem)-2px*var(--corner-scale,1))]'
+	],
 	lg: [density.inset.lg, 'rounded-[calc(var(--control-radius,0.5rem)-2px*var(--corner-scale,1))]']
 } as const;
 
