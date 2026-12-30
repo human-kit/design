@@ -15,6 +15,7 @@
 </script>
 
 <script lang="ts">
+	import { isComposing } from '@registry/lib/composition';
 	import { useLabels } from '@registry/lib/labels';
 	import { Autocomplete as AutocompletePrimitive } from '@human-kit/ui/autocomplete';
 	import { Dialog as DialogPrimitive } from '@human-kit/ui/dialog';
@@ -138,6 +139,7 @@
 
 	function onKeydown(event: KeyboardEvent) {
 		if (!hotkey || event.key.toLowerCase() !== 'k' || !(event.metaKey || event.ctrlKey)) return;
+		if (isComposing(event)) return;
 		event.preventDefault();
 		open = !open;
 	}
@@ -146,6 +148,8 @@
 		if (event.key !== 'Escape') return;
 		event.preventDefault();
 		event.stopPropagation();
+		// The Escape of an input method cancels its composition, not the palette.
+		if (isComposing(event)) return;
 		open = false;
 		query = '';
 	}
