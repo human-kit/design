@@ -1,5 +1,6 @@
 <script lang="ts" generics="T extends object">
 	import { transferListVariants } from './transfer-list-variants';
+	import { isComposing } from '@registry/lib/composition';
 	import { useLabels } from '@registry/lib/labels';
 	import { TransferList as TransferListPrimitive } from '@human-kit/ui/transfer-list';
 	import type { TransferListKey } from '@human-kit/ui/transfer-list';
@@ -119,7 +120,8 @@
 			onkeydown={(event) => {
 				if (event.key !== 'Escape' || !query.get()) return;
 				event.preventDefault();
-				query.set('');
+				// The Escape of an input method cancels its composition, not the search.
+				if (!isComposing(event)) query.set('');
 			}}
 		/>
 		<!-- Out of the tab order, as the search field's: Escape clears from the keyboard. -->
