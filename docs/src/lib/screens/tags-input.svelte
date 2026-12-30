@@ -31,7 +31,7 @@
 				bind:value={to}
 			>
 				{#snippet tag({ value })}
-					<Avatar.Root name={value} size="sm" class="rounded-full" decorative />{value}
+					<Avatar.Root name={value} size="sm" decorative />{value}
 				{/snippet}
 			</TagsInput.Root>
 		</div>
