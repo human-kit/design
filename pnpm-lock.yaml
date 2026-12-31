@@ -4,9 +4,6 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
-overrides:
-  '@human-kit/ui': file:./vendor/human-kit-ui-preview-10.tgz
-
 importers:
 
   .:
@@ -63,8 +60,8 @@ importers:
         specifier: workspace:*
         version: link:../registry
       '@human-kit/ui':
-        specifier: file:../vendor/human-kit-ui-preview-10.tgz
-        version: file:vendor/human-kit-ui-preview-10.tgz(svelte@5.57.3(@typescript-eslint/types@8.72.1))
+        specifier: ^1.23.0
+        version: 1.23.0(svelte@5.57.3(@typescript-eslint/types@8.72.1))
       '@lucide/svelte':
         specifier: ^0.574.0
         version: 0.574.0(svelte@5.57.3(@typescript-eslint/types@8.72.1))
@@ -136,8 +133,8 @@ importers:
         specifier: ^5.3.0
         version: 5.3.0
       '@human-kit/ui':
-        specifier: file:../vendor/human-kit-ui-preview-10.tgz
-        version: file:vendor/human-kit-ui-preview-10.tgz(svelte@5.57.3(@typescript-eslint/types@8.72.1))
+        specifier: ^1.23.0
+        version: 1.23.0(svelte@5.57.3(@typescript-eslint/types@8.72.1))
       '@lucide/svelte':
         specifier: ^0.574.0
         version: 0.574.0(svelte@5.57.3(@typescript-eslint/types@8.72.1))
@@ -431,9 +428,8 @@ packages:
   '@fontsource/dm-serif-display@5.3.0':
     resolution: {integrity: sha512-ecRclUcYeto9fB7ghkB36H4MtUoaUYFjjornWYYeLCMHzaWEDPk2kIWgZOq0mKBNRxclRSieKcFeLonlMYDTKg==}
 
-  '@human-kit/ui@file:vendor/human-kit-ui-preview-10.tgz':
-    resolution: {integrity: sha512-SPZult7Rz+mAuEmW85IAaMYa7XbwZ3htRLs0bVkQLVLIzrr2HWL0h2evI7NvUiIJwwtZ6T86Dck95ncIxPHgvg==, tarball: file:vendor/human-kit-ui-preview-10.tgz}
-    version: 1.22.3
+  '@human-kit/ui@1.23.0':
+    resolution: {integrity: sha512-Z2x9veq/jkwzAi8bUzPYggpK3ACG1JUUWlTgkcOFkygzw91lipIpgw1Frn7wFalsBVc1UrYWEhQ3TDW8ry38KA==}
     engines: {node: '>=20'}
     peerDependencies:
       svelte: ^5.31.0
@@ -2572,7 +2568,7 @@ snapshots:
 
   '@fontsource/dm-serif-display@5.3.0': {}
 
-  '@human-kit/ui@file:vendor/human-kit-ui-preview-10.tgz(svelte@5.57.3(@typescript-eslint/types@8.72.1))':
+  '@human-kit/ui@1.23.0(svelte@5.57.3(@typescript-eslint/types@8.72.1))':
     dependencies:
       svelte: 5.57.3(@typescript-eslint/types@8.72.1)
 
