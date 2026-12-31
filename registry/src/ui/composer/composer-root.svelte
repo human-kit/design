@@ -117,24 +117,14 @@
 
 	const styles = $derived(composerVariants({ variant, size }));
 
-	// Workaround for @human-kit/ui: `submit()` calls `onSubmit` for a blank text, and clearing then
-	// empties the box. Both the button and the key stop here, on the one rule.
+	// The primitive calls `onSubmit` for a blank text too, and the app would empty the box on it.
+	// Both the button and the key stop here, on the one rule.
 	const send = $derived(
 		onSubmit &&
 			((detail: Parameters<typeof onSubmit>[0]) => {
 				if (context && !getSendBlock(context as ComposerContext)) onSubmit(detail);
 			})
 	);
-
-	// A phone's keyboard has no Shift+Enter, so there Enter starts a line and the button sends.
-	let coarse = $state(false);
-	$effect(() => {
-		const query = matchMedia('(pointer: coarse)');
-		const read = () => (coarse = query.matches);
-		read();
-		query.addEventListener('change', read);
-		return () => query.removeEventListener('change', read);
-	});
 
 	// What is pressed between the buttons and on the files: not a place for the focus to go.
 	const GAPS = [
@@ -182,7 +172,7 @@
 	bind:context
 	bind:element
 	schema={kitSchema}
-	submitOn={coarse && submitOn === 'enter' ? 'mod+enter' : submitOn}
+	{submitOn}
 	onSubmit={send}
 	onReject={reject}
 	onAttachmentsChange={filesChange}

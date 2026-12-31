@@ -483,16 +483,23 @@ for (const config of configs) {
 			await load(page);
 			const field = textbox(page, 'Message');
 			await field.click();
-			await page.keyboard.type('Primera línea');
+			// An on-screen keyboard gives its keys no `code`: the primitive tells it from a real one by that,
+			// so under touch the text goes in with no key of its own.
+			const write = (text: string) =>
+				config.name.startsWith('touch') ? page.keyboard.insertText(text) : page.keyboard.type(text);
+			await write('Primera línea');
 			await page.keyboard.press('Shift+Enter');
-			await page.keyboard.type('segunda');
+			await write('segunda');
 			await expect(page.getByTestId('submits')).toHaveText('0');
 			if (config.name.startsWith('touch')) {
 				// A phone's keyboard has no Shift+Enter: Enter starts a line, and the button sends.
-				await page.keyboard.press('Enter');
-				await page.keyboard.type('tercera');
-				// Shift+Enter, from a hardware keyboard, breaks the line; Enter starts the next.
-				await expect(field.locator('p')).toHaveCount(2);
+				const cdp = await page.context().newCDPSession(page);
+				const enter = { key: 'Enter', windowsVirtualKeyCode: 13, text: '\r' };
+				await cdp.send('Input.dispatchKeyEvent', { type: 'keyDown', ...enter });
+				await cdp.send('Input.dispatchKeyEvent', { type: 'keyUp', ...enter });
+				await write('tercera');
+				// Shift+Enter and the on-screen Enter each start a paragraph.
+				await expect(field.locator('p')).toHaveText(['Primera línea', 'segunda', 'tercera']);
 				await expect(page.getByTestId('submits')).toHaveText('0');
 				await field
 					.locator('xpath=ancestor::*[@data-composer-root][1]')

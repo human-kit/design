@@ -156,14 +156,8 @@
 		setOpen(false);
 	}
 
-	/** Without a scheme a domain would be stored as a relative address. */
-	function withScheme(url: string) {
-		const ending = DOMAIN.exec(url)?.[1];
-		return ending && !FILE.test(ending) ? `https://${url}` : url;
-	}
-
 	function save() {
-		const url = withScheme(href.trim());
+		const url = href.trim();
 		if (!url) {
 			if (editing) composer.removeLink();
 			close();

@@ -66,7 +66,7 @@ export const doc: ComponentDoc = {
 		{
 			keys: '`Enter`',
 			description:
-				'Sends with `submitOn="enter"`, except on a phone or a tablet; otherwise starts a new paragraph or list item.'
+				'Sends with `submitOn="enter"`, except from an on-screen keyboard; otherwise starts a new paragraph or list item.'
 		},
 		{
 			keys: '`Shift+Enter`',
@@ -143,6 +143,13 @@ export const doc: ComponentDoc = {
 					type: "'enter' | 'mod+enter' | 'none'",
 					default: "'none'",
 					description: 'The key that sends.'
+				},
+				{
+					name: 'hasSendButton',
+					type: 'boolean',
+					default: 'true',
+					description:
+						'Set `false` when nothing but the key sends: an on-screen keyboard’s Enter then sends instead of starting a line.'
 				},
 				{
 					name: 'onSubmit',
