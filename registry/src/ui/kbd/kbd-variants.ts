@@ -23,7 +23,7 @@ export const kbdVariants = tv({
 			// A chip with the control's edge, so it reads as something on the keyboard. 4px
 			// between the chips of a combination: their edges are rings outside them, and 2px
 			// read as one bar.
-			outline: { group: 'gap-1', key: 'bg-surface shadow-control' },
+			outline: { group: 'gap-1', key: 'bg-control shadow-control' },
 			filled,
 			/**
 			 * @deprecated Renamed `filled`: it draws a grey chip, and a ghost in the kit has no box

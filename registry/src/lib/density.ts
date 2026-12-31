@@ -51,10 +51,13 @@ export const density = {
 	sectionInset: 'h-[calc(var(--section-height,2rem)-4px)]',
 	/** An item of a nav list or a sidebar. 26, touch 36. */
 	nav: 'h-[var(--nav-height,1.625rem)]',
-	/** A day of a calendar, square. 28, touch 32. */
-	day: 'size-[var(--day-size,1.75rem)]',
+	/**
+	 * A day of a calendar, square. 28, touch 32. Under a large text size it stops at a seventh of
+	 * the screen less the panel's edges, so the week always fits.
+	 */
+	day: 'size-[min(var(--day-size,1.75rem),calc((100vw-44px)/7))]',
 	/** The column of a calendar's weekday names: as wide as a day. */
-	dayWidth: 'w-[var(--day-size,1.75rem)]',
+	dayWidth: 'w-[min(var(--day-size,1.75rem),calc((100vw-44px)/7))]',
 	/**
 	 * A checkbox, a radio or a switch with its label. On a touch device the row is 44px tall (12.5px
 	 * over and under its first line), a finger's target and the label's box is stretched over all of it, so a tap

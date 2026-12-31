@@ -74,7 +74,7 @@ export const badgeVariants = tv({
 			default: 'border border-transparent',
 			// A chip like a button, the words in ink and the tone in a dot. For a list where
 			// many badges sit together: a column of tinted chips is loud.
-			outline: 'bg-surface text-ink shadow-control',
+			outline: 'bg-control text-ink shadow-control',
 			// No chip at all: the dot and the words. For a place that already is a box.
 			text: 'text-ink'
 		},
@@ -99,9 +99,9 @@ export const badgeVariants = tv({
 		{ variant: ['default', 'outline'], size: 'default', class: 'px-2 py-px' },
 		{ variant: ['default', 'outline'], size: 'lg', class: 'px-2.5 py-px' },
 		// Tighter where the dot is: even padding around it left the words against the far edge.
-		{ variant: ['default', 'outline'], size: 'sm', dot: true, class: 'pl-1' },
-		{ variant: ['default', 'outline'], size: 'default', dot: true, class: 'pl-1.5' },
-		{ variant: ['default', 'outline'], size: 'lg', dot: true, class: 'pl-2' }
+		{ variant: ['default', 'outline'], size: 'sm', dot: true, class: 'ps-1' },
+		{ variant: ['default', 'outline'], size: 'default', dot: true, class: 'ps-1.5' },
+		{ variant: ['default', 'outline'], size: 'lg', dot: true, class: 'ps-2' }
 	],
 	defaultVariants: { variant: 'default', size: 'default' }
 });

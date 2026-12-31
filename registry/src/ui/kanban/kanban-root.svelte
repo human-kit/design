@@ -32,7 +32,12 @@
 	// The page changes after this call: the places are read now, and the cards or the columns
 	// slide from them. Only the kind that moved: a column carries its cards with it.
 	function handleDragEnd(details: KanbanDragEndDetails) {
-		slideOnDrop(element, `${details.kind}:${String(details.id)}`, `${details.kind}:`);
+		slideOnDrop(
+			element,
+			`${details.kind}:${String(details.id)}`,
+			details.dropRect,
+			`${details.kind}:`
+		);
 		onDragEnd?.(details);
 	}
 
@@ -48,7 +53,7 @@
 	bind:element
 	bind:context
 	onDragEnd={handleDragEnd}
-	class={cn(styles.root(), pointerDrag && '**:cursor-grabbing', className)}
+	class={cn(styles.root(), pointerDrag && '[&_*]:cursor-grabbing', className)}
 	data-pointer-drag={pointerDrag || undefined}
 	{...restProps}
 >
@@ -63,7 +68,7 @@
 			<KanbanPrimitive.Overlay
 				class={cn(styles.overlay(), scope.dark && 'dark')}
 				data-density={scope.density}
-				data-drag-overlay={element?.id}
+				dir={scope.dir}
 			>
 				{#snippet children(state: KanbanOverlayRenderState)}
 					{#if overlay}

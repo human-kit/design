@@ -19,10 +19,10 @@ export const segment = {
 		'data-selected:bg-surface-raised data-selected:not-data-focus-visible:shadow-control-flat',
 	/** On the rail, once the sliding chip is there: the picked option hands its look to it. */
 	handedOver:
-		'data-indicator-ready:*:data-selected:bg-transparent data-indicator-ready:*:data-selected:not-data-focus-visible:shadow-none',
+		'data-indicator-ready:[&>*]:data-selected:bg-transparent data-indicator-ready:[&>*]:data-selected:not-data-focus-visible:shadow-none',
 	/** The chip that slides under the picked option: a chip of its own, lifted. */
 	lifted: 'bg-surface-raised shadow-control-flat',
-	/** The slide: a quick ease along the rail, none when motion is reduced. */
+	/** The slide: the pill travels on the kit's snappy spring, none when motion is reduced. */
 	slide:
-		'transition-[left,top,width,height,opacity] duration-200 ease-out motion-reduce:transition-none'
+		'transition-[left,top,width,height,opacity] duration-(--duration-spring-snappy) ease-spring-snappy motion-reduce:transition-none'
 } as const;

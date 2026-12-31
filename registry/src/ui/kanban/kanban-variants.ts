@@ -31,6 +31,8 @@ export const kanbanVariants = tv({
 			drag.placeholder,
 			'data-dragging:bg-canvas data-dragging:bg-linear-to-b data-dragging:from-ink/4 data-dragging:to-ink/4 data-dragging:shadow-md',
 			'data-lifted:bg-canvas data-lifted:bg-linear-to-b data-lifted:from-ink/4 data-lifted:to-ink/4',
+			// Settling, it passes over the other columns: the same ground.
+			'data-settling:bg-canvas data-settling:bg-linear-to-b data-settling:from-ink/4 data-settling:to-ink/4',
 			'data-lifted:shadow-lg data-lifted:rotate-1 starting:data-lifted:shadow-none starting:data-lifted:rotate-0 motion-reduce:data-lifted:rotate-0',
 			drag.lift
 		],
@@ -65,7 +67,7 @@ export const kanbanVariants = tv({
 		],
 		// What an empty column says: a dashed place to drop, gone under a card about to land.
 		empty: [
-			'pointer-events-none absolute inset-x-0 top-[var(--panel-pad,0.25rem)] h-[calc(4rem-var(--panel-pad,0.25rem)*var(--corner-scale,1))] grid place-items-center rounded-[var(--row-radius,0.5rem)] border border-dashed border-line-strong/70 px-3 text-center text-ink-subtle',
+			'pointer-events-none absolute inset-x-0 top-[var(--panel-pad,0.25rem)] h-[calc(4rem-var(--panel-pad,0.25rem)*var(--corner-scale,1))] grid place-items-center rounded-[var(--box-radius,0.5rem)] border border-dashed border-line-strong/70 px-3 text-center text-ink-subtle',
 			density.text.caption,
 			'[[data-drop-target=true]>&]:hidden [[data-sortable-list]:has(>[data-sortable-item])>&]:hidden'
 		],
@@ -73,7 +75,9 @@ export const kanbanVariants = tv({
 		// dark a plain surface is the tray's own shade. Its text is the row's; what it holds beyond
 		// that is the app's. A card that cannot move lies flat, its edge only.
 		card: [
-			'group/item relative flex flex-col gap-1 touch:gap-0.5 rounded-[var(--row-radius,0.5rem)] bg-overlay px-2.5 py-2 text-ink shadow-xs outline-hidden select-none',
+			'group/item relative flex flex-col gap-1 touch:gap-0.5 rounded-[var(--box-radius,0.5rem)] bg-overlay px-2.5 py-2 text-ink shadow-xs outline-hidden select-none',
+			// The theme takes this card for a control, by the move button's radius below: say its shape.
+			'[corner-shape:superellipse(var(--corner-k,1))]',
 			density.text.row,
 			'transition-[box-shadow] duration-150 ease-out',
 			'not-has-[[data-sortable-handle]]:cursor-grab',
@@ -87,7 +91,7 @@ export const kanbanVariants = tv({
 			// parallel. It still covers the first line.
 			'[&_[data-sortable-move-targets]]:absolute [&_[data-sortable-move-targets]]:end-[var(--panel-pad,0.25rem)]',
 			'[&_[data-sortable-move-targets]]:top-[var(--panel-pad,0.25rem)]',
-			'[&_[data-sortable-move-targets]]:rounded-[max(calc(var(--row-radius,0.5rem)-var(--panel-pad,0.25rem)*var(--corner-scale,1)),var(--pill-radius,0px))]',
+			'[&_[data-sortable-move-targets]]:rounded-[max(calc(var(--box-radius,0.5rem)-var(--panel-pad,0.25rem)*var(--corner-scale,1)),var(--pill-radius,0px))]',
 			'has-[[data-sortable-move-targets]]:pe-8',
 			drag.shiftY,
 			drag.carried,
@@ -103,6 +107,6 @@ export const kanbanVariants = tv({
 			drag.handle,
 			'rounded-[max(calc(var(--row-radius,0.5rem)-var(--panel-pad,0.25rem)*var(--corner-scale,1)),var(--pill-radius,0px))]'
 		],
-		overlay: 'z-50'
+		overlay: ''
 	}
 });

@@ -206,7 +206,7 @@ test.describe('on a phone, at 390', () => {
 					let before: number | undefined;
 					const tick = () => {
 						const card = document.querySelectorAll('[role="menu"]')[1];
-						const x = card?.getBoundingClientRect().x;
+						const x = card?.querySelector('[data-menu-card]')?.getBoundingClientRect().x;
 						if (before !== undefined) return done({ before, after: x! });
 						if (x !== undefined && x < window.innerWidth * 0.8) {
 							before = x;
@@ -235,10 +235,11 @@ test.describe('on a phone, at 390', () => {
 		await expect(submenu).toHaveAttribute('data-presentation', 'sheet');
 		const parent = page.getByRole('menu').first();
 		await expect(parent).toHaveAttribute('data-covered', '');
-		// In place, over the sheet, not beside it.
-		const box = await rect(submenu);
+		// In place, on the sheet's card, not beside it: the Cancel stays under it.
+		const card = parent.locator(':scope > [data-menu-card]');
+		const box = await rect(submenu.locator('[data-menu-card]'));
 		expect(box.left).toBe(12);
-		expect(844 - box.bottom).toBe(12);
+		expect(box.bottom).toBe((await rect(card)).bottom);
 		// The sheet comes to the submenu's height: its bar, its rows and the list's padding, no
 		// empty room under the rows.
 		const needed = await submenu.evaluate((panel) => {
@@ -256,7 +257,7 @@ test.describe('on a phone, at 390', () => {
 				parseFloat(style.paddingBottom)
 			);
 		});
-		const sheetBox = await rect(parent);
+		const sheetBox = await rect(card);
 		expect(Math.abs(sheetBox.bottom - sheetBox.top - needed)).toBeLessThanOrEqual(4);
 		expect(Math.abs(box.bottom - box.top - needed)).toBeLessThanOrEqual(4);
 		// Its rows are in full ink, as the Cancel, not quiet.
@@ -268,8 +269,8 @@ test.describe('on a phone, at 390', () => {
 		await expect(submenu).toHaveCount(0);
 		await expect(parent).not.toHaveAttribute('data-covered');
 		// The sheet grows back to the menu, and hands its height back to the layout.
-		await rect(parent);
-		await expect.poll(() => parent.evaluate((node) => node.style.height)).toBe('');
+		await rect(card);
+		await expect.poll(() => card.evaluate((node) => node.style.height)).toBe('');
 		expect(await ink('Edit')).toBe(await ink('Cancel'));
 
 		await page.getByRole('menuitem', { name: 'Send to' }).tap();
@@ -452,10 +453,75 @@ test.describe('on a phone, at 390', () => {
 			}
 		});
 		const response = await page.request.get('/lab/adaptive');
-		const html = await response.text();
+		// The dev server inlines the stylesheet, whose selectors name these attributes.
+		const html = (await response.text()).replace(/<style[\s\S]*?<\/style>/g, '');
 		expect(html).not.toContain('data-presentation');
 		expect(html).not.toContain('role="menu"');
 		await load(page);
 		expect(errors).toEqual([]);
 	});
+});
+
+/** The fixture of the options a panel takes: no curtain, and what takes the focus. */
+async function loadOptions(page: Page) {
+	await page.goto('/lab/drawer-options');
+	await page.locator('main[data-hydrated]').waitFor();
+}
+
+test('a panel with no curtain leaves the page behind in use', async ({ page }) => {
+	await loadOptions(page);
+	await page.getByRole('button', { name: 'Side panel' }).click();
+	const panel = page.getByRole('dialog', { name: 'Lucía Fernández' });
+	await expect(panel).not.toHaveAttribute('data-entering');
+	await expect(page.locator('[data-drawer-overlay]')).toHaveCount(0);
+	await page.getByRole('button', { name: 'Count a press' }).click();
+	await expect(page.getByTestId('presses')).toHaveText('Presses: 1');
+	await expect(panel).toHaveAttribute('data-state', 'open');
+});
+
+test.describe('what takes the focus in a sheet', () => {
+	test.use(phone);
+
+	const cases = [
+		['a dialog', 'Read the record', 'Control in Córdoba on Tuesday.'],
+		['a popover', 'Read the coverage', 'Valid until 31/03/2027.']
+	];
+
+	for (const [what, trigger, note] of cases) {
+		test(`${what} gives it to what \`sheetFocus\` says, not to its field`, async ({ page }) => {
+			await loadOptions(page);
+			await page.getByRole('button', { name: trigger }).tap();
+			await expect(page.getByRole('dialog')).not.toHaveAttribute('data-entering');
+			await expect(page.getByText(note)).toBeFocused();
+			// Still there once every trap has had its frame.
+			await page.waitForTimeout(400);
+			await expect(page.getByText(note)).toBeFocused();
+			await expect(page.getByRole('textbox')).not.toBeFocused();
+		});
+	}
+});
+
+test('a drawer over one with no curtain draws the curtain, and only one is drawn', async ({
+	page
+}) => {
+	await page.goto('/lab/drawer-options');
+	await page.locator('main[data-hydrated]').waitFor();
+	await page.getByRole('button', { name: 'Side panel' }).click();
+	const drawn = page.locator('[data-drawer-overlay]:visible');
+	await expect(drawn).toHaveCount(0);
+
+	await page.getByRole('button', { name: 'Discharge' }).click();
+	await expect(drawn).toHaveCount(1);
+	await expect(drawn).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+
+	await page.getByRole('button', { name: 'Reason' }).click();
+	await expect(page.getByRole('dialog', { name: 'Reason for discharge' })).toBeVisible();
+	await expect(drawn).toHaveCount(1);
+
+	await page.keyboard.press('Escape');
+	await expect(page.getByRole('dialog', { name: 'Reason for discharge' })).toHaveCount(0);
+	await expect(drawn).toHaveCount(1);
+	await page.keyboard.press('Escape');
+	await expect(drawn).toHaveCount(0);
+	await expect(page.getByRole('dialog', { name: 'Lucía Fernández' })).toBeVisible();
 });

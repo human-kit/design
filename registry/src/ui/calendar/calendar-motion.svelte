@@ -63,13 +63,26 @@
 			);
 		}
 		if (from !== null && Math.abs(next - from) > 0.5) {
-			root.animate(
-				[
-					{ height: `${from}px`, overflow: 'clip' },
-					{ height: `${next}px`, overflow: 'clip' }
-				],
-				{ ...timing, id: 'calendar-height' }
-			);
+			// A new last week shows once the box has made room for it: its days take their ink then.
+			// It is not cut at the edge nor faded as a row. Chrome compiles a clip, or a fade inside the
+			// month's own, on its first use, which held the screen for up to 240ms in the middle of the
+			// first change, and a clip on the box took its border, a shadow, along.
+			const edge = root.getBoundingClientRect().bottom - (next - from);
+			const unseen = { visibility: 'hidden', color: 'transparent' };
+			for (const week of next > from ? root.querySelectorAll('tbody tr') : []) {
+				if (week.getBoundingClientRect().bottom <= edge) continue;
+				for (const day of week.querySelectorAll('*')) {
+					if (day.childElementCount > 0) continue;
+					day.animate([unseen, { ...unseen, offset: 0.25 }, { offset: 1 }], {
+						duration: timing.duration,
+						id: 'calendar-week'
+					});
+				}
+			}
+			root.animate([{ height: `${from}px` }, { height: `${next}px` }], {
+				...timing,
+				id: 'calendar-height'
+			});
 		}
 	});
 </script>

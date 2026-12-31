@@ -22,6 +22,6 @@ export const overflowRowVariants = tv({
 		// the cut read as "more to the right". A mask clips to the box, and the outline badges'
 		// ring stands outside it: 2px of padding above and below, given back by the margin.
 		unmeasured:
-			'not-data-measured:-my-0.5 not-data-measured:py-0.5 not-data-measured:mask-[linear-gradient(to_right,black_calc(100%-1.5rem),transparent)]'
+			'not-data-measured:-my-0.5 not-data-measured:py-0.5 not-data-measured:mask-[linear-gradient(to_right,black_calc(100%-1.5rem),transparent)] rtl:not-data-measured:mask-[linear-gradient(to_left,black_calc(100%-1.5rem),transparent)]'
 	}
 });

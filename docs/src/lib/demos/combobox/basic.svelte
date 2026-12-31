@@ -2,11 +2,11 @@
 	import * as Combobox from '@registry/ui/combobox';
 
 	const doctors = [
-		{ id: 'ramirez', name: 'Dr. Ana Ramírez' },
-		{ id: 'ortega', name: 'Dr. Luis Ortega' },
-		{ id: 'castro', name: 'Dr. Marta Castro' },
-		{ id: 'pena', name: 'Dr. Julián Peña' },
-		{ id: 'rojas', name: 'Dr. Sofía Rojas' }
+		{ id: 'fernandez', name: 'Dr. Lucía Fernández' },
+		{ id: 'sosa', name: 'Dr. Martín Sosa' },
+		{ id: 'pereyra', name: 'Dr. Carla Pereyra' },
+		{ id: 'quiroga', name: 'Dr. Diego Quiroga' },
+		{ id: 'ledesma', name: 'Dr. Julieta Ledesma' }
 	];
 
 	let value = $state<string | number | null | (string | number)[]>(null);

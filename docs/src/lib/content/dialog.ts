@@ -158,6 +158,12 @@ export const doc: ComponentDoc = {
 					name: 'sheetClass',
 					type: 'string',
 					description: "Classes for the sheet. `class` is the centred panel's."
+				},
+				{
+					name: 'sheetFocus',
+					type: 'HTMLElement | string | (() => HTMLElement | null | undefined)',
+					description:
+						'What takes the focus when it shows as a sheet, instead of the first control: a field focused there brings up the phone\'s keyboard over a dialog opened to be read. An element, a selector inside the sheet, or a function; an element that is not a control needs `tabindex="-1"`.'
 				}
 			]
 		},

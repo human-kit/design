@@ -18,25 +18,26 @@ export const ratingVariants = tv({
 		// With half steps the whole row is one slider and takes the ring; with whole steps each
 		// star is a radio and takes its own.
 		items: [
-			'-ms-0.5 flex w-fit items-center rounded-lg transition-shadow duration-150 ease-out',
+			'-ms-0.5 flex w-fit items-center rounded-[max(calc(0.5rem*var(--corner-scale,1)),var(--pill-radius,0px))] transition-shadow duration-150 ease-out',
 			'in-[[role=slider][data-focus-visible]]:shadow-focus'
 		],
 		item: [
 			// A star is its own 44px target on a touch device: a hit area grown past it would
 			// overlap the next star's and give the tap to the wrong one. A read-only or disabled
 			// rating takes no tap, thus keeps its stars together, as a score shown in a list.
-			'relative grid shrink-0 cursor-pointer place-items-center rounded-lg p-0.5 outline-hidden touch:not-data-readonly:not-data-disabled:size-(--tap-target)',
+			'relative grid shrink-0 cursor-pointer place-items-center rounded-[max(calc(0.5rem*var(--corner-scale,1)),var(--pill-radius,0px))] p-0.5 outline-hidden touch:not-data-readonly:not-data-disabled:size-(--tap-target)',
 			'transition-[scale,box-shadow] duration-150 ease-out motion-reduce:transition-none',
 			'active:scale-90 data-focus-visible:shadow-focus',
 			'data-disabled:cursor-not-allowed data-readonly:cursor-default data-readonly:active:scale-100'
 		],
 		// Faded as a whole, not by its colour: a see-through colour doubles where the stroke laps
 		// over the fill and draws an edge.
-		empty: 'fill-current stroke-current stroke-[1.5] text-ink opacity-7',
+		empty:
+			'fill-current stroke-current stroke-[1.5] text-ink opacity-7 forced-colors:fill-transparent forced-colors:opacity-100',
 		// The filled copy, cut from the far end back to the fill; mirrored when the text runs
 		// right to left.
 		full: [
-			'absolute fill-current stroke-current stroke-[1.5] text-warning-solid',
+			'absolute fill-current stroke-current stroke-[1.5] text-warning-solid forced-colors:text-[Highlight]',
 			'[clip-path:inset(0_calc((1-var(--rating-item-fill))*100%)_0_0)]',
 			'rtl:[clip-path:inset(0_0_0_calc((1-var(--rating-item-fill))*100%))]'
 		]

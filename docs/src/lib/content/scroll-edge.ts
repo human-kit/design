@@ -37,9 +37,12 @@ export const doc: ComponentDoc = {
 		'The effect ends where the box of the controls ends, so the padding of the root sets how soft the room around them is. Set `size` to reach further or less, as `size="80%"` or `size="6rem"`.',
 		'Lay the controls out on the root, as `class="flex justify-between p-3"`. The root lets the pointer through to the content, and its direct children take it.',
 		'Set `wash` to the surface it stands on: `canvas` for a page, `surface` for a card, `overlay` for a panel.',
+		'With the squircle corners, the box that directly holds a sticky edge is given round corners, `position: relative` and, unless it has a background of its own, that of `wash`: Chrome loses the fade of a backdrop blur under a squircle clip otherwise. Give it a background class if it stands on anything else. In a glass panel the edge is a plain fade instead, so the glass stays clear.',
+		'Over a canvas, a map or anything else that does not scroll, set `show="always"`: there is no scroll to bring the effect in. What clips it needs round corners, `[corner-shape:round]`, if the squircle is on.',
 		'In a rounded box, a wrapper between the box and the edge passes the radius on with `rounded-[inherit]`, or the blur shows past the corners.',
 		'Keep it a direct part of what scrolls. A box between the two with `overflow`, `opacity`, `filter` or a mask (`fade` included) cuts the edge off from the content.',
-		'The blur is drawn on the GPU over the whole area of the edge, on each frame of a scroll. Keep the edges short, and use one at a time on each side.',
+		'Use `variant="fade"` for a plain fade with no blur: over text alone, on a long list, or where the page already has blurred surfaces. It takes the same `size` and `wash`.',
+		'The blur is drawn on the GPU over the whole area of the edge, on each frame of a scroll: six passes under a mouse, three on touch. Keep the edges short, and use one at a time on each side.',
 		'With `position="fixed"` on a phone, set `viewport-fit=cover` on the viewport: the effect runs under the notch and the home bar, and what it holds keeps clear of them.'
 	],
 	accessibility: [
@@ -52,6 +55,13 @@ export const doc: ComponentDoc = {
 			part: 'ScrollEdge.Root',
 			note: 'Plus every attribute of a `<div>`. `--scroll-edge-color` on the class gives the wash a colour of its own.',
 			props: [
+				{
+					name: 'variant',
+					type: "'blur' | 'fade'",
+					default: "'blur'",
+					description:
+						'Blurs the content as it washes away, or only washes it into the colour of the surface.'
+				},
 				{
 					name: 'side',
 					type: "'top' | 'bottom' | 'left' | 'right'",
@@ -67,7 +77,7 @@ export const doc: ComponentDoc = {
 				{
 					name: 'size',
 					type: 'string',
-					default: "'100%', or '4rem' with no children",
+					default: "'100%', or '2.5rem' with no children",
 					description:
 						'How far the effect reaches from the edge, past the safe area: a CSS length, or a percentage of the box of what it holds. Unset, it ends with that box, padding included. Shorter or longer is taken as given.'
 				},
@@ -76,13 +86,20 @@ export const doc: ComponentDoc = {
 					type: 'number',
 					default: '8',
 					description:
-						'The blur at the edge, in pixels, easing to nothing before the end of the reach. 0 leaves the wash alone.'
+						'The blur at the edge, in pixels, easing to nothing before the end of the reach. Only with `variant="blur"`.'
 				},
 				{
 					name: 'wash',
 					type: "'canvas' | 'surface' | 'overlay'",
 					default: "'canvas'",
 					description: 'The surface it stands on: the content washes into its colour.'
+				},
+				{
+					name: 'show',
+					type: "'scroll' | 'always'",
+					default: "'scroll'",
+					description:
+						"`scroll` shows the effect only while the content goes on past the edge. `always` shows it from the server's HTML on, with no scroll to follow and no script, as over a canvas."
 				},
 				{
 					name: 'element',

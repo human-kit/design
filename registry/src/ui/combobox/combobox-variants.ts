@@ -2,6 +2,12 @@ import { overlayMotion } from '@registry/lib/overlay-motion';
 import { tv, type VariantProps } from '@registry/lib/utils';
 import { field, fieldSize } from '@registry/lib/field-recipe';
 
+// The root takes no attribute of its own, thus the error is read off the input.
+const refused =
+	'has-aria-invalid:shadow-invalid has-aria-invalid:focus-within:shadow-invalid-focus';
+const refusedLine =
+	'has-aria-invalid:border-danger-solid has-aria-invalid:shadow-none has-aria-invalid:focus-within:shadow-invalid-focus-line';
+
 /**
  * The input's box with a button at its end that opens the list and, once there is something
  * to clear, a cross before it. The text filters the list; the list opens under the box at its
@@ -9,12 +15,9 @@ import { field, fieldSize } from '@registry/lib/field-recipe';
  */
 export const comboboxVariants = tv({
 	slots: {
-		root: [
-			'flex w-full min-w-0 items-center pe-0.5',
-			field.box.within,
-			// The root takes no attribute of its own, thus the error is read off the input.
-			'has-aria-invalid:shadow-invalid has-aria-invalid:focus-within:shadow-invalid-focus'
-		],
+		root: ['flex w-full min-w-0 items-center pe-0.5', field.box.within, refused],
+		// Over the chip field's box, which the combobox of several values takes instead of the root's.
+		chips: refused,
 		input: [
 			'h-full min-w-0 flex-1 truncate bg-transparent pe-1 text-ink outline-hidden placeholder:text-ink-subtle',
 			'disabled:cursor-not-allowed read-only:cursor-default'
@@ -47,10 +50,8 @@ export const comboboxVariants = tv({
 			filled: { root: field.looks.within.filled },
 			ghost: { root: field.looks.within.ghost },
 			underline: {
-				root: [
-					field.looks.within.underline,
-					'has-aria-invalid:border-danger-solid has-aria-invalid:shadow-none has-aria-invalid:focus-within:shadow-invalid-focus-line'
-				]
+				root: [field.looks.within.underline, refusedLine],
+				chips: refusedLine
 			}
 		},
 		size: {

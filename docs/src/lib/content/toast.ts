@@ -49,7 +49,7 @@ export const doc: ComponentDoc = {
 	api: [
 		{
 			part: 'Toast.Provider',
-			note: 'It draws the stack in the bottom end corner of the screen, over the page.',
+			note: 'It draws the stack in the end corner of the screen, over the page.',
 			props: [
 				{
 					name: 'timeout',
@@ -70,6 +70,13 @@ export const doc: ComponentDoc = {
 					type: 'ToastManager',
 					description:
 						'The manager of the list. Bind it to use it in the same component, or give one to share a list between two toasters.'
+				},
+				{
+					name: 'position',
+					type: "'bottom' | 'top'",
+					default: "'top' on a phone, 'bottom' elsewhere",
+					description:
+						'The edge of the screen the stack stands at. A phone (a coarse pointer on a small screen) takes the top, so toasts leave the buttons at the foot of a sheet free; a toast there enters, leaves and is swiped away upward. A value forces one edge everywhere.'
 				},
 				{
 					name: 'closeLabel',

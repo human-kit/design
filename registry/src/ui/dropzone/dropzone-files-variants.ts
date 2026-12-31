@@ -8,8 +8,8 @@ import { tv } from '@registry/lib/utils';
 export const dropzoneFilesVariants = tv({
 	slots: {
 		list: 'flex flex-col gap-0.5',
-		row: 'flex h-7 items-center gap-2 rounded-md ps-2 pe-0.75 text-small text-ink hover:bg-hover',
-		// Cut in the middle, by `middle-truncate`, so the extension always shows.
+		row: 'flex h-7 items-center gap-2 rounded-[max(calc(0.375rem*var(--corner-scale,1)),var(--pill-radius,0px))] ps-2 pe-0.75 text-small text-ink hover:bg-hover',
+		// Cut in the middle, by `middle-truncate`, so the extension shows.
 		name: 'flex-1',
 		size: 'shrink-0 text-caption text-ink-muted tabular-nums',
 		// Over the page and out of the way of the pointer. Its look comes in from a light blur, as

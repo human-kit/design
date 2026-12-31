@@ -5,10 +5,22 @@ import { tv, type VariantProps } from '@registry/lib/utils';
  * the fill carries the value, thus it has to hold 3:1 on every ground, in both themes.
  */
 export const progressTones = {
-	primary: { bg: 'bg-primary-ink', stroke: 'stroke-primary-ink' },
-	success: { bg: 'bg-success-ink', stroke: 'stroke-success-ink' },
-	warning: { bg: 'bg-warning-ink', stroke: 'stroke-warning-ink' },
-	danger: { bg: 'bg-danger-ink', stroke: 'stroke-danger-ink' }
+	primary: {
+		bg: 'bg-primary-ink forced-colors:bg-[Highlight]',
+		stroke: 'stroke-primary-ink forced-colors:stroke-[Highlight]'
+	},
+	success: {
+		bg: 'bg-success-ink forced-colors:bg-[Highlight]',
+		stroke: 'stroke-success-ink forced-colors:stroke-[Highlight]'
+	},
+	warning: {
+		bg: 'bg-warning-ink forced-colors:bg-[Highlight]',
+		stroke: 'stroke-warning-ink forced-colors:stroke-[Highlight]'
+	},
+	danger: {
+		bg: 'bg-danger-ink forced-colors:bg-[Highlight]',
+		stroke: 'stroke-danger-ink forced-colors:stroke-[Highlight]'
+	}
 } as const;
 
 export type ProgressTone = keyof typeof progressTones;
@@ -29,7 +41,8 @@ export const progressVariants = tv({
 		header: 'flex items-baseline justify-between gap-3 text-small',
 		label: 'min-w-0 truncate font-medium text-ink',
 		value: 'ms-auto shrink-0 text-ink-muted tabular-nums',
-		track: 'w-full rounded-full bg-track',
+		track:
+			'w-full rounded-full bg-track forced-colors:forced-color-adjust-none forced-colors:bg-[GrayText]',
 		indicator: [
 			'rounded-full transition-[width] duration-300 ease-out motion-reduce:transition-none',
 			'data-indeterminate:absolute data-indeterminate:inset-y-0 data-indeterminate:w-2/5',
@@ -37,7 +50,7 @@ export const progressVariants = tv({
 			'motion-reduce:data-indeterminate:w-full motion-reduce:data-indeterminate:animate-none motion-reduce:data-indeterminate:opacity-30'
 		],
 		steps: 'flex w-full gap-0.5',
-		step: 'relative flex-1 overflow-hidden rounded-full bg-track',
+		step: 'relative flex-1 overflow-hidden rounded-full bg-track forced-colors:forced-color-adjust-none forced-colors:bg-[GrayText]',
 		stepFill: [
 			'absolute inset-y-0 start-0 rounded-full',
 			'transition-[width] duration-300 ease-out motion-reduce:transition-none'

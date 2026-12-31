@@ -13,7 +13,13 @@
 	const styles = shimmerVariants();
 </script>
 
-<!-- The primitive copies the words into `data-text`, which the sweep's `::after` draws again. -->
-<ShimmerPrimitive.Text bind:element class={styles.text({ class: className })} {...restProps}>
+<!-- The primitive copies the words into `data-text`, which the sweep's `::after` draws again.
+	Their own direction: words too long for the line are cut at their end on every page. -->
+<ShimmerPrimitive.Text
+	bind:element
+	class={styles.text({ class: className })}
+	dir="auto"
+	{...restProps}
+>
 	{@render children?.()}
 </ShimmerPrimitive.Text>

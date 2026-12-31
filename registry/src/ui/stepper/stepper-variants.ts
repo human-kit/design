@@ -29,9 +29,10 @@ export const stepperVariants = tv({
 		description: 'text-small text-ink-muted',
 		// The line between two steps, and the primary filling it from the step before once that
 		// one is done: the way covered so far.
-		connector: 'relative shrink-0 overflow-hidden bg-line',
+		connector:
+			'relative shrink-0 overflow-hidden bg-line forced-colors:forced-color-adjust-none forced-colors:bg-[GrayText]',
 		fill: [
-			'absolute inset-0 scale-0 bg-primary',
+			'absolute inset-0 scale-0 bg-primary forced-colors:bg-[Highlight]',
 			'transition-[scale] duration-300 ease-out motion-reduce:transition-none'
 		]
 	},
@@ -58,16 +59,25 @@ export const stepperVariants = tv({
 			}
 		},
 		status: {
-			done: { marker: 'bg-primary text-on-primary', label: 'text-ink', fill: 'scale-100' },
+			done: {
+				marker:
+					'bg-primary text-on-primary forced-colors:forced-color-adjust-none forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]',
+				label: 'text-ink',
+				fill: 'scale-100'
+			},
 			current: {
-				marker: 'bg-surface text-primary ring-1 ring-primary',
+				marker:
+					'bg-surface text-primary ring-1 ring-primary forced-colors:outline-3 forced-colors:outline-solid forced-colors:outline-[Highlight]',
 				label: 'font-medium text-ink'
 			},
-			upcoming: { marker: 'text-ink-subtle', label: 'text-ink-muted' }
+			upcoming: {
+				marker: 'text-ink-subtle forced-colors:outline-1 forced-colors:outline-solid',
+				label: 'text-ink-muted'
+			}
 		}
 	},
 	compoundVariants: [
-		{ variant: 'outline', status: 'upcoming', class: { marker: 'bg-surface shadow-control' } },
+		{ variant: 'outline', status: 'upcoming', class: { marker: 'bg-surface shadow-mark' } },
 		{ variant: 'filled', status: 'upcoming', class: { marker: 'bg-ink/4' } }
 	],
 	defaultVariants: { variant: 'outline', orientation: 'horizontal', status: 'upcoming' }

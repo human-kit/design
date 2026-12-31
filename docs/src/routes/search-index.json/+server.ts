@@ -16,7 +16,7 @@ const GUIDES: SearchRecord[] = [
 		kind: 'guide',
 		title: 'Installation',
 		href: '/docs/installation',
-		body: 'Set up human-kit design in a SvelteKit project. Svelte 5 Tailwind CSS v4 CLI init add components human-kit.json cn() theme clsx tailwind-merge tw-animate-css'
+		body: 'Set up human-kit design in a SvelteKit project. Svelte 5.31.0 Tailwind CSS v4 CLI init add components human-kit.json cn() theme clsx tailwind-merge tw-animate-css'
 	},
 	{
 		id: 'section:installation:run-init',
@@ -317,6 +317,17 @@ export const GET = async () => {
 				title: 'Accessibility',
 				href: `${href}#accessibility`,
 				body: clean(doc.accessibility.join(' '))
+			});
+		}
+
+		if (doc.keyboard?.length) {
+			records.push({
+				id: `section:${entry.name}:keyboard`,
+				kind: 'section',
+				parent: entry.title,
+				title: 'Keyboard',
+				href: `${href}#keyboard`,
+				body: clean(doc.keyboard.map((row) => `${row.keys} ${row.description}`).join(' '))
 			});
 		}
 

@@ -1,0 +1,20 @@
+<script lang="ts">
+	/* eslint-disable svelte/no-navigation-without-resolve -- preview only, plain addresses */
+	import { onMount } from 'svelte';
+	import Screen from '$lib/screens/tags-input.svelte';
+
+	let hydrated = $state(false);
+	onMount(() => {
+		hydrated = true;
+	});
+</script>
+
+<main
+	class="text-body text-ink mx-auto flex w-full max-w-lg flex-col gap-3 p-3"
+	data-hydrated={hydrated || undefined}
+>
+	<p class="text-small text-ink-muted flex justify-end">
+		<a class="py-2 ps-3" href="/docs/components/tags-input">Docs</a>
+	</p>
+	<Screen />
+</main>

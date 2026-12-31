@@ -2,12 +2,11 @@
 	import { Popover as PopoverPrimitive, getPopoverContext } from '@human-kit/ui/popover';
 	import { Drawer as DrawerPrimitive } from '@human-kit/ui/drawer';
 	import type { ComponentProps } from 'svelte';
-	import { floatingPanel } from '@registry/lib/floating';
 	import { useLabels } from '@registry/lib/labels';
-	import { presentationLatch, sheetFrame, type Presentation } from '@registry/lib/presentation';
+	import { presentationLatch, type Presentation } from '@registry/lib/presentation';
 	import * as Drawer from '@registry/ui/drawer';
+	import { popoverPanel } from './popover-panel';
 	import { trackVisualViewport } from '@registry/lib/visual-viewport';
-	import { overlayMotion } from '@registry/lib/overlay-motion';
 	import { cn } from '@registry/lib/utils';
 	import { setPopoverLabels } from './context';
 
@@ -28,6 +27,12 @@
 		 * (`w-80`) would squeeze the sheet, which spans the screen.
 		 */
 		sheetClass?: string;
+		/**
+		 * What takes the focus when it shows as a sheet, instead of the first control: a field
+		 * focused there brings the phone's keyboard up over a panel opened to be read.
+		 * `initialFocus` is the popover's.
+		 */
+		sheetFocus?: ComponentProps<typeof DrawerPrimitive.Content>['initialFocus'];
 	};
 
 	let {
@@ -37,6 +42,7 @@
 		placement = 'bottom-start',
 		presentation = 'auto',
 		sheetClass,
+		sheetFocus,
 		'aria-label': ariaLabel,
 		'aria-labelledby': ariaLabelledby,
 		'aria-describedby': ariaDescribedby,
@@ -100,12 +106,13 @@
 			aria-labelledby={labelledby}
 			aria-describedby={describedby}
 			class={sheetClass}
+			initialFocus={sheetFocus}
 		>
 			<PopoverPrimitive.Content
 				positioning={false}
 				role="none"
 				aria-modal={undefined}
-				class={cn('flex min-h-0 flex-col outline-hidden', sheetFrame.stay)}
+				class={cn('flex min-h-0 flex-col outline-hidden')}
 			>
 				<!-- A popover has no header apart from its content: a finger drags the sheet by
 			     any of it, a mouse selects text. A scrolled body scrolls first. -->
@@ -122,8 +129,8 @@
 {:else}
 	<!--
 	The panel of a menu or a select, with room for what it holds: 12px around, 288px wide. It
-	grows from the edge that faces the trigger, read from the side it opened on. Its way in
-	and out is the kit's overlay motion: only opacity and scale move.
+	grows from the edge that faces the trigger, read from the side it opened on. Its surface and
+	motion are in `popover-panel.ts`.
 -->
 	<PopoverPrimitive.Content
 		{offset}
@@ -132,14 +139,7 @@
 		aria-label={ariaLabel}
 		aria-labelledby={labelledby}
 		aria-describedby={describedby}
-		class={cn(
-			'bg-overlay glass text-body text-ink z-50 flex w-72 flex-col gap-3 rounded-[var(--panel-radius,0.75rem)] p-[var(--overlay-px,0.75rem)] shadow-lg outline-hidden [--panel-max-width:calc(100vw-1rem)]',
-			overlayMotion.panel,
-			'data-[placement=bottom]:origin-top data-[placement=left]:origin-right data-[placement=right]:origin-left data-[placement=top]:origin-bottom',
-			floatingPanel,
-			flush && 'gap-0 p-0',
-			className
-		)}
+		class={cn(popoverPanel, flush && 'gap-0 p-0', className)}
 		{...restProps}
 	>
 		{@render children?.()}

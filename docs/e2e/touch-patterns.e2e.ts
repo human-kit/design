@@ -146,7 +146,9 @@ test.describe('on a touch device', () => {
 		});
 		expect(below).toBe(true);
 		// The focus is in the sheet, not lost with a bar that was swapped out.
-		expect(await sheet.evaluate((node) => node.contains(document.activeElement))).toBe(true);
+		await expect
+			.poll(() => sheet.evaluate((node) => node.contains(document.activeElement)))
+			.toBe(true);
 		expect(problems).toEqual([]);
 	});
 
@@ -236,12 +238,14 @@ test.describe('on a touch device', () => {
 		await load(page, '?open=dialog');
 		const dialog = page.getByRole('dialog', { name: 'New supplier' });
 		await expect(dialog).toBeVisible();
-		const boxes = await Promise.all(
-			['Cancel', 'Save supplier'].map((name) =>
-				dialog
-					.getByRole('button', { name })
-					.evaluate((node) => node.getBoundingClientRect().toJSON() as DOMRect)
-			)
+		// Both in one read: the sheet is still on its way up.
+		const boxes = await dialog.evaluate((node) =>
+			['Cancel', 'Save supplier'].map((name) => {
+				const button = [...node.querySelectorAll('button')].find(
+					(item) => item.textContent?.trim() === name
+				);
+				return button!.getBoundingClientRect().toJSON() as DOMRect;
+			})
 		);
 		expect(Math.round(boxes[0].top)).toBe(Math.round(boxes[1].top));
 		expect(Math.abs(boxes[0].width - boxes[1].width)).toBeLessThanOrEqual(1);

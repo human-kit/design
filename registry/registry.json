@@ -6,6 +6,11 @@
 			"title": "Utils",
 			"description": "The cn() helper that merges Tailwind class names."
 		},
+		"composition": {
+			"type": "registry:lib",
+			"title": "Composition",
+			"description": "Whether a key belongs to an input method that composes a word, so that a component leaves it alone. Shared by the components with a key handler of their own."
+		},
 		"segment": {
 			"type": "registry:lib",
 			"title": "Segment",
@@ -44,7 +49,7 @@
 		"visual-viewport": {
 			"type": "registry:lib",
 			"title": "Visual Viewport",
-			"description": "The part of the screen a phone's keyboard leaves, tracked while an overlay is open, and the classes that fit an overlay to it. Shared by Dialog, Drawer, the select's sheet, Command Palette, Popover and Menu."
+			"description": "The part of the screen a phone's keyboard leaves, tracked while an overlay is open, and the classes that fit an overlay to it. Shared by Dialog, Drawer, the select's sheet, Command Palette, Popover, Menu and Toast."
 		},
 		"surface": {
 			"type": "registry:lib",
@@ -60,6 +65,11 @@
 			"type": "registry:lib",
 			"title": "Presentation",
 			"description": "How an overlay shows: its desktop form or a sheet on a phone, decided as it opens, and the frame every sheet shares. Shared by Menu, Select, Popover, Dialog and Drawer."
+		},
+		"material": {
+			"type": "registry:lib",
+			"title": "Material",
+			"description": "The surface of what floats over the page, and how such a panel grows from its trigger and moves from one content to the next."
 		},
 		"sheet-bar": {
 			"type": "registry:lib",
@@ -179,6 +189,12 @@
 			"title": "Command Palette",
 			"description": "Every page and action a search away, opened with Ctrl K."
 		},
+		"composer": {
+			"type": "registry:ui",
+			"title": "Composer",
+			"description": "A rich-text box for a message or a comment: bold, italic, lists, quotes, code, links, images and mentions, with a toolbar, files and a send button.",
+			"registryDependencies": ["mention", "theme"]
+		},
 		"date-picker": {
 			"type": "registry:ui",
 			"title": "Date Picker",
@@ -247,6 +263,11 @@
 			"title": "Listbox",
 			"description": "A list on the page to pick one row or several, with the keyboard or the pointer."
 		},
+		"mention": {
+			"type": "registry:ui",
+			"title": "Mention",
+			"description": "A text field that suggests people, tags or commands after a character such as @, # or /, and keeps each pick as a token in its text."
+		},
 		"menu": {
 			"type": "registry:ui",
 			"title": "Menu",
@@ -303,6 +324,12 @@
 			"type": "registry:ui",
 			"title": "Rating",
 			"description": "A score on a small scale, given with a press on a star or with the arrows."
+		},
+		"reasoning": {
+			"type": "registry:ui",
+			"title": "Reasoning",
+			"description": "The thinking of an agent behind its status line: \"Thinking…\" opens on the streamed reasoning, a timeline of its steps, the input and output of its tools, and its sources.",
+			"registryDependencies": ["shimmer", "theme"]
 		},
 		"resizable": {
 			"type": "registry:ui",
@@ -435,6 +462,69 @@
 			"type": "registry:ui",
 			"title": "Tree",
 			"description": "Nested rows that open and close, to pick one or several."
+		},
+		"motion": {
+			"type": "registry:lib",
+			"title": "Motion",
+			"description": "The kit's springs and what a finger needs from them: an interruptible spring that keeps its speed, rubber band, throw projection, velocity, siblings that make room and a travelling pill. Reduced motion built in."
+		},
+		"carousel": {
+			"type": "registry:ui",
+			"title": "Carousel",
+			"description": "Slides that scroll and snap, with arrows, dots or thumbnails, autoplay and a loop."
+		},
+		"menubar": {
+			"type": "registry:ui",
+			"title": "Menubar",
+			"description": "A row of menus, as at the top of a desktop application. On a phone each menu is a sheet.",
+			"registryDependencies": ["button", "drawer", "menu"]
+		},
+		"message-list": {
+			"type": "registry:ui",
+			"title": "Message List",
+			"description": "A chat's transcript: virtualized, following the latest message, with dates and turns."
+		},
+		"meter": {
+			"type": "registry:ui",
+			"title": "Meter",
+			"description": "A measurement in a known range, as storage in use, coloured by how good it is."
+		},
+		"navigation-menu": {
+			"type": "registry:ui",
+			"title": "Navigation Menu",
+			"description": "The navigation of a site: links, and names that open a panel of links which slides from one to the next."
+		},
+		"preview-card": {
+			"type": "registry:ui",
+			"title": "Preview Card",
+			"description": "A card about where a link leads, on hover or keyboard focus."
+		},
+		"chip-recipe": {
+			"type": "registry:lib",
+			"title": "Chip recipe",
+			"description": "The look of a removable chip inside a field."
+		},
+		"chip-field": {
+			"type": "registry:lib",
+			"title": "Chip field",
+			"description": "The box of a field that holds chips before its text. Shared by Tags Input and Combobox."
+		},
+		"chip-motion": {
+			"type": "registry:lib",
+			"title": "Chip motion",
+			"description": "How the chips of a field arrive, leave and make room. Shared by Tags Input and Combobox."
+		},
+		"tags-input": {
+			"type": "registry:ui",
+			"title": "Tags Input",
+			"description": "A field that makes removable tags from what the user types or pastes."
+		},
+		"toolbar": {
+			"type": "registry:ui",
+			"title": "Toolbar",
+			"description": "A row of controls behind one stop of Tab, moved between with the arrows.",
+			"dependencies": ["@lucide/svelte"],
+			"registryDependencies": ["button", "menu", "toggle-group"]
 		}
 	}
 }

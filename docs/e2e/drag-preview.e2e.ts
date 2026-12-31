@@ -205,3 +205,30 @@ for (const touch of [false, true]) {
 		});
 	});
 }
+
+// The copy is the item's own markup. Stripped of every inline style, the hidden native input of a
+// checkbox showed in the copy as a second box beside the drawn one.
+test('the copy of a card with a checkbox draws one box, not two', async ({ page }) => {
+	await open(page, '/docs/components/kanban');
+	const grip = page.locator('[data-drag-key="card:call"] [data-sortable-handle]');
+	await grip.scrollIntoViewIfNeeded();
+	const box = await grip.boundingBox();
+	if (!box) throw new Error('Nothing to drag');
+	await expect
+		.poll(() =>
+			grip.evaluate((node) => {
+				const rect = node.getBoundingClientRect();
+				const at = [rect.x + rect.width / 2, rect.y + rect.height / 2] as const;
+				return node.contains(document.elementFromPoint(...at));
+			})
+		)
+		.toBe(true);
+	await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+	await page.mouse.down();
+	await page.mouse.move(box.x + 60, box.y + 40, { steps: 6 });
+	const input = page.locator('[data-sortable-overlay] input');
+	await expect(input).toHaveCount(1);
+	await expect(input).toHaveCSS('opacity', '0');
+	await expect(input).toHaveCSS('position', 'absolute');
+	await page.mouse.up();
+});

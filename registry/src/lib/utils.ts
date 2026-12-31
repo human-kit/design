@@ -21,6 +21,8 @@ const mergeConfig = {
 				'control-flat',
 				'field',
 				'field-hover',
+				'mark',
+				'mark-hover',
 				'primary',
 				'primary-pressed',
 				'primary-rest',

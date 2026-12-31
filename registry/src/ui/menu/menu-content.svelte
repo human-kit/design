@@ -4,15 +4,20 @@
 	import ChevronLeft from '@lucide/svelte/icons/chevron-left';
 	import { onDestroy, untrack, type ComponentProps } from 'svelte';
 	import { density } from '@registry/lib/density';
-	import { floatingPanel } from '@registry/lib/floating';
 	import { useLabels } from '@registry/lib/labels';
-	import { presentationLatch, sheetFrame, type Presentation } from '@registry/lib/presentation';
+	import {
+		isPhone,
+		presentationLatch,
+		sheetFrame,
+		type Presentation
+	} from '@registry/lib/presentation';
 	import { sheetActionVariants, sheetBarVariants } from '@registry/lib/sheet-bar';
+	import { menuPanel } from './menu-panel';
 	import { trackVisualViewport } from '@registry/lib/visual-viewport';
-	import { overlayMotion } from '@registry/lib/overlay-motion';
 	import { cn } from '@registry/lib/utils';
 	import * as Drawer from '@registry/ui/drawer';
 	import { menuItemVariants } from './menu-item-variants';
+	import { createPages, pageTiming } from './menu-pages';
 	import { getMenuForm, setMenuForm } from './menu-sheet-context';
 
 	type Props = ComponentProps<typeof MenuPrimitive.Content> & {
@@ -32,6 +37,8 @@
 		cancelLabel?: string;
 		/** The words of a submenu's way back, in a sheet. */
 		backLabel?: string;
+		/** The library's panel that the sheet draws. The menubar passes its own. */
+		sheetPrimitive?: typeof MenuPrimitive.Content;
 	};
 
 	let {
@@ -41,6 +48,7 @@
 		presentation = 'auto',
 		cancelLabel,
 		backLabel,
+		sheetPrimitive: SheetPanel = MenuPrimitive.Content,
 		children,
 		...restProps
 	}: Props = $props();
@@ -63,99 +71,78 @@
 	setMenuForm({
 		get form() {
 			return form;
+		},
+		get pages() {
+			return pages;
 		}
 	});
 	const sheet = $derived(form === 'sheet');
 
-	// A submenu's card covers the sheet it opens from, as a page pushed on a phone's navigation
-	// does, and slides back off when the submenu goes back. When the whole menu closes, a choice
-	// made in the submenu, both slide down together with the sheet.
-	// The sheet takes the height of the card in view: it fits the submenu as it opens, and grows
-	// back to the menu when the submenu goes back. When the whole menu closes, it leaves as it is.
+	// A submenu is a page of the sheet, pushed and popped by one controller for them all
+	// (`menu-pages.ts`), which the root menu makes.
+	const pages = parentForm?.pages ?? createPages();
+
+	// A sheet opens at rest, whatever a submenu left on it as the menu closed.
+	$effect(() => {
+		const panel = menu?.contentRef;
+		if (sheet && !isSubmenu && menu?.isOpen && panel) untrack(() => pages.reset(panel));
+	});
+
 	// No teardown reads the menu's state: Svelte leaves a derived read while its component is
 	// destroyed cut off from then on, and the menu would never open again.
-	let covered: HTMLElement | null = null;
+	let pushed: { node: HTMLElement; parent: HTMLElement } | null = null;
 	$effect(() => {
 		if (!sheet || !isSubmenu || !menu?.parent?.isOpen) return;
 		const parent = menu.parent.contentRef;
-		const sheetPanel = rootContent();
-		if (!parent || !sheetPanel) return;
+		const own = menu.contentRef;
+		// Opened again, the ref is still the menu of the last time, off the page, for a moment.
+		if (!parent || !own?.isConnected) return;
 		if (menu.isOpen) {
-			const own = menu.contentRef;
-			if (!own) return;
-			covered = parent;
+			pushed = { node: own, parent };
 			parent.setAttribute('data-covered', '');
-			sizeSheet(sheetPanel, naturalHeight(own));
-		} else if (covered) {
-			covered = null;
+			untrack(() => pages.show(own));
+		} else if (pushed) {
+			pushed = null;
 			parent.removeAttribute('data-covered');
-			sizeSheet(sheetPanel, parent === sheetPanel ? null : naturalHeight(parent));
+			untrack(() => pages.hide(own));
 		}
 	});
-	// A submenu taken off the page while it covers leaves nothing covered behind.
-	onDestroy(() => covered?.removeAttribute('data-covered'));
-
-	// A sheet opens at its own height, whatever a submenu left on it as the menu closed.
-	$effect(() => {
-		const panel = menu?.contentRef;
-		if (!sheet || isSubmenu || !menu?.isOpen || !panel) return;
-		panel.style.height = '';
-		delete panel.dataset.restHeight;
-		panel.removeAttribute('data-covered');
+	// A submenu taken off the page while it is in front gives the sheet back.
+	onDestroy(() => {
+		if (!pushed) return;
+		pushed.parent.removeAttribute('data-covered');
+		pages.hide(pushed.node);
 	});
-
-	/** The panel of the whole sheet: the root menu's. */
-	function rootContent() {
-		let node = menu;
-		while (node?.parent) node = node.parent;
-		return node?.contentRef ?? null;
-	}
-
-	/** The height a submenu's card needs: its bar and all of its rows. */
-	function naturalHeight(panel: HTMLElement) {
-		const card = panel.querySelector<HTMLElement>(':scope > [data-menu-card]');
-		const top = card?.querySelector<HTMLElement>(':scope > [data-menu-bar]');
-		const list = card?.querySelector<HTMLElement>(':scope > [data-menu-rows]');
-		return (top?.offsetHeight ?? 0) + (list?.scrollHeight ?? 0);
-	}
 
 	/**
-	 * Moves the sheet's height to `target`, from wherever it is now, so a submenu opened or left
-	 * mid-way turns without a jump; `null` is the menu's own height, given back to the layout
-	 * once there.
+	 * Takes a submenu out of the rows it opens from, next to the other pages of the sheet: the
+	 * rows shift and fade as it comes in, and would take it with them.
 	 */
-	function sizeSheet(panel: HTMLElement, target: number | null) {
-		const current = panel.getBoundingClientRect().height;
-		if (!panel.style.height) panel.dataset.restHeight = String(current);
-		const to = target ?? Number(panel.dataset.restHeight ?? current);
-		panel.style.height = `${current}px`;
-		void panel.offsetHeight;
-		panel.style.height = `${to}px`;
-		if (target !== null) return;
-		const release = (event?: TransitionEvent) => {
-			if (event && (event.target !== panel || event.propertyName !== 'height')) return;
-			panel.removeEventListener('transitionend', release);
-			// Still on its way back, not sent elsewhere meanwhile.
-			if (panel.style.height === `${to}px`) {
-				panel.style.height = '';
-				delete panel.dataset.restHeight;
-			}
-		};
-		panel.addEventListener('transitionend', release);
-		if (Math.abs(current - to) < 0.5) release();
+	function intoSheet(node: HTMLElement) {
+		node
+			.closest('[data-drawer-content]')
+			?.querySelector(':scope > [role="menu"] > [data-menu-card] [data-menu-mover]')
+			?.appendChild(node);
+		return { destroy: () => node.remove() };
 	}
-	// A submenu left while its card is still sliding in slides back from where it is: the exit
-	// animation starts at the element's own transform, so it takes the frame on screen before the
-	// entrance is gone, ahead of the DOM update.
-	$effect.pre(() => {
-		if (!sheet || !isSubmenu || !menu) return;
-		const open = menu.isOpen;
-		const card = untrack(() => menu.contentRef);
-		if (!card) return;
-		if (open) card.style.transform = '';
-		else card.style.transform = getComputedStyle(card).transform;
-	});
 
+	// The keyboard of a phone waits for the card to arrive: brought up during the push, it resizes
+	// the page and lifts the sheet while the card is still moving.
+	let held: HTMLElement | null = null;
+	function holdKeyboard(event: FocusEvent) {
+		const panel = event.currentTarget as HTMLElement;
+		const field = event.target as HTMLElement;
+		if (held || !panel.hasAttribute('data-entering') || !isPhone()) return;
+		if (!field.matches('input, textarea, [contenteditable="true"]')) return;
+		held = field;
+		panel.focus({ preventScroll: true });
+		requestAnimationFrame(async () => {
+			await Promise.allSettled(panel.getAnimations?.().map((motion) => motion.finished) ?? []);
+			// Not if the focus went elsewhere meanwhile, or the submenu is on its way out.
+			if (menu?.isOpen && document.activeElement === panel) field.focus({ preventScroll: true });
+			held = null;
+		});
+	}
 	// A row lights with the focus, which goes back to the row that opened a submenu. After a press
 	// on Back there is no key to carry on from, and a lit row reads as still pressed: the focus
 	// stays in the menu, on no row. A key press on Back keeps the row.
@@ -189,29 +176,40 @@
 		if (target?.closest?.('[data-submenu-trigger]')) event.stopPropagation();
 	}
 
+	// A row of a sheet lights as the finger lands, not as it lifts, and goes out as it leaves or
+	// the list takes the gesture to scroll.
+	function light(event: PointerEvent) {
+		const row = (event.target as Element).closest('[role^="menuitem"]');
+		if (!row || event.button !== 0) return;
+		row.setAttribute('data-lit', '');
+		const out = () => {
+			row.removeAttribute('data-lit');
+			window.removeEventListener('pointerup', out);
+			window.removeEventListener('pointercancel', out);
+		};
+		window.addEventListener('pointerup', out);
+		window.addEventListener('pointercancel', out);
+	}
+
 	const rows = menuItemVariants();
 	const bar = sheetBarVariants();
+	// No pointer rests on a row of a sheet, thus no row waits quiet for one: each is in full ink,
+	// its icon a step lighter, as a lit row. A danger row keeps its own. The row of an open
+	// submenu stays lit while its page is in front, as a pushed row does on a phone.
+	const rowLooks = cn(
+		'[--row-height:var(--control-height,1.625rem)] [&_[data-menu-shortcut]]:hidden',
+		'[&_[role^=menuitem]:not([data-intent=danger],[data-menu-back])]:text-ink [&_[role^=menuitem]:not([data-intent=danger],[data-menu-back])_svg]:text-ink-muted',
+		'[&_[data-submenu-trigger][aria-expanded=true]]:bg-hover [&_[role^=menuitem][data-lit]]:bg-hover'
+	);
 </script>
 
-{#snippet card()}
-	<!--
-		The rows, in a card of the sheet's frame, as tall as a field as in the select's sheet; no
-		shortcut, which a phone has no keys for. A submenu's card has a bar that leads back.
-	-->
+<!-- The bar of a submenu and the rows: what moves as one as a page slides. -->
+{#snippet body()}
 	<div
 		role="none"
-		data-menu-card
-		class={cn(
-			sheetFrame.surface,
-			'min-h-0 shrink',
-			// A submenu's card covers the other, thus it stays solid. The glass of the menu's goes on a
-			// layer behind its rows: a filter on the card itself would hold the submenu inside it.
-			isSubmenu ? 'h-full' : 'glass-behind',
-			'[--row-height:var(--control-height,1.625rem)] [&_[data-menu-shortcut]]:hidden',
-			// No pointer rests on a row of a sheet, thus no row waits quiet for one: each is in full
-			// ink, its icon a step lighter, as a lit row. A danger row keeps its own.
-			'[&_[role^=menuitem]:not([data-intent=danger],[data-menu-back])]:text-ink [&_[role^=menuitem]:not([data-intent=danger],[data-menu-back])_svg]:text-ink-muted'
-		)}
+		data-menu-body
+		class="flex min-h-0 flex-col will-change-[translate]"
+		onpointerdown={light}
 	>
 		{#if isSubmenu}
 			<div
@@ -232,7 +230,7 @@
 								'data-highlighted:bg-hover data-highlighted:text-ink gap-0.5 pl-0.5 [&_svg]:size-[var(--icon-size,1rem)]'
 						})}
 					>
-						<ChevronLeft aria-hidden="true" />
+						<ChevronLeft aria-hidden="true" class="rtl:-scale-x-100" />
 						{backLabel ?? labels.back}
 					</MenuPrimitive.Item>
 				</div>
@@ -250,13 +248,81 @@
 			role="none"
 			data-menu-rows
 			class={cn(
-				'flex min-h-0 flex-col gap-0.5 overflow-y-auto overscroll-contain',
+				'flex min-h-0 flex-col gap-0.5 overflow-y-auto overscroll-contain rounded-[var(--panel-radius,0.75rem)]',
 				!flush && 'p-[var(--panel-pad,0.25rem)]'
 			)}
 			onpointerentercapture={holdHover}
 		>
 			{@render children?.()}
 		</div>
+	</div>
+{/snippet}
+
+<!--
+	Half of the sheet's shadow, and of the rim of its glass: a box far taller than the sheet, cut at
+	a line across it (`--split`, from the bottom). The upper one rides on the sheet's top edge, the
+	lower one never moves, so no corner is ever stretched.
+-->
+{#snippet shadow(lid: boolean)}
+	<div
+		aria-hidden="true"
+		data-menu-half
+		class={cn(
+			'pointer-events-none absolute inset-0 z-10 rounded-[var(--panel-radius,0.75rem)]',
+			lid
+				? '[clip-path:inset(-100vh_-100vw_var(--split,50%)_-100vw)]'
+				: '[clip-path:inset(calc(100%-var(--split,50%))_-100vw_-100vh_-100vw)]'
+		)}
+	>
+		<div
+			role="none"
+			data-menu-lid={lid ? '' : undefined}
+			class={cn(
+				'absolute inset-x-0 rounded-[inherit] shadow-xl',
+				'[@container_style(--glass:1)]:inset-ring [@container_style(--glass:1)]:inset-ring-(--glass-rim)',
+				lid ? 'top-0 -bottom-[100vh] will-change-[translate]' : '-top-[100vh] bottom-0'
+			)}
+		></div>
+	</div>
+{/snippet}
+
+<!--
+	The sheet's card, of the sheet's frame, its rows as tall as a field as in the select's sheet;
+	no shortcut, which a phone has no keys for. One surface for every page: `window` cuts at the
+	bottom edge, and `mover` hangs from the top one and carries the surface and the pages.
+-->
+{#snippet card()}
+	<div
+		role="none"
+		data-menu-card
+		class={cn(
+			// The inks of glass for the rows, which are not inside the surface.
+			'glass-behind relative z-[1] flex min-h-0 shrink flex-col [--far:100vh]',
+			'text-body text-ink rounded-[var(--panel-radius,0.75rem)] outline-hidden',
+			rowLooks
+		)}
+	>
+		<div
+			role="none"
+			class="pointer-events-none -mt-(--far) flex min-h-0 grow flex-col overflow-clip rounded-b-[var(--panel-radius,0.75rem)] pt-(--far)"
+		>
+			<div
+				role="none"
+				data-menu-mover
+				class="pointer-events-auto relative -mb-(--far) flex min-h-0 grow flex-col overflow-clip rounded-t-[var(--panel-radius,0.75rem)] pb-(--far) will-change-[translate]"
+			>
+				<div
+					aria-hidden="true"
+					data-menu-surface
+					class="bg-overlay glass absolute inset-0 -z-10 rounded-t-[var(--panel-radius,0.75rem)]"
+				></div>
+				<div role="none" data-menu-page class="flex min-h-0 flex-col will-change-[translate]">
+					{@render body()}
+				</div>
+			</div>
+		</div>
+		{@render shadow(true)}
+		{@render shadow(false)}
 	</div>
 {/snippet}
 
@@ -286,30 +352,24 @@
 			aria-label={title || undefined}
 			bare
 		>
-			<MenuPrimitive.Content
+			<SheetPanel
 				positioning={false}
 				data-presentation="sheet"
-				class={cn(
-					'relative flex min-h-0 flex-col gap-2 outline-hidden',
-					// The height motion of the kit, the accordion's: a submenu resizes the sheet.
-					'transition-[height] duration-150 ease-out motion-reduce:transition-none',
-					sheetFrame.stay,
-					// Covered by a submenu, whose card slides over the rows: the Cancel, which the
-					// submenu does not have, fades away under it, and the rows under the submenu take
-					// no pointer, which would light one and take the focus from the submenu.
-					'data-covered:[&>*]:pointer-events-none',
-					'data-covered:[&>[data-menu-card]>[data-menu-rows]]:overflow-hidden',
-					'[&>[data-menu-cancel-card]]:transition-opacity [&>[data-menu-cancel-card]]:duration-260 data-covered:[&>[data-menu-cancel-card]]:opacity-0',
-					className
-				)}
+				class={cn('relative flex min-h-0 flex-col justify-end gap-2 outline-hidden', className)}
 				{...restProps}
 			>
 				{@render card()}
-				<!-- The way out, apart from the actions, as a phone's action sheet has it. -->
+				<!--
+					The way out, apart from the actions, as a phone's action sheet has it. In the same layer
+					as the card and after it, or the card's shadow would fall over it; its own is cut above.
+				-->
 				<div
 					role="none"
 					data-menu-cancel-card
-					class={cn(sheetFrame.surface, 'glass shrink-0 p-[var(--panel-pad,0.25rem)]')}
+					class={cn(
+						sheetFrame.surface,
+						'glass relative z-[1] shrink-0 p-[var(--panel-pad,0.25rem)] [clip-path:inset(-1px_-6rem_-6rem)]'
+					)}
 				>
 					<MenuPrimitive.Item
 						textValue={cancelLabel ?? labels.cancel}
@@ -322,57 +382,57 @@
 						{cancelLabel ?? labels.cancel}
 					</MenuPrimitive.Item>
 				</div>
-			</MenuPrimitive.Content>
+			</SheetPanel>
 		</Drawer.Content>
 	</DrawerPrimitive.Root>
 {:else if sheet}
 	<!--
-		A submenu of the sheet: in place too, a card over the whole sheet that slides in from the
-		side and back, or down with the sheet when a choice closes the menu.
+		A submenu of the sheet: in place too, a page next to the others, which `menu-pages.ts`
+		slides. The `translate` of a hundredth of a pixel only times its presence, the same as the
+		page's way out.
 	-->
-	<MenuPrimitive.Content
-		positioning={false}
-		data-presentation="sheet"
-		aria-label={title || undefined}
-		class={cn(
-			// Over the whole sheet, which comes to the submenu's height: the card resizes with it.
-			// The pointer is back on, under a covered menu that has it off.
-			'pointer-events-auto absolute inset-0 z-10 flex flex-col outline-hidden',
-			'ease-(--ease-drawer)',
-			leavesDown
-				? sheetFrame.stay
-				: [
-						'data-entering:animate-in data-entering:animation-duration-[360ms] data-entering:[--tw-enter-translate-x:calc(100%+0.75rem)]',
-						'data-exiting:animate-out data-exiting:animation-duration-[260ms] data-exiting:[--tw-exit-translate-x:calc(100%+0.75rem)]',
-						'motion-reduce:data-entering:fade-in-0 motion-reduce:data-entering:[--tw-enter-translate-x:0px]',
-						'motion-reduce:data-exiting:fade-out-0 motion-reduce:data-exiting:[--tw-exit-translate-x:0px]'
-					],
-			className
-		)}
-		{...restProps}
-	>
-		{@render card()}
-	</MenuPrimitive.Content>
+	<div role="none" class="contents" use:intoSheet>
+		<SheetPanel
+			positioning={false}
+			data-presentation="sheet"
+			aria-label={title || undefined}
+			onfocusin={holdKeyboard}
+			style="transition-duration: {pageTiming.duration}ms"
+			class={cn(
+				// The box of the sheet's card, above the Cancel.
+				'pointer-events-none absolute inset-x-0 top-0 bottom-(--far) outline-hidden',
+				!leavesDown &&
+					'transition-[translate] data-exiting:translate-x-[0.01px] motion-reduce:duration-150! data-entering:starting:[translate:0.01px]',
+				className,
+				// As wide as the sheet: a width given for the popover would leave a narrow page.
+				'w-auto! max-w-none!'
+			)}
+			{...restProps}
+		>
+			<div
+				role="none"
+				data-menu-card
+				data-menu-page
+				class={cn(
+					'pointer-events-auto absolute inset-x-0 top-0 flex flex-col will-change-[translate]',
+					rowLooks
+				)}
+			>
+				{@render body()}
+			</div>
+		</SheetPanel>
+	</div>
 {:else}
 	<!--
-		The panel of a select: the same surface, shadow and entrance. It grows from the edge that
-		faces the trigger, read from the side it opened on (the primitive gives the side only). Its
-		way in and out is the kit's overlay motion: only opacity and scale move. Past 320px a long
-		row is cut with an ellipsis rather than stretching the panel: the cap is kept against the
-		positioning's inline size by `floatingPanel`. `flush` drops the padding for content with its
-		own inset, such as an Autocomplete.
+		The panel of a menu, its surface and motion shared with the menubar (`menu-panel.ts`). Past
+		320px a long row is cut with an ellipsis rather than stretching the panel: the cap is kept
+		against the positioning's inline size by `floatingPanel`. `flush` drops the padding for
+		content with its own inset, such as an Autocomplete.
 	-->
 	<MenuPrimitive.Content
 		{offset}
 		data-presentation="popover"
-		class={cn(
-			'bg-overlay glass text-body text-ink z-50 flex min-w-48 flex-col gap-0.5 overflow-hidden rounded-[var(--panel-radius,0.75rem)] p-[var(--panel-pad,0.25rem)] shadow-lg outline-hidden [--panel-max-width:20rem]',
-			overlayMotion.menu,
-			'data-[placement=bottom]:origin-top data-[placement=left]:origin-right data-[placement=right]:origin-left data-[placement=top]:origin-bottom',
-			floatingPanel,
-			flush && 'p-0',
-			className
-		)}
+		class={cn(menuPanel, flush && 'p-0', className)}
 		{...restProps}
 	>
 		{@render children?.()}

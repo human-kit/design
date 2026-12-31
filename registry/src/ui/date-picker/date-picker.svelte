@@ -57,6 +57,10 @@
 		size: 'icon-sm',
 		class: 'rtl:-scale-x-100'
 	});
+
+	// The panel hangs from the whole box: the input the primitive anchors it to sits inside its inset.
+	// The box is the trigger's parent; the root hands out no element of its own.
+	let trigger = $state<HTMLButtonElement | null>(null);
 </script>
 
 <!--
@@ -83,14 +87,18 @@
 		{/snippet}
 	</DatePickerPrimitive.Input>
 	<DatePickerPrimitive.Trigger
+		bind:element={trigger}
 		aria-label={triggerLabel ?? labels.chooseDate}
 		class={styles.trigger()}
 	>
 		<CalendarIcon aria-hidden="true" />
 	</DatePickerPrimitive.Trigger>
-	<!-- The panel hangs from the button, which sits 2px inside the box: its end lines up with the
-		box end, and 6px below the button is 4px below the box. -->
-	<DatePickerPrimitive.Popover placement="bottom-end" offset={6} class={styles.popover()}>
+	<!-- Its start lines up with the box's start, 4px below it, as a select's panel does. -->
+	<DatePickerPrimitive.Popover
+		anchorRef={trigger?.parentElement}
+		offset={4}
+		class={styles.popover()}
+	>
 		<DatePickerPrimitive.Calendar monthHeadingStyle="month-year" class={month.root()}>
 			<div class={month.header()}>
 				<DatePickerPrimitive.Heading class={month.heading()} />

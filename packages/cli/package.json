@@ -54,7 +54,11 @@
 		"test": "vitest run"
 	},
 	"devDependencies": {
+		"@tailwindcss/node": "4.3.3",
+		"@tailwindcss/oxide": "4.3.3",
 		"@types/node": "^22.18.0",
+		"postcss": "^8.5.32",
+		"tailwindcss": "4.3.3",
 		"typescript": "^5.9.3",
 		"vitest": "^4.0.16"
 	}

@@ -6,7 +6,7 @@ The behavior and the accessibility come from [`@human-kit/ui`](https://ui.human-
 
 ## Use the kit
 
-The project must use SvelteKit, Svelte 5 and Tailwind CSS v4.
+The project must use SvelteKit, Svelte 5.31.0 or later and Tailwind CSS v4.
 
 ```bash
 npx @human-kit/design init

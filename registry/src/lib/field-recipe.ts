@@ -67,7 +67,8 @@ const filledEdge = {
 } as const;
 
 /**
- * The four looks.
+ * The four looks. None answers the pointer while disabled: a toolbar that is off marks the
+ * control alone, and its events still arrive.
  *
  * - `default`: the white box, the field on a page and on a card alike. Its ring darkens under the
  *   pointer, as a button's edge does. On touch too: a field shows the look its `variant` asks for.
@@ -83,52 +84,53 @@ const filledEdge = {
 const looks = {
 	self: {
 		default:
-			'bg-surface hovered:not-data-focused:not-data-invalid:not-data-readonly:shadow-field-hover',
+			'bg-control hovered:not-data-focused:not-data-invalid:not-data-readonly:not-data-disabled:shadow-field-hover',
 		filled: lines(
-			'bg-ink/4 shadow-none data-readonly:bg-ink/4 hovered:not-data-focused:not-data-readonly:bg-ink/7',
+			'bg-ink/4 shadow-none data-readonly:bg-ink/4 hovered:not-data-focused:not-data-readonly:not-data-disabled:bg-ink/7',
 			filledEdge.self
 		),
 		ghost:
-			'bg-transparent shadow-none data-readonly:bg-transparent hovered:not-data-readonly:bg-hover',
+			'bg-transparent shadow-none data-readonly:bg-transparent hovered:not-data-readonly:not-data-disabled:bg-hover',
 		underline: lines(
 			'rounded-none! border-b border-line bg-transparent shadow-none data-readonly:bg-transparent',
-			'hovered:not-data-focused:not-data-readonly:border-ink/40',
+			'hovered:not-data-focused:not-data-readonly:not-data-disabled:border-ink/40',
 			'data-focused:border-primary data-focused:shadow-focus-line',
 			'data-invalid:border-danger-solid data-invalid:shadow-none data-invalid:data-focused:shadow-invalid-focus-line'
 		)
 	},
 	within: {
 		default:
-			'bg-surface hover:not-focus-within:not-data-invalid:not-data-readonly:shadow-field-hover',
+			'bg-control hover:not-focus-within:not-has-[input[data-disabled]]:not-data-invalid:not-data-readonly:shadow-field-hover',
 		filled: lines(
-			'bg-ink/4 shadow-none data-readonly:bg-ink/4 hover:not-focus-within:not-data-readonly:bg-ink/7',
+			'bg-ink/4 shadow-none data-readonly:bg-ink/4 hover:not-focus-within:not-has-[input[data-disabled]]:not-data-readonly:bg-ink/7',
 			filledEdge.within
 		),
 		ghost:
-			'bg-transparent shadow-none data-readonly:bg-transparent hover:not-focus-within:not-data-readonly:bg-hover',
+			'bg-transparent shadow-none data-readonly:bg-transparent hover:not-focus-within:not-has-[input[data-disabled]]:not-data-readonly:bg-hover',
 		underline: lines(
 			'rounded-none! border-b border-line bg-transparent shadow-none data-readonly:bg-transparent',
-			'hover:not-focus-within:not-data-readonly:border-ink/40',
+			'hover:not-focus-within:not-has-[input[data-disabled]]:not-data-readonly:border-ink/40',
 			'focus-within:border-primary focus-within:shadow-focus-line'
 		)
 	},
 	segments: {
-		default: 'bg-surface hover:not-data-focus-within:not-data-readonly:shadow-field-hover',
+		default:
+			'bg-control hover:not-data-focus-within:not-has-[>[role=group][data-disabled]]:not-data-readonly:shadow-field-hover',
 		filled: lines(
-			'bg-ink/4 shadow-none data-readonly:bg-ink/4 hover:not-data-focus-within:not-data-readonly:bg-ink/7',
+			'bg-ink/4 shadow-none data-readonly:bg-ink/4 hover:not-data-focus-within:not-has-[>[role=group][data-disabled]]:not-data-readonly:bg-ink/7',
 			filledEdge.segments
 		),
 		ghost:
-			'bg-transparent shadow-none data-readonly:bg-transparent hover:not-data-focus-within:not-data-readonly:bg-hover',
+			'bg-transparent shadow-none data-readonly:bg-transparent hover:not-data-focus-within:not-has-[>[role=group][data-disabled]]:not-data-readonly:bg-hover',
 		underline: lines(
 			'rounded-none! border-b border-line bg-transparent shadow-none data-readonly:bg-transparent',
-			'hover:not-data-focus-within:not-data-readonly:border-ink/40',
+			'hover:not-data-focus-within:not-has-[>[role=group][data-disabled]]:not-data-readonly:border-ink/40',
 			'data-focus-within:border-primary data-focus-within:shadow-focus-line'
 		)
 	},
 	group: {
 		default:
-			'bg-surface hover:not-has-[>[role=group][data-focus-within]]:not-has-[>[role=group][data-readonly]]:shadow-field-hover',
+			'bg-control hover:not-has-[>[role=group][data-focus-within]]:not-has-[>[role=group][data-readonly]]:shadow-field-hover',
 		filled: lines(
 			'bg-ink/4 shadow-none has-[>[role=group][data-readonly]]:bg-ink/4 hover:not-has-[>[role=group][data-focus-within]]:not-has-[>[role=group][data-readonly]]:bg-ink/7',
 			filledEdge.group
@@ -212,11 +214,15 @@ export const fieldSize = {
 	},
 	/** The corner and the type alone, for a box that grows with its content, as the textarea. */
 	face,
-	/** The lines of a box that holds several: their height and the room above and below them. */
+	/**
+	 * The lines of a box that holds several: their height and the room above and below them. On a
+	 * touch device, where the type is one, the room makes the step: one line stands as tall as the
+	 * single-line field of its size, 32, 40 and 44px.
+	 */
 	block: {
-		sm: 'py-1 leading-4 touch:leading-5',
-		default: 'py-1.5 leading-5',
-		lg: 'py-1.5 leading-6'
+		sm: 'py-1 leading-4 touch:py-1.5 touch:leading-5',
+		default: 'py-1.5 leading-5 touch:py-2.5',
+		lg: 'py-1.5 leading-6 touch:py-2.5'
 	},
 	/** Where the text starts and ends inside the box, on both sides. */
 	inline: { sm: 'px-1.5 touch:px-2', default: 'px-2 touch:px-2.5', lg: 'px-2.5 touch:px-3' },

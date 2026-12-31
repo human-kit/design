@@ -60,8 +60,17 @@ export type Labels = {
 	removeFile: (name: string) => string;
 	/** What a link off to another site says after its text, to a screen reader. */
 	opensInNewTab: string;
+	/** The button that holds the actions a toolbar has no room for. */
+	moreActions: string;
 	/** The chip that holds the items an overflow row hides: "3 more". */
 	more: string;
+	/** A message list: the button down to the end, alone and with messages not seen yet. */
+	scrollToLatest: string;
+	newMessages: (count: number) => string;
+	/** Read in place of the dots of an author who is writing. */
+	typing: string;
+	/** The rule over the first message of a list not seen yet. */
+	unreadMessages: string;
 	/** The landmark of the pagination, its two arrows, and the name of a page. */
 	pagination: string;
 	previousPage: string;
@@ -76,6 +85,9 @@ export type Labels = {
 	expandSidebar: string;
 	/** What a spinner says to a screen reader. */
 	loading: string;
+	/** What a meter adds to its value, to a screen reader, when the value is not a good one. */
+	meterWarning: string;
+	meterCritical: string;
 	/** What a step of a stepper says after its title, to a screen reader. */
 	stepDone: string;
 	stepUpcoming: string;
@@ -86,10 +98,47 @@ export type Labels = {
 	searchIn: (list: string) => string;
 	/** The clear button of a transfer list's search and of a search field. */
 	clearSearch: string;
+	/** A tags input: the button that removes one tag, and the one that removes them all. */
+	removeTag: (tag: string) => string;
+	clearTags: string;
+	/** The list of the chosen values of a combobox. */
+	selectedValues: string;
 	nothingHere: string;
 	noMatches: string;
 	/** The button that opens a branch of a tree. */
 	openBranch: (title: string) => string;
+	/** The composer: the name of its toolbar, and of each of its buttons. */
+	formatting: string;
+	bold: string;
+	italic: string;
+	strikethrough: string;
+	inlineCode: string;
+	link: string;
+	bulletList: string;
+	numberedList: string;
+	quote: string;
+	codeBlock: string;
+	undo: string;
+	redo: string;
+	/** The composer's link editor: its address field and its two actions. */
+	linkAddress: string;
+	saveLink: string;
+	removeLink: string;
+	/** The composer's files: the button that picks them, their list, and a file's states. */
+	attachImages: string;
+	attachments: string;
+	uploading: (name: string) => string;
+	uploadFailed: string;
+	/** Under the files, while the send button waits for them. */
+	sendAfterUpload: string;
+	sendNeedsRetry: string;
+	retryUpload: (name: string) => string;
+	/** The composer's send button. */
+	send: string;
+	/** A failed step of an agent's reasoning: what its second line says, and its button. */
+	stepFailed: string;
+	stepFailedAfter: (time: string) => string;
+	retry: string;
 };
 
 export const defaultLabels: Labels = {
@@ -121,7 +170,12 @@ export const defaultLabels: Labels = {
 	swatches: 'Swatches',
 	removeFile: (name) => `Remove ${name}`,
 	opensInNewTab: '(opens in a new tab)',
+	moreActions: 'More actions',
 	more: 'more',
+	scrollToLatest: 'Scroll to the latest message',
+	newMessages: (count) => (count === 1 ? '1 new message' : `${count} new messages`),
+	typing: 'Writing…',
+	unreadMessages: 'New messages',
 	pagination: 'Pagination',
 	previousPage: 'Previous page',
 	nextPage: 'Next page',
@@ -131,6 +185,8 @@ export const defaultLabels: Labels = {
 	collapseSidebar: 'Collapse the sidebar',
 	expandSidebar: 'Expand the sidebar',
 	loading: 'Loading',
+	meterWarning: 'warning',
+	meterCritical: 'critical',
 	stepDone: 'completed',
 	stepUpcoming: 'not started',
 	available: 'Available',
@@ -138,9 +194,38 @@ export const defaultLabels: Labels = {
 	search: 'Search',
 	searchIn: (list) => `Search ${list}`,
 	clearSearch: 'Clear search',
+	removeTag: (tag) => `Remove ${tag}`,
+	clearTags: 'Remove all tags',
+	selectedValues: 'Selected values',
 	nothingHere: 'Nothing here',
 	noMatches: 'No matches',
-	openBranch: (title) => `Open ${title}`
+	openBranch: (title) => `Open ${title}`,
+	formatting: 'Formatting',
+	bold: 'Bold',
+	italic: 'Italic',
+	strikethrough: 'Strikethrough',
+	inlineCode: 'Code',
+	link: 'Link',
+	bulletList: 'Bulleted list',
+	numberedList: 'Numbered list',
+	quote: 'Quote',
+	codeBlock: 'Code block',
+	undo: 'Undo',
+	redo: 'Redo',
+	linkAddress: 'Link address',
+	saveLink: 'Save',
+	removeLink: 'Remove link',
+	attachImages: 'Attach images',
+	attachments: 'Attachments',
+	uploading: (name) => `Uploading ${name}`,
+	uploadFailed: 'Upload failed',
+	sendAfterUpload: 'You can send once the upload finishes.',
+	sendNeedsRetry: 'Retry or remove the failed file to send.',
+	retryUpload: (name) => `Retry ${name}`,
+	send: 'Send',
+	stepFailed: 'Failed',
+	stepFailedAfter: (time) => `Failed after ${time}`,
+	retry: 'Retry'
 };
 
 const KEY = Symbol('human-kit.labels');

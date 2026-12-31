@@ -11,12 +11,10 @@
 
 	const doc = $derived(data.doc);
 
-	// With a playground, it leads the page and the demos that it covers go. Without one, the
-	// first demo leads. The rest are the examples, in the order the content file names them.
+	// The playground leads the page, and without one the first demo. The demos that the playground
+	// covers go. The rest are the examples, in the order the content file names them.
 	const playground = $derived(data.playground);
-	const demos = $derived(
-		playground ? data.demos.filter((demo) => !playground.covers.includes(demo.name)) : data.demos
-	);
+	const demos = $derived(data.demos.filter((demo) => !playground?.covers.includes(demo.name)));
 	const lead = $derived(playground ? undefined : demos[0]);
 	const examples = $derived.by(() => {
 		const rest = playground ? demos : demos.slice(1);
@@ -41,10 +39,14 @@
 		<p>{data.entry.description}</p>
 	</header>
 
+	{#if lead}
+		<!-- Keyed: the next component's page starts its demo afresh. -->
+		{#key data.entry.name}
+			<Demo component={lead.component} source={lead.source} />
+		{/key}
+	{/if}
 	{#if playground}
 		<playground.default />
-	{:else if lead}
-		<Demo component={lead.component} source={lead.source} />
 	{/if}
 
 	<section>
@@ -85,6 +87,30 @@
 					<li><Inline text={line} /></li>
 				{/each}
 			</ul>
+		</section>
+	{/if}
+
+	{#if doc.keyboard}
+		<section>
+			<Heading id="keyboard" text="Keyboard" />
+			<div class="mt-4 overflow-x-auto">
+				<table class="doc-stack">
+					<thead>
+						<tr>
+							<th scope="col">Keys</th>
+							<th scope="col">Action</th>
+						</tr>
+					</thead>
+					<tbody>
+						{#each doc.keyboard as row (row.keys)}
+							<tr>
+								<td class="align-top whitespace-nowrap"><Inline text={row.keys} /></td>
+								<td class="align-top" data-label="Action"><Inline text={row.description} /></td>
+							</tr>
+						{/each}
+					</tbody>
+				</table>
+			</div>
 		</section>
 	{/if}
 

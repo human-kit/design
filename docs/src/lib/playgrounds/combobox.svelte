@@ -13,6 +13,12 @@
 			default: 'default'
 		},
 		{ type: 'choice', name: 'size', options: fieldSizes, default: 'default' },
+		{
+			type: 'choice',
+			name: 'selectionMode',
+			options: ['single', 'multiple'],
+			default: 'single'
+		},
 		{ type: 'text', name: 'placeholder', default: 'Search a doctor' },
 		{ type: 'boolean', name: 'invalid', default: false },
 		{ type: 'boolean', name: 'readonly', default: false },
@@ -27,14 +33,12 @@
 	import { props, type Values } from '$lib/playground/types';
 
 	const doctors = [
-		{ id: 'ramirez', name: 'Dr. Ana Ramírez' },
-		{ id: 'ortega', name: 'Dr. Luis Ortega' },
-		{ id: 'castro', name: 'Dr. Marta Castro' },
-		{ id: 'pena', name: 'Dr. Julián Peña' },
-		{ id: 'rojas', name: 'Dr. Sofía Rojas' }
+		{ id: 'fernandez', name: 'Dr. Lucía Fernández' },
+		{ id: 'sosa', name: 'Dr. Martín Sosa' },
+		{ id: 'pereyra', name: 'Dr. Carla Pereyra' },
+		{ id: 'quiroga', name: 'Dr. Diego Quiroga' },
+		{ id: 'ledesma', name: 'Dr. Julieta Ledesma' }
 	];
-
-	let value = $state<string | number | null | (string | number)[]>(null);
 
 	function code(values: Values) {
 		const rows = doctors
@@ -66,21 +70,23 @@
 
 <Playground {controls} {code}>
 	{#snippet preview(values)}
-		<Combobox.Root
-			class="w-64"
-			aria-label="Doctor"
-			bind:value
-			items={doctors}
-			variant={values.variant as ComboboxVariant}
-			size={values.size as ComboboxSize}
-			placeholder={(values.placeholder as string) || undefined}
-			invalid={values.invalid as boolean}
-			readonly={values.readonly as boolean}
-			disabled={values.disabled as boolean}
-		>
-			{#each doctors as doctor (doctor.id)}
-				<Combobox.Item id={doctor.id}>{doctor.name}</Combobox.Item>
-			{/each}
-		</Combobox.Root>
+		{#key values.selectionMode}
+			<Combobox.Root
+				class="w-64"
+				aria-label="Doctor"
+				items={doctors}
+				selectionMode={values.selectionMode as 'single' | 'multiple'}
+				variant={values.variant as ComboboxVariant}
+				size={values.size as ComboboxSize}
+				placeholder={(values.placeholder as string) || undefined}
+				invalid={values.invalid as boolean}
+				readonly={values.readonly as boolean}
+				disabled={values.disabled as boolean}
+			>
+				{#each doctors as doctor (doctor.id)}
+					<Combobox.Item id={doctor.id}>{doctor.name}</Combobox.Item>
+				{/each}
+			</Combobox.Root>
+		{/key}
 	{/snippet}
 </Playground>

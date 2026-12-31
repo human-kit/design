@@ -2,7 +2,6 @@
 	import * as Link from '@registry/ui/link';
 </script>
 
-<p class="text-body text-ink-muted max-w-md">
-	Read the <Link.Root href="#consent">consent guide</Link.Root> before the visit, and check the
-	<Link.Root href="https://example.org" external>society's recommendations</Link.Root> on frozen transfers.
+<p class="text-body text-ink max-w-sm leading-6">
+	Read the <Link.Root href="#consent">consent form</Link.Root> before your visit.
 </p>

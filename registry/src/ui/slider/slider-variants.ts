@@ -14,6 +14,7 @@ export const sliderVariants = tv({
 		track: [
 			'relative shrink-0 cursor-pointer data-disabled:cursor-not-allowed data-readonly:cursor-default',
 			'before:absolute before:rounded-full before:bg-track',
+			'forced-colors:forced-color-adjust-none forced-colors:before:bg-[GrayText]',
 			// The thumbs travel 8px short of each end and the rail runs on to it, so a thumb at either
 			// end stays inside the field, flush with its label.
 			// On a touch device the track is 44px across, all of it a target, for a 24px thumb.
@@ -26,6 +27,7 @@ export const sliderVariants = tv({
 			// A copy of itself 8px back covers the rail the thumb travel stops short of; at a range's
 			// lower end it falls under the thumb.
 			'rounded-full bg-(--fill) [--fill:var(--primary)] data-invalid:[--fill:var(--danger-solid)]',
+			'forced-colors:[--fill:Highlight]',
 			'data-[orientation=horizontal]:shadow-[-8px_0_0_var(--fill)] rtl:data-[orientation=horizontal]:shadow-[8px_0_0_var(--fill)]',
 			'data-[orientation=vertical]:shadow-[0_8px_0_var(--fill)]',
 			'data-[orientation=horizontal]:top-1/2 data-[orientation=horizontal]:h-1.5 data-[orientation=horizontal]:-translate-y-1/2',
@@ -35,6 +37,10 @@ export const sliderVariants = tv({
 			'hit-area block size-4 rounded-full bg-white shadow-knob outline-hidden touch:size-6',
 			'transition-[scale,box-shadow] duration-150 ease-out motion-reduce:transition-none',
 			'data-dragging:scale-110',
+			// The server does not know the page's direction: without this a thumb is off by its own
+			// width in a right-to-left page until it hydrates (the library's own rule).
+			'data-[orientation=horizontal]:rtl:[translate:50%_-50%]!',
+			'forced-colors:bg-[CanvasText]',
 			'data-focus-visible:shadow-[var(--shadow-knob),var(--shadow-focus)]',
 			'data-invalid:shadow-[var(--shadow-knob),var(--shadow-invalid)]',
 			'data-invalid:data-focus-visible:shadow-[var(--shadow-knob),var(--shadow-invalid-focus)]'

@@ -21,10 +21,14 @@ export const overlayFooterVariants = tv({
 	variants: {
 		// Stacked, each button is as wide as the footer: it keeps its fill's press and not its
 		// shrink, as a full-width button does (the theme's `press`).
+		// The buttons are styled from here as `[:where(&)>:where(*)]`, not `*:`, which the browser
+		// tries on every element of the page. With no specificity, a class of the button's wins.
 		orientation: {
 			horizontal:
-				'flex-col-reverse max-sm:*:[--press-full:none] sm:flex-row sm:justify-end touch:flex-row touch:*:flex-1 touch:*:[--press-full:initial]',
-			vertical: 'flex-col-reverse *:[--press-full:none]'
+				// On touch a row whose labels do not fit half each breaks in two, the main action on top.
+				// The least width is written with a class's weight: it has to win over the button's `min-w-0`.
+				'flex-col-reverse max-sm:[:where(&)>:where(*)]:[--press-full:none] sm:flex-row sm:justify-end touch:flex-row touch:flex-wrap-reverse touch:[&>*]:min-w-fit touch:[:where(&)>:where(*)]:flex-1 touch:[:where(&)>:where(*)]:[--press-full:initial]',
+			vertical: 'flex-col-reverse [:where(&)>:where(*)]:[--press-full:none]'
 		}
 	},
 	defaultVariants: { orientation: 'horizontal' }

@@ -1,9 +1,6 @@
 <script lang="ts">
-	import {
-		progressCircleVariants,
-		type ProgressCircleSize,
-		GEOMETRY
-	} from './progress-circle-variants';
+	import { progressCircleVariants, type ProgressCircleSize } from './progress-circle-variants';
+	import ProgressRing from './progress-ring.svelte';
 	import { Progress as ProgressPrimitive } from '@human-kit/ui/progress';
 	import type { ComponentProps } from 'svelte';
 	import { progressPercent, type ProgressTone } from './progress-variants';
@@ -32,9 +29,6 @@
 	}: Props = $props();
 
 	const styles = $derived(progressCircleVariants({ size, tone }));
-	const geometry = $derived(GEOMETRY[size]);
-	const radius = $derived((geometry.box - geometry.stroke) / 2);
-	const circumference = $derived(2 * Math.PI * radius);
 	// From the props, not the context: the server draws the arc, so the ring shows without script.
 	const percent = $derived(progressPercent(value, min, max));
 	const valueShown = $derived(showValue && value !== null);
@@ -51,43 +45,12 @@
 	{...restProps}
 >
 	<span class={styles.ring()}>
-		<svg
-			class={styles.svg()}
-			viewBox="0 0 {geometry.box} {geometry.box}"
-			aria-hidden="true"
-			focusable="false"
-		>
-			<circle
-				class={styles.track()}
-				cx={geometry.box / 2}
-				cy={geometry.box / 2}
-				r={radius}
-				stroke-width={geometry.stroke}
-			/>
-			{#if value === null}
-				<circle
-					class={styles.spinner()}
-					cx={geometry.box / 2}
-					cy={geometry.box / 2}
-					r={radius}
-					stroke-width={geometry.stroke}
-					stroke-linecap="round"
-					stroke-dasharray="{circumference / 4} {circumference}"
-				/>
-			{:else}
-				<circle
-					class={styles.indicator()}
-					cx={geometry.box / 2}
-					cy={geometry.box / 2}
-					r={radius}
-					stroke-width={geometry.stroke}
-					stroke-linecap="round"
-					stroke-dasharray={circumference}
-					style:stroke-dashoffset={circumference * (1 - percent / 100)}
-					data-empty={percent === 0 || undefined}
-				/>
-			{/if}
-		</svg>
+		<ProgressRing
+			{size}
+			percent={value === null ? null : percent}
+			indicatorClass={styles.indicator()}
+			spinnerClass={styles.spinner()}
+		/>
 		{#if valueInside}
 			<ProgressPrimitive.Value class={styles.center()} />
 		{/if}

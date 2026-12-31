@@ -17,6 +17,8 @@ export const sortableVariants = tv({
 			'data-[orientation=vertical]:flex-col data-[orientation=horizontal]:flex-row data-[orientation=horizontal]:flex-wrap data-[orientation=horizontal]:gap-1',
 			'data-[dragging=true]:data-[orientation=vertical]:pb-[calc(var(--panel-pad,0.25rem)+max(0px,var(--sortable-list-shift,0px)))]',
 			'data-[dragging=true]:data-[orientation=horizontal]:pe-[calc(var(--panel-pad,0.25rem)+max(0px,var(--sortable-list-shift,0px)))]',
+			// A row that wraps grows by a line instead, when the item needs a new one.
+			'data-[dragging=true]:data-[orientation=horizontal]:pb-[calc(var(--panel-pad,0.25rem)+max(0px,var(--sortable-list-shift-y,0px)))]',
 			'data-receiving:bg-linear-to-b data-receiving:from-hover data-receiving:to-hover',
 			drag.listRoom
 		],
@@ -57,14 +59,18 @@ export const sortableVariants = tv({
 			'[[data-drop-target=true]>&]:hidden [[data-sortable-list]:has(>[data-sortable-item])>&]:hidden'
 		],
 		// The menu of moves: the ghost icon button, quiet until the row is under the pointer or
-		// holds the focus. A device with no hover always shows it, and an open menu keeps it.
+		// holds the focus. A device with no hover always shows it, and an open menu keeps it. The copy
+		// under the pointer and an item on its way to its place keep it too, at once: without it the
+		// button was missing until the item landed.
 		moveTrigger: [
 			'text-ink-subtle',
 			'[@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover/item:opacity-100',
 			'[@media(hover:hover)]:group-focus-within/item:opacity-100 [@media(hover:hover)]:data-pressed:opacity-100',
+			'[@media(hover:hover)]:group-data-lifted/item:opacity-100',
+			'[@media(hover:hover)]:group-data-settling/item:opacity-100 group-data-settling/item:transition-none',
 			'group-data-dragging/item:opacity-0'
 		],
-		overlay: 'z-50'
+		overlay: ''
 	},
 	variants: {
 		variant: {

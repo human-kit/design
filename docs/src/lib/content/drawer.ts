@@ -43,6 +43,8 @@ export const doc: ComponentDoc = {
 		'Hang it on the `right` for detail on a wide screen, and on the `bottom` on a phone, where the thumb reaches it and a swipe down puts it away.',
 		'Give the root and the content the same `side`. The root owns the drag and defaults to `bottom`; the content owns the look and defaults to `right`.',
 		'Use `sm` for a filter or a short form, `md` for a record, and `lg` for one with a table or two columns.',
+		'For a panel that shares the screen with the page behind it, give the content `curtain={false}` and the root `modal={false}` and `shouldCloseOnInteractOutside={false}`: the page then takes presses and scrolls while the panel stays open.',
+		'The drag variables, such as `--drawer-swipe-movement-y`, are not inherited: a child of the panel that reads one needs `inherit` for it on itself and on each element in between.',
 		'Put what scrolls in `Drawer.Body`, and leave the grab bar and the header outside it: a drag there moves the panel, a drag in the body selects text.',
 		'Always keep a way to close it with the keyboard, the close button or `Drawer.Close`: a swipe has no keyboard equivalent.',
 		'On a phone, a sheet with a short form reads best with `Drawer.Bar`: Cancel and Save at the top, where they stay in view over the keyboard, and no footer under the fields.'
@@ -212,6 +214,13 @@ export const doc: ComponentDoc = {
 					default: 'false',
 					description:
 						'No surface of its own: no fill, shadow, corners or glass. For content that draws its own cards, as the menu’s action sheet does.'
+				},
+				{
+					name: 'curtain',
+					type: 'boolean',
+					default: 'true',
+					description:
+						'The shade over the page. `false` draws none, for a panel beside a page that stays in use: pair it with `modal={false}` and `shouldCloseOnInteractOutside={false}` on the root, or the page is blocked with nothing to show it.'
 				},
 				{
 					name: 'initialFocus',

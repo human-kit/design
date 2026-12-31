@@ -1,16 +1,26 @@
 <script lang="ts">
 	import * as ScrollArea from '@registry/ui/scroll-area';
 
-	const notes = Array.from(
-		{ length: 24 },
-		(_, i) => `Note ${i + 1}: follow-up after the transfer.`
-	);
+	const patients = [
+		'Martina Sosa',
+		'Julieta Paz',
+		'Camila Ríos',
+		'Sofía Luna',
+		'Lucía Vera',
+		'Emilia Godoy',
+		'Valentina Gómez',
+		'Florencia Díaz',
+		'Carolina Ruiz',
+		'Micaela Torres',
+		'Paula Acosta',
+		'Rocío Medina'
+	];
 </script>
 
-<div class="bg-surface w-72 rounded-xl shadow-sm">
-	<ScrollArea.Root label="Visit notes" fade class="h-48 p-3">
-		<ul class="text-body text-ink-muted flex flex-col gap-1.5">
-			{#each notes as note (note)}<li>{note}</li>{/each}
-		</ul>
-	</ScrollArea.Root>
-</div>
+<ScrollArea.Root label="Patients of the day" class="bg-surface shadow-control h-56 w-64 rounded-xl">
+	<ul class="text-body text-ink">
+		{#each patients as name (name)}
+			<li class="border-line border-b px-3 py-2 last:border-b-0">{name}</li>
+		{/each}
+	</ul>
+</ScrollArea.Root>
