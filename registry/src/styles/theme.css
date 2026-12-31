@@ -2621,13 +2621,6 @@
 	}
 }
 
-/* The way out of a part that stays put in a sheet while the sheet leaves (`sheetFrame.stay`). */
-@keyframes overlay-stay {
-	to {
-		transform: translateX(0.01px);
-	}
-}
-
 /*
  * A labelled Checkbox, Radio or Switch is a 44px row on touch (`data-choice-row`): its own room
  * spaces it. A stack of such rows drops its row gap there, whoever set it, a group of the kit or

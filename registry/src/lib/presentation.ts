@@ -45,14 +45,7 @@ export const sheetFrame = {
 	/** From the `sm` width up a sheet stands centred, at most as wide as its size says. */
 	centred: 'sm:mx-auto sm:w-[calc(100%-1.5rem)]',
 	/** The curtain behind it: the shade of a shadow, lighter than a dialog's. */
-	curtain: 'bg-(--fall)',
-	/**
-	 * For a part with a presence of its own held in a sheet (a menu, a popover in place): it
-	 * stays, unchanged, while the sheet slides away. An exit that moves nothing, as long as the
-	 * sheet's slowest. Its keyframes move a hundredth of a pixel, which the browser can do off the
-	 * main thread; `animate-out` also animates a `filter`, which it cannot.
-	 */
-	stay: 'data-exiting:[animation:overlay-stay_260ms]'
+	curtain: 'bg-(--fall)'
 } as const;
 
 /** The forms an overlay takes. The desktop form is named by each part: `popover`, `dialog`. */

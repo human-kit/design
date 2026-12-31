@@ -112,7 +112,7 @@
 				positioning={false}
 				role="none"
 				aria-modal={undefined}
-				class={cn('flex min-h-0 flex-col outline-hidden', sheetFrame.stay)}
+				class={cn('flex min-h-0 flex-col outline-hidden')}
 			>
 				<!-- A popover has no header apart from its content: a finger drags the sheet by
 			     any of it, a mouse selects text. A scrolled body scrolls first. -->

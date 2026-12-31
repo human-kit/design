@@ -355,11 +355,7 @@
 			<SheetPanel
 				positioning={false}
 				data-presentation="sheet"
-				class={cn(
-					'relative flex min-h-0 flex-col justify-end gap-2 outline-hidden',
-					sheetFrame.stay,
-					className
-				)}
+				class={cn('relative flex min-h-0 flex-col justify-end gap-2 outline-hidden', className)}
 				{...restProps}
 			>
 				{@render card()}
@@ -399,9 +395,8 @@
 			class={cn(
 				// The box of the sheet's card, above the Cancel.
 				'pointer-events-none absolute inset-x-0 top-0 bottom-(--far) outline-hidden',
-				leavesDown
-					? sheetFrame.stay
-					: 'transition-[translate] data-exiting:translate-x-[0.01px] motion-reduce:duration-150! data-entering:starting:[translate:0.01px]',
+				!leavesDown &&
+					'transition-[translate] data-exiting:translate-x-[0.01px] motion-reduce:duration-150! data-entering:starting:[translate:0.01px]',
 				className,
 				// As wide as the sheet: a width given for the popover would leave a narrow page.
 				'w-auto! max-w-none!'
