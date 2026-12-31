@@ -34,7 +34,7 @@ export const doc: ComponentDoc = {
 		vertical: {
 			title: 'Down a side',
 			description:
-				'`orientation="vertical"` stacks the names and opens the menus beside them. `variant="outline"` draws the bar as a box.'
+				'`orientation="vertical"` stacks the names and opens the menus beside them. `outline` and `filled` draw the bar as a box.'
 		}
 	},
 	guidelines: [
@@ -63,9 +63,9 @@ export const doc: ComponentDoc = {
 				{ name: 'value', type: 'string | null', description: 'The open menu. Bindable.' },
 				{
 					name: 'variant',
-					type: "'ghost' | 'outline'",
+					type: "'ghost' | 'outline' | 'filled'",
 					default: "'ghost'",
-					description: 'The names alone, or on a card.'
+					description: 'The names alone, in a box with an edge, or on a soft grey.'
 				},
 				{
 					name: 'orientation',

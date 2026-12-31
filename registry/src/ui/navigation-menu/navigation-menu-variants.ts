@@ -2,23 +2,27 @@ import { tv, type VariantProps } from '@registry/lib/utils';
 import { density } from '@registry/lib/density';
 import { segment } from '@registry/lib/segment';
 import { grow, material } from '@registry/lib/material';
+import { barSurface } from '@registry/lib/surface';
 
 /**
  * The navigation of a site: a row of names, as the menu bar's, and one panel that moves under
- * them. `ghost` is the names alone, for a header; `outline` is a card around them.
+ * them. `ghost` is the names alone, for a header; `outline` and `filled` are a box
+ * around them.
  */
 export const navigationMenuVariants = tv({
 	slots: {
 		root: 'relative flex w-fit max-w-full',
 		list: 'flex min-w-0 flex-wrap items-center gap-0.5 data-[orientation=vertical]:flex-col data-[orientation=vertical]:items-stretch',
-		// The fill of the open name, which slides from one to the next. Under the names.
+		// The fill of the open name, which slides from one to the next. Under the names. It takes over
+		// from the fill of the pressed name, so it does not fade in: that read as a blink.
 		indicator: [
 			'pointer-events-none z-0 bg-hover',
 			'top-(--active-trigger-top) left-(--active-trigger-left) h-(--active-trigger-height) w-(--active-trigger-width)',
 			density.radius,
 			segment.slide,
-			'data-entering:animate-in data-entering:fade-in-0 data-entering:animation-duration-[100ms]',
-			'data-exiting:animate-out data-exiting:fade-out-0 data-exiting:animation-duration-[100ms] data-exiting:fill-mode-forwards'
+			'data-exiting:animate-out data-exiting:fade-out-0 data-exiting:animation-duration-[100ms] data-exiting:fill-mode-forwards',
+			// The name has its own fill back: the two would add up.
+			'in-[:has([data-navigation-menu-trigger]:is([data-hovered],[data-pressed]))]:data-exiting:animation-duration-[1ms]'
 		],
 		// The panel's room is the box's: a row's corner plus that room is the box's corner. It grows
 		// from its name, and its place and size spring from one panel to the next (`springBox`).
@@ -67,9 +71,8 @@ export const navigationMenuVariants = tv({
 	variants: {
 		variant: {
 			ghost: {},
-			outline: {
-				root: 'rounded-[calc(var(--control-radius,0.5rem)+var(--panel-pad,0.25rem)*var(--corner-scale,1))] bg-surface p-[var(--panel-pad,0.25rem)] shadow-sm'
-			}
+			outline: { root: barSurface.outline },
+			filled: { root: barSurface.filled }
 		}
 	},
 	defaultVariants: { variant: 'ghost' }

@@ -16,7 +16,7 @@
  * reduced motion every helper goes to the end at once.
  */
 
-export type SpringName = 'default' | 'snappy' | 'soft' | 'throw';
+export type SpringName = 'default' | 'snappy' | 'quick' | 'soft' | 'throw';
 
 /**
  * `response` is how quickly it gets there, in seconds, and `damping` how it arrives: 1 does not
@@ -27,6 +27,8 @@ export const springs: Record<SpringName, { response: number; damping: number }> 
 	default: { response: 0.35, damping: 1 },
 	/** Small and close to the finger: a pill, a chip, a button that appears. */
 	snappy: { response: 0.25, damping: 1 },
+	/** What the user makes over and over, and must never wait for: a tag that is added. */
+	quick: { response: 0.18, damping: 1 },
 	/** Large surfaces: a sheet, a view that zooms. */
 	soft: { response: 0.48, damping: 1 },
 	/** Thrown or let go with speed. The kit's `--ease-spring`, with its hair of overshoot. */
@@ -263,7 +265,8 @@ const axisStyle = (axis: 'x' | 'y', value: number): Record<string, string> =>
 
 /**
  * On a pill that sits under the chosen item of a row: it travels there and takes its size. The
- * pill is an absolute child of the row, at its start corner; the row is positioned.
+ * pill is an absolute child of the row, at its top left corner; the row is positioned. It says
+ * `data-shown` while something is chosen.
  */
 export function travellingPill(
 	chosen = '[aria-selected="true"], [aria-pressed="true"], [aria-current], [data-selected]',
@@ -271,25 +274,28 @@ export function travellingPill(
 ) {
 	return (pill: HTMLElement) => {
 		const row = pill.parentElement!;
-		let placed = false;
+		// Where it was last sent. The pill moves by its `translate`, which `offsetLeft` leaves out:
+		// read from there, every later change in the row sent it on the same trip again.
+		let last: Record<'x' | 'y' | 'width' | 'height', number> | null = null;
 		const move = () => {
 			const target = row.querySelector<HTMLElement>(chosen);
-			pill.style.opacity = target ? '1' : '0';
-			if (!target) return;
-			const sides = [
-				['x', 'offsetLeft', (v: number) => ({ translate: `${v}px ${target.offsetTop}px` })],
-				['width', 'offsetWidth', (v: number) => ({ width: `${v}px` })]
-			] as const;
-			pill.style.height = `${target.offsetHeight}px`;
-			for (const [id, from, style] of sides) {
+			pill.toggleAttribute('data-shown', !!target);
+			if (!target) return (last = null);
+			const next = {
+				x: target.offsetLeft,
+				y: target.offsetTop,
+				width: target.offsetWidth,
+				height: target.offsetHeight
+			};
+			for (const id of ['x', 'y', 'width', 'height'] as const) {
+				if (last?.[id] === next[id]) continue;
+				const style = (v: number): Record<string, string> =>
+					id === 'x' || id === 'y' ? axisStyle(id, v) : { [id]: `${v}px` };
 				// The first place is drawn, not travelled to.
-				if (placed) {
-					const to = target[from];
-					const now = springOf(pill, id)?.read().value ?? pill[from];
-					springTo(pill, { id, spring, from: now, to, style });
-				} else Object.assign(pill.style, style(target[from]));
+				const from = last ? (springOf(pill, id)?.read().value ?? last[id]) : next[id];
+				springTo(pill, { id, spring, from, to: next[id], style });
 			}
-			placed = true;
+			last = next;
 		};
 		const chosenChanged = new MutationObserver((records) => {
 			if (records.some((record) => record.target !== pill)) move();

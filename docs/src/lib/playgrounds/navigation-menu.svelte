@@ -5,7 +5,7 @@
 	export const covers = ['basic'];
 
 	const controls: Control[] = [
-		{ type: 'choice', name: 'variant', options: ['ghost', 'outline'], default: 'ghost' },
+		{ type: 'choice', name: 'variant', options: ['ghost', 'outline', 'filled'], default: 'ghost' },
 		{ type: 'choice', name: 'size', options: ['default', 'sm', 'lg'], default: 'default' },
 		{ type: 'boolean', name: 'description', default: true }
 	];
@@ -13,6 +13,7 @@
 
 <script lang="ts">
 	import * as NavigationMenu from '@registry/ui/navigation-menu';
+	import type { NavigationMenuVariant } from '@registry/ui/navigation-menu';
 	import Playground from '$lib/playground/playground.svelte';
 	import { props, type Values } from '$lib/playground/types';
 
@@ -54,7 +55,7 @@ ${rows}
 <Playground {controls} {code}>
 	{#snippet preview(values: Values)}
 		{@const size = values.size as 'default' | 'sm' | 'lg'}
-		<NavigationMenu.Root variant={values.variant as 'ghost' | 'outline'} aria-label="Clinic">
+		<NavigationMenu.Root variant={values.variant as NavigationMenuVariant} aria-label="Clinic">
 			<NavigationMenu.List>
 				<NavigationMenu.Item>
 					<NavigationMenu.Trigger {size}>Treatments</NavigationMenu.Trigger>

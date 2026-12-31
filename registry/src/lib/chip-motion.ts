@@ -3,10 +3,14 @@ import { reducedMotion, springEasing, springOf, springTo } from '@registry/lib/m
 type Place = { x: number; y: number };
 type Typed = { text: string; left: number; middle: number };
 
-const CHIP = '[data-tags-input-tag]';
-const INPUT = '[data-tags-input-input]';
+/** What the parts mark: each chip, its words, and the text field after the last one. */
+const CHIP = '[data-chip]';
+const INPUT = '[data-chip-input]';
 
 /**
+ * The motion of the chips of a field, for the tags input and the combobox of several values. It is
+ * short: chips are added one after the other, and the next one must not wait for the last.
+ *
  * On the box that wraps the chips and the field: a chip is born from the text just typed, one
  * that goes leaves its place to the others, which slide, and the field grows with them. It reads
  * what the primitive does from the page, so without script the chips are simply there.
@@ -51,7 +55,7 @@ export function chipMotion(content: HTMLElement) {
 			if (!delta && !flight) continue;
 			springTo(node, {
 				id,
-				spring: 'default',
+				spring: 'quick',
 				from: delta + (flight?.value ?? 0),
 				velocity: flight?.velocity ?? 0,
 				to: 0,
@@ -69,7 +73,7 @@ export function chipMotion(content: HTMLElement) {
 			chip.animate({ opacity: [0, 1] }, { duration: 150, easing: 'ease-out' });
 			return;
 		}
-		const { duration, easing } = springEasing('default');
+		const { duration, easing } = springEasing('quick');
 		const from = typed;
 		if (from && label && label.textContent?.trim().toLowerCase().endsWith(from.text)) {
 			typed = null;
@@ -94,21 +98,17 @@ export function chipMotion(content: HTMLElement) {
 			);
 			chip.animate(
 				{ backgroundColor: ['transparent', style.backgroundColor] },
-				{ duration: 220, easing: 'ease-out' }
+				{ duration: 100, easing: 'ease-out' }
 			);
 			chip
 				.querySelector('button')
-				?.animate(
-					{ scale: [0.3, 1], opacity: [0, 1] },
-					{ duration, easing, delay: 70, fill: 'backwards' }
-				);
+				?.animate({ scale: [0.3, 1], opacity: [0, 1] }, { duration, easing });
 			return;
 		}
 		// Pasted or set from outside: it pops where it lands, one after the other.
-		const pop = springEasing('throw');
 		chip.animate(
-			{ scale: [0.6, 1], opacity: [0, 1] },
-			{ ...pop, delay: Math.min(order, 8) * 30, fill: 'backwards' }
+			{ scale: [0.8, 1], opacity: [0, 1] },
+			{ duration, easing, delay: Math.min(order, 6) * 15, fill: 'backwards' }
 		);
 	}
 
@@ -126,6 +126,7 @@ export function chipMotion(content: HTMLElement) {
 		control.style.overflow = 'clip';
 		const run = springTo(control, {
 			id: 'height',
+			spring: 'quick',
 			from,
 			to: next,
 			velocity: flight?.velocity ?? 0,
@@ -138,9 +139,33 @@ export function chipMotion(content: HTMLElement) {
 		});
 	}
 
+	// A part that drops its chip at once, with no exit of its own: a picture of it fades there.
+	function fade(chip: HTMLElement, place: Place) {
+		if (reducedMotion()) return;
+		const ghost = chip.cloneNode(true) as HTMLElement;
+		for (const name of ['id', 'role', 'data-chip']) ghost.removeAttribute(name);
+		ghost.setAttribute('aria-hidden', 'true');
+		ghost.inert = true;
+		Object.assign(ghost.style, {
+			position: 'absolute',
+			left: `${place.x}px`,
+			top: `${place.y}px`,
+			pointerEvents: 'none'
+		});
+		content.append(ghost);
+		ghost
+			.animate({ scale: [1, 0.8], opacity: [1, 0] }, { duration: 120, easing: 'ease-out' })
+			.finished.finally(() => ghost.remove());
+	}
+
 	function changed(records: MutationRecord[]) {
 		// What leaves steps out of the lines where it stands, and fades there.
-		for (const { type, target } of records) {
+		for (const { type, target, removedNodes } of records) {
+			for (const node of removedNodes) {
+				if (!(node instanceof HTMLElement) || !node.matches(CHIP) || node.isConnected) continue;
+				const place = places.get(node);
+				if (place && !node.hasAttribute('data-exiting')) fade(node, place);
+			}
 			if (type !== 'attributes' || !(target instanceof HTMLElement)) continue;
 			const place = places.get(target);
 			if (!target.hasAttribute('data-exiting') || !place) continue;

@@ -3,10 +3,10 @@
 	import * as Field from '@registry/ui/field';
 
 	const labs = [
-		{ id: 'andes', name: 'Andes Lab' },
-		{ id: 'caribe', name: 'Caribe Diagnostics' },
-		{ id: 'pacifico', name: 'Pacífico Genetics' },
-		{ id: 'sabana', name: 'Sabana Clinical' }
+		{ id: 'cuyo', name: 'Laboratorio Cuyo' },
+		{ id: 'litoral', name: 'Diagnóstico Litoral' },
+		{ id: 'pampa', name: 'Genética Pampeana' },
+		{ id: 'patagonia', name: 'Laboratorio Patagonia' }
 	];
 
 	let value = $state<string | number | null | (string | number)[]>(null);

@@ -5,7 +5,7 @@
 	export const covers = ['basic'];
 
 	const controls: Control[] = [
-		{ type: 'choice', name: 'variant', options: ['ghost', 'outline'], default: 'ghost' },
+		{ type: 'choice', name: 'variant', options: ['ghost', 'outline', 'filled'], default: 'ghost' },
 		{
 			type: 'choice',
 			name: 'orientation',

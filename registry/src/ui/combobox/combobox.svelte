@@ -6,6 +6,8 @@
 	import X from '@lucide/svelte/icons/x';
 	import type { ComponentProps, Snippet } from 'svelte';
 	import { cn } from '@registry/lib/utils';
+	import { chipFieldVariants } from '@registry/lib/chip-field';
+	import { chipMotion } from '@registry/lib/chip-motion';
 	import ComboboxList from './combobox-list.svelte';
 
 	type Props = Omit<ComponentProps<typeof ComboboxPrimitive.Root>, 'children'> & {
@@ -22,6 +24,8 @@
 		variant?: ComboboxVariant;
 		size?: ComboboxSize;
 		placeholder?: string;
+		/** With `selectionMode="multiple"`, the content of the chip of a chosen value. Default: its text. */
+		tag?: Snippet<[{ value: string | number; label: string }]>;
 		/** Marks the field as refusing its value, for a `Field` with an error. */
 		invalid?: boolean;
 		'aria-describedby'?: string;
@@ -40,6 +44,8 @@
 		variant = 'default',
 		size = 'default',
 		placeholder,
+		selectionMode = 'single',
+		tag,
 		invalid = false,
 		'aria-label': ariaLabel,
 		'aria-labelledby': labelledBy,
@@ -59,7 +65,43 @@
 	const hasSelection = $derived(Array.isArray(value) ? value.length > 0 : value != null);
 
 	const styles = $derived(comboboxVariants({ variant, size }));
+	const chips = $derived(chipFieldVariants({ variant, size }));
+	const multiple = $derived(selectionMode === 'multiple');
+
+	// The primitive knows the name of a chosen value only once its row has been drawn or taken: until
+	// then it says the id. `items` has the name from the start, on the server too.
+	function named(item: { value: string | number; label: string }) {
+		if (item.label !== String(item.value)) return item;
+		const row = (items as Record<string, unknown>[] | undefined)?.find(
+			(row) => (row?.id ?? row?.value) === item.value
+		);
+		const label = row?.textValue ?? row?.name ?? row?.label;
+		return typeof label === 'string' ? { ...item, label } : item;
+	}
+
+	// The box is taller than its text field: a press beside the chips is a press on the field.
+	function pressBeside(event: MouseEvent & { currentTarget: HTMLElement }) {
+		if (event.target !== event.currentTarget) return;
+		event.preventDefault();
+		const input = event.currentTarget.querySelector('input');
+		if (!input || input.disabled) return;
+		input.focus();
+		if (!input.readOnly && (restProps.trigger ?? 'press') === 'press') open = true;
+	}
 </script>
+
+{#snippet input()}
+	<!-- A blank placeholder all the same: `:placeholder-shown` is how the empty field is known. -->
+	<ComboboxPrimitive.Input
+		placeholder={placeholder || (multiple ? ' ' : undefined)}
+		aria-label={ariaLabel}
+		aria-labelledby={labelledBy}
+		aria-describedby={describedBy}
+		aria-invalid={invalid || undefined}
+		data-chip-input={multiple ? '' : undefined}
+		class={multiple ? chips.input() : styles.input()}
+	/>
+{/snippet}
 
 <!--
 	Name it with `aria-label`, or with a `Field`: the field's label names it through
@@ -70,19 +112,36 @@
 	bind:inputValue
 	bind:open
 	{items}
+	{selectionMode}
 	aria-label={ariaLabel}
 	aria-labelledby={labelledBy}
-	class={styles.root({ class: className })}
+	class={multiple
+		? chips.control({ class: [styles.chips(), className] })
+		: styles.root({ class: className })}
 	{...restProps}
 >
-	<ComboboxPrimitive.Input
-		{placeholder}
-		aria-label={ariaLabel}
-		aria-labelledby={labelledBy}
-		aria-describedby={describedBy}
-		aria-invalid={invalid || undefined}
-		class={styles.input()}
-	/>
+	{#if multiple}
+		<!-- svelte-ignore a11y_no_static_element_interactions -->
+		<div class={chips.content()} onmousedown={pressBeside} {@attach chipMotion}>
+			<ComboboxPrimitive.Tags class={chips.list()} aria-label={labels.selectedValues}>
+				{#snippet children({ item: chosen })}
+					{@const item = named(chosen)}
+					<ComboboxPrimitive.Tag data-chip="" class={chips.tag()}>
+						<span class={chips.tagText()} data-chip-text="">
+							{#if tag}{@render tag(item)}{:else}{item.label}{/if}
+						</span>
+						<ComboboxPrimitive.TagRemove
+							aria-label={labels.removeTag(item.label)}
+							class={chips.remove()}><X aria-hidden="true" /></ComboboxPrimitive.TagRemove
+						>
+					</ComboboxPrimitive.Tag>
+				{/snippet}
+			</ComboboxPrimitive.Tags>
+			{@render input()}
+		</div>
+	{:else}
+		{@render input()}
+	{/if}
 	<ComboboxPrimitive.Clear
 		aria-label={clearLabel ?? (hasSelection ? labels.clearSelection : labels.clearInput)}
 		class={styles.button({ class: styles.clear() })}

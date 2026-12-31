@@ -30,7 +30,7 @@ export const doc: ComponentDoc = {
 		vertical: {
 			title: 'Down a side',
 			description:
-				'`orientation="vertical"` stacks the names. `variant="outline"` draws the bar as a box.'
+				'`orientation="vertical"` stacks the names. `outline` and `filled` draw the bar as a box.'
 		}
 	},
 	guidelines: [
@@ -61,9 +61,9 @@ export const doc: ComponentDoc = {
 			props: [
 				{
 					name: 'variant',
-					type: "'ghost' | 'outline'",
+					type: "'ghost' | 'outline' | 'filled'",
 					default: "'ghost'",
-					description: 'The names alone, or a card around them.'
+					description: 'The names alone, in a box with an edge, or on a soft grey.'
 				},
 				{
 					name: 'value',

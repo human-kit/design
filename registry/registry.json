@@ -504,6 +504,16 @@
 			"title": "Chip recipe",
 			"description": "The look of a removable chip inside a field."
 		},
+		"chip-field": {
+			"type": "registry:lib",
+			"title": "Chip field",
+			"description": "The box of a field that holds chips before its text. Shared by Tags Input and Combobox."
+		},
+		"chip-motion": {
+			"type": "registry:lib",
+			"title": "Chip motion",
+			"description": "How the chips of a field arrive, leave and make room. Shared by Tags Input and Combobox."
+		},
 		"tags-input": {
 			"type": "registry:ui",
 			"title": "Tags Input",

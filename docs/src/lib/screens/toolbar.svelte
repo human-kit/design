@@ -133,7 +133,11 @@
 			'max-sm:px-2'
 		]}
 	>
-		<Toolbar.Root variant="outline" aria-label="Report" class="pointer-events-auto">
+		<Toolbar.Root
+			variant="outline"
+			aria-label="Report"
+			class="bg-overlay glass pointer-events-auto shadow-lg"
+		>
 			<Toolbar.Group aria-label="Selection" collapsed={!selected}>
 				<Button.Root
 					variant="ghost"

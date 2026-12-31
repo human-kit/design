@@ -101,6 +101,8 @@ export type Labels = {
 	/** A tags input: the button that removes one tag, and the one that removes them all. */
 	removeTag: (tag: string) => string;
 	clearTags: string;
+	/** The list of the chosen values of a combobox. */
+	selectedValues: string;
 	nothingHere: string;
 	noMatches: string;
 	/** The button that opens a branch of a tree. */
@@ -194,6 +196,7 @@ export const defaultLabels: Labels = {
 	clearSearch: 'Clear search',
 	removeTag: (tag) => `Remove ${tag}`,
 	clearTags: 'Remove all tags',
+	selectedValues: 'Selected values',
 	nothingHere: 'Nothing here',
 	noMatches: 'No matches',
 	openBranch: (title) => `Open ${title}`,

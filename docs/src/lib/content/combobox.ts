@@ -9,13 +9,46 @@ const usage = `<script lang="ts">
 </${'script'}>
 
 <Combobox.Root aria-label="Doctor" placeholder="Search a doctor" bind:value={doctor}>
-	<Combobox.Item id="ramirez">Dr. Ana Ramírez</Combobox.Item>
-	<Combobox.Item id="ortega">Dr. Luis Ortega</Combobox.Item>
+	<Combobox.Item id="fernandez">Dr. Lucía Fernández</Combobox.Item>
+	<Combobox.Item id="sosa">Dr. Martín Sosa</Combobox.Item>
 </Combobox.Root>`;
 
 export const doc: ComponentDoc = {
 	usage,
 	examples: {
+		multiple: {
+			title: 'Several values',
+			description:
+				'`selectionMode="multiple"` shows each chosen value as a chip that can be removed. The list stays open to choose more, and the box grows by a line when the chips wrap.'
+		},
+		people: {
+			title: 'Your own chips and rows',
+			description:
+				'The `tag` snippet draws a chip. A row can show more than its name: `textValue` says which part is the name.'
+		},
+		create: {
+			title: 'Add what is missing',
+			description:
+				'A row with `onAction` runs instead of being chosen. Here it adds the typed text to the list and selects it.'
+		},
+		remote: {
+			title: 'Filtered by a server',
+			description:
+				'`filter={null}` leaves the filter to the server. Set `pending` as the text changes, so the keys do not take a row of the old text.'
+		},
+		variants: { title: 'Variants', description: 'The four looks of the text fields.' },
+		sizes: {
+			title: 'Sizes',
+			description: '`sm`, `default` and `lg`, as tall as the other controls of each size.'
+		},
+		options: {
+			title: 'Rows that cannot be chosen',
+			description: '`disabled` keeps a row in the list, so it is clear why it is missing.'
+		},
+		states: {
+			title: 'Invalid, read-only and disabled',
+			description: 'The same three states as any field, with one value and with several.'
+		},
 		field: {
 			title: 'In a field',
 			description:
@@ -28,7 +61,7 @@ export const doc: ComponentDoc = {
 		}
 	},
 	guidelines: [
-		'Use a combobox to choose one value from a list too long to scan: doctors, labs, countries. For fewer than ten options, a select is quicker to read.',
+		'Use a combobox to choose one value or several from a list too long to scan: doctors, labs, countries. For fewer than ten options, a select is quicker to read.',
 		'The value must be one of the rows. When any typed text is a fair answer and the list only suggests, use the autocomplete.',
 		'Use the `default` variant in a form, `ghost` in a table cell or a toolbar, and `underline` in a form drawn with lines.',
 		'Match the `size` to the buttons beside it, so the row lines up.',
@@ -36,6 +69,7 @@ export const doc: ComponentDoc = {
 		'Give `items` when the value is set before the list has opened, so the input can show the name of the chosen row.'
 	],
 	accessibility: [
+		'In the multiple mode the chips are a list with a name. In the empty input Backspace removes the last one, and the left arrow moves onto them to remove any other.',
 		'The input is a `role="combobox"` that points at the list with `aria-activedescendant`: the focus stays in the input while the arrows move through the rows.',
 		'Down and Up open the list and move through it, Home, End, Page Up and Page Down jump, and Enter takes the row. Escape closes the list, and in a dialog it closes only the list.',
 		'The open button and the clear button take no tab stop: the keys above already do their work.',
@@ -100,6 +134,12 @@ export const doc: ComponentDoc = {
 					name: 'placeholder',
 					type: 'string',
 					description: 'What the empty input shows.'
+				},
+				{
+					name: 'tag',
+					type: 'Snippet<[{ value: string | number; label: string }]>',
+					description:
+						'In the multiple mode, the content of the chip of a chosen value. Without it, its text.'
 				},
 				{
 					name: 'items',

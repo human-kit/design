@@ -1,6 +1,6 @@
 import { isPhone } from '@registry/lib/presentation';
 import { push, pushedBy } from '@registry/lib/material';
-import { springOf, springTo } from '@registry/lib/motion';
+import { springOf, springTo, travellingPill } from '@registry/lib/motion';
 
 const TRIGGER = '[data-menubar-trigger]';
 const ROW = '[data-menubar-content] [role^="menuitem"]';
@@ -9,37 +9,7 @@ const ROW = '[data-menubar-content] [role^="menuitem"]';
  * The fill under the name whose menu is open. It travels along the bar with the menus, and
  * appears in place when the first one opens.
  */
-export function openPill(pill: HTMLElement) {
-	const bar = pill.parentElement!;
-	let shown = false;
-	const move = () => {
-		const name = bar.querySelector<HTMLElement>(`${TRIGGER}[aria-expanded="true"]`);
-		pill.style.opacity = name ? '1' : '0';
-		if (!name) return (shown = false);
-		pill.style.height = `${name.offsetHeight}px`;
-		const places = [
-			['x', name.offsetLeft, (v: number) => ({ translate: `${v}px ${name.offsetTop}px` })],
-			['width', name.offsetWidth, (v: number) => ({ width: `${v}px` })]
-		] as const;
-		for (const [id, to, style] of places) {
-			const flight = springOf(pill, id)?.read().value;
-			const from = shown ? (flight ?? (id === 'x' ? lastX : lastWidth)) : to;
-			springTo(pill, { id, from, to, style, spring: 'snappy' });
-		}
-		[lastX, lastWidth] = [name.offsetLeft, name.offsetWidth];
-		shown = true;
-	};
-	let lastX = 0;
-	let lastWidth = 0;
-	const opened = new MutationObserver(move);
-	opened.observe(bar, { subtree: true, attributeFilter: ['aria-expanded'] });
-	const sized = new ResizeObserver(move);
-	sized.observe(bar);
-	return () => {
-		opened.disconnect();
-		sized.disconnect();
-	};
-}
+export const openPill = travellingPill(`${TRIGGER}[aria-expanded="true"]`);
 
 /**
  * The press of a desktop menu bar: the menu opens as the button goes down, and a drag onto a row

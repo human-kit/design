@@ -99,3 +99,14 @@ test.describe('on a phone', () => {
 		await expect(page.getByRole('menu')).toHaveCount(0);
 	});
 });
+
+test('the fill of a pressed name does not blink as its menu opens', async ({ page }) => {
+	await load(page);
+	const name = page.locator('[data-menubar-trigger]').first();
+	await name.click();
+	await expect(name).toHaveAttribute('aria-expanded', 'true');
+	const pill = page.locator('[data-menubar-pill]').first();
+	// There at once: a fade in would leave the name bare for a moment.
+	await expect(pill).toHaveCSS('transition-duration', '0s');
+	await expect(pill).toHaveCSS('opacity', '1');
+});

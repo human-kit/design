@@ -1,4 +1,4 @@
-import { material } from '@registry/lib/material';
+import { barSurface } from '@registry/lib/surface';
 import { tv, type VariantProps } from '@registry/lib/utils';
 
 /**
@@ -24,8 +24,8 @@ const GROWING_FILL = [
 
 /**
  * A row of controls behind one stop of `Tab`: the arrows move between them. `ghost` is the
- * controls alone, for a header or a panel; `outline` is a translucent bar of its own that floats
- * over the page, its corner the controls' plus the room to them, so the two run parallel.
+ * controls alone, for a header or a panel; `outline` and `filled` are a box around them. Over
+ * content that scrolls, give it the floating surface: `class="bg-overlay glass shadow-lg"`.
  *
  * It never takes a second row: what does not fit goes to a menu (`Toolbar.Actions`), and failing
  * that the bar scrolls. A press goes deeper than a lone button's, as a bar's icon does.
@@ -54,7 +54,7 @@ export const toolbarVariants = tv({
 		collapsibleRow:
 			'flex min-w-0 items-center gap-0.5 overflow-clip [overflow-clip-margin:2px] [&_button]:max-w-none',
 		// The fill of the one toggle that is on in a group, which travels to the next one.
-		pill: 'pointer-events-none absolute top-0 left-0 -z-10 rounded-[var(--control-radius,0.5rem)] bg-ink/9 opacity-0',
+		pill: 'pointer-events-none absolute top-0 left-0 -z-10 rounded-[var(--control-radius,0.5rem)] bg-ink/9 opacity-0 data-shown:opacity-100',
 		separator: [
 			'shrink-0 bg-line',
 			'data-[orientation=vertical]:mx-1 data-[orientation=vertical]:h-4 data-[orientation=vertical]:w-px touch:data-[orientation=vertical]:h-5',
@@ -64,12 +64,8 @@ export const toolbarVariants = tv({
 	variants: {
 		variant: {
 			ghost: { root: '-m-0.5 p-0.5' },
-			outline: {
-				root: [
-					'rounded-[calc(var(--control-radius,0.5rem)+var(--panel-pad,0.375rem)*var(--corner-scale,1))] p-[var(--panel-pad,0.375rem)] shadow-lg',
-					material
-				]
-			}
+			outline: { root: barSurface.outline },
+			filled: { root: barSurface.filled }
 		}
 	},
 	defaultVariants: { variant: 'ghost' }

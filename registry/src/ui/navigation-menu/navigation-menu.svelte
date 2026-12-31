@@ -39,7 +39,7 @@
 	const sheet = $derived(latch(value != null, presentation) === 'sheet');
 	// The panel stands off the bar's edge, not off the name inside it.
 	const inset = $derived(
-		value != null && variant === 'outline' && element
+		value != null && variant !== 'ghost' && element
 			? parseFloat(getComputedStyle(element).paddingTop) || 0
 			: 0
 	);

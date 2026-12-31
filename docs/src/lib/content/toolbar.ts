@@ -39,6 +39,7 @@ export const doc: ComponentDoc = {
 		'Use it for three controls or more that act on the same thing. Two buttons are only two buttons.',
 		'Put the controls in as they are, with their `ghost` look: a button, a toggle group, a link, a field, the trigger of a menu.',
 		'Name each group with `aria-label`, and set the groups apart with a `Separator`.',
+		'Over content that scrolls, give the bar the floating surface: `class="bg-overlay glass shadow-lg"`.',
 		'Give a group `pill` for a choice of one, and `collapsed` for controls that only apply some of the time.',
 		'Do not put one inside `Composer.Toolbar`: that one is already a toolbar.'
 	],
@@ -59,9 +60,9 @@ export const doc: ComponentDoc = {
 			props: [
 				{
 					name: 'variant',
-					type: "'ghost' | 'outline'",
+					type: "'ghost' | 'outline' | 'filled'",
 					default: "'ghost'",
-					description: 'The controls alone, or on a card of their own.'
+					description: 'The controls alone, in a box with an edge, or on a soft grey.'
 				},
 				{
 					name: 'orientation',

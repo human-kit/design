@@ -116,3 +116,19 @@ test.describe('a floating bar with more than it has room for', () => {
 			await context.close();
 		});
 });
+
+test('the fill of a choice makes its trip once', async ({ page }) => {
+	await page.goto('/docs/components/toolbar');
+	await page.waitForFunction(() => 'hydrated' in document.documentElement.dataset);
+	const pill = page.locator('[data-toolbar-pill]').first();
+	const x = () => pill.evaluate((node) => node.getBoundingClientRect().x);
+	const start = await x();
+	await page.getByRole('article').getByLabel('Align right').first().click();
+	await expect.poll(x).toBeGreaterThan(start + 40);
+	await pill.evaluate((node) => Promise.all(node.getAnimations().map((run) => run.finished)));
+	// Any later change in the group used to send it on the same trip again.
+	await pill.evaluate((node) => node.parentElement!.setAttribute('data-any', ''));
+	await page.evaluate(() => new Promise(requestAnimationFrame));
+	expect(await pill.evaluate((node) => node.getAnimations().length)).toBe(0);
+	expect(await x()).toBeGreaterThan(start + 40);
+});
