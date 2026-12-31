@@ -5,7 +5,7 @@ settings:
   excludeLinksFromLockfile: false
 
 overrides:
-  '@human-kit/ui': file:./vendor/human-kit-ui-preview-9.tgz
+  '@human-kit/ui': file:./vendor/human-kit-ui-preview-10.tgz
 
 importers:
 
@@ -63,8 +63,8 @@ importers:
         specifier: workspace:*
         version: link:../registry
       '@human-kit/ui':
-        specifier: file:../vendor/human-kit-ui-preview-9.tgz
-        version: file:vendor/human-kit-ui-preview-9.tgz(svelte@5.57.3(@typescript-eslint/types@8.72.1))
+        specifier: file:../vendor/human-kit-ui-preview-10.tgz
+        version: file:vendor/human-kit-ui-preview-10.tgz(svelte@5.57.3(@typescript-eslint/types@8.72.1))
       '@lucide/svelte':
         specifier: ^0.574.0
         version: 0.574.0(svelte@5.57.3(@typescript-eslint/types@8.72.1))
@@ -124,8 +124,8 @@ importers:
         specifier: ^5.3.0
         version: 5.3.0
       '@human-kit/ui':
-        specifier: file:../vendor/human-kit-ui-preview-9.tgz
-        version: file:vendor/human-kit-ui-preview-9.tgz(svelte@5.57.3(@typescript-eslint/types@8.72.1))
+        specifier: file:../vendor/human-kit-ui-preview-10.tgz
+        version: file:vendor/human-kit-ui-preview-10.tgz(svelte@5.57.3(@typescript-eslint/types@8.72.1))
       '@lucide/svelte':
         specifier: ^0.574.0
         version: 0.574.0(svelte@5.57.3(@typescript-eslint/types@8.72.1))
@@ -419,8 +419,8 @@ packages:
   '@fontsource/dm-serif-display@5.3.0':
     resolution: {integrity: sha512-ecRclUcYeto9fB7ghkB36H4MtUoaUYFjjornWYYeLCMHzaWEDPk2kIWgZOq0mKBNRxclRSieKcFeLonlMYDTKg==}
 
-  '@human-kit/ui@file:vendor/human-kit-ui-preview-9.tgz':
-    resolution: {integrity: sha512-g5uQsKZR4QeSzkt5lAUyGNPkbnCInGWOcydhPzqdvAAcJR6ZTy49rsSKFDTnpKCw6L//oudyR8OtMgeNdmKsYA==, tarball: file:vendor/human-kit-ui-preview-9.tgz}
+  '@human-kit/ui@file:vendor/human-kit-ui-preview-10.tgz':
+    resolution: {integrity: sha512-SPZult7Rz+mAuEmW85IAaMYa7XbwZ3htRLs0bVkQLVLIzrr2HWL0h2evI7NvUiIJwwtZ6T86Dck95ncIxPHgvg==, tarball: file:vendor/human-kit-ui-preview-10.tgz}
     version: 1.22.3
     engines: {node: '>=20'}
     peerDependencies:
@@ -2560,7 +2560,7 @@ snapshots:
 
   '@fontsource/dm-serif-display@5.3.0': {}
 
-  '@human-kit/ui@file:vendor/human-kit-ui-preview-9.tgz(svelte@5.57.3(@typescript-eslint/types@8.72.1))':
+  '@human-kit/ui@file:vendor/human-kit-ui-preview-10.tgz(svelte@5.57.3(@typescript-eslint/types@8.72.1))':
     dependencies:
       svelte: 5.57.3(@typescript-eslint/types@8.72.1)
 
