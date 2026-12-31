@@ -112,7 +112,7 @@
 	</DateRangePickerPrimitive.Trigger>
 	<!-- The panel hangs from the button, which sits 2px inside the box: its end lines up with the
 		box end, and 6px below the button is 4px below the box. -->
-	<DateRangePickerPrimitive.Popover placement="bottom-end" offset={6} class={styles.popover()}>
+	<DateRangePickerPrimitive.Popover offset={6} class={styles.popover()}>
 		<DateRangePickerPrimitive.Calendar
 			visibleMonths={panelMonths()}
 			monthHeadingStyle="month-year"

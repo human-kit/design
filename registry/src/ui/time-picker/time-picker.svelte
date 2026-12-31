@@ -78,7 +78,6 @@
 	<!-- The panel hangs from the button, which sits 2px inside the box: its end lines up with the
 		box end, and 6px below the button is 4px below the box. -->
 	<TimePickerPrimitive.Popover
-		placement="bottom-end"
 		offset={6}
 		aria-label={panelLabel ?? labels.time}
 		class={styles.popover()}

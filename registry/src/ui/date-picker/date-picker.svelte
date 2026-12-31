@@ -90,7 +90,7 @@
 	</DatePickerPrimitive.Trigger>
 	<!-- The panel hangs from the button, which sits 2px inside the box: its end lines up with the
 		box end, and 6px below the button is 4px below the box. -->
-	<DatePickerPrimitive.Popover placement="bottom-end" offset={6} class={styles.popover()}>
+	<DatePickerPrimitive.Popover offset={6} class={styles.popover()}>
 		<DatePickerPrimitive.Calendar monthHeadingStyle="month-year" class={month.root()}>
 			<div class={month.header()}>
 				<DatePickerPrimitive.Heading class={month.heading()} />
