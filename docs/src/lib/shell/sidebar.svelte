@@ -1,4 +1,5 @@
 <script lang="ts">
+	import * as Badge from '@registry/ui/badge';
 	import * as Collapsible from '@registry/ui/collapsible';
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 	import { resolve } from '$app/paths';
@@ -120,6 +121,11 @@
 									>{pad(item.n)}</span
 								>
 								<span class="truncate">{item.title}</span>
+								{#if item.fresh}
+									<Badge.Root tone="blue" size="sm" dot={false} class="ms-2 self-center"
+										>New</Badge.Root
+									>
+								{/if}
 							</a>
 						</li>
 					{/each}

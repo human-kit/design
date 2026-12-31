@@ -1,7 +1,10 @@
 import { components } from './registry';
 
-/** A page of the sidebar. `n` is its place among all of them, the number shown beside it. */
-export type NavItem = { href: string; title: string; n: number };
+/**
+ * A page of the sidebar. `n` is its place among all of them, the number shown beside it. `fresh`
+ * is a component of the latest version, marked "New".
+ */
+export type NavItem = { href: string; title: string; n: number; fresh?: boolean };
 export type NavGroup = { label: string; items: NavItem[] };
 
 /** The sections of the sidebar. A component that no section names lands in "More", at the end. */
@@ -98,10 +101,27 @@ const sections: [label: string, names: string[]][] = [
 	['Feedback', ['alert', 'empty-state', 'meter', 'progress', 'reasoning', 'shimmer', 'spinner']]
 ];
 
+// The components that arrived with 0.11.0. Each version that adds some replaces the list.
+const fresh = new Set([
+	'carousel',
+	'composer',
+	'mention',
+	'menubar',
+	'message-list',
+	'meter',
+	'navigation-menu',
+	'preview-card',
+	'reasoning',
+	'tags-input',
+	'toolbar'
+]);
+
 const byName = new Map(components.map((entry) => [entry.name, entry]));
 const link = (name: string): NavItem | undefined => {
 	const entry = byName.get(name);
-	return entry && { href: `/docs/components/${name}`, title: entry.title, n: 0 };
+	return (
+		entry && { href: `/docs/components/${name}`, title: entry.title, n: 0, fresh: fresh.has(name) }
+	);
 };
 
 // Pages kept off the sidebar: they still build and answer at their address.
