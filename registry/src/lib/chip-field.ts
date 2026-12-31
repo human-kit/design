@@ -27,8 +27,8 @@ export const chipFieldVariants = tv({
 			'data-focused:z-1 data-focused:scale-105 data-focused:bg-ink/14 data-focused:shadow-chip-selected',
 			// It answers the finger on its button before the button lets go.
 			'motion-safe:has-[button:active]:scale-95',
-			// Born from script (chip-motion.ts); it leaves where it stood, smaller.
-			'data-entering:animate-none data-exiting:zoom-out-50 data-exiting:blur-out-[2px] data-exiting:animation-duration-[120ms] data-exiting:ease-(--ease-out-strong)',
+			// Born from script (chip-motion.ts); it leaves where it stood, into a soft blur.
+			'data-entering:animate-none data-exiting:blur-out-[2px] data-exiting:animation-duration-[120ms] data-exiting:ease-(--ease-out-strong)',
 			'data-duplicate:animate-chip-shake'
 		],
 		tagText: 'truncate',

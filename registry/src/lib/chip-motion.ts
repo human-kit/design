@@ -6,8 +6,9 @@ type Place = { x: number; y: number };
 const CHIP = '[data-chip]';
 const INPUT = '[data-chip-input]';
 
-/** How a chip comes and goes: the timing of `data-exiting` in `chip-field.ts`. */
-const CHANGE = { duration: 120, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' };
+/** A chip that is not there: what `data-exiting` ends at, in `chip-field.ts`. */
+const GONE = { scale: 0.95, opacity: 0, filter: 'blur(2px)' };
+const THERE = { scale: 1, opacity: 1, filter: 'blur(0)' };
 
 /**
  * The motion of the chips of a field, for the tags input and the combobox of several values. It is
@@ -55,8 +56,9 @@ export function chipMotion(content: HTMLElement) {
 		}
 	}
 
-	// The way out of a chip, backwards: the same size, blur and curve. Several at once, pasted or
-	// set from outside, come one after the other.
+	// The way out of a chip, backwards. It takes a little longer than the way out: the page is busy
+	// as a chip is added, and on a phone a shorter one is over in a frame. Several at once, pasted
+	// or set from outside, come one after the other.
 	function born(chip: HTMLElement, order: number) {
 		if (reducedMotion()) {
 			chip.animate({ opacity: [0, 1] }, { duration: 150, easing: 'ease-out' });
@@ -64,10 +66,12 @@ export function chipMotion(content: HTMLElement) {
 		}
 		// On a new line it waits for the box to open, which would cut it.
 		const opens = chip.offsetTop + chip.offsetHeight > height ? 50 : 0;
-		chip.animate(
-			{ scale: [0.5, 1], opacity: [0, 1], filter: ['blur(2px)', 'blur(0)'] },
-			{ ...CHANGE, delay: opens + Math.min(order, 6) * 15, fill: 'backwards' }
-		);
+		chip.animate([GONE, THERE], {
+			duration: 200,
+			easing: 'ease-out',
+			delay: opens + Math.min(order, 6) * 15,
+			fill: 'backwards'
+		});
 	}
 
 	// The box follows its lines with a spring instead of jumping a row.
@@ -112,7 +116,7 @@ export function chipMotion(content: HTMLElement) {
 		});
 		content.append(ghost);
 		ghost
-			.animate({ scale: [1, 0.5], opacity: [1, 0], filter: ['blur(0)', 'blur(2px)'] }, CHANGE)
+			.animate([THERE, GONE], { duration: 120, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' })
 			.finished.finally(() => ghost.remove());
 	}
 
