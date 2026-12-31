@@ -58,7 +58,7 @@
 				<TagsInputPrimitive.Tags class={styles.list()}>
 					{#snippet children({ item, index })}
 						<TagsInputPrimitive.Tag data-chip="" class={styles.tag()} editClass={styles.edit()}>
-							<span class={styles.tagText()} data-chip-text="">
+							<span class={styles.tagText()}>
 								{#if tag}{@render tag({ value: item.value, index })}{:else}{item.label}{/if}
 							</span>
 							<TagsInputPrimitive.TagRemove

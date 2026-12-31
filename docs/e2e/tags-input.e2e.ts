@@ -130,7 +130,7 @@ const astray = (page: Page) =>
 		)
 		.then((list) => list.length);
 
-test('a typed tag forms where it was typed, and the box grows with a spring', async ({ page }) => {
+test('a new tag comes in with a motion, and the box grows with a spring', async ({ page }) => {
 	await load(page);
 	const field = page.getByRole('textbox', { name: 'Topics' });
 	const control = box(page, 'Topics');
@@ -240,7 +240,7 @@ test.describe('a chip that begins with an avatar', () => {
 				const outer = tag.getBoundingClientRect();
 				const picture = tag.querySelector('[data-avatar-root]')!.getBoundingClientRect();
 				// What clips is the truncating box round the text.
-				const clip = tag.querySelector('[data-chip-text]')!.getBoundingClientRect();
+				const clip = tag.querySelector('span')!.getBoundingClientRect();
 				return {
 					before: picture.left - outer.left,
 					over: picture.top - outer.top,

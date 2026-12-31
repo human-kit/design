@@ -1,24 +1,25 @@
-import { reducedMotion, springEasing, springOf, springTo } from '@registry/lib/motion';
+import { reducedMotion, springOf, springTo } from '@registry/lib/motion';
 
 type Place = { x: number; y: number };
-type Typed = { text: string; left: number; middle: number };
 
-/** What the parts mark: each chip, its words, and the text field after the last one. */
+/** What the parts mark: each chip, and the text field after the last one. */
 const CHIP = '[data-chip]';
 const INPUT = '[data-chip-input]';
+
+/** How a chip comes and goes: the timing of `data-exiting` in `chip-field.ts`. */
+const CHANGE = { duration: 120, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' };
 
 /**
  * The motion of the chips of a field, for the tags input and the combobox of several values. It is
  * short: chips are added one after the other, and the next one must not wait for the last.
  *
- * On the box that wraps the chips and the field: a chip is born from the text just typed, one
- * that goes leaves its place to the others, which slide, and the field grows with them. It reads
+ * On the box that wraps the chips and the field: a chip comes in as it goes out, played
+ * backwards, the others slide to make room or close up, and the field grows with them. It reads
  * what the primitive does from the page, so without script the chips are simply there.
  */
 export function chipMotion(content: HTMLElement) {
 	const control = content.parentElement!;
 	const places = new Map<HTMLElement, Place>();
-	let typed: Typed | null = null;
 	let height = control.offsetHeight;
 
 	const items = () =>
@@ -29,19 +30,6 @@ export function chipMotion(content: HTMLElement) {
 	const record = () => {
 		places.clear();
 		for (const node of items()) places.set(node, placeOf(node));
-	};
-
-	// Where the text stood before it became a chip. Read on the way down to the field, ahead of
-	// the primitive's own handlers, which empty it.
-	const remember = () => {
-		const input = content.querySelector<HTMLInputElement>(INPUT);
-		const text = input?.value.replace(/[,;]\s*$/, '').trim();
-		if (!input || !text) return;
-		typed = {
-			text: text.toLowerCase(),
-			left: input.offsetLeft + parseFloat(getComputedStyle(input).paddingInlineStart),
-			middle: input.offsetTop + input.offsetHeight / 2
-		};
 	};
 
 	// The two axes run apart, each on its own property (a spring writes its end as it starts, so
@@ -67,78 +55,19 @@ export function chipMotion(content: HTMLElement) {
 		}
 	}
 
+	// The way out of a chip, backwards: the same size, blur and curve. Several at once, pasted or
+	// set from outside, come one after the other.
 	function born(chip: HTMLElement, order: number) {
-		const label = chip.querySelector<HTMLElement>('[data-chip-text]');
 		if (reducedMotion()) {
 			chip.animate({ opacity: [0, 1] }, { duration: 150, easing: 'ease-out' });
 			return;
 		}
-		const from = typed;
-		if (from && label && label.textContent?.trim().toLowerCase().endsWith(from.text)) {
-			typed = null;
-			const dx = from.left - (chip.offsetLeft + label.offsetLeft);
-			const dy = from.middle - (chip.offsetTop + chip.offsetHeight / 2);
-			// With no room left it lands on the next line: the words would fly over the other chips.
-			if (Math.abs(dy) > chip.offsetHeight / 2) return appear(chip);
-			// The words stay whole and go from where they were typed to their place in the chip.
-			slide(chip, dx, dy);
-			inflate(chip);
-			const remove = chip.querySelector('button');
-			if (remove) appear(remove);
-			return;
-		}
-		// Pasted or set from outside: it pops where it lands, one after the other.
-		appear(chip, Math.min(order, 6) * 15);
-	}
-
-	// How the kit's small parts come in: they grow with a hair of bounce, out of a soft blur.
-	function appear(node: HTMLElement, delay = 0) {
-		node.animate({ scale: [0.5, 1] }, { ...springEasing('throw'), delay, fill: 'backwards' });
-		node.animate(
-			{ opacity: [0, 1], filter: ['blur(2px)', 'blur(0)'] },
-			{ duration: 150, easing: 'ease-out', delay, fill: 'backwards' }
+		// On a new line it waits for the box to open, which would cut it.
+		const opens = chip.offsetTop + chip.offsetHeight > height ? 50 : 0;
+		chip.animate(
+			{ scale: [0.5, 1], opacity: [0, 1], filter: ['blur(2px)', 'blur(0)'] },
+			{ ...CHANGE, delay: opens + Math.min(order, 6) * 15, fill: 'backwards' }
 		);
-	}
-
-	// The pill comes up behind the words, which do not scale with it: for the time of the spring
-	// its fill and edge are on a layer of their own.
-	function inflate(chip: HTMLElement) {
-		const style = getComputedStyle(chip);
-		const layer = document.createElement('span');
-		layer.setAttribute('aria-hidden', 'true');
-		Object.assign(layer.style, {
-			position: 'absolute',
-			inset: '0',
-			zIndex: '-1',
-			pointerEvents: 'none',
-			borderRadius: style.borderRadius,
-			backgroundColor: style.backgroundColor,
-			boxShadow: style.boxShadow
-		});
-		layer.style.setProperty('corner-shape', style.getPropertyValue('corner-shape'));
-		const timing = springEasing('throw');
-		const bare = chip.animate(
-			{
-				isolation: ['isolate', 'isolate'],
-				backgroundColor: ['transparent', 'transparent'],
-				boxShadow: ['none', 'none']
-			},
-			{ duration: timing.duration }
-		);
-		chip.append(layer);
-		layer.animate({ scale: [0.7, 1] }, timing);
-		layer.animate({ opacity: [0, 1] }, { duration: 100, easing: 'ease-out' });
-		const done = () => {
-			bare.cancel();
-			layer.remove();
-		};
-		bare.finished.then(done, done);
-		// Taken by a key or let go before it is done: the chip shows its own looks.
-		const state = new MutationObserver(() => {
-			state.disconnect();
-			done();
-		});
-		state.observe(chip, { attributes: true, attributeFilter: ['data-focused', 'data-exiting'] });
 	}
 
 	// The box follows its lines with a spring instead of jumping a row.
@@ -183,10 +112,7 @@ export function chipMotion(content: HTMLElement) {
 		});
 		content.append(ghost);
 		ghost
-			.animate(
-				{ scale: [1, 0.5], opacity: [1, 0], filter: ['blur(0)', 'blur(2px)'] },
-				{ duration: 120, easing: 'ease-out' }
-			)
+			.animate({ scale: [1, 0.5], opacity: [1, 0], filter: ['blur(0)', 'blur(2px)'] }, CHANGE)
 			.finished.finally(() => ghost.remove());
 	}
 
@@ -201,12 +127,13 @@ export function chipMotion(content: HTMLElement) {
 			if (type !== 'attributes' || !(target instanceof HTMLElement)) continue;
 			const place = places.get(target);
 			if (!target.hasAttribute('data-exiting') || !place) continue;
-			const { offsetWidth } = target;
+			// Rounded up: a hair less than its text needs would cut it with an ellipsis.
+			const width = target.offsetWidth + 1;
 			Object.assign(target.style, {
 				position: 'absolute',
 				left: `${place.x}px`,
 				top: `${place.y}px`,
-				width: `${offsetWidth}px`
+				width: `${width}px`
 			});
 		}
 		let order = 0;
@@ -241,8 +168,6 @@ export function chipMotion(content: HTMLElement) {
 		height = control.offsetHeight;
 	});
 	size.observe(content);
-	for (const type of ['keydown', 'input', 'focusout'] as const)
-		content.addEventListener(type, remember, true);
 	// The text itself can push the field to a line of its own.
 	const typing = () => changed([]);
 	content.addEventListener('input', typing);
@@ -252,7 +177,5 @@ export function chipMotion(content: HTMLElement) {
 		content.removeEventListener('input', typing);
 		chips.disconnect();
 		size.disconnect();
-		for (const type of ['keydown', 'input', 'focusout'] as const)
-			content.removeEventListener(type, remember, true);
 	};
 }

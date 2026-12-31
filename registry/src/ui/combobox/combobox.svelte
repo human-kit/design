@@ -127,7 +127,7 @@
 				{#snippet children({ item: chosen })}
 					{@const item = named(chosen)}
 					<ComboboxPrimitive.Tag data-chip="" class={chips.tag()}>
-						<span class={chips.tagText()} data-chip-text="">
+						<span class={chips.tagText()}>
 							{#if tag}{@render tag(item)}{:else}{item.label}{/if}
 						</span>
 						<ComboboxPrimitive.TagRemove

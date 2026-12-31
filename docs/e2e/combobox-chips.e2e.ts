@@ -15,7 +15,9 @@ async function load(page: Page) {
 
 test('the server already names the chosen values', async ({ request }) => {
 	const html = await (await request.get('/docs/components/combobox')).text();
-	expect(html).toMatch(/data-chip-text[^>]*>[^<]*(<!--.*?-->)*\s*Blood count/);
+	expect(html).toMatch(
+		/data-chip(?:="")?[^>]*>\s*(?:<!--.*?-->)*\s*<span[^>]*>[^<]*(<!--.*?-->)*\s*Blood count/
+	);
 });
 
 test('values are added and removed as chips', async ({ page }) => {

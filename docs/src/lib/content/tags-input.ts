@@ -38,7 +38,7 @@ export const doc: ComponentDoc = {
 		}
 	},
 	guidelines: [
-		'A typed tag forms around its text, the others slide to make room or close up, and the box grows with them. A text already in the list shakes its tag once.',
+		'A tag comes in and leaves the same way, small and out of a soft blur. The others slide to make room or close up, and the box grows with them. A text already in the list shakes its tag once.',
 		'Use it for values the user makes up, such as labels or email addresses. When they can only be chosen from a list, use a combobox.',
 		'`Enter` or a comma ends a tag, and a pasted list or column becomes one tag each.',
 		'At one line it is as tall as an input of the same size, and it grows by a line when the tags wrap. Do not put it where its height must not change.',

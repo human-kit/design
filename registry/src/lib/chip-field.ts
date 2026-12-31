@@ -7,8 +7,8 @@ import { chip } from '@registry/lib/chip-recipe';
  * several values. Its box grows by a line when the chips wrap: at one line it is as tall as an
  * input of the same size.
  *
- * Its box is a `group/chips`. Each chip says `data-chip`, its words `data-chip-text` and the
- * text field `data-chip-input`; `chipMotion` reads the same marks.
+ * Its box is a `group/chips`. Each chip says `data-chip` and the text field
+ * `data-chip-input`; `chipMotion` reads the same marks.
  */
 export const chipFieldVariants = tv({
 	slots: {
