@@ -16,7 +16,7 @@ const GUIDES: SearchRecord[] = [
 		kind: 'guide',
 		title: 'Installation',
 		href: '/docs/installation',
-		body: 'Set up human-kit design in a SvelteKit project. Svelte 5 Tailwind CSS v4 CLI init add components human-kit.json cn() theme clsx tailwind-merge tw-animate-css'
+		body: 'Set up human-kit design in a SvelteKit project. Svelte 5.31 Tailwind CSS v4 CLI init add components human-kit.json cn() theme clsx tailwind-merge tw-animate-css'
 	},
 	{
 		id: 'section:installation:run-init',

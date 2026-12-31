@@ -10,7 +10,8 @@
  *     is used with, as its documented usage shows: a checkbox group holds checkboxes.
  *   - `dependencies` in `registry.json` adds the npm packages that the documented usage imports
  *     and the part does not: the icon in a toggle.
- *   - any other bare import (except `svelte`) is an npm dependency. Its version range comes
+ *   - any other bare import (except `svelte`, which every item on `@human-kit/ui` declares) is an
+ *     npm dependency. Its version range comes
  *     from `registry/package.json`, thus the CLI installs the version the docs are built with.
  */
 import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
@@ -120,6 +121,10 @@ async function buildItem(
 		}
 	}
 
+	if ([...dependencies].some((spec) => spec.startsWith('@human-kit/ui@'))) {
+		dependencies.add(`svelte@${versions.svelte}`);
+	}
+
 	for (const dependency of meta.registryDependencies ?? []) {
 		const isKnown = Object.values(known).some((names) => names.has(dependency));
 		if (!isKnown)
@@ -152,7 +157,11 @@ async function buildItem(
 export async function buildRegistry() {
 	const manifest: Manifest = JSON.parse(await readFile(join(registryDir, 'registry.json'), 'utf8'));
 	const pkg = JSON.parse(await readFile(join(registryDir, 'package.json'), 'utf8'));
-	const versions: Record<string, string> = pkg.dependencies ?? {};
+	// Svelte is the project's own, but `add` warns when it is older than what the primitives need.
+	const versions: Record<string, string> = {
+		...pkg.dependencies,
+		svelte: pkg.peerDependencies.svelte
+	};
 	const known: Known = {
 		'registry:lib': new Set(),
 		'registry:style': new Set(),
