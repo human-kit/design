@@ -3,7 +3,7 @@
 	import { Drawer as DrawerPrimitive } from '@human-kit/ui/drawer';
 	import type { ComponentProps } from 'svelte';
 	import { useLabels } from '@registry/lib/labels';
-	import { presentationLatch, sheetFrame, type Presentation } from '@registry/lib/presentation';
+	import { presentationLatch, type Presentation } from '@registry/lib/presentation';
 	import * as Drawer from '@registry/ui/drawer';
 	import { popoverPanel } from './popover-panel';
 	import { trackVisualViewport } from '@registry/lib/visual-viewport';
