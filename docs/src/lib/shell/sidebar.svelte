@@ -120,9 +120,9 @@
 									class="text-ink-subtle me-3 font-mono text-[0.625rem] leading-none tabular-nums"
 									>{pad(item.n)}</span
 								>
-								<span class="truncate">{item.title}</span>
+								<span class="truncate" class:me-2={item.fresh}>{item.title}</span>
 								{#if item.fresh}
-									<Badge.Root tone="blue" size="sm" dot={false} class="ms-2 self-center"
+									<Badge.Root tone="blue" size="sm" dot={false} class="ms-auto shrink-0 self-center"
 										>New</Badge.Root
 									>
 								{/if}
