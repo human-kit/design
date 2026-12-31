@@ -473,30 +473,6 @@
 			"title": "Carousel",
 			"description": "Slides that scroll and snap, with arrows, dots or thumbnails, autoplay and a loop."
 		},
-		"timeline-recipe": {
-			"type": "registry:lib",
-			"title": "Timeline Recipe",
-			"description": "What the Scheduler and the Gantt share: the card, the row of controls, the drag states and the mark of the current time."
-		},
-		"lift": {
-			"type": "registry:lib",
-			"title": "Lift",
-			"description": "A dragged event or task comes off the page, follows the pointer and springs into its place."
-		},
-		"gantt": {
-			"type": "registry:ui",
-			"title": "Gantt",
-			"description": "Tasks on a time scale, with groups, milestones, progress and dependencies.",
-			"dependencies": ["@lucide/svelte"],
-			"registryDependencies": ["badge", "button", "lift", "menu", "motion"]
-		},
-		"scheduler": {
-			"type": "registry:ui",
-			"title": "Scheduler",
-			"description": "An event calendar by day, week, month or agenda, with drag to move and resize.",
-			"dependencies": ["@lucide/svelte"],
-			"registryDependencies": ["badge", "button", "drawer", "lift", "motion", "popover"]
-		},
 		"menubar": {
 			"type": "registry:ui",
 			"title": "Menubar",

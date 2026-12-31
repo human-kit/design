@@ -7,8 +7,6 @@
 		{ slug: 'navigation-menu', name: 'Navigation Menu', about: 'Site navigation with panels' },
 		{ slug: 'menubar', name: 'Menubar', about: 'A row of menus' },
 		{ slug: 'toolbar', name: 'Toolbar', about: 'A set of controls behind one Tab stop' },
-		{ slug: 'scheduler', name: 'Scheduler', about: 'Day, week, month and agenda' },
-		{ slug: 'gantt', name: 'Gantt', about: 'Tasks on a time scale' },
 		{ slug: 'preview-card', name: 'Preview Card', about: 'What a link leads to' },
 		{ slug: 'scroll-area', name: 'Scroll Area', about: 'A thin thumb over the content' },
 		{ slug: 'meter', name: 'Meter', about: 'A measure in a known range' },
