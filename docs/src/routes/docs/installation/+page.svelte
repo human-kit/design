@@ -28,7 +28,7 @@
 		<Eyebrow />
 		<h1>Installation</h1>
 		<p>
-			Set up the kit in a SvelteKit project. The project must use Svelte 5.31 or later and Tailwind
+			Set up the kit in a SvelteKit project. The project must use Svelte 5.34.2 or later and Tailwind
 			CSS v4.
 		</p>
 	</header>

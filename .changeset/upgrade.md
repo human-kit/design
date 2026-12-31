@@ -2,7 +2,7 @@
 '@human-kit/design': minor
 ---
 
-**Upgrading.** The components now need `@human-kit/ui` ^1.23.0 and Svelte 5.31 or later, and many of them need the new theme. `add` warns when the project's Svelte or `@human-kit/ui` is older: update both with your package manager, for example `pnpm add @human-kit/ui@^1.23.0 svelte@^5.31.0`. Update `theme.css` together with the components (`add theme`; if you edited yours, `add` keeps it, so copy the changes over).
+**Upgrading.** The components now need `@human-kit/ui` ^1.23.0 and Svelte 5.34.2 or later, and many of them need the new theme. `add` warns when the project's Svelte or `@human-kit/ui` is older: update both with your package manager, for example `pnpm add @human-kit/ui@^1.23.0 svelte@^5.34.2`. Update `theme.css` together with the components (`add theme`; if you edited yours, `add` keeps it, so copy the changes over).
 
 Behaviour that comes with `@human-kit/ui` 1.23.0:
 
