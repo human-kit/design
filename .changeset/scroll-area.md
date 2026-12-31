@@ -7,3 +7,5 @@
 The area is now a box, a scroller and the content in it. `class` keeps working: padding and layout classes go to the content, `scroll-*`, `snap-*` and `overscroll-*` to the scroller, the rest to the box. `data-more-start` and `data-more-end` stay on the scroller.
 
 Breaking: the children are inside one more element, so a selector or code that reached them as direct children of the scroller no longer does (`*:` and `[&>…]` classes are sent to the content). A display class that toggles the area (`hidden md:flex`) needs `md:flex` on a wrapper.
+
+Scrolling no longer restyles everything inside the area on each frame.
