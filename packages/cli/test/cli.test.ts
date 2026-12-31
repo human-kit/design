@@ -272,7 +272,11 @@ describe('add', () => {
 		expect(line).not.toMatch(/prosemirror/);
 		const item = items.find(({ name }) => name === 'composer')!;
 		expect(item.registryDependencies).toEqual(expect.arrayContaining(['mention', 'theme']));
-		expect(item.dependencies.map(packageOf).sort()).toEqual(['@human-kit/ui', '@lucide/svelte', 'svelte']);
+		expect(item.dependencies.map(packageOf).sort()).toEqual([
+			'@human-kit/ui',
+			'@lucide/svelte',
+			'svelte'
+		]);
 	});
 
 	it('installs the packages only the CSS imports as dev dependencies', async () => {
