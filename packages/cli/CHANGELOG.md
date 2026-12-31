@@ -1,5 +1,250 @@
 # @human-kit/design
 
+## 0.11.0
+
+### Minor Changes
+
+- [#73](https://github.com/human-kit/design/pull/73) [`79817ca`](https://github.com/human-kit/design/commit/79817ca2147ef895713c59bda774ba4ce37bc54c) Thanks [@Agustin-Delgado](https://github.com/Agustin-Delgado)! - New `carousel` component over `@human-kit/ui` Carousel: scrolling slides with round arrows over them, dots that stretch with the progress and fill with the autoplay's time, thumbnails with a ring that follows the finger, an edge fade or `edgeFade` blur, a vertical axis, a fade and the `depth` and `parallax` effects. A mouse gets rubber ends, and autoplay holds while the slides are held.
+
+  It adds the `carousel-time` animation to the theme.
+
+- [#73](https://github.com/human-kit/design/pull/73) [`543debb`](https://github.com/human-kit/design/commit/543debbd634c5a595b488ff074cdb6dd9ea21eaa) Thanks [@Agustin-Delgado](https://github.com/Agustin-Delgado)! - Combobox: with `selectionMode="multiple"` the chosen values show as removable chips, the ones of Tags Input. Before, the box said nothing about them. The `tag` snippet draws your own. It needs the new `selectedValues` label.
+
+- [#73](https://github.com/human-kit/design/pull/73) [`5d89373`](https://github.com/human-kit/design/commit/5d89373b9d8b450cf69a5d5c59f6da14d7fe1448) Thanks [@Agustin-Delgado](https://github.com/Agustin-Delgado)! - Composer: a rich-text box for a message or a comment, on `@human-kit/ui/composer`. Bold, italic, strikethrough, inline code, links, bulleted and numbered lists, quotes, code blocks, images and mentions, from the toolbar, the keys or Markdown typed as you go.
+
+  - The frame is the field family's: the four looks, the three sizes and the touch density. It grows with its text up to `maxRows`, then scrolls.
+  - The toolbar is one tab stop with the toggle's look, above the text for a comment or in `Composer.Bar` beside the send button for a chat. It never wraps: past its width it scrolls.
+  - Every box inside the frame (a button, a code block, an image, a file) sits 4px in, the room a panel leaves around its rows, with the frame's corner less 4px, so its corners run parallel to the frame's. The bar's send button shows it: the same gap to the right edge as to the bottom one, and the toolbar's first icon starts about where the text does.
+  - Mention chips are the Mention's own token, written by the schema, so the server draws them as the editor does.
+  - Images upload through `upload` and show as tiles with their progress, a retry and a cross; long names are cut in the middle.
+  - `Composer.Send` and the key that sends wait while the text is blank, a file is on its way or one has failed, and a line under the files says why. `getSendBlock` is the same rule for a button of your own.
+  - With `submitOn="enter"`, the Enter of an on-screen keyboard starts a line, since there is no Shift+Enter there. A composer with no send button sets `hasSendButton={false}`.
+  - A dropped file lands from anywhere in the box. A bare domain given to the link editor is saved with `https://`. `docked` lifts a chat composer above a phone's keyboard. It stands as large as the toolbar's buttons, box and corner, with nothing painted outside its box at rest.
+  - `Composer.Prose` draws a value read-only, on the server, with no editor.
+  - A file that it does not take is named under the text.
+  - New labels for the toolbar, the link editor, the files and the send button.
+
+  - `bind:value` takes a plain `$state`.
+  - The link button works on a whole selection (Ctrl+A): it links the text and leaves images, chips and code as they are.
+  - The link editor takes the place of its row, the bar or a toolbar on its own: the address with no box of its own, as the composer's frame shows the focus, a check, an unlink button inside a link and a cross, each a toolbar button. Nothing floats over the composer. The text being linked stays painted as a selection, a long address fades where it is cut, and a link button outside a bar and a toolbar opens the editor as a row at the foot. Enter or the check saves, Escape or the cross closes, the focus leaving it closes it too, and the text gets its focus back. A refused address turns red.
+  - On the server `Composer.Content` is editable already, and the editor keeps what is typed before it mounts: the text becomes the value, undo takes it back, the caret stays at its end. Render the composer on the server to have it; one loaded later on the client cannot keep those keys.
+
+- [#73](https://github.com/human-kit/design/pull/73) [`f1d80ee`](https://github.com/human-kit/design/commit/f1d80eed3dd7fcc4ff95933cec3f6b2714fbb1ac) Thanks [@Agustin-Delgado](https://github.com/Agustin-Delgado)! - In the dark theme a control has one even line around a thin fill. Light does not change.
+
+  - Outline buttons, selects, fields, toggles, badges and keys lose the light along the top and the fall, so a button and a select beside it are drawn alike.
+  - An empty Checkbox or Radio has a clearer ring, and so do the markers of the Stepper and the Timeline.
+  - Cards and panels have a softer edge, and a glass pane has one line in place of two. Placeholders are a step lighter.
+
+  New tokens: `--control`, `--control-hover`, `--control-pressed`, `--control-edge`, `--control-edge-strong`, `--control-fall`, `--control-fall-strong`, `--mark-edge`, `--mark-edge-strong` and `--glass-edge`. `--highlight` and `--highlight-strong` are gone.
+
+  Update `theme.css` together with the components.
+
+- [#73](https://github.com/human-kit/design/pull/73) [`ec216dc`](https://github.com/human-kit/design/commit/ec216dc62bb4c26e451ca509dbeeba2cdeec9f2d) Thanks [@Agustin-Delgado](https://github.com/Agustin-Delgado)! - Date Picker, Date Range Picker and Time Picker:
+
+  - The panel now opens from the start edge of the field, 4px below it, as a select's does, instead of from its end. To keep the old place, pass `placement="bottom-end"` and drop `anchorRef` on the `Popover` in your copy.
+  - On a touch device the Date Picker's popover scrolls when the month is taller than the room, as under a large text size.
+  - On touch screens narrower than 360px, or with a large text size, the Date Range Picker puts its end date on a second line, so its button stays on screen.
+
+  Run `add date-picker date-range-picker time-picker` to take the change.
+
+- [#73](https://github.com/human-kit/design/pull/73) [`26b90d9`](https://github.com/human-kit/design/commit/26b90d924ef56cf9f60df24b2125c6e66c2e2ed1) Thanks [@Agustin-Delgado](https://github.com/Agustin-Delgado)! - Glass (`data-material="glass"`) is now a system sheet: a wide blur and vivid colour, so words behind never show through. Every surface in sight is glass, one over another too: a list in a dialog, a desktop submenu, each toast of an open stack. Buttons and fields on a pane take part of its fill, and its quiet words are stronger.
+
+  To keep the old blur and fill, add this after the theme:
+
+  ```css
+  :root {
+  	--glass-tint: initial;
+  	--glass-opacity: 68%;
+  	--glass-filter: blur(8px) saturate(200%);
+  	--glass-rim: oklch(1 0 0 / 0.7);
+  }
+  .dark {
+  	--glass-opacity: 78%;
+  	--glass-filter: blur(8px) saturate(160%);
+  	--glass-rim: oklch(1 0 0 / 0.1);
+  }
+  ```
+
+  New tokens: `--glass-tint`, `--glass-ink-danger`, `--glass-ink-primary` and `--glass-control`, `-hover` and `-pressed`. Update `theme.css` together with Toast and Tooltip.
+
+- [#73](https://github.com/human-kit/design/pull/73) [`cd1f942`](https://github.com/human-kit/design/commit/cd1f94228577ca47e5c835c1a7554030ff857adb) Thanks [@Agustin-Delgado](https://github.com/Agustin-Delgado)! - `link` is now built on `@human-kit/ui` Link. New: `current` (full ink and line, with `aria-current`), `disabled` (no address, quiet words) and a bindable `element`; `children` receives the live state. `external`, `externalLabel`, `aria-current` and `rel="noopener noreferrer"` work as before.
+
+- [#73](https://github.com/human-kit/design/pull/73) [`4ad89a2`](https://github.com/human-kit/design/commit/4ad89a2a6a1b469661295f2398fd805ff41f1092) Thanks [@Agustin-Delgado](https://github.com/Agustin-Delgado)! - Add `mention`, the styled parts of the new `Mention` primitive of `@human-kit/ui`.
+
+  `Mention` (`Root`, `Input`, `Textarea`, `Popup`, `List`, `Item`, `Empty`, `Loading`) suggests people, tags or commands after a trigger character, any of `@`, `#`, `/`, `:` or `$`, several in one field, and keeps each pick as a token in the text. The value is plain text with each token in the markup `@[label](id)`; `serializeMentions` and `parseMentions` come from the same module.
+
+  `Mention.Input` and `Mention.Textarea` take the field family's four looks and three sizes, and grow on touch as every field does. The textarea grows with its text from three lines to twelve, as `Textarea` does. A token is drawn as a chip on a layer behind the field's text, on the exact characters, through wrapping and scrolling, cut to its own line so two lines of chips never touch: the primary tint by default, or a `tone` per trigger. The first Backspace next to a token selects it whole, drawn as a picked chip, and the next deletes it.
+
+  The suggestions are the menu's panel and rows, anchored at the trigger character, with an avatar or an icon, a label and a quieter description, and an empty and a loading line. On a phone the panel is placed against the part of the screen the keyboard leaves, and flips above the caret when the room under the line is behind the keyboard.
+
+  While it is open the panel keeps its side of the caret as the rows narrow and widen, a search that has rows keeps them in place, dimmed, while it runs, and the rows stay in the panel as it fades out. A pick at the end of a long line scrolls the field to it.
+
+- [#73](https://github.com/human-kit/design/pull/73) [`a5fce1a`](https://github.com/human-kit/design/commit/a5fce1adfd96345c08bbc2878909fa8f194558bb) Thanks [@Agustin-Delgado](https://github.com/Agustin-Delgado)! - New `menubar` component: a row of menus over `@human-kit/ui` Menubar, with the rows and the panel of `menu`, in the `ghost`, `outline` and `filled` looks. A move between open menus swaps the panels without motion. `menu` keeps the classes of its panel in `menu-panel.ts`, shared with it.
+
+- [#73](https://github.com/human-kit/design/pull/73) [`f28e75c`](https://github.com/human-kit/design/commit/f28e75c01f3897c5017eea3ed9b40b1761c140f1) Thanks [@Agustin-Delgado](https://github.com/Agustin-Delgado)! - New `message-list` component: a chat transcript over `@human-kit/ui` MessageList, virtualized and following the latest message. Runs of one author sit together with tightened corners, plain, filled or outlined, or as accent and grey bubbles with pictures. Days are marked with `DateSeparator` and a `StickyDate` that shows while scrolling, `UnreadSeparator` marks the first message not seen, and the jump button counts what arrived while reading above.
+
+  Typing dots turn into the message, a sent message rises out of the field, a swipe shows the times, and a message eases in once, never again on scrolling back. The messages blur into the edges they go on past, and `Footer` floats a composer over them.
+
+- [#73](https://github.com/human-kit/design/pull/73) [`289a9ee`](https://github.com/human-kit/design/commit/289a9eec748db5585c83aa2db62d7ab4e66a59cf) Thanks [@Agustin-Delgado](https://github.com/Agustin-Delgado)! - New `meter` component: a measurement in a known range, as a bar (`Meter.Root`, with `segments` for steps) or a ring (`Meter.Circle`). With `low`, `high` or `optimum` the fill is green, amber or red by how good the value is, and a screen reader hears the status in words (`meterWarning` and `meterCritical` in the labels). The ring's drawing moved to `progress-ring.svelte`, which `Progress.Circle` now uses.
+
+- [#73](https://github.com/human-kit/design/pull/73) [`875f74b`](https://github.com/human-kit/design/commit/875f74bab1d796d2d1fc0b09b1835a21b50cda65) Thanks [@Agustin-Delgado](https://github.com/Agustin-Delgado)! - Motion kit: the `motion` lib (interruptible springs, rubber band, throw projection, siblings that make room, travelling pill) and the `--ease-spring-*` tokens. Segmented pills travel on a spring.
+
+- [#73](https://github.com/human-kit/design/pull/73) [`b7fdec9`](https://github.com/human-kit/design/commit/b7fdec95261e28071012b3543340691116732424) Thanks [@Agustin-Delgado](https://github.com/Agustin-Delgado)! - Navigation Menu: the links of a site, with panels that slide from one name to the next, in the `ghost`, `outline` and `filled` looks.
+
+  Needs the `NavigationMenu` of `@human-kit/ui`, and the theme's new rule that shows a panel when there is no JavaScript.
+
+- [#73](https://github.com/human-kit/design/pull/73) [`9a1d963`](https://github.com/human-kit/design/commit/9a1d963db3df20a149547954c725d3e1a95da8cc) Thanks [@Agustin-Delgado](https://github.com/Agustin-Delgado)! - New options for panels.
+
+  - `Drawer.Content` takes `curtain={false}`, for a panel that shares the screen with the page. Use it
+    with `modal={false}` and `shouldCloseOnInteractOutside={false}` on the root.
+  - `Dialog.Content` and `Popover.Content` take `sheetFocus`: what takes the focus when they show as a
+    sheet, so a phone's keyboard does not come up over one opened to be read.
+
+- [#73](https://github.com/human-kit/design/pull/73) [`0584175`](https://github.com/human-kit/design/commit/0584175571294e8ff0af444f36ab70008210bbff) Thanks [@Agustin-Delgado](https://github.com/Agustin-Delgado)! - New `preview-card` component: a card about where a link leads, on hover or keyboard focus, over `@human-kit/ui` PreviewCard. One card can serve several links and slides between them. `popover` keeps the classes of its panel in `popover-panel.ts`, shared with it.
+
+- [#73](https://github.com/human-kit/design/pull/73) [`1d6e928`](https://github.com/human-kit/design/commit/1d6e9281022efb82e411b7fa34a3e17b56169ae9) Thanks [@Agustin-Delgado](https://github.com/Agustin-Delgado)! - Add Reasoning, the expandable thinking of an agent, on `@human-kit/ui/reasoning`. The status line is the styled Shimmer with a chevron that turns: "Thinking", or the running step's label, while it streams, and "Thought for 12s" once it ends, crossing to each new one as the Shimmer's stop does. It opens on the reasoning in the muted ink a type step smaller, tied to the line by a rail that runs through a timeline of the steps. Each step has a mark for its kind (thinking, search, tool, read, code, or a dot), a pending hollow dot, a spinner and a sweep while it runs, a check when done, its time in tabular figures, on an error the danger ink and a second line, "Failed after 4s" with a Retry (the new `stepFailed`, `stepFailedAfter` and `retry` labels), and a detail that opens with the Collapsible's motion. A tool's input and output are closed code frames with a copy button, and the sources are a row of site chips that opens on their list. The content sticks to the end while it streams, stops when the reader scrolls up, and offers "Jump to latest" while there is a run to catch up with. It comes in `ghost`, `outline` and `filled`, in `sm`, `default` and `lg`, grows on touch, and drops its motion for reduced motion. `add reasoning` brings the Shimmer and the theme along.
+
+- [#73](https://github.com/human-kit/design/pull/73) [`90690cd`](https://github.com/human-kit/design/commit/90690cd4e2b8098f9d395332196052e07983e9d9) Thanks [@Agustin-Delgado](https://github.com/Agustin-Delgado)! - `scroll-area` is now built on `@human-kit/ui` ScrollArea: a thin thumb drawn over the content in place of the native bar, the same in every browser, with `visibility` and a `ScrollArea.Scrollbar` for other scrollers. Without script the native bar stays.
+
+  The area is now a box, a scroller and the content in it. `class` keeps working: padding and layout classes go to the content, `scroll-*`, `snap-*` and `overscroll-*` to the scroller, the rest to the box. `data-more-start` and `data-more-end` stay on the scroller.
+
+  Breaking: the children are inside one more element, so a selector or code that reached them as direct children of the scroller no longer does (`*:` and `[&>…]` classes are sent to the content). A display class that toggles the area (`hidden md:flex`) needs `md:flex` on a wrapper.
+
+  Scrolling no longer restyles everything inside the area on each frame.
+
+- [#73](https://github.com/human-kit/design/pull/73) [`ec216dc`](https://github.com/human-kit/design/commit/ec216dc62bb4c26e451ca509dbeeba2cdeec9f2d) Thanks [@Agustin-Delgado](https://github.com/Agustin-Delgado)! - Scroll Edge:
+
+  - `variant="fade"` washes the content away with no blur. `blur` stays the default.
+  - `show="always"` draws the effect where nothing scrolls, as over a canvas, and `more` is for an edge that stands over a scroller. `--scroll-edge-wash` thins the wash.
+  - An edge with nothing on it reaches `2.5rem` instead of `4rem`, so it hides fewer rows. Pass `size="4rem"` for the old reach.
+  - With the squircle corners the blur no longer ends in a hard line or goes missing, nor on Android phones where Chrome ignored its masks. On touch it takes three panes instead of six.
+
+  Update `theme.css` together with the component.
+
+- [#73](https://github.com/human-kit/design/pull/73) [`07e86fb`](https://github.com/human-kit/design/commit/07e86fbf7589626bf5b063814ec8833256e78b02) Thanks [@Agustin-Delgado](https://github.com/Agustin-Delgado)! - The phone's menu action sheet pushes its submenus, as a phone's navigation does, and glass stays
+  glass while anything moves.
+
+  - Menu: a submenu is a page on the sheet. It slides in from the trailing edge (mirrored in a
+    right-to-left page), its rows fading in while the ones under it fade out, and its bar crossfades
+    in place. The page is there in 150ms, the sheet's height follows from its top edge in 250ms, and
+    the Cancel stays put. Only `translate` and `opacity` move, the height is laid out once, and Back
+    mid-way turns round from where it is. With reduced motion, a short fade. Rows light as the finger
+    lands.
+  - A submenu has no card or surface of its own now: the sheet's one surface shows behind every page.
+    Styles that targeted a submenu's `[data-menu-surface]` or its `[data-under]` fade no longer match.
+  - Glass (`data-material="glass"`): sheets keep their material from the first frame to the last,
+    as they open, are dragged and close, instead of turning nearly solid while they move.
+
+  Update `theme.css` together with the menu and the drawer.
+
+  - Menu: a choice made two or more submenus deep closes the whole menu, not just the two nearest.
+
+- [#73](https://github.com/human-kit/design/pull/73) [`8826778`](https://github.com/human-kit/design/commit/8826778396694848c15df62187d7bb5526a5dbb5) Thanks [@Agustin-Delgado](https://github.com/Agustin-Delgado)! - Tags Input: a field that makes removable tags from what the user types or pastes, in the four field looks and three sizes. It comes with `chip-recipe`, `chip-field` and `chip-motion`, the look, the box and the motion of removable chips.
+
+  Needs the `TagsInput` of `@human-kit/ui`, and two new entries in the theme and the labels: the `chip-bump` animation, `removeTag` and `clearTags`.
+
+- [#73](https://github.com/human-kit/design/pull/73) [`ec216dc`](https://github.com/human-kit/design/commit/ec216dc62bb4c26e451ca509dbeeba2cdeec9f2d) Thanks [@Agustin-Delgado](https://github.com/Agustin-Delgado)! - On a phone, toasts now stand at the top of the screen: they enter and stack downward and are swiped away upward, so they no longer cover the buttons at the foot of a sheet. Elsewhere they stay at the bottom. `Toast.Provider` takes `position="bottom"` or `position="top"` to force one edge.
+
+  **Migration:** to keep toasts at the bottom on phones too, pass `position="bottom"`. Update `theme.css` together with Toast.
+
+  The stack also stands above every open dialog and drawer, instead of under their scrim.
+
+- [#73](https://github.com/human-kit/design/pull/73) [`980f9ba`](https://github.com/human-kit/design/commit/980f9ba6e63b14e7b975efccd819b853b18a6adf) Thanks [@Agustin-Delgado](https://github.com/Agustin-Delgado)! - New `toolbar` component: a set of controls behind one stop of `Tab`, over `@human-kit/ui` Toolbar. Buttons, toggle groups, links and fields go in as they are, with `Toolbar.Group` and `Toolbar.Separator`, plain, `outline` or `filled`.
+
+  A field no longer answers the pointer while it is disabled: no hover edge or fill on its box, its clear button or its steppers.
+
+- [#73](https://github.com/human-kit/design/pull/73) [`ec216dc`](https://github.com/human-kit/design/commit/ec216dc62bb4c26e451ca509dbeeba2cdeec9f2d) Thanks [@Agustin-Delgado](https://github.com/Agustin-Delgado)! - **Upgrading.** The components now need `@human-kit/ui` ^1.23.1 and Svelte 5.31.0 or later, and many of them need the new theme. `add` warns when the project's Svelte or `@human-kit/ui` is older: update both with your package manager, for example `pnpm add @human-kit/ui@^1.23.1 svelte@^5.31.0`. Update `theme.css` together with the components (`add theme`; if you edited yours, `add` keeps it, so copy the changes over).
+
+  Behaviour that comes with `@human-kit/ui` 1.23:
+
+  - `Enter` no longer checks a Checkbox: only `Space` does, as a native checkbox. A shortcut or a test that pressed `Enter` on one presses `Space`.
+  - A typed date that does not exist stays written and invalid, with no value.
+  - Android's Back button closes the open dialog, drawer, popover or menu.
+
+### Patch Changes
+
+- [#73](https://github.com/human-kit/design/pull/73) [`ec216dc`](https://github.com/human-kit/design/commit/ec216dc62bb4c26e451ca509dbeeba2cdeec9f2d) Thanks [@Agustin-Delgado](https://github.com/Agustin-Delgado)! - Calendar:
+
+  - The first change to a month with one more week no longer stops halfway. A clip over the last week made Chrome hold the screen for 80 to 240ms; the new week now takes its ink once the box has made room for it.
+  - Under a large text size the days shrink so the seven columns always fit the screen.
+
+  Run `add calendar` to take the change.
+
+- [#73](https://github.com/human-kit/design/pull/73) [`adebd77`](https://github.com/human-kit/design/commit/adebd774bd904506be7550c317fd9197068429ae) Thanks [@Agustin-Delgado](https://github.com/Agustin-Delgado)! - On touch devices the Color Picker's hex field stays inside the card, and under a large text size the picker is no wider than the screen.
+
+- [#73](https://github.com/human-kit/design/pull/73) [`09a42c5`](https://github.com/human-kit/design/commit/09a42c5483601ed0ad03ef08f597e9bfcf044138) Thanks [@Agustin-Delgado](https://github.com/Agustin-Delgado)! - A key that belongs to an input method composition, as for Japanese or Chinese text, no longer acts on a component: `Escape` does not close the Command Palette or clear a search of the Transfer List, and `Ctrl+K` does not open the palette. Run `add command-palette transfer-list` to take the change.
+
+- [#73](https://github.com/human-kit/design/pull/73) [`0bd5409`](https://github.com/human-kit/design/commit/0bd5409471d563ae971b1e3a46ddc39ecf11057d) Thanks [@Agustin-Delgado](https://github.com/Agustin-Delgado)! - A long file name in `Dropzone.Files` and a long `Shimmer` label now follow the direction of their own words. On a right-to-left page, the two halves of a Latin file name do not change places, and a Latin label is cut at its end. `splitMiddle` does not cut a name with right-to-left text in the middle. If its stem ends with a right-to-left letter and its extension starts with a left-to-right letter, the tail is the extension only. If not, the name is cut at its end. Run `add dropzone shimmer` to take the change. If you use `middle-truncate` in your own lists, add `dir="auto"` to the element that has `middleTruncate.visual`.
+
+- [#73](https://github.com/human-kit/design/pull/73) [`554d1a1`](https://github.com/human-kit/design/commit/554d1a10ae9de83b6b60d91872a1781133cae0cc) Thanks [@Agustin-Delgado](https://github.com/Agustin-Delgado)! - Sortable and Kanban: the settle of a dropped item starts from the `dropRect` that `onDragEnd` now gives, instead of looking the copy under the pointer up in the page, so the overlays no longer carry `data-drag-overlay`. The settle moves and tilts the item in its `transform` only, which the drag now leaves out when it measures: an item picked up again mid-settle is no longer stopped at the press, it keeps moving until the copy appears where it was drawn, and the copy takes its tilt and shadow over on the same spring. Table passes `defaultSortDescriptor` to the primitive again, now that it keeps a starting sort.
+
+  Three faults of the drag are gone with it. The copy under the pointer keeps the inline styles of what it holds, so a card with a checkbox no longer shows a second box. A settling row or column takes a ground of its own, so it no longer reads through what it passes over. The row's fades out as it arrives. An item let go outside the board, or outside whatever scrolls around it, settles in full view instead of vanishing and sliding in from the edge. A row or card that still settles when the next drag opens slides out of its way instead of jumping there.
+
+  In a horizontal Sortable that wraps, the items make room across lines and the list grows by a line when the dragged item needs one.
+
+  The button of the menu of moves shows on the copy and all the way down, instead of appearing once the item has landed, and the copy reads right to left where its root does.
+
+  Run `add kanban`, `add sortable` and `add table` to bring the updated files into your project.
+
+- [#73](https://github.com/human-kit/design/pull/73) [`557bbd3`](https://github.com/human-kit/design/commit/557bbd338a05760e29fc38d4740e2701ed83b746) Thanks [@Agustin-Delgado](https://github.com/Agustin-Delgado)! - Drawer: on the left or the top, a panel resting on a snap point shows the start of what it holds.
+  Its title and first words were past the edge of the screen.
+
+- [#73](https://github.com/human-kit/design/pull/73) [`ff12952`](https://github.com/human-kit/design/commit/ff12952fd04a33eb566dc5e620d684788bff1b44) Thanks [@Agustin-Delgado](https://github.com/Agustin-Delgado)! - The sizes of the multi-line fields and of the pin input tell apart on a touch device, where the type is 16px at every size. `Textarea` takes the room above and below its text from the single-line field of its size (32, 40 and 44px a line), and `sm` starts at two lines instead of three, on every device: pass `minRows={3}` to keep them. A pin cell is 32, 40 and 44px tall on touch, where it was 36px at every size. Run `add textarea pin-input` to take the change.
+
+- [#73](https://github.com/human-kit/design/pull/73) [`f8296bc`](https://github.com/human-kit/design/commit/f8296bc6777721db69422d2bc0d49c9e5ba22e6b) Thanks [@Agustin-Delgado](https://github.com/Agustin-Delgado)! - Corners under the `data-shape="pill"` and `data-corners="squircle"` flags.
+
+  - With both, the Table's card takes the squircle again in place of a very large round corner, and Kanban's cards and empty column take it too: a box of several lines is no pill. The theme has a `--box-radius` for them.
+  - Under pill, the Command Palette's rows, the Toaster's close button, the ghost Accordion and Collapsible rows, the Rating's stars, the Breadcrumbs' button, a line tab and a Dropzone's file row are round as the rest of the kit.
+  - On touch, the Command Palette's rows, the toast's close button and the ghost Accordion and Collapsible rows take a 9px corner, as other rows and controls there, in place of 8px.
+  - A project's own class counts as a control or a row only when it reads `--control-radius`, `--row-radius` or `--pill-radius` as a radius, not when it copies one into another variable.
+
+  Update `theme.css` together with Kanban.
+
+- [#73](https://github.com/human-kit/design/pull/73) [`adebd77`](https://github.com/human-kit/design/commit/adebd774bd904506be7550c317fd9197068429ae) Thanks [@Agustin-Delgado](https://github.com/Agustin-Delgado)! - A Dialog's or Drawer's footer buttons stack on touch devices when their labels do not fit side by side.
+
+- [#73](https://github.com/human-kit/design/pull/73) [`7a92fee`](https://github.com/human-kit/design/commit/7a92fee8396cbed0d012feec62d254bb2391de72) Thanks [@Agustin-Delgado](https://github.com/Agustin-Delgado)! - Under forced colours (Windows contrast themes) what is on, selected or current is filled with the system highlight, the focus has its own ring, and rows lose the box around them. Update `theme.css` together with the Slider, Progress, Stepper, Rating and Color Picker.
+
+- [#73](https://github.com/human-kit/design/pull/73) [`21bbdb4`](https://github.com/human-kit/design/commit/21bbdb47f499e5508dfada96a92140a9bec5032b) Thanks [@Agustin-Delgado](https://github.com/Agustin-Delgado)! - Overlays move more smoothly on a phone.
+
+  - Menu action sheet: a searchable submenu takes the keyboard once it has arrived, and it is as wide
+    as the sheet.
+  - Bottom sheets: they slide with the on-screen keyboard, whether it covers the page or resizes it, instead of jumping.
+  - Popovers: a trigger takes its size back at once when it opens, so the panel is placed once and
+    does not shift as it appears.
+  - Drawer and sheets: the curtain takes no press while it fades out.
+  - Drawer and sheets: the panel and its curtain are layers from the start, and the strip the library
+    adds past the edge, which the corners hid, is no longer painted.
+  - Drawer and sheets: a drag restyles the panel alone, not everything it holds. The drag variables
+    (`--drawer-swipe-movement-x`/`-y`, `--drawer-swipe-progress`, `--drawer-swipe-strength`,
+    `--drawer-overdrag`, `--drawer-snap-point-offset`, `--snap-x`/`-y`) are no longer inherited: if a
+    child of the panel reads one, give it `inherit` on each element down to it. Update `theme.css`.
+  - Drawer: on touch a panel from the left or the right travels its whole width, solid, in the time of a bottom
+    sheet, instead of 28px and a fade.
+  - Timeline: its CSS no longer makes the browser restyle the whole page each time an overlay opens or closes.
+
+  Update `theme.css` together with the menu: `glass-behind` now sets only the inks, and the card's surface is a `glass` element of its own.
+
+  - Drawer and sheets: a panel let go half way out leaves through the half that is left, in the time of the exit. It
+    aimed a whole panel past the finger, so what was in view was gone in two frames.
+
+- [#73](https://github.com/human-kit/design/pull/73) [`bdd0da9`](https://github.com/human-kit/design/commit/bdd0da985d372ff0f6d5c6163e024df118a764f9) Thanks [@Agustin-Delgado](https://github.com/Agustin-Delgado)! - Opening or closing an overlay, and anything else that restyles a whole page, costs the browser less: the kit no longer has a long list of CSS rules that the browser tries on every element. Nothing looks or behaves differently.
+
+  **Update `theme.css` together with the components** (Accordion, Dialog and Drawer footers, Tabs, Toggle Group, Toaster, Kanban, Sortable). The line between the Accordion's rows now comes from the theme, so a new Accordion with an old `theme.css` has no lines.
+
+  - Global rules in `theme.css` are written so the browser can skip them.
+  - The Accordion draws its rows' lines from `theme.css`, in place of `divide-y divide-line` on its root. `divide-*` utilities on the root still override it.
+  - A dialog's or drawer's footer styles its buttons with no specificity, so a class of your own on a button now always wins.
+
+- [#73](https://github.com/human-kit/design/pull/73) [`e90f67f`](https://github.com/human-kit/design/commit/e90f67fe6c205ea190f2f22975d43e07250206bb) Thanks [@Agustin-Delgado](https://github.com/Agustin-Delgado)! - Right to left: the Switch's thumb stays on its rail, and the Toggle Group's corners, the Badge's and Button's insets, the Select's text, the Dialog's and Drawer's close button, the Link's arrow and the Overflow Row's fade follow the direction.
+
+  In a Menu, a shortcut keeps its room on the side of the label, and the submenu and Back chevrons point the right way and keep their space.
+
+- [#73](https://github.com/human-kit/design/pull/73) [`fc76750`](https://github.com/human-kit/design/commit/fc767504712d86ca5eb0eeb95372953c081e8c02) Thanks [@Agustin-Delgado](https://github.com/Agustin-Delgado)! - A long value in a `SettingsList.Row`, as an inline select's, is cut short with an ellipsis instead of running over the row's label. Run `add settings-list` to take the change.
+
+- [#73](https://github.com/human-kit/design/pull/73) [`0f0136b`](https://github.com/human-kit/design/commit/0f0136b745de61187ba4dbdb7c340b670060d2e7) Thanks [@Agustin-Delgado](https://github.com/Agustin-Delgado)! - A project's own colours in `:root` and `.dark` now hold on every device. On a touch device the light theme redeclared `--ink`, `--ink-muted`, `--ink-subtle`, `--primary`, `--primary-hover`, `--primary-edge` and `--primary-ink` with a selector that beat a plain `:root` rule, so an app with its own accent showed the kit's indigo on phones, and a `data-density` subtree did the same under a mouse. A subtree also dropped a project's `--ring`, `--selected` and state colours. A `--ring` or a `--selected` that a utility class sets on the element with `data-density` holds too. A project that changes nothing looks as before. A section with a theme of its own that changes the tones declares the state colours (`--danger-*` and the others) too, and a themed section without `data-density` declares `--ring` and `--selected` too. Forced-density subtrees now use container style queries (Chrome 111, Safari 18, Firefox 151); an older browser keeps the surrounding colours inside them.
+
+  To update, run `add theme`. If you edited your theme file, `add` keeps it: copy the block that starts at `The light theme on touch` (up to `Exposes each token as a Tailwind utility`) and the two `What derives from other tokens` rules above `The density of the kit`. If you had repeated your colours under `[data-density]` or `(pointer: coarse)` selectors to work around this, you can delete those rules.
+
 ## 0.10.1
 
 ### Patch Changes
