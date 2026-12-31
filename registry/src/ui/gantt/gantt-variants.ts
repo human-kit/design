@@ -50,8 +50,8 @@ export const groupedLabelHeader = 'ps-8 touch:ps-10 group-data-folded/chart:ps-2
 export const narrowTitle = {
 	// Its own ground starts past where the connector leaves the bar.
 	beside:
-		'@max-[4.5rem]:absolute! @max-[4.5rem]:start-full! @max-[4.5rem]:ms-3 @max-[4.5rem]:overflow-visible @max-[4.5rem]:rounded-[var(--control-radius-sm,0.375rem)] @max-[4.5rem]:bg-surface @max-[4.5rem]:px-1 @max-[4.5rem]:text-ink-muted',
-	onDemand: `@max-[3rem]:absolute! @max-[3rem]:start-full! @max-[3rem]:z-3 @max-[3rem]:ms-1 @max-[3rem]:hidden @max-[3rem]:overflow-visible @max-[3rem]:rounded-[var(--control-radius-sm,0.375rem)] @max-[3rem]:bg-overlay @max-[3rem]:px-1.5 @max-[3rem]:text-ink @max-[3rem]:shadow-md @max-[3rem]:group-hover/bar:block @max-[3rem]:group-data-focused/bar:block`
+		'@max-[4.5rem]:[--gantt-bar-title-position:absolute] @max-[4.5rem]:[--gantt-bar-title-inset:100%] @max-[4.5rem]:ms-3 @max-[4.5rem]:overflow-visible @max-[4.5rem]:rounded-[var(--control-radius-sm,0.375rem)] @max-[4.5rem]:bg-surface @max-[4.5rem]:px-1 @max-[4.5rem]:text-ink-muted',
+	onDemand: `@max-[3rem]:[--gantt-bar-title-position:absolute] @max-[3rem]:[--gantt-bar-title-inset:100%] @max-[3rem]:z-3 @max-[3rem]:ms-1 @max-[3rem]:hidden @max-[3rem]:overflow-visible @max-[3rem]:rounded-[var(--control-radius-sm,0.375rem)] @max-[3rem]:bg-overlay @max-[3rem]:px-1.5 @max-[3rem]:text-ink @max-[3rem]:shadow-md @max-[3rem]:group-hover/bar:block @max-[3rem]:group-data-focused/bar:block`
 };
 
 /** The kit's class for each element that the chart makes. */
@@ -89,7 +89,7 @@ export const ganttClasses: Required<GanttClasses> = {
 	// The primitive makes it sticky inline. `titles.ts` holds it beside the names instead, cut with
 	// an ellipsis, and a narrow bar puts it outside: both need the position back.
 	barTitle:
-		'relative! start-auto! truncate px-2 font-medium group-data-handles-active/bar:ps-3 group-data-summary/bar:hidden',
+		'[--gantt-bar-title-inset:auto] [--gantt-bar-title-position:relative] truncate px-2 font-medium group-data-handles-active/bar:ps-3 group-data-summary/bar:hidden',
 	resizeHandle: `${handle} group-data-summary/bar:hidden`,
 	link: '[stroke-width:1.25] [stroke-linecap:round] [stroke-linejoin:round] [transition:d_220ms_var(--ease-out-strong)] motion-reduce:transition-none text-ink-subtle data-broken:text-danger-ink data-broken:[stroke-dasharray:4_2]',
 	// Under the bars and their titles, which it would cross: the primitive draws it over them.
