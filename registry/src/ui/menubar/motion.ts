@@ -9,7 +9,7 @@ const ROW = '[data-menubar-content] [role^="menuitem"]';
  * The fill under the name whose menu is open. It travels along the bar with the menus, and
  * appears in place when the first one opens.
  */
-export const openPill = travellingPill(`${TRIGGER}[aria-expanded="true"]`);
+export const openPill = travellingPill(`${TRIGGER}[aria-expanded="true"]`, { spring: 'quick' });
 
 /**
  * The press of a desktop menu bar: the menu opens as the button goes down, and a drag onto a row

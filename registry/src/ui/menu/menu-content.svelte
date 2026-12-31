@@ -359,11 +359,17 @@
 				{...restProps}
 			>
 				{@render card()}
-				<!-- The way out, apart from the actions, as a phone's action sheet has it. -->
+				<!--
+					The way out, apart from the actions, as a phone's action sheet has it. In the same layer
+					as the card and after it, or the card's shadow would fall over it; its own is cut above.
+				-->
 				<div
 					role="none"
 					data-menu-cancel-card
-					class={cn(sheetFrame.surface, 'glass shrink-0 p-[var(--panel-pad,0.25rem)]')}
+					class={cn(
+						sheetFrame.surface,
+						'glass relative z-[1] shrink-0 p-[var(--panel-pad,0.25rem)] [clip-path:inset(-1px_-6rem_-6rem)]'
+					)}
 				>
 					<MenuPrimitive.Item
 						textValue={cancelLabel ?? labels.cancel}

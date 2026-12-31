@@ -27,7 +27,7 @@ export const springs: Record<SpringName, { response: number; damping: number }> 
 	default: { response: 0.35, damping: 1 },
 	/** Small and close to the finger: a pill, a chip, a button that appears. */
 	snappy: { response: 0.25, damping: 1 },
-	/** What the user makes over and over, and must never wait for: a tag that is added. */
+	/** What the user makes over and over, and must never wait for: a tag that is added, a tool that is picked. */
 	quick: { response: 0.18, damping: 1 },
 	/** Large surfaces: a sheet, a view that zooms. */
 	soft: { response: 0.48, damping: 1 },

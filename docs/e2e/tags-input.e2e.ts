@@ -146,6 +146,39 @@ test('a typed tag forms where it was typed, and the box grows with a spring', as
 	await expect.poll(() => astray(page)).toBe(0);
 });
 
+test('a tag with no room left lands on the next line, and does not fly over the others', async ({
+	page
+}) => {
+	await load(page);
+	const field = page.getByRole('textbox', { name: 'Topics' });
+	const chips = box(page, 'Topics').locator('[data-tags-input-tag]');
+	// How far each new chip starts from its place, down the page.
+	const drops: { wrapped: boolean; flies: boolean }[] = [];
+	for (const name of ['Genética', 'Andrología', 'Embriología', 'Endocrinología', 'Ecografía']) {
+		const line = await chips.last().evaluate((node) => (node as HTMLElement).offsetTop);
+		const typed = await field.evaluate((node) => (node as HTMLElement).offsetTop);
+		await field.fill(name);
+		await field.press('Enter');
+		await expect(chips.last()).toContainText(name);
+		drops.push(
+			await chips.last().evaluate(
+				(node, [line, typed]) => ({
+					wrapped: (node as HTMLElement).offsetTop > line + 4 && typed < line + 4,
+					flies: node
+						.getAnimations()
+						.some((run) =>
+							(run.effect as KeyframeEffect).getKeyframes().some((frame) => 'transform' in frame)
+						)
+				}),
+				[line, typed]
+			)
+		);
+		await page.waitForTimeout(500);
+	}
+	expect(drops.some((drop) => drop.wrapped)).toBe(true);
+	expect(drops.filter((drop) => drop.wrapped && drop.flies)).toEqual([]);
+});
+
 test('the others slide into the place of a removed tag', async ({ page }) => {
 	await load(page);
 	const next = box(page, 'Topics').locator('[data-tags-input-tag]', { hasText: 'Ovodonación' });

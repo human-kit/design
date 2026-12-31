@@ -18,7 +18,7 @@ const DISABLED_FIELDS = [
 const GROWING_FILL = [
 	'[&_button[aria-pressed]]:relative [&_button[aria-pressed]]:isolate',
 	'[&_button[aria-pressed]]:before:absolute [&_button[aria-pressed]]:before:inset-0 [&_button[aria-pressed]]:before:-z-10 [&_button[aria-pressed]]:before:rounded-[inherit] [&_button[aria-pressed]]:before:bg-ink/9 [&_button[aria-pressed]]:before:opacity-0 [&_button[aria-pressed]]:before:scale-40',
-	'[&_button[aria-pressed]]:before:transition-[scale,opacity] [&_button[aria-pressed]]:before:duration-(--duration-spring-snappy) [&_button[aria-pressed]]:before:ease-spring-snappy motion-reduce:[&_button[aria-pressed]]:before:transition-none',
+	'[&_button[aria-pressed]]:before:transition-[scale,opacity] [&_button[aria-pressed]]:before:duration-(--duration-spring-quick) [&_button[aria-pressed]]:before:ease-spring-quick motion-reduce:[&_button[aria-pressed]]:before:transition-none',
 	'[&_button[data-selected]]:bg-transparent! [&_button[data-selected]]:before:scale-100 [&_button[data-selected]]:before:opacity-100'
 ];
 
@@ -47,7 +47,7 @@ export const toolbarVariants = tv({
 		// beside it slides. Shut, its controls are out of the arrows' path.
 		collapsible: [
 			'shrink-0',
-			'grid grid-cols-[1fr] transition-[grid-template-columns,margin,opacity,visibility] duration-(--duration-spring-default) ease-spring-default motion-reduce:transition-none',
+			'grid grid-cols-[1fr] transition-[grid-template-columns,margin,opacity,visibility] duration-(--duration-spring-quick) ease-spring-quick motion-reduce:transition-none',
 			'data-collapsed:invisible data-collapsed:-mx-px data-collapsed:grid-cols-[0fr] data-collapsed:opacity-0'
 		],
 		// The controls keep their width in a shut column, so a bar can tell what it is about to hold.

@@ -73,43 +73,72 @@ export function chipMotion(content: HTMLElement) {
 			chip.animate({ opacity: [0, 1] }, { duration: 150, easing: 'ease-out' });
 			return;
 		}
-		const { duration, easing } = springEasing('quick');
 		const from = typed;
 		if (from && label && label.textContent?.trim().toLowerCase().endsWith(from.text)) {
 			typed = null;
-			// The words stay where they were typed and travel to the chip; the pill draws round them.
 			const dx = from.left - (chip.offsetLeft + label.offsetLeft);
 			const dy = from.middle - (chip.offsetTop + chip.offsetHeight / 2);
+			// With no room left it lands on the next line: the words would fly over the other chips.
+			if (Math.abs(dy) > chip.offsetHeight / 2) return appear(chip);
+			// The words stay whole and go from where they were typed to their place in the chip.
 			slide(chip, dx, dy);
-			const style = getComputedStyle(chip);
-			const radius = style.borderTopLeftRadius;
-			const rest = chip.offsetWidth - (label.offsetLeft + label.offsetWidth) - 2;
-			// An avatar fills the chip to its inset: the pill then draws from full height, or it
-			// would shave the picture on the way.
-			const shy = chip.querySelector('[data-avatar-root]') ? '0%' : '12%';
-			chip.animate(
-				{
-					clipPath: [
-						`inset(${shy} ${rest}px ${shy} ${label.offsetLeft - 2}px round ${radius})`,
-						`inset(0% 0px 0% 0px round ${radius})`
-					]
-				},
-				{ duration, easing }
-			);
-			chip.animate(
-				{ backgroundColor: ['transparent', style.backgroundColor] },
-				{ duration: 100, easing: 'ease-out' }
-			);
-			chip
-				.querySelector('button')
-				?.animate({ scale: [0.3, 1], opacity: [0, 1] }, { duration, easing });
+			inflate(chip);
+			const remove = chip.querySelector('button');
+			if (remove) appear(remove);
 			return;
 		}
 		// Pasted or set from outside: it pops where it lands, one after the other.
-		chip.animate(
-			{ scale: [0.8, 1], opacity: [0, 1] },
-			{ duration, easing, delay: Math.min(order, 6) * 15, fill: 'backwards' }
+		appear(chip, Math.min(order, 6) * 15);
+	}
+
+	// How the kit's small parts come in: they grow with a hair of bounce, out of a soft blur.
+	function appear(node: HTMLElement, delay = 0) {
+		node.animate({ scale: [0.5, 1] }, { ...springEasing('throw'), delay, fill: 'backwards' });
+		node.animate(
+			{ opacity: [0, 1], filter: ['blur(2px)', 'blur(0)'] },
+			{ duration: 150, easing: 'ease-out', delay, fill: 'backwards' }
 		);
+	}
+
+	// The pill comes up behind the words, which do not scale with it: for the time of the spring
+	// its fill and edge are on a layer of their own.
+	function inflate(chip: HTMLElement) {
+		const style = getComputedStyle(chip);
+		const layer = document.createElement('span');
+		layer.setAttribute('aria-hidden', 'true');
+		Object.assign(layer.style, {
+			position: 'absolute',
+			inset: '0',
+			zIndex: '-1',
+			pointerEvents: 'none',
+			borderRadius: style.borderRadius,
+			backgroundColor: style.backgroundColor,
+			boxShadow: style.boxShadow
+		});
+		layer.style.setProperty('corner-shape', style.getPropertyValue('corner-shape'));
+		const timing = springEasing('throw');
+		const bare = chip.animate(
+			{
+				isolation: ['isolate', 'isolate'],
+				backgroundColor: ['transparent', 'transparent'],
+				boxShadow: ['none', 'none']
+			},
+			{ duration: timing.duration }
+		);
+		chip.append(layer);
+		layer.animate({ scale: [0.7, 1] }, timing);
+		layer.animate({ opacity: [0, 1] }, { duration: 100, easing: 'ease-out' });
+		const done = () => {
+			bare.cancel();
+			layer.remove();
+		};
+		bare.finished.then(done, done);
+		// Taken by a key or let go before it is done: the chip shows its own looks.
+		const state = new MutationObserver(() => {
+			state.disconnect();
+			done();
+		});
+		state.observe(chip, { attributes: true, attributeFilter: ['data-focused', 'data-exiting'] });
 	}
 
 	// The box follows its lines with a spring instead of jumping a row.
@@ -154,7 +183,10 @@ export function chipMotion(content: HTMLElement) {
 		});
 		content.append(ghost);
 		ghost
-			.animate({ scale: [1, 0.8], opacity: [1, 0] }, { duration: 120, easing: 'ease-out' })
+			.animate(
+				{ scale: [1, 0.5], opacity: [1, 0], filter: ['blur(0)', 'blur(2px)'] },
+				{ duration: 120, easing: 'ease-out' }
+			)
 			.finished.finally(() => ghost.remove());
 	}
 

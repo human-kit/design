@@ -62,6 +62,18 @@ function press(page: Page, name: string, times: number[]) {
 	) as Promise<Frame[]>;
 }
 
+test('the shadow of the card does not fall over the Cancel', async ({ page }) => {
+	await open(page, /^Patient/);
+	const [card, cancel] = await page.evaluate(() =>
+		['[data-menu-card]', '[data-menu-cancel-card]'].map((part) => {
+			const { position, zIndex } = getComputedStyle(document.querySelector(part)!);
+			return position === 'static' ? -1 : Number(zIndex) || 0;
+		})
+	);
+	// It comes after the card in the page, so the same layer is over it.
+	expect(cancel).toBeGreaterThanOrEqual(card);
+});
+
 const TIMES = [0, 20, 60, 120, 240, 359];
 
 test('the pages ride on the top edge of the sheet, and the Cancel stays still', async ({

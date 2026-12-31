@@ -35,7 +35,7 @@
 			aria-hidden="true"
 			data-toolbar-pill
 			class={styles.pill()}
-			{@attach travellingPill('button[data-selected]')}
+			{@attach travellingPill('button[data-selected]', { spring: 'quick' })}
 		></span>
 	{/if}
 	{@render children?.()}
