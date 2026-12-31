@@ -84,6 +84,8 @@ test.describe('on a narrow screen', () => {
 		await bar.getByRole('button', { name: 'More actions' }).tap();
 		await expect(page.getByRole('menuitem', { name: 'Delete' })).toBeVisible();
 		await page.keyboard.press('Escape');
+		// The sheet still covers the page as it leaves: nobody selects words under it.
+		await expect(page.getByRole('dialog')).toHaveCount(0);
 		await page.getByText('Nine oocytes').selectText();
 		await expect(bar.getByRole('button', { name: 'Highlight' })).toBeVisible();
 		await expect.poll(fits).toBeLessThanOrEqual(0);
