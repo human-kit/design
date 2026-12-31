@@ -29,11 +29,6 @@
 	const styles = $derived(composerVariants({ variant: look.variant, size: look.size }));
 	// The name `Composer.Content` paints.
 	const HIGHLIGHT = 'human-kit-composer-link';
-	// `human-kit.com/docs`, `www.clinica.com.ar:8080`: dotted labels with no scheme and no path
-	// before them. A file's name (`guia.pdf`) is left as the relative address it may be.
-	const DOMAIN = /^(?:[\p{L}\p{N}-]+\.)+(\p{L}{2,})(?::\d+)?(?:[/?#]\S*)?$/u;
-	const FILE =
-		/^(?:html?|php|aspx?|pdf|png|jpe?g|gif|svg|webp|txt|json|xml|csv|css|js|md|docx?|xlsx?|zip)$/i;
 
 	let open = $state(false);
 	let href = $state('');
