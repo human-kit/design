@@ -146,7 +146,7 @@ test.describe('on a touch device', () => {
 		});
 		expect(below).toBe(true);
 		// The focus is in the sheet, not lost with a bar that was swapped out.
-		expect(await sheet.evaluate((node) => node.contains(document.activeElement))).toBe(true);
+		await expect.poll(() => sheet.evaluate((node) => node.contains(document.activeElement))).toBe(true);
 		expect(problems).toEqual([]);
 	});
 
