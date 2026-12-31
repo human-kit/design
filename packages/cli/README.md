@@ -8,7 +8,7 @@ Documentation and the list of components: [design.human-kit.com](https://design.
 
 ## Requirements
 
-- SvelteKit with Svelte 5.34.2 or later
+- SvelteKit with Svelte 5.31.0 or later
 - Tailwind CSS v4, imported in a CSS file (`@import 'tailwindcss';`)
 - Node.js 20.16 or later
 

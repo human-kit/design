@@ -118,7 +118,8 @@ test('what was painted stays, however late the script is', async ({ page }) => {
 	await page.goto('/lab/meter', { waitUntil: 'commit' });
 	await expect(count(page, 'judged')).toHaveText('95%');
 	await expect(count(page, 'judged')).toHaveCSS('opacity', '1');
-	expect(await drawn(page, 'judged')).toBe(0.95);
+	// On a build the text can be there a moment before the stylesheet, with nothing painted yet.
+	await expect.poll(() => drawn(page, 'judged')).toBe(0.95);
 	await page.locator('main[data-hydrated]').waitFor();
 	await page.waitForTimeout(300);
 	expect(await page.evaluate(() => (window as unknown as { read: string[] }).read)).toEqual([
