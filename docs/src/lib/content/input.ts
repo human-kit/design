@@ -33,7 +33,7 @@ export const doc: ComponentDoc = {
 		'It needs a name: a `<label for>`, a `Field.Root`, or `aria-label` when there is no visible label.',
 		'`invalid`, `required` and `readonly` set `aria-invalid`, `aria-required` and `aria-readonly` with the native attributes.',
 		'The focus ring shows on any focus, not only from the keyboard: the caret lands in the field either way.',
-		'A read-only field drops its box but stays in the tab order, so its value can still be read and copied. `disabled` takes it out.'
+		'A read-only field keeps its value in full ink on a fainter box, with no hover, and stays in the tab order, so it can still be read and copied. `disabled` fades it and takes it out.'
 	],
 	api: [
 		{

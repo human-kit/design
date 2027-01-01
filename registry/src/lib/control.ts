@@ -1,3 +1,4 @@
+import '@registry/lib/press';
 import { density } from '@registry/lib/density';
 
 /**

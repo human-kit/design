@@ -2,15 +2,16 @@
  * A long name cut in the middle, so its start and its end both show: `1797288114184…10336580.jpg`.
  * A file name cut at the end loses its extension, and with it what kind of file it is.
  *
- * Pure CSS once the name is split, so it draws the same on the server and without JavaScript:
- * the head shrinks behind an ellipsis, the tail never shrinks. A name that fits shows whole, with
- * no ellipsis and no gap at the join.
+ * On the server and without JavaScript it is pure CSS: the head shrinks behind an ellipsis, the
+ * tail never shrinks. The browser clips the head at a whole letter, which leaves a gap before the
+ * tail, and the tail is a few letters however wide the row. In the browser, `fitMiddle` writes the
+ * two as one line of text instead, cut at the middle of what fits, and again as the width changes.
  *
  * ```svelte
  * {@const { head, tail } = splitMiddle(file.name)}
  * <span class={middleTruncate.root} title={file.name}>
  *   <span class="sr-only">{file.name}</span>
- *   <span class={middleTruncate.visual} dir="auto" aria-hidden="true"><span class={middleTruncate.head}>{head}</span><span class={middleTruncate.tail}>{tail}</span></span>
+ *   <span class={middleTruncate.visual} dir="auto" aria-hidden="true" {@attach fitMiddle(file.name)}><span class={middleTruncate.head}>{head}</span><span class={middleTruncate.tail}>{tail}</span></span>
  * </span>
  * ```
  *
@@ -68,6 +69,85 @@ export function splitMiddle(name: string, keep = KEEP) {
 		cut = RTL_LETTER.test(chars[stem - 1]) && apart ? stem : chars.length;
 	}
 	return { head: chars.slice(0, cut).join(''), tail: chars.slice(cut).join('') };
+}
+
+/**
+ * Draws `name` in the visual part as one run of text, `start…end.ext`, as long as its room takes
+ * and with about as much on each side of the ellipsis, the extension always whole. One run, so
+ * the browser orders its directions as it does any line of text.
+ */
+export function fitMiddle(name: string) {
+	return (visual: HTMLElement) => {
+		const root = visual.parentElement;
+		const chars = graphemes(name);
+		if (!root) return;
+
+		// Drawn over the halves, which go on giving the row its size: a line in the flow would ask
+		// the row for the width of the whole name, and be measured against the room it asked for.
+		const halves = Array.from(visual.children) as HTMLElement[];
+		const line = document.createElement('span');
+		line.style.cssText = 'position: absolute; top: 0; white-space: pre';
+		visual.style.position = 'relative';
+		visual.append(line);
+		for (const half of halves) half.style.visibility = 'hidden';
+
+		// The order in which the letters come back as room allows: the extension first, then one
+		// at a time to the side that is narrower.
+		const { tail } = splitMiddle(name, 0);
+		const kept = tail === name ? 0 : graphemes(tail).length;
+		const context = document.createElement('canvas').getContext('2d');
+
+		const fit = () => {
+			// Left over, if any, is at the row's end, whatever the direction of the name.
+			const rtl = getComputedStyle(root).direction === 'rtl';
+			line.style.left = rtl ? '' : '0';
+			line.style.right = rtl ? '0' : '';
+			const room = root.clientWidth;
+			line.textContent = name;
+			if (room <= 0 || line.offsetWidth <= room) return;
+			const style = getComputedStyle(line);
+			if (context) context.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+			const width = (char: string) => context?.measureText(char).width ?? 1;
+
+			let start = 0;
+			let end = chars.length - kept;
+			let left = 0;
+			let right = chars.slice(end).reduce((sum, char) => sum + width(char), 0);
+			const steps: [number, number][] = [[start, end]];
+			while (start < end) {
+				if (left <= right) left += width(chars[start++]);
+				else right += width(chars[--end]);
+				steps.push([start, end]);
+			}
+			const cut = ([start, end]: [number, number]) =>
+				`${chars.slice(0, start).join('')}…${chars.slice(end).join('')}`;
+
+			// The longest that fits, by halving: each try is a layout.
+			let low = 0;
+			let high = steps.length - 1;
+			while (low < high) {
+				const middle = Math.ceil((low + high) / 2);
+				line.textContent = cut(steps[middle]);
+				if (line.offsetWidth <= room) low = middle;
+				else high = middle - 1;
+			}
+			line.textContent = cut(steps[low]);
+		};
+
+		// The parent too: a root as wide as its text would not say that there is more room.
+		const observer = new ResizeObserver(fit);
+		observer.observe(root);
+		if (root.parentElement) observer.observe(root.parentElement);
+		document.fonts.addEventListener('loadingdone', fit);
+		fit();
+		return () => {
+			observer.disconnect();
+			document.fonts.removeEventListener('loadingdone', fit);
+			line.remove();
+			visual.style.position = '';
+			for (const half of halves) half.style.visibility = '';
+		};
+	};
 }
 
 /** Written out whole, as Tailwind finds a class only as it reads in the source. */

@@ -1,5 +1,4 @@
 <script lang="ts">
-	import * as NavList from '@registry/ui/nav-list';
 	import * as Sidebar from '@registry/ui/sidebar';
 	import Calendar from '@lucide/svelte/icons/calendar';
 	import FlaskConical from '@lucide/svelte/icons/flask-conical';
@@ -16,22 +15,22 @@
 >
 	<Sidebar.Root bind:collapsed>
 		{#snippet brand()}Clínica Norte{/snippet}
-		<NavList.Root>
-			<NavList.Group>
-				<NavList.Item href="#inbox" icon={Inbox} count={4}>Inbox</NavList.Item>
-				<NavList.Item href="#calendar" icon={Calendar} current>Calendar</NavList.Item>
-				<NavList.Item href="#patients" icon={Users}>Patients</NavList.Item>
-			</NavList.Group>
-			<NavList.Group heading="Laboratory">
-				<NavList.Item href="#cultures" icon={FlaskConical} count={12}>Cultures</NavList.Item>
-			</NavList.Group>
-		</NavList.Root>
+		<Sidebar.Nav>
+			<Sidebar.Group>
+				<Sidebar.Item href="#inbox" icon={Inbox} count={4}>Inbox</Sidebar.Item>
+				<Sidebar.Item href="#calendar" icon={Calendar} current>Calendar</Sidebar.Item>
+				<Sidebar.Item href="#patients" icon={Users}>Patients</Sidebar.Item>
+			</Sidebar.Group>
+			<Sidebar.Group heading="Laboratory">
+				<Sidebar.Item href="#cultures" icon={FlaskConical} count={12}>Cultures</Sidebar.Item>
+			</Sidebar.Group>
+		</Sidebar.Nav>
 		{#snippet footer()}
-			<NavList.Root label="Account">
-				<NavList.Group>
-					<NavList.Item href="#settings" icon={Settings}>Settings</NavList.Item>
-				</NavList.Group>
-			</NavList.Root>
+			<Sidebar.Nav label="Account">
+				<Sidebar.Group>
+					<Sidebar.Item href="#settings" icon={Settings}>Settings</Sidebar.Item>
+				</Sidebar.Group>
+			</Sidebar.Nav>
 		{/snippet}
 	</Sidebar.Root>
 	<div class="bg-canvas text-body text-ink-muted flex-1 p-4">The page.</div>

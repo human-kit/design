@@ -47,13 +47,16 @@ async function face(page: Page, find: Find, look: string): Promise<Face> {
 
 const transparent = 'rgba(0, 0, 0, 0)';
 /**
- * Whether a box shadow draws the 1px ring every boxed field has: a spread of 1px with no offset and
- * no blur, in a colour that shows. A look with no ring may still list transparent shadows.
+ * Whether a box shadow draws the ring every boxed field has: a hairline of spread (half a pixel on
+ * a fine screen) with no offset and no blur, in a colour that shows. A look with no ring may still
+ * list transparent shadows.
  */
 const hasRing = (shadow: string) =>
 	shadow
 		.split(/,(?![^(]*\))/)
-		.some((layer) => /0px 0px 0px 1px/.test(layer) && !layer.includes('rgba(0, 0, 0, 0)'));
+		.some(
+			(layer) => /0px 0px 0px (1|0\.5)px/.test(layer) && !/rgba\(0, 0, 0, 0\)|\/ 0\)/.test(layer)
+		);
 
 test.describe('every look of a field on touch', () => {
 	test.use(phone);

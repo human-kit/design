@@ -1,3 +1,4 @@
+import '@registry/lib/press';
 import { getContext, setContext } from 'svelte';
 import { tv, type VariantProps } from '@registry/lib/utils';
 import { density } from '@registry/lib/density';
