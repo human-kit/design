@@ -1,8 +1,9 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
-// The two rails of the docs. Their rows blur away at both ends with Scroll Edge: as drawers on a
-// phone under the title and the foot, which float over the list, and on a desktop under the header
-// and down to the window's bottom. On glass the rows are masked away there instead.
+// The two rails of the docs, as an ordinary user of the kit. On a phone they are drawers with a
+// header, a body and a footer, whose body runs under the other two by itself; on a desktop they run
+// under the header of the docs, with a bare Scroll Edge at each end. Rows blur away there, and on
+// glass they are masked away instead.
 
 async function visit(page: Page, path: string, flags = '{}') {
 	await page.addInitScript((value) => localStorage.setItem('theme-flags', value), flags);
@@ -72,7 +73,7 @@ test.describe('on a phone', () => {
 		await visit(page, path, flags);
 		await page.getByRole('button', { name: button }).tap();
 		await expect(page.getByRole('dialog')).toBeVisible();
-		return page.getByRole('dialog').locator(':has(> [data-scroll-edge])');
+		return page.getByRole('dialog').locator('[data-drawer-body]');
 	}
 
 	// For the pictures: a page with nothing moving behind the glass, short enough that both lists
@@ -86,14 +87,17 @@ test.describe('on a phone', () => {
 
 	for (const { button, title } of drawers) {
 		test(`${button}: the rows reach the panel's own edges`, async ({ page }) => {
+			// Short enough that both lists scroll: one that fits has no edges.
+			await page.setViewportSize({ width: 390, height: 340 });
 			const body = await open(page, button);
 			await expect(page.getByRole('dialog')).toHaveAccessibleName(title);
 			await body.evaluate((node) => node.scrollTo(0, 60));
 			const gaps = () =>
 				body.evaluate((node) => {
-					const panel = node.closest('[role=dialog]')!.getBoundingClientRect();
+					const dialog = node.closest('[role=dialog]')!;
+					const panel = dialog.getBoundingClientRect();
 					return ['top', 'bottom'].map((side) => {
-						const effect = node
+						const effect = dialog
 							.querySelector(`[data-scroll-edge="${side}"] > [data-scroll-edge-effect]`)!
 							.getBoundingClientRect();
 						return Math.round(Math.abs(effect[side as 'top' | 'bottom'] - panel[side as 'top']));
@@ -125,14 +129,14 @@ test.describe('on a phone', () => {
 			test(`${button}: on ${flags} nothing is painted on the pane`, async ({ page }) => {
 				const body = await openStill(page, button, flags);
 				await body.evaluate((node) => node.scrollTo(0, 97));
-				await expect.poll(() => drawn(body)).toEqual([]);
+				const dialog = page.getByRole('dialog');
+				await expect.poll(() => drawn(dialog)).toEqual([]);
 				await expect(body).not.toHaveCSS('mask-image', 'none');
 
-				const dialog = page.getByRole('dialog');
 				// With the rows out of sight the panel is the pane alone, with or without the edges.
 				await page.addStyleTag({ content: '[role=dialog] nav { visibility: hidden }' });
 				const edged = await dialog.screenshot();
-				await body.evaluate((node) =>
+				await dialog.evaluate((node) =>
 					node.querySelectorAll(':scope > [data-scroll-edge]').forEach((edge) => edge.remove())
 				);
 				expect(await apart(page, edged, await dialog.screenshot())).toBeLessThanOrEqual(1);
@@ -262,7 +266,8 @@ test.describe('on a phone', () => {
 		await page.setViewportSize({ width: 390, height: 900 });
 		const body = await open(page, 'On this page', undefined, '/docs/installation');
 		expect(await body.evaluate((node) => node.scrollHeight - node.clientHeight)).toBe(0);
-		await expect.poll(() => drawn(body)).toEqual([]);
+		await expect(body).not.toHaveAttribute('data-scroll-under');
+		await expect(page.getByRole('dialog').locator('[data-scroll-edge]')).toHaveCount(0);
 	});
 });
 
@@ -276,9 +281,11 @@ test.describe('on a desktop', () => {
 		for (const box of await page.locator('aside.rail-scrollbar').all()) {
 			expect(await box.boundingBox()).toMatchObject({ y: 0, height: 720 });
 		}
-		// At its start the list stands where the columns do, under the header.
-		const columns = (await page.locator('main').boundingBox())!.y;
-		expect((await rail(page).locator('nav').boundingBox())!.y).toBe(columns);
+		// At its start the list stands where the reading column does, under the header.
+		const edge = page.locator('#main-scroll > [data-scroll-edge="top"]');
+		const column = (await edge.boundingBox())!.height;
+		expect(column).toBeGreaterThan(0);
+		expect((await rail(page).locator('nav').boundingBox())!.y).toBe(column);
 	});
 
 	test('the header takes the pointer over a rail, and its empty room lets it through', async ({

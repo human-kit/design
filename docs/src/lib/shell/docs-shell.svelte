@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import { page } from '$app/state';
+	import * as ScrollEdge from '@registry/ui/scroll-edge';
 	import { nav } from '$lib/nav';
 	import Header from './header.svelte';
 	import { Headings, setHeadings } from './headings.svelte';
@@ -11,6 +12,9 @@
 	let { children }: { children: Snippet } = $props();
 
 	setHeadings(new Headings());
+
+	// The ground of the docs frame, which is none of the kit's three surfaces.
+	const wash = '[--scroll-edge-color:var(--pane)]';
 
 	// The pane, not the window, scrolls, thus the router's own scroll handling never reaches it.
 	// On each new URL it goes to the fragment if there is one, else back to the top.
@@ -39,7 +43,7 @@
 	rails and the reading pane share one ground, with no card: the pane is set apart by its
 	measure and its numbered sections, and it is the only thing that scrolls besides the rails.
 	`overflow-clip`, not `hidden`: a hidden box is still a scroller, and an anchor would scroll it,
-	header and all. The rails run on under the header, to the window's top and bottom.
+	header and all. The three columns run on under the header, to the window's top and bottom.
 
 	Both rows cap at the same width and centre, so the header and the rails share one column.
 	The pane keeps its measure and the rails take the slack: under the cap they give it back
@@ -57,9 +61,11 @@
 			<Sidebar {nav} remember />
 		</Rail>
 
+		<!-- Like the rails, from the window's top to its bottom, under the header. Isolated, so no
+		     `z-index` of a demo rises over it. -->
 		<main
 			id="main"
-			class="bg-pane min-h-0 min-w-0 shrink grow-0 basis-(--pane-max) overflow-hidden"
+			class="bg-pane isolate -mt-(--rail-top) -mb-(--docs-gap) min-h-0 min-w-0 shrink grow-0 basis-(--pane-max) overflow-hidden print:m-0"
 		>
 			<!-- The pane paints its own ground, the same as the frame's: a scroller with no opaque
 			     background is not composited at 1x (the browser keeps its subpixel text), and every
@@ -67,9 +73,16 @@
 			<div
 				bind:this={pane}
 				id="main-scroll"
-				class="pane-scrollbar bg-pane h-full overflow-y-auto px-4 py-6 sm:px-6 sm:py-9 lg:ps-26 lg:pe-12"
+				class="pane-scrollbar bg-pane h-full overflow-y-auto [--scroll-edge-clear-bottom:var(--docs-gap)] [--scroll-edge-clear-top:var(--rail-top)]"
 			>
-				{@render children()}
+				<!-- A fade and not a blur: on a column this wide, over demos, the blur halves the
+				     frames drawn without a GPU. -->
+				<ScrollEdge.Root variant="fade" class={wash} />
+				<!-- Isolated, so what a demo draws with a `z-index` blurs under the header with the rest. -->
+				<div class="isolate px-4 py-6 sm:px-6 sm:py-9 lg:ps-26 lg:pe-12">
+					{@render children()}
+				</div>
+				<ScrollEdge.Root variant="fade" side="bottom" class={wash} />
 			</div>
 		</main>
 

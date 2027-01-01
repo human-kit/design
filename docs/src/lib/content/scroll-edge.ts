@@ -22,7 +22,7 @@ export const doc: ComponentDoc = {
 		inbox: {
 			title: 'Floating bars',
 			description:
-				'Sticky inside a scrolling box: the top edge is the first thing in it and the bottom one the last. The title and the buttons stand on the edge itself, with no bar behind them.'
+				'`header` and `footer` of `ScrollArea.Root`: the area runs under them, its first and last row stand clear, and the edges come by themselves. The title and the buttons stand on nothing, with no bar behind them.'
 		},
 		horizontal: {
 			title: 'Sideways',
@@ -31,6 +31,8 @@ export const doc: ComponentDoc = {
 		}
 	},
 	guidelines: [
+		'Something that floats over what scrolls is often done already. `Drawer` and `Dialog` do it by themselves: write the header, the body and the footer. Anywhere else, give `ScrollArea.Root` a `header` or a `footer`. Place an edge yourself only over a scroller of your own.',
+		'For something that floats over a scroller from outside it, as a header over several columns, set `--scroll-edge-clear-top` or `--scroll-edge-clear-bottom` on the scroller to the room it takes, and place an empty edge first in it, or `side="bottom"` last. The edges keep the first and last row clear, set `scroll-padding` so that a focused or linked row stands clear, reach a little past what floats, and on glass take the content away behind it. It is all CSS: the server\'s HTML is right with no script.',
 		'Use it where controls float over content that passes under them: a title and its buttons, a tab bar, a toolbar. Where a box only has to say that it goes on, use `fade` on `ScrollArea.Root`: it thins the content itself, and costs nothing.',
 		'Inside a scrolling box, place a `top` or `left` edge first and a `bottom` or `right` one last. With `position="fixed"` it stands on the edge of the viewport, over the scroll of the page.',
 		'Give the padding to the content, not to the scrolling box: a padded box stops a sticky edge short of its sides.',
@@ -38,7 +40,6 @@ export const doc: ComponentDoc = {
 		'Lay the controls out on the root, as `class="flex justify-between p-3"`. The root lets the pointer through to the content, and its direct children take it.',
 		'Set `wash` to the surface it stands on: `canvas` for a page, `surface` for a card, `overlay` for a panel.',
 		'With the squircle corners, the box that directly holds a sticky edge is given round corners, `position: relative` and, unless it has a background of its own, that of `wash`: Chrome loses the fade of a backdrop blur under a squircle clip otherwise. Give it a background class if it stands on anything else. In a glass panel a bare edge at the top or the bottom fades the content itself, with a mask on what scrolls, so the glass shows through to the end: set its reach there with `--scroll-edge-size` on the scroller instead of `size`.',
-		'On a glass pane, as a drawer’s, let the title float over the scroller instead of holding it in an edge: place it beside the scroller, over its end, and a bare edge inside. Set `--scroll-edge-clear-top` or `--scroll-edge-clear-bottom` on the scroller to the height of what floats, and give the content that much padding: no row shows behind it, and off glass the bare edge blurs as deep as one that holds it.',
 		'Over a canvas, a map or anything else that does not scroll, set `show="always"`: there is no scroll to bring the effect in. What clips it needs round corners, `[corner-shape:round]`, if the squircle is on.',
 		'In a rounded box, a wrapper between the box and the edge passes the radius on with `rounded-[inherit]`, or the blur shows past the corners.',
 		'Keep it a direct part of what scrolls. A box between the two with `overflow`, `opacity`, `filter` or a mask (`fade` included) cuts the edge off from the content.',
@@ -48,7 +49,7 @@ export const doc: ComponentDoc = {
 	],
 	accessibility: [
 		'The effect is hidden from assistive technology, and takes neither the pointer nor the focus. What the edge holds keeps its own roles and names.',
-		'A row that the keyboard reaches can end under the floating controls. Give the scrolling box `scroll-pt-*` and `scroll-pb-*` as tall as they are, so the row scrolls into the clear.',
+		'A row that the keyboard reaches can end under controls that an edge holds. Give the scrolling box `scroll-pt-*` and `scroll-pb-*` as tall as they are, so the row scrolls into the clear. With `--scroll-edge-clear-top` and an empty edge, as with `header` and `footer`, it is done for you.',
 		'With reduced transparency, in forced colours, and in a browser with no `backdrop-filter`, there is no blur: the wash alone stays, held further in.'
 	],
 	api: [
