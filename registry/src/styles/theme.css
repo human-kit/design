@@ -2006,13 +2006,15 @@
  * drawn on the pixel grid again, crisp.
  *
  * `:active` alone answers without script; `data-pressed` is the primitive's, which a key press and
- * a touch on iOS (where `:active` needs a touch listener) set too. A disabled or pending part does
- * not move, and none does under reduced motion.
+ * a touch on iOS (where `:active` needs a touch listener) set too. `data-sunk` is `lib/press`'s:
+ * it holds the press until the sink is done, so a quick tap shows all of it, and so does a trigger
+ * whose panel opens under the finger. A disabled or pending part does not move, and none does under
+ * reduced motion.
  *
  * The primitive also holds `data-pressed` on a trigger for as long as its overlay is open (a
  * menu's, a popover's, a select's), so the open fill reads as pressed. The scale is the finger's
- * alone: an open trigger is back at its size, or it would sit shrunk beside its neighbours until
- * the overlay closes.
+ * alone: an open trigger comes back to its size, or it would sit shrunk beside its neighbours until
+ * the overlay closes. `lib/press` keeps the box a panel is placed from at rest meanwhile.
  *
  * A full-width button (`w-full`, `block`) does not shrink either: it shares the column's edges
  * with the fields above and below it, and 3% of a phone's width is 11px pulling away from them.
@@ -2034,24 +2036,19 @@
 		--press-full: none;
 	}
 
-	/* A trigger whose popup is open takes its size back at once, with no spring: the popup is placed
-	   from the trigger's box, and would be moved on every frame the box still moved. */
-	&:where([aria-haspopup][aria-expanded='true']) {
-		transition-duration: 150ms, var(--press-fill-duration, 0s), 150ms, 150ms, 0s;
-	}
-
 	@media (prefers-reduced-motion: no-preference) {
-		&:where(:active, [data-pressed]):where(
-				:not(
-					:disabled,
-					[data-disabled],
-					[aria-disabled='true'],
-					[data-pending],
-					[aria-expanded='true'],
-					[data-state='open'],
-					[data-open]
-				)
-			) {
+		&:where(
+			[data-sunk],
+			:is(:active, [data-pressed]):not(
+				:disabled,
+				[data-disabled],
+				[aria-disabled='true'],
+				[data-pending],
+				[aria-expanded='true'],
+				[data-state='open'],
+				[data-open]
+			)
+		) {
 			scale: var(--press-full, var(--press, var(--press-scale)));
 			transition-duration: 150ms, 0s, 80ms, 150ms, var(--press-in-duration);
 			transition-timing-function: ease-out, ease-out, ease-out, ease-out, var(--ease-press-in);

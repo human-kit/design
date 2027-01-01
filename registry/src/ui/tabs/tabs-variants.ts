@@ -1,3 +1,4 @@
+import '@registry/lib/press';
 import { getContext, setContext } from 'svelte';
 import { segment } from '@registry/lib/segment';
 import { tv, type VariantProps } from '@registry/lib/utils';
