@@ -2,7 +2,7 @@
 	import { type ToggleGroupVariant, KEY, toggleGroupVariants } from './toggle-group-variants';
 	import { setContext } from 'svelte';
 	import type { ToggleSize } from '@registry/ui/toggle';
-	import { keepInView } from '@registry/ui/tabs/keep-in-view';
+	import { keepInView } from '@registry/lib/keep-in-view';
 	import { draggableChip } from '@registry/lib/thumb-drag';
 	import { ToggleGroup as ToggleGroupPrimitive } from '@human-kit/ui/toggle-group';
 	import type { ComponentProps } from 'svelte';

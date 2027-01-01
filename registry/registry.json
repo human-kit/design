@@ -473,6 +473,11 @@
 			"title": "Tree",
 			"description": "Nested rows that open and close, to pick one or several."
 		},
+		"keep-in-view": {
+			"type": "registry:lib",
+			"title": "Keep In View",
+			"description": "A row that scrolls keeps its chosen item in view and fades its ends. Shared by Tabs and Toggle Group."
+		},
 		"thumb-drag": {
 			"type": "registry:lib",
 			"title": "Thumb Drag",

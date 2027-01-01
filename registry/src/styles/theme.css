@@ -120,7 +120,7 @@
 	/* Ink: the text, in three weights of emphasis. Subtle is for placeholders and decoration. */
 	--ink: oklch(0.205 0 0);
 	--ink-muted: oklch(0.49 0 0);
-	--ink-subtle: oklch(0.6 0 0);
+	--ink-subtle: oklch(0.54 0 0);
 
 	/* Lines: dividers and the edge of a region. Tints, so they read on the ground as on a box. */
 	--line: oklch(0 0 0 / 0.08);
@@ -657,7 +657,7 @@
  *   --control-height      26        40      a button, a toggle, a tab, a field
  *   --control-height-lg   30        44      a large button, toggle or field
  *   --section-height      32        40      a row that opens, the accordion's; a settings row
- *   --nav-height          26        36      an item of a nav list or a sidebar
+ *   --nav-height          26        36      an item of a sidebar
  *   --day-size            28        32      a day of a calendar
  *   --tap-target          0         44      the least a hit area grows to (`hit-area`)
  *
@@ -1056,14 +1056,14 @@
 :root {
 	--hk-ink: oklch(0.205 0 0);
 	--hk-ink-muted: oklch(0.49 0 0);
-	--hk-ink-subtle: oklch(0.6 0 0);
+	--hk-ink-subtle: oklch(0.54 0 0);
 	--hk-primary: oklch(0.55 0.2 277);
 	--hk-primary-hover: oklch(0.5 0.2 277);
 	--hk-primary-edge: oklch(0.45 0.2 277);
 	--hk-primary-ink: oklch(0.5 0.2 277);
 	--hk-ink-touch: oklch(0.2 0 0);
 	--hk-ink-muted-touch: oklch(0.47 0 0);
-	--hk-ink-subtle-touch: oklch(0.6 0 0);
+	--hk-ink-subtle-touch: oklch(0.54 0 0);
 	--hk-primary-touch: oklch(0.52 0.18 277);
 	--hk-primary-hover-touch: oklch(0.47 0.18 277);
 	--hk-primary-edge-touch: oklch(0.42 0.18 277);
