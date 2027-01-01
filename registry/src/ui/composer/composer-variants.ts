@@ -95,7 +95,7 @@ export const composerVariants = tv({
 		content: [
 			'box-content cursor-text overflow-y-auto overscroll-contain outline-hidden',
 			// Lines thin out at an edge the text goes on past: it has no box of its own to fade with it.
-			'scroll-fade-y scroll-py-6',
+			'data-overflows:scroll-fade-y scroll-py-6',
 			// What scrolls past the text's foot or head is cut by the frame's corners, not over them.
 			'first:rounded-t-[inherit] last:rounded-b-[inherit]',
 			'min-h-[calc(var(--composer-min-rows,1)*1lh)]',

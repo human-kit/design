@@ -4,6 +4,7 @@
 	import { ComboBox as ComboboxPrimitive } from '@human-kit/ui/combobox';
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 	import X from '@lucide/svelte/icons/x';
+	import { markOverflow } from '@registry/lib/scroll-fade';
 	import type { ComponentProps, Snippet } from 'svelte';
 	import { cn } from '@registry/lib/utils';
 	import { chipFieldVariants } from '@registry/lib/chip-field';
@@ -165,6 +166,7 @@
 			})}
 			{virtualizer}
 			{children}
+			{@attach markOverflow}
 		/>
 	</ComboboxPrimitive.Popover>
 </ComboboxPrimitive.Root>

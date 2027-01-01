@@ -96,6 +96,11 @@
 			"title": "Middle Truncate",
 			"description": "A long name cut in the middle, so its start and its extension both show. Shared by the drop zone's file list."
 		},
+		"scroll-fade": {
+			"type": "registry:lib",
+			"title": "Scroll Fade",
+			"description": "Marks a list that has more than it shows, so the edge fade stands only where something scrolls. Shared by the lists of the fields."
+		},
 		"labels": {
 			"type": "registry:lib",
 			"title": "Labels",

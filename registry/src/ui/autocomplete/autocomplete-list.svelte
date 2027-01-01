@@ -3,6 +3,7 @@
 	import type { ComponentProps } from 'svelte';
 	import { useLabels } from '@registry/lib/labels';
 	import { autocompleteStyles as styles } from './styles';
+	import { markOverflow } from '@registry/lib/scroll-fade';
 
 	let {
 		selectionMode = 'single',
@@ -25,4 +26,5 @@
 		class: [restProps.virtualizer && 'has-[[role=option][data-focus-visible]]:mask-none', className]
 	})}
 	{...restProps}
+	{@attach markOverflow}
 />
