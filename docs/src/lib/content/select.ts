@@ -54,7 +54,7 @@ export const doc: ComponentDoc = {
 		inline: {
 			title: 'Inline',
 			description:
-				'`look="inline"` draws the value alone, in the muted ink with its chevron and no box, for the end of a line whose words name it: give the root `aria-labelledby` with their id. It is the look of a select in a row of a settings list.'
+				'`look="inline"` is a value in a line: at the end of a row of a settings list, or inside a sentence. It is as tall as its text, and the words before it name it: give the root `aria-labelledby` with their id, and inside a sentence `class="inline-block"`. With no `variant` it is the value and its chevron alone; `filled`, `outline`, `ghost` and `underline` mark it lightly. `look="button"` is the kit’s button instead, with its height and its box, for a toolbar or a dock.'
 		},
 		native: {
 			title: 'The native picker',
@@ -192,7 +192,7 @@ export const doc: ComponentDoc = {
 					type: fieldVariantType,
 					default: "'filled'",
 					description:
-						'The look of the field, the same as an input. With `look="button"` or `look="inline"`, `outline`, `filled` and `ghost` are the button of that name, and `underline` the ghost one; inline with no variant is the bare value.'
+						'The look of the field, the same as an input. With `look="button"` it names the button, `underline` the ghost one. With `look="inline"` it is the mark around the value: a soft grey, a hairline, a hover fill, or a line under the words; with none, no mark.'
 				},
 				{
 					name: 'size',
@@ -206,7 +206,7 @@ export const doc: ComponentDoc = {
 					type: "'field' | 'button' | 'inline'",
 					default: "'field'",
 					description:
-						'A field among fields, a button for a toolbar, or `inline`: the value alone in the muted ink with its chevron, for the end of a row of a settings list.'
+						'A field among fields, a button for a toolbar, or `inline`: a value in a row or a sentence, as tall as the line.'
 				},
 				{
 					name: 'native',

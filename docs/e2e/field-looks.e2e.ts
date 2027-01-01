@@ -59,8 +59,9 @@ for (const theme of ['light', 'dark'] as const) {
 			expect(new Set(drawn).size, `${part}: ${drawn.join('\n')}`).toBe(4);
 		}
 
-		// A select drawn as a button is the button of that name. Boxed, `underline` is the ghost
-		// button; inside a line of text it is the bare words, so it differs by what it lacks.
+		// A select drawn as a button is the button of that name; `underline` is the ghost one. Inline,
+		// each is a light mark around the value, and the underline one a line under the words,
+		// which is no box.
 		const button = await boxes(page, 'select-button', 'button');
 		expect(new Set(button).size, button.join('\n')).toBe(3);
 		const inline = await boxes(page, 'select-inline', 'button');

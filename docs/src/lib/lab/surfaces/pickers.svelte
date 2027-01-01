@@ -54,14 +54,26 @@
 	</FieldLooks>
 	<Looks looks={fieldVariants}>
 		{#snippet children(variant)}
-			{#each ['button', 'inline'] as const as look (look)}
-				<State label="look={look}">
-					<Select.Root items={sites} defaultValue="rosario" aria-label="{look}, {variant}">
-						<Select.Trigger {variant} {look} />
+			<State label="look=button">
+				<Select.Root items={sites} defaultValue="rosario" aria-label="button, {variant}">
+					<Select.Trigger {variant} look="button" />
+					<Select.Content>{@render options()}</Select.Content>
+				</Select.Root>
+			</State>
+			<State label="look=inline">
+				<div class="text-body text-ink">
+					Seen at
+					<Select.Root
+						class="inline-block"
+						items={sites}
+						defaultValue="rosario"
+						aria-label="inline, {variant}"
+					>
+						<Select.Trigger {variant} look="inline" />
 						<Select.Content>{@render options()}</Select.Content>
 					</Select.Root>
-				</State>
-			{/each}
+				</div>
+			</State>
 			<State label="several values">
 				<Select.Root
 					items={sites}
