@@ -121,7 +121,7 @@ export const doc: ComponentDoc = {
 					type: 'boolean',
 					default: 'false',
 					description:
-						'Shows the time in a box with a line and no fill. It can be focused, not changed.'
+						'Shows the time on a fainter box with no hover. It can be focused, not changed.'
 				},
 				{
 					name: 'disabled',
