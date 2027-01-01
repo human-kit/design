@@ -1,4 +1,5 @@
 import { tv, type VariantProps } from '@registry/lib/utils';
+import { surface } from '@registry/lib/surface';
 
 /*
  * The entrance of the IVF tracker's empty bodies: each piece rises 8px into place on the
@@ -31,9 +32,9 @@ export const emptyStateVariants = tv({
 			// Bare, for the body of a table, a panel or a page that is already a surface.
 			ghost: {},
 			// A card of its own, for a page section that would otherwise be blank.
-			outline: { root: 'rounded-[var(--panel-radius,0.75rem)] bg-surface shadow-sm' },
+			outline: { root: surface.outline },
 			// On a soft grey with no edge, as a filled field: lighter than a card.
-			filled: { root: 'rounded-[var(--panel-radius,0.75rem)] bg-ink/4' }
+			filled: { root: surface.filled }
 		},
 		size: {
 			// The body of a table, a list or a popover: a smaller mark, the row's type.

@@ -71,6 +71,20 @@ const cells = [
 ];
 
 /**
+ * The rules keep off the box's edges: the first and last cell of a row start and end them where
+ * their text does (`--table-rule-inset`, 0 runs them edge to edge). Drawn as the cell's border
+ * image, so the row keeps its height and a pinned cell keeps its own background.
+ */
+const ruleInset = [
+	'[&_:is(thead,tbody)_tr>*:first-child]:[border-image:linear-gradient(to_right,transparent_var(--table-rule-inset,0.75rem),var(--color-line)_0)_0_0_1]',
+	'[&_:is(thead,tbody)_tr>*:last-child]:[border-image:linear-gradient(to_left,transparent_var(--table-rule-inset,0.75rem),var(--color-line)_0)_0_0_1]',
+	'rtl:[&_:is(thead,tbody)_tr>*:first-child]:[border-image:linear-gradient(to_left,transparent_var(--table-rule-inset,0.75rem),var(--color-line)_0)_0_0_1]',
+	'rtl:[&_:is(thead,tbody)_tr>*:last-child]:[border-image:linear-gradient(to_right,transparent_var(--table-rule-inset,0.75rem),var(--color-line)_0)_0_0_1]',
+	// A row of one cell, as a section's name: off both edges.
+	'[&_:is(thead,tbody)_tr>*:only-child:only-child]:[border-image:linear-gradient(to_right,transparent_var(--table-rule-inset,0.75rem),var(--color-line)_0_calc(100%-var(--table-rule-inset,0.75rem)),transparent_0)_0_0_1]'
+];
+
+/**
  * Rows of data in columns. Rows are 32px, a hairline between them; the header is a line of
  * muted names over a rule, and it stays at the top while the rows scroll under it. The grey of
  * the kit marks the row under the pointer, when a row can be pressed, and the chosen ones; a
@@ -88,6 +102,7 @@ export const tableVariants = tv({
 			touchRows,
 			pinned,
 			cells,
+			ruleInset,
 			focusRing
 		],
 		header: '',
@@ -148,14 +163,22 @@ export const tableVariants = tv({
 					'rounded-[var(--panel-radius,0.75rem)] bg-surface shadow-sm [--table-surface:var(--color-surface)] [--table-sort-radius:var(--row-radius,0.5rem)]'
 			},
 			// On a soft grey with no edge, as a filled field. The sticky header and the pinned columns
-			// need it opaque, so it is mixed over the surface: dark enough to show on the canvas too.
+			// need it opaque, so it is mixed over the surface: a step under the canvas in light, well
+			// over it in dark.
 			filled: {
 				frame:
-					'rounded-[var(--panel-radius,0.75rem)] bg-(--table-surface) [--table-surface:color-mix(in_oklch,var(--color-ink)_7%,var(--color-surface))] [--table-sort-radius:var(--row-radius,0.5rem)]'
+					'rounded-[var(--panel-radius,0.75rem)] bg-(--table-surface) [--table-surface:color-mix(in_oklch,var(--color-ink)_9%,var(--color-surface))] dark:[--table-surface:color-mix(in_oklch,var(--color-ink)_7%,var(--color-surface))] [--table-sort-radius:var(--row-radius,0.5rem)]'
 			},
-			// Rows straight on the surface it sits on, for a table inside a card or a panel. Set
-			// `--table-surface` to that surface when it is not the kit's.
-			ghost: { frame: '[--table-surface:var(--color-surface)]' }
+			// Rows straight on the ground it sits on. At rest the header and the pinned columns paint
+			// nothing; with something under them they paint `--table-surface`, the card's white:
+			// set it to the ground when that is another.
+			ghost: {
+				frame: 'group/table-frame [--table-surface:var(--color-surface)]',
+				table: [
+					'group-[:not([data-stuck])]/table-frame:[&_thead_th:not([data-pinned])]:bg-transparent',
+					'group-[:not([data-stuck]):not([data-overflow-x])]/table-frame:[&_[data-pinned]]:[background:linear-gradient(var(--row-fill),var(--row-fill))]'
+				]
+			}
 		}
 	},
 	defaultVariants: { variant: 'outline' }

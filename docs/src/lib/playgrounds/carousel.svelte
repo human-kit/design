@@ -25,7 +25,7 @@
 
 	const days = ['Mon 3', 'Tue 4', 'Wed 5', 'Thu 6', 'Fri 7', 'Mon 10'];
 	const card =
-		'grid size-full place-items-center rounded-[var(--panel-radius,0.75rem)] bg-surface text-heading shadow-control';
+		'grid size-full place-items-center rounded-[var(--panel-radius,0.75rem)] bg-surface text-heading shadow-sm';
 
 	function code(values: Values) {
 		const vertical = values.orientation === 'vertical';
