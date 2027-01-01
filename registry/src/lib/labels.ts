@@ -50,6 +50,8 @@ export type Labels = {
 	commandPalette: string;
 	commandPlaceholder: string;
 	nothingMatches: string;
+	/** The heading of the commands listed before anything is typed. */
+	suggestions: string;
 	hintOpen: string;
 	hintMove: string;
 	/** The colour picker's hex field, its eyedropper and its swatches. */
@@ -163,6 +165,7 @@ export const defaultLabels: Labels = {
 	commandPalette: 'Command palette',
 	commandPlaceholder: 'Search for a page or an action…',
 	nothingMatches: 'Nothing matches',
+	suggestions: 'Suggestions',
 	hintOpen: 'Open',
 	hintMove: 'Move',
 	hex: 'Hex',

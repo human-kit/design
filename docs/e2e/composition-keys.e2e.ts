@@ -31,7 +31,7 @@ for (const [sign, composing] of signs) {
 		await load(page, '/lab/keyboard');
 		await page.getByRole('button', { name: 'Find a record' }).click();
 		const dialog = page.getByRole('dialog');
-		const search = dialog.getByRole('searchbox');
+		const search = dialog.getByRole('combobox');
 		await search.fill('Ana');
 		await search.dispatchEvent('keydown', { key: 'Escape', code: 'Escape', ...composing });
 		await expect(search).toHaveValue('Ana');
