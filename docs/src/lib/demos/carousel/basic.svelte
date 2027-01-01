@@ -9,7 +9,7 @@
 		{#each cities as city (city)}
 			<Carousel.Item>
 				<div
-					class="bg-surface text-heading text-ink shadow-sm grid h-32 place-items-center rounded-[var(--panel-radius,0.75rem)]"
+					class="bg-surface text-heading text-ink grid h-32 place-items-center rounded-[var(--panel-radius,0.75rem)] shadow-sm"
 				>
 					{city}
 				</div>

@@ -9,7 +9,7 @@
 </script>
 
 <div
-	class="bg-surface shadow-sm flex h-64 w-full max-w-sm flex-col rounded-[var(--panel-radius,0.75rem)]"
+	class="bg-surface flex h-64 w-full max-w-sm flex-col rounded-[var(--panel-radius,0.75rem)] shadow-sm"
 >
 	<MessageList.Root class="flex-1">
 		<MessageList.Viewport
