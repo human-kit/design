@@ -4,7 +4,8 @@
  * timeline), so a box changes here once and every part follows.
  *
  * - `outline`: a white card of its own, lifted by the kit's small shadow.
- * - `filled`: one soft grey panel with no edge, the filled field's grey (ink at 4%).
+ * - `filled`: one soft grey panel with no edge, a tint lighter than a field (ink at 4%), so a
+ *   field on it still shows.
  *
  * Each value is written out whole: Tailwind finds a class only as it reads in the source.
  */
@@ -17,12 +18,13 @@ export type SurfaceVariant = 'ghost' | keyof typeof surface;
 
 /**
  * The box of a bar of controls (the menu bar, the toolbar, the navigation menu), in the button's
- * own looks: `outline` is a control with an edge, `filled` the soft grey with none. Its corner is
- * the controls' plus the room to them, so the two run parallel.
+ * own looks: `outline` is a box that stands off the page, `filled` the soft grey that does not. Its corner is
+ * the controls' plus the room to them, so the two run parallel. Forced colours draw the hidden
+ * outline as the box's line.
  */
 export const barSurface = {
 	outline:
-		'rounded-[calc(var(--control-radius,0.5rem)+var(--panel-pad,0.25rem)*var(--corner-scale,1))] bg-control p-[var(--panel-pad,0.25rem)] shadow-control',
+		'rounded-[calc(var(--control-radius,0.5rem)+var(--panel-pad,0.25rem)*var(--corner-scale,1))] bg-control p-[var(--panel-pad,0.25rem)] shadow-control outline-hidden',
 	filled:
-		'rounded-[calc(var(--control-radius,0.5rem)+var(--panel-pad,0.25rem)*var(--corner-scale,1))] bg-ink/4 p-[var(--panel-pad,0.25rem)]'
+		'rounded-[calc(var(--control-radius,0.5rem)+var(--panel-pad,0.25rem)*var(--corner-scale,1))] bg-ink/4 p-[var(--panel-pad,0.25rem)] outline-hidden'
 } as const;

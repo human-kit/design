@@ -147,11 +147,11 @@ export const tableVariants = tv({
 				frame:
 					'rounded-[var(--panel-radius,0.75rem)] bg-surface shadow-sm [--table-surface:var(--color-surface)] [--table-sort-radius:var(--row-radius,0.5rem)]'
 			},
-			// On a soft grey with no edge, as a filled field: lighter than a card. The sticky header
-			// and the pinned columns paint the same grey, made opaque over the surface.
+			// On a soft grey with no edge, as a filled field. The sticky header and the pinned columns
+			// need it opaque, so it is mixed over the surface: dark enough to show on the canvas too.
 			filled: {
 				frame:
-					'rounded-[var(--panel-radius,0.75rem)] bg-(--table-surface) [--table-surface:color-mix(in_oklch,var(--color-ink)_4%,var(--color-surface))] [--table-sort-radius:var(--row-radius,0.5rem)]'
+					'rounded-[var(--panel-radius,0.75rem)] bg-(--table-surface) [--table-surface:color-mix(in_oklch,var(--color-ink)_7%,var(--color-surface))] [--table-sort-radius:var(--row-radius,0.5rem)]'
 			},
 			// Rows straight on the surface it sits on, for a table inside a card or a panel. Set
 			// `--table-surface` to that surface when it is not the kit's.

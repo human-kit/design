@@ -28,8 +28,8 @@ export function getToggleGroupLook(): () => Look {
  * toggle reaches the group.
  *
  * In `ghost` they stand 2px apart, each with its corners, as icons in a toolbar. In `outline`
- * they make one piece: no gap, the corners only at its two ends, each toggle with its own edge
- * laid over its neighbour's so one line parts them. The picked one sinks, the others stand. Being
+ * they make one piece: no gap, the corners only at its two ends, each toggle laid 1px over the
+ * one before, so one line parts them. The picked one sinks, the others stand. Being
  * one piece, they do not shrink when pressed; the ghost and segment toggles, apart, do.
  *
  * In `segment` it is the rail and chips of lib/segment, as the segmented tabs draw them: a
@@ -84,7 +84,7 @@ export const toggleGroupVariants = tv({
 			variant: 'outline',
 			orientation: 'horizontal',
 			class: {
-				item: 'first:rounded-s-[var(--control-radius,0.5rem)] last:rounded-e-[var(--control-radius,0.5rem)]'
+				item: 'not-first:-ms-px first:rounded-s-[var(--control-radius,0.5rem)] last:rounded-e-[var(--control-radius,0.5rem)]'
 			}
 		},
 		{
@@ -92,7 +92,7 @@ export const toggleGroupVariants = tv({
 			orientation: 'vertical',
 			class: {
 				root: 'rounded-[var(--stack-radius,0.5rem)]',
-				item: 'first:rounded-t-[var(--stack-radius,0.5rem)] last:rounded-b-[var(--stack-radius,0.5rem)]'
+				item: 'not-first:-mt-px first:rounded-t-[var(--stack-radius,0.5rem)] last:rounded-b-[var(--stack-radius,0.5rem)]'
 			}
 		},
 		// A rail that stacks its chips is not a pill: its ends run parallel to the chips'.

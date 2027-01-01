@@ -100,7 +100,7 @@ export const reasoningVariants = tv({
 		// One tile in every look, the Timeline's: a white disc with the control's edge, which covers
 		// the rail and reads on the page, on the card and on the grey panel alike.
 		mark: [
-			'grid size-(--reasoning-mark) place-items-center rounded-full bg-surface text-ink-subtle shadow-control',
+			'grid size-(--reasoning-mark) place-items-center rounded-full bg-surface text-ink-subtle shadow-tag',
 			'[&_svg]:size-[calc(var(--reasoning-mark)*0.6)] [&_svg]:stroke-[2.25]'
 		],
 		// The step's label and its row of trailing marks; under them, on a failed step, what

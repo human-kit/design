@@ -13,10 +13,10 @@ export const checkboxVariants = tv({
 			'transition-[box-shadow] duration-75 ease-out',
 			// Empty, it is a field: the ring of an input, darker under the pointer.
 			'bg-surface shadow-mark hover:shadow-mark-hover',
-			// Ticked, it is the primary colour, since the tick is the answer it gives: flat as a filled
-			// button at rest, its top edge lit under the pointer.
-			'data-checked:bg-primary data-checked:text-on-primary data-checked:shadow-primary-rest data-checked:hover:shadow-primary',
-			'data-indeterminate:bg-primary data-indeterminate:text-on-primary data-indeterminate:shadow-primary-rest data-indeterminate:hover:shadow-primary',
+			// Ticked, it is the primary colour, since the tick is the answer it gives: flat at rest, its
+			// top edge lit under the pointer.
+			'data-checked:bg-primary data-checked:text-on-primary data-checked:shadow-mark-on data-checked:hover:shadow-mark-on-hover',
+			'data-indeterminate:bg-primary data-indeterminate:text-on-primary data-indeterminate:shadow-mark-on data-indeterminate:hover:shadow-mark-on-hover',
 			// The colour says the state, the halo says the focus.
 			'data-focus-visible:shadow-focus',
 			'data-invalid:shadow-invalid data-invalid:data-focus-visible:shadow-invalid-focus',
@@ -28,7 +28,7 @@ export const checkboxVariants = tv({
 			'data-disabled:cursor-not-allowed data-disabled:opacity-45',
 			// Read-only keeps its state and its focus, and stops looking pressable.
 			'data-readonly:cursor-default data-readonly:hover:shadow-mark',
-			'data-readonly:data-checked:hover:shadow-primary-rest data-readonly:data-indeterminate:hover:shadow-primary-rest'
+			'data-readonly:data-checked:hover:shadow-mark-on data-readonly:data-indeterminate:hover:shadow-mark-on'
 		],
 		// Both marks are drawn and the state picks one, so an uncontrolled box shows the right one.
 		check:

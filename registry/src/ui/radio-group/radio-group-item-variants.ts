@@ -14,7 +14,7 @@ export const radioVariants = tv({
 			// Empty, it is a field: the ring of an input, darker under the pointer. Chosen, it is
 			// the primary colour, as a ticked checkbox is.
 			'bg-surface shadow-mark hover:shadow-mark-hover',
-			'data-checked:bg-primary data-checked:shadow-primary-rest data-checked:hover:shadow-primary',
+			'data-checked:bg-primary data-checked:shadow-mark-on data-checked:hover:shadow-mark-on-hover',
 			// The colour says the state, the halo says the focus.
 			'data-focus-visible:shadow-focus',
 			'group-data-invalid/radio-group:shadow-invalid group-data-invalid/radio-group:data-focus-visible:shadow-invalid-focus',
@@ -23,7 +23,7 @@ export const radioVariants = tv({
 			'data-disabled:cursor-not-allowed data-disabled:opacity-45',
 			// Read-only keeps its answer and its focus, and stops looking pressable.
 			'group-data-readonly/radio-group:cursor-default group-data-readonly/radio-group:hover:shadow-mark',
-			'group-data-readonly/radio-group:data-checked:hover:shadow-primary-rest'
+			'group-data-readonly/radio-group:data-checked:hover:shadow-mark-on'
 		],
 		dot: 'pointer-events-none size-[round(calc(0.375rem*var(--choice-scale,1)),1px)] rounded-full bg-on-primary'
 	}
