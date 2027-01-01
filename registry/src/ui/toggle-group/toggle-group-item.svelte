@@ -11,13 +11,10 @@
 
 	const lookOf = getToggleGroupLook();
 	const look = $derived(lookOf());
-	// A toggle of its own look; on a rail (`segment`) a bare one, the chip is the group's.
 	const classes = $derived(
 		cn(
-			toggleVariants({
-				variant: look.variant === 'outline' ? 'outline' : 'ghost',
-				size: look.size
-			}),
+			// The box and the rail are the group's: its toggles are all bare ones.
+			toggleVariants({ size: look.size }),
 			toggleGroupVariants({
 				variant: look.variant,
 				orientation: look.orientation,

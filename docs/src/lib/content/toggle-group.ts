@@ -45,7 +45,7 @@ export const doc: ComponentDoc = {
 					type: "'ghost' | 'outline' | 'segment'",
 					default: "'ghost'",
 					description:
-						'Joined toggles with no box, one box ruled between its toggles, or chips on a rail. The toggles read it from here.'
+						'Toggles with no box, one raised box that holds them all, or chips on a rail. The toggles read it from here.'
 				},
 				{
 					name: 'size',

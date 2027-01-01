@@ -66,19 +66,31 @@ test('the press goes deeper on a small box than on a large one', async ({ page }
 	expect(await holding(page, item, () => scaleOf(item))).toBe('0.955');
 });
 
-test('a toggle joined into an outline group does not move, one on a rail does', async ({
-	page
-}) => {
+test('a toggle of an outline group gives a little, as one on a rail does', async ({ page }) => {
 	await load(page, '/docs/components/toggle-group');
 	const item = () => page.getByRole('button', { name: 'Mine' }).first();
 
+	// Each is a chip of its own inside the box, with no edge shared with its neighbours.
 	await page.getByRole('combobox').filter({ hasText: 'Ghost' }).click();
 	await page.getByRole('option', { name: 'Outline' }).click();
-	expect(await holding(page, item(), () => scaleOf(item()))).toBe('none');
+	expect(await holding(page, item(), () => scaleOf(item()))).toBe('0.955');
 
 	await page.getByRole('combobox').filter({ hasText: 'Outline' }).click();
 	await page.getByRole('option', { name: 'Segment' }).click();
 	expect(await holding(page, item(), () => scaleOf(item()))).toBe('0.955');
+});
+
+test('the chip of a segmented control shrinks with the picked option', async ({ page }) => {
+	await load(page, '/docs/components/tabs');
+	await page.getByRole('combobox').filter({ hasText: 'Line' }).click();
+	await page.getByRole('option', { name: 'Segment' }).click();
+	const list = page.locator('main [role=tablist]').first();
+	const chip = list.locator('[data-tabs-indicator]');
+	const picked = list.getByRole('tab').first();
+	expect(await holding(page, picked, () => scaleOf(chip))).toBe('0.955');
+	await expect.poll(() => scaleOf(chip)).toBe('none');
+	// A press on another tab leaves the chip alone.
+	expect(await holding(page, list.getByRole('tab').nth(1), () => scaleOf(chip))).toBe('none');
 });
 
 test('a segmented tab gives a little, a line tab does not move', async ({ page }) => {

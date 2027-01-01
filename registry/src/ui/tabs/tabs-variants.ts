@@ -71,7 +71,13 @@ export const tabsVariants = tv({
 			segment: {
 				// The rail and the chip of lib/segment, as the segmented toggle group draws them. 26px
 				// high in all, with a button's text, so it sits in a toolbar beside one.
-				list: ['w-fit', segment.rail, segment.handedOver],
+				// A press on the picked tab shrinks its chip with its label, as on iOS.
+				list: [
+					'w-fit',
+					segment.rail,
+					segment.handedOver,
+					'has-[>[data-selected][data-pressed]]:[&>[data-tabs-indicator]]:scale-(--press-scale) has-[>[data-selected][data-pressed]]:[&>[data-tabs-indicator]]:duration-(--press-in-duration) motion-reduce:[&>[data-tabs-indicator]]:scale-100!'
+				],
 				// Before the indicator, the picked tab is the chip, lift and all, as the indicator will
 				// draw it: the server's paint does not change once the indicator takes over.
 				// An option on a rail gives a little when pressed, as a button does (the theme's `press`).
@@ -82,9 +88,16 @@ export const tabsVariants = tv({
 					density.text.control,
 					density.icons.sm,
 					segment.chip,
-					segment.picked
+					segment.picked,
+					// Held, another tab dims: with no box of its own, its shrink barely shows.
+					'data-pressed:not-data-selected:opacity-50'
 				],
-				indicator: ['top-(--active-tab-top) h-(--active-tab-height)', segment.chip, segment.lifted],
+				indicator: [
+					'top-(--active-tab-top) h-(--active-tab-height)',
+					segment.chip,
+					segment.lifted,
+					'transition-[left,top,width,height,opacity,scale]'
+				],
 				panel: 'rounded-lg pt-3'
 			}
 		}
