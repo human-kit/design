@@ -301,6 +301,7 @@
 		},
 		"picker-panel": {
 			"type": "registry:ui",
+			"internal": true,
 			"title": "Picker Panel",
 			"description": "The sheet and the dialog a picker opens in. The pickers install it."
 		},
