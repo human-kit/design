@@ -59,7 +59,7 @@
 		"scroll-under": {
 			"type": "registry:lib",
 			"title": "Scroll Under",
-			"description": "Makes a scroller run under what stands at its ends, a title or a foot, keeping its first and last row clear. Shared by the dialog's and the drawer's body, the select's sheet and Scroll Area's header and footer."
+			"description": "Makes a scroller run under what stands at its ends, a title or a foot, keeping its first and last row clear. Shared by the dialog's and the drawer's body, the sheets of the menu and the select, and Scroll Area's header and footer."
 		},
 		"overlay-footer": {
 			"type": "registry:lib",

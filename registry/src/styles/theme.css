@@ -2758,7 +2758,7 @@
 	/* On glass a wash is a band of flat colour over what shows through: the mask instead. */
 	@container style(--glass: 1) {
 		.glass :where([data-edge-holder~='mask']),
-		.glass :where([data-scroll-under]) {
+		:is(.glass, .glass-behind) :where([data-scroll-under]) {
 			mask-image: var(--scroll-edge-mask);
 			/* In full: a minifier drops a shorthand with no name, and its fill with it. */
 			animation-timing-function: linear;
@@ -2776,7 +2776,9 @@
 				[data-scroll-edge='top'],
 				[data-scroll-edge='bottom']
 			)[data-show='scroll'][data-position='sticky']:not([data-holds])
-			> [data-scroll-edge-effect] {
+			> [data-scroll-edge-effect],
+		/* The card of a menu's sheet has its glass behind its rows, not around them. */
+		.glass-behind [data-scroll-edge][data-beside] > [data-scroll-edge-effect] {
 			display: none;
 		}
 	}

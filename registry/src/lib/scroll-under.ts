@@ -28,6 +28,8 @@ type Parts = {
 	frame: HTMLElement;
 	header: HTMLElement | null;
 	footer: HTMLElement | null;
+	/** An end with nothing over it fades too, as both do in a menu's sheet. */
+	soft?: boolean;
 };
 
 type Options = {
@@ -59,7 +61,7 @@ function boxIn(node: HTMLElement, frame: HTMLElement) {
  * The room each float takes from its end of the frame: `null` unless it meets the scroller there.
  * `by` is how far the scroller has been pulled already, and is taken back from where it stands.
  */
-function measure(scroller: HTMLElement, { frame, header, footer }: Parts, by: Room): Room {
+function measure(scroller: HTMLElement, { frame, header, footer, soft }: Parts, by: Room): Room {
 	const body = boxIn(scroller, frame);
 	// In a positioned wrapper of the user's the beside edges would stand in it, not in the panel.
 	if (!body || scroller.offsetParent !== frame) return { top: null, bottom: null };
@@ -85,8 +87,8 @@ function measure(scroller: HTMLElement, { frame, header, footer }: Parts, by: Ro
 	// With a float at one end and the panel's own edge at the other, that one fades too: a row cut
 	// flat there would look like another material.
 	const { top, bottom } = room;
-	if (top !== null && !footer && frame.clientHeight - end <= 1) room.bottom = 0;
-	if (bottom !== null && !header && start <= 1) room.top = 0;
+	if ((soft || top !== null) && !footer && frame.clientHeight - end <= 1) room.bottom = 0;
+	if ((soft || bottom !== null) && !header && start <= 1) room.top = 0;
 	return room;
 }
 
