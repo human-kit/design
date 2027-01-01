@@ -8,6 +8,7 @@
 </script>
 
 <script lang="ts">
+	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import type { Snippet } from 'svelte';
 	import type { HTMLAttributes } from 'svelte/elements';
 	import { settingsListVariants } from './settings-list-variants';
@@ -24,6 +25,11 @@
 		 * row they start. A switch, a value or a select ends its row.
 		 */
 		leading?: boolean;
+		/**
+		 * Where the row goes: its label is the link, which covers the row, and a chevron ends it.
+		 * What `children` draws is then a value, not a control.
+		 */
+		href?: string;
 		/** The control's id. One is made up when none is given. */
 		id?: string;
 		/**
@@ -37,6 +43,7 @@
 		label,
 		description,
 		leading = false,
+		href,
 		id,
 		class: className,
 		children,
@@ -48,6 +55,7 @@
 	const controlId = $derived(id ?? `settings-row-${uid}`);
 	const labelId = $derived(`${controlId}-label`);
 	const descriptionId = $derived(`${controlId}-description`);
+	const valueId = $derived(`${controlId}-value`);
 
 	const control = $derived<SettingsListControlProps>({
 		id: controlId,
@@ -55,22 +63,41 @@
 		'aria-describedby': description ? descriptionId : undefined
 	});
 
-	const styles = $derived(settingsListVariants({ variant: context.variant, leading }));
+	// A link reads its description and then the row's value.
+	const linkDescribedBy = $derived(
+		[description && descriptionId, children && !leading && valueId].filter(Boolean).join(' ') ||
+			undefined
+	);
+
+	const styles = $derived(
+		settingsListVariants({ variant: context.variant, leading, link: href !== undefined })
+	);
 </script>
 
 {#snippet slot()}
-	<span class={styles.slot()}>{@render children?.(control)}</span>
+	<span class={styles.slot()} id={href !== undefined && !leading ? valueId : undefined}>
+		{@render children?.(control)}
+	</span>
 {/snippet}
 
 <div data-settings-row class={styles.row({ class: className })} {...restProps}>
 	{#if leading && children}{@render slot()}{/if}
-	<div class={styles.text()}>
-		{#if label}
-			<label id={labelId} for={controlId} class={styles.label()}>{label}</label>
-		{/if}
-		{#if description}
-			<p id={descriptionId} class={styles.rowDescription()}>{description}</p>
+	<div data-settings-row-body class={styles.body()}>
+		<div class={styles.text()}>
+			{#if label && href !== undefined}
+				<a id={controlId} {href} aria-describedby={linkDescribedBy} class={styles.label()}>
+					{label}
+				</a>
+			{:else if label}
+				<label id={labelId} for={controlId} class={styles.label()}>{label}</label>
+			{/if}
+			{#if description}
+				<p id={descriptionId} class={styles.rowDescription()}>{description}</p>
+			{/if}
+		</div>
+		{#if !leading && children}{@render slot()}{/if}
+		{#if href !== undefined}
+			<ChevronRight class={styles.chevron()} aria-hidden="true" />
 		{/if}
 	</div>
-	{#if !leading && children}{@render slot()}{/if}
 </div>
