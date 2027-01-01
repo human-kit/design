@@ -16,7 +16,9 @@ export const switchVariants = tv({
 			'data-checked:bg-primary data-checked:shadow-primary-inset',
 			// The colour says the state, the halo says the focus.
 			'data-focus-visible:shadow-focus',
-			'data-invalid:shadow-invalid data-invalid:data-focus-visible:shadow-invalid-focus',
+			// The error line is always there and clear until it applies: only its colour moves.
+			'ring-1 ring-transparent data-invalid:ring-danger-solid',
+			'data-invalid:data-focus-visible:shadow-invalid-focus',
 			'data-disabled:cursor-not-allowed data-disabled:opacity-45',
 			'data-readonly:cursor-default'
 		],

@@ -6,8 +6,8 @@
 
 	const controls: Control[] = [
 		{ type: 'text', name: 'label', default: 'Weight' },
-		{ type: 'boolean', name: 'showValue', default: true },
-		{ type: 'boolean', name: 'invalid', default: false },
+		{ type: 'boolean', name: 'showValue', default: true, own: true },
+		{ type: 'boolean', name: 'invalid', default: false, own: true },
 		{ type: 'boolean', name: 'readonly', default: false },
 		{ type: 'boolean', name: 'disabled', default: false }
 	];
