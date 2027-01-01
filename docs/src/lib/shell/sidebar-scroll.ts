@@ -32,7 +32,8 @@ export function placeSidebar(nav: HTMLElement, remember: boolean): boolean {
 			scroller.scrollTo({ top: +kept, behavior: 'instant' });
 	}
 	// The rail's faded edges hide what sits under them: a link there does not count as in view.
-	const edge = parseFloat(getComputedStyle(scroller).getPropertyValue('--fade-size')) * 16 || 0;
+	const edge =
+		parseFloat(getComputedStyle(scroller).getPropertyValue('--scroll-edge-size')) * 16 || 0;
 	const inView = (margin: number) => {
 		const outer = scroller.getBoundingClientRect();
 		const rect = link.getBoundingClientRect();
@@ -74,7 +75,8 @@ export function revealCurrent(nav: HTMLElement) {
 	const outer = scroller.getBoundingClientRect();
 	const rect = link.getBoundingClientRect();
 	if (rect.height === 0) return;
-	const edge = parseFloat(getComputedStyle(scroller).getPropertyValue('--fade-size')) * 16 || 0;
+	const edge =
+		parseFloat(getComputedStyle(scroller).getPropertyValue('--scroll-edge-size')) * 16 || 0;
 	const top = outer.top + edge;
 	const bottom = outer.bottom - edge;
 	const delta = rect.top < top ? rect.top - top : rect.bottom > bottom ? rect.bottom - bottom : 0;

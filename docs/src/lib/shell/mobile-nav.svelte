@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { buttonVariants } from '@registry/ui/button';
 	import * as Drawer from '@registry/ui/drawer';
+	import * as ScrollEdge from '@registry/ui/scroll-edge';
 	import MenuIcon from '@lucide/svelte/icons/menu';
 	import { page } from '$app/state';
 	import type { NavGroup } from '$lib/nav';
@@ -32,13 +33,17 @@
 		<Drawer.Header>
 			<Drawer.Title>Navigation</Drawer.Title>
 		</Drawer.Header>
-		<Drawer.Body class="min-h-0 flex-1 overflow-y-auto p-0">
+		<Drawer.Body
+			class="touch:gap-0 touch:pb-0 min-h-0 flex-1 gap-0 overflow-y-auto p-0 [--scroll-edge-size:2.5rem]"
+		>
+			<ScrollEdge.Root wash="overlay" />
 			<Sidebar {nav} />
+			<ScrollEdge.Root side="bottom" wash="overlay" />
 		</Drawer.Body>
 		<!-- What the header has no room for on a phone: the theme, the repository and the ui kit.
 		     At the foot of the drawer, a thumb reaches it; a panel's room in, so the corners nest. -->
 		<!-- eslint-disable svelte/no-navigation-without-resolve -->
-		<div class="border-line flex shrink-0 items-center gap-1 border-t p-[var(--panel-pad,0.25rem)]">
+		<div class="flex shrink-0 items-center gap-1 p-[var(--panel-pad,0.25rem)]">
 			<Button.Root href="https://ui.human-kit.com" variant="ghost" size="sm">
 				@human-kit/ui
 			</Button.Root>

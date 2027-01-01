@@ -45,7 +45,7 @@
 	first, and only at their minimum does the pane narrow.
 -->
 <div
-	class="bg-pane fixed inset-0 flex flex-col gap-2 overflow-clip px-3 py-2 [--frame-max:1536px] [--pane-max:calc(52rem+6.5rem+3rem)] [--rail-fade:var(--pane)] sm:px-8"
+	class="bg-pane fixed inset-0 flex flex-col gap-2 overflow-clip px-3 py-2 [--frame-max:1536px] [--pane-max:calc(52rem+6.5rem+3rem)] sm:px-8"
 >
 	<Header docs />
 

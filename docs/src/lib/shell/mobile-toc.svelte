@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { buttonVariants } from '@registry/ui/button';
 	import * as Drawer from '@registry/ui/drawer';
+	import * as ScrollEdge from '@registry/ui/scroll-edge';
 	import ListIcon from '@lucide/svelte/icons/list';
 	import { page } from '$app/state';
 	import Toc from './toc.svelte';
@@ -27,12 +28,14 @@
 		</Drawer.Header>
 		<!-- Its links scroll the pane instead of changing the page, thus a click on one closes it. -->
 		<Drawer.Body
-			class="min-h-0 flex-1 overflow-y-auto p-0"
+			class="touch:gap-0 touch:pb-0 min-h-0 flex-1 gap-0 overflow-y-auto p-0"
 			onclick={(event: MouseEvent) => {
 				if ((event.target as HTMLElement).closest('a')) open = false;
 			}}
 		>
+			<ScrollEdge.Root wash="overlay" />
 			<Toc showLabel={false} />
+			<ScrollEdge.Root side="bottom" wash="overlay" />
 		</Drawer.Body>
 	</Drawer.Content>
 </Drawer.Root>
