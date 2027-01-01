@@ -6,8 +6,8 @@ import { getContext, onDestroy, setContext, type Snippet } from 'svelte';
  * footer below. Each part hands its drawing up here and draws nothing where it is written.
  */
 export type SelectSheetContext = {
-	/** How the options show: in a popover under the field, or in a sheet. */
-	readonly mode: 'popover' | 'sheet';
+	/** How the options show: in a popover under the field, in a sheet or in a dialog. */
+	readonly mode: 'popover' | 'sheet' | 'dialog';
 	/** The sheet's default title: the field's name. */
 	readonly title: string;
 	/** Hands the content the drawing of a part. Returns the function that takes it back. */
