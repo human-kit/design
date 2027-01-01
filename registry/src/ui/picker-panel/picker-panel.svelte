@@ -27,6 +27,8 @@
 		title: string;
 		/** The words of the button that closes it. A dialog without them closes by a choice. */
 		done?: string;
+		/** What takes the focus as it opens, when the first control of the panel is not it. */
+		focus?: (panel: HTMLElement) => HTMLElement | null | undefined;
 		/** A search box at the head. The panel then keeps its place while the results change. */
 		search?: Snippet;
 		/** A sheet's own bar, in place of the title and `done`. */
@@ -48,6 +50,7 @@
 		onClose,
 		title,
 		done,
+		focus,
 		search,
 		bar,
 		footer,
@@ -109,6 +112,18 @@
 		return () => cancelAnimationFrame(frame);
 	}
 
+	// The dialog's focus trap takes the first control a frame after it opens: this comes after it.
+	// The drawer is told what to focus instead.
+	function toFocus(node: HTMLElement) {
+		let frame = requestAnimationFrame(() => {
+			frame = requestAnimationFrame(() => focus?.(node)?.focus({ preventScroll: true }));
+		});
+		return () => cancelAnimationFrame(frame);
+	}
+
+	const inSheet = () =>
+		body ? ((focus ? focus(body) : body.querySelector<HTMLElement>('input')) ?? null) : null;
+
 	// Rows as tall as a field for a finger, and in full ink: no pointer rests on one.
 	const rows = '[&_[role=option]]:text-ink touch:[--row-height:var(--control-height,1.625rem)]';
 
@@ -168,7 +183,7 @@
 				search && 'h-[min(32rem,calc(var(--visual-viewport-height,100dvh)-4rem))]',
 				sheetClass
 			)}
-			initialFocus={search ? () => body?.querySelector<HTMLElement>('input') ?? null : undefined}
+			initialFocus={search || focus ? inSheet : undefined}
 		>
 			{#if bar}
 				{@render bar()}
@@ -227,7 +242,13 @@
 					className
 				)}
 			>
-				<div bind:this={body} class="contents" {@attach fromTrigger} {@attach reveal}>
+				<div
+					bind:this={body}
+					class="contents"
+					{@attach fromTrigger}
+					{@attach reveal}
+					{@attach toFocus}
+				>
 					{@render head()}
 					{@render children()}
 				</div>
