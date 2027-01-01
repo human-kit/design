@@ -10,7 +10,8 @@ export const checkboxVariants = tv({
 			// The ring eases under the pointer; the fill does not. The ring of a ticked box cannot be
 			// eased into from an empty one's, so it swaps at once, and a fill that eased behind it
 			// showed a white box in a coloured ring for a few frames.
-			'transition-[box-shadow,scale] duration-[150ms,75ms] motion-reduce:transition-none',
+			// Only the scale moves: the tick's colour and edge are the answer, and they come at once.
+			'transition-[scale] duration-75 motion-reduce:transition-none',
 			// It gives under a press, as a button does. Not marked while read-only or off.
 			'motion-safe:data-pressed:scale-90',
 			// Empty, it is a field: the ring of an input, darker under the pointer.
@@ -22,7 +23,7 @@ export const checkboxVariants = tv({
 			// The colour says the state, the halo says the focus.
 			'data-focus-visible:shadow-focus',
 			// The error is a red line laid over the edge, there and clear until it applies: only its
-			// colour moves. Swapping the whole shadow for another made an edge grow out of nothing.
+			// colour changes. Swapping the whole shadow for another made an edge grow out of nothing.
 			// A group with an error turns every box red, as it does with one alone.
 			'ring-1 ring-transparent data-invalid:ring-danger-solid group-data-invalid/checkbox-group:ring-danger-solid',
 			'data-invalid:data-focus-visible:shadow-invalid-focus group-data-invalid/checkbox-group:data-focus-visible:shadow-invalid-focus',
