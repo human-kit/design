@@ -29,7 +29,8 @@ export const doc: ComponentDoc = {
 		'Dates are `YYYY-MM-DD` strings, with no time and no zone, so a day never shifts by the user’s offset.',
 		'Use `minValue` and `maxValue` for a window, and `isDateUnavailable` for single days that are taken or closed.',
 		'Show two months with `visibleMonths={2}` for a range that often crosses a month’s end.',
-		'The month names, the weekdays and the first day of the week come from the locale: wrap the app in a `LocaleProvider`, or set `firstDayOfWeek`.'
+		'The month names, the weekdays and the first day of the week come from the locale: wrap the app in a `LocaleProvider`, or set `firstDayOfWeek`.',
+		'On a touch screen a swipe across the days turns the month, as the arrows do.'
 	],
 	accessibility: [
 		'Each month is a `grid` named by its heading. Today carries `aria-current="date"`, and the weekday over each column is named in full.',
@@ -87,7 +88,8 @@ export const doc: ComponentDoc = {
 					name: 'weekdayStyle',
 					type: "'narrow' | 'short' | 'long'",
 					default: "'short'",
-					description: 'How the weekdays over the columns are written.'
+					description:
+						'How the weekdays are written. A name never widens its column: when one does not fit, all are written shorter, down to a letter, and a screen reader still reads them whole.'
 				},
 				{
 					name: 'firstDayOfWeek',

@@ -2,10 +2,11 @@
 	import { useCalendarContext } from '@human-kit/ui/calendar';
 
 	/**
-	 * Slides the days in from the side the month came from, so a press on an arrow reads as a
-	 * step through time and not as a grid that blinks, and eases the month's height when it gains
-	 * or loses a week, so what sits under it does not jump. Drawn inside the month's root, by the
-	 * calendar and by the pickers' popovers alike; it finds the days from a hidden mark.
+	 * How a month turns. A finger swiped across the days turns it, as the arrows do. The days
+	 * slide in from the side the month came from, so the step reads as one through time and not
+	 * as a grid that blinks, and the month's height eases when it gains or loses a week, so what
+	 * sits under it does not jump. Drawn inside the month's root, by the calendar and by the
+	 * pickers' popovers alike; it finds the days from a hidden mark.
 	 */
 	let mark = $state<HTMLElement | null>(null);
 
@@ -19,6 +20,43 @@
 	// The layout's height, not the drawn one: inside a popover still growing from 98% the drawn
 	// one is short, and nothing reports when the scale ends, so the first step eased from there.
 	let known: number | null = null;
+
+	// A swipe goes the way the month comes in: to the left for the next one, mirrored right to
+	// left. Only a finger or a pen: a mouse has the arrows, and drags to select text elsewhere.
+	$effect(() => {
+		const root = mark?.parentElement;
+		if (!root) return;
+		// Up and down still scroll the page, and two fingers still zoom it.
+		root.style.touchAction = 'pan-y pinch-zoom';
+		let from: { id: number; x: number; y: number } | null = null;
+		const down = (event: PointerEvent) => {
+			const onDays = (event.target as Element).closest('[data-calendar-grid]');
+			from =
+				onDays && event.isPrimary && event.pointerType !== 'mouse'
+					? { id: event.pointerId, x: event.clientX, y: event.clientY }
+					: null;
+		};
+		const up = (event: PointerEvent) => {
+			if (from?.id !== event.pointerId) return;
+			const across = event.clientX - from.x;
+			const along = event.clientY - from.y;
+			from = null;
+			if (calendar.isDisabled || Math.abs(across) < 40) return;
+			if (Math.abs(across) < Math.abs(along) * 1.5) return;
+			const rtl = getComputedStyle(root).direction === 'rtl';
+			if (across < 0 !== rtl) calendar.goToNextPage();
+			else calendar.goToPreviousPage();
+		};
+		const cancel = () => (from = null);
+		root.addEventListener('pointerdown', down);
+		root.addEventListener('pointerup', up);
+		root.addEventListener('pointercancel', cancel);
+		return () => {
+			root.removeEventListener('pointerdown', down);
+			root.removeEventListener('pointerup', up);
+			root.removeEventListener('pointercancel', cancel);
+		};
+	});
 
 	$effect(() => {
 		const root = mark?.parentElement;
