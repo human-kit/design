@@ -59,52 +59,48 @@ const box = {
 
 /**
  * `filled`: the flat grey box, and the look of a field that says none. A value that cannot be
- * changed keeps its grey and takes one line inside the box, with no hover, so it reads as a field
- * that is shown, not one to type in. The focus and the error rings win over that line.
+ * changed keeps its ink on half the grey, with no line and no hover: less of a box than a field
+ * to type in, and not faded as a disabled one is.
  */
 const filled = {
 	self: lines(
 		'bg-field hovered:not-data-focused:not-data-readonly:not-data-disabled:bg-field-hover',
-		'data-readonly:not-data-focused:not-data-invalid:shadow-readonly'
+		'data-readonly:bg-ink/3 dark:data-readonly:bg-ink/4'
 	),
 	within: lines(
 		'bg-field hover:not-focus-within:not-has-[input[data-disabled]]:not-data-readonly:bg-field-hover',
-		'data-readonly:not-focus-within:not-data-invalid:shadow-readonly'
+		'data-readonly:bg-ink/3 dark:data-readonly:bg-ink/4'
 	),
 	segments: lines(
 		'bg-field hover:not-data-focus-within:not-has-[>[role=group][data-disabled]]:not-data-readonly:bg-field-hover',
-		'data-readonly:not-data-focus-within:not-data-invalid:shadow-readonly'
+		'data-readonly:bg-ink/3 dark:data-readonly:bg-ink/4'
 	),
 	group: lines(
 		'bg-field hover:not-has-[>[role=group][data-focus-within]]:not-has-[>[role=group][data-readonly]]:bg-field-hover',
-		'has-[>[role=group][data-readonly]]:not-has-[>[role=group][data-focus-within]]:shadow-readonly'
+		'has-[>[role=group][data-readonly]]:bg-ink/3 dark:has-[>[role=group][data-readonly]]:bg-ink/4'
 	)
 } as const;
 
 /**
  * `outline`: a white box of its own to type in, a step under the outline button: its hairline and
- * next to no fall. Read-only it lies flat: the line alone, no fill. In the dark the box is empty
- * at rest, so a faint fill tells read-only apart.
+ * next to no fall. Read-only it keeps that box on a faint grey, with no hover: the grey tells it
+ * apart from a field to type in, which is white, or empty in the dark.
  */
 const outline = {
 	self: lines(
-		'bg-control shadow-field-outline dark:bg-transparent data-readonly:bg-transparent dark:data-readonly:bg-ink/4',
-		'data-readonly:not-data-focused:not-data-invalid:shadow-readonly',
+		'bg-control shadow-field-outline dark:bg-transparent data-readonly:bg-ink/3 dark:data-readonly:bg-ink/4',
 		'hovered:not-data-focused:not-data-invalid:not-data-readonly:not-data-disabled:shadow-field-outline-hover'
 	),
 	within: lines(
-		'bg-control shadow-field-outline dark:bg-transparent data-readonly:bg-transparent dark:data-readonly:bg-ink/4',
-		'data-readonly:not-focus-within:not-data-invalid:shadow-readonly',
+		'bg-control shadow-field-outline dark:bg-transparent data-readonly:bg-ink/3 dark:data-readonly:bg-ink/4',
 		'hover:not-focus-within:not-has-[input[data-disabled]]:not-data-invalid:not-data-readonly:shadow-field-outline-hover'
 	),
 	segments: lines(
-		'bg-control shadow-field-outline dark:bg-transparent data-readonly:bg-transparent dark:data-readonly:bg-ink/4',
-		'data-readonly:not-data-focus-within:not-data-invalid:shadow-readonly',
+		'bg-control shadow-field-outline dark:bg-transparent data-readonly:bg-ink/3 dark:data-readonly:bg-ink/4',
 		'hover:not-data-focus-within:not-has-[>[role=group][data-disabled]]:not-data-readonly:shadow-field-outline-hover'
 	),
 	group: lines(
-		'bg-control shadow-field-outline dark:bg-transparent has-[>[role=group][data-readonly]]:bg-transparent dark:has-[>[role=group][data-readonly]]:bg-ink/4',
-		'has-[>[role=group][data-readonly]]:not-has-[>[role=group][data-focus-within]]:shadow-readonly',
+		'bg-control shadow-field-outline dark:bg-transparent has-[>[role=group][data-readonly]]:bg-ink/3 dark:has-[>[role=group][data-readonly]]:bg-ink/4',
 		'hover:not-has-[>[role=group][data-focus-within]]:not-has-[>[role=group][data-readonly]]:shadow-field-outline-hover'
 	)
 } as const;

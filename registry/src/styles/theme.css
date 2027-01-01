@@ -1462,8 +1462,6 @@
 	 */
 	--shadow-field: 0 0 0 1px var(--contrast-edge), 0 0 0 4px transparent;
 	--shadow-field-hover: 0 0 0 1px var(--contrast-edge), 0 0 0 4px transparent;
-	/* A value that is shown, not typed: no tint, one line inside the box. */
-	--shadow-readonly: inset 0 0 0 1px var(--line-strong);
 	/* A small mark that is empty until it is chosen, a checkbox or a radio, and a step's or a
 	   moment's marker on its line: it keeps its ring in dark, where a fill alone would read as on. */
 	--shadow-mark:
