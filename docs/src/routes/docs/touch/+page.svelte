@@ -21,8 +21,8 @@
 	const scale = [
 		[
 			'Text fields: Input, Textarea, Number Field, Search Field, Combobox, Date and Time Picker',
-			'24 · 26 · 30, 12–16px type, 8px corner, white with an edge',
-			'32 · 40 · 44, 16px type, 9px corner, the look its variant asks for'
+			'24 · 26 · 30, 12–16px type, 9px corner, grey with no edge',
+			'32 · 40 · 44, 16px type, 10px corner, the look its variant asks for'
 		],
 		['Field label · hint under a field', '13 · 11', '14 medium in a grey under the ink · 13'],
 		['Pin Input cell', '28 · 36 · 44', '36, 16px digits'],
@@ -333,11 +333,10 @@
 			A phone's screen is small, and a box around every part fills it with lines. The footer of a
 			dialog and a drawer drops its grey ledge on touch, and its buttons stand side by side on the
 			panel, half and half, the main one at the end. A field keeps the look its <code>variant</code>
-			asks for, the default one white with an edge as under a mouse: for the lighter, boxless form a phone
-			often wants, set <code>variant="filled"</code> on it. A filled field or button keeps a 1px
-			edge in its own grey, so it stands as tall as a primary button beside it. In light, the greys
-			stand a step further apart and the primary is a step deeper; the dark theme keeps its own. For
-			a phone's own patterns, a drawer takes a
+			asks for, the default one grey with no edge as under a mouse: set
+			<code>variant="outline"</code>
+			for a white box with a hairline. In light, the quiet words are a hair darker and the primary is
+			a step deeper; the dark theme keeps its own. For a phone's own patterns, a drawer takes a
 			<a href="{resolve('/docs/components/[name]', { name: 'drawer' })}#bar">bar</a>
 			with Cancel and Save instead of a footer, a select opens its options
 			<a href="{resolve('/docs/components/[name]', { name: 'select' })}#sheet">in a sheet</a>, and

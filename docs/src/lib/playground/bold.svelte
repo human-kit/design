@@ -395,7 +395,7 @@
 	</div>
 {/snippet}
 
-<div class="doc-block bg-block overflow-hidden rounded-xl">
+<div class="doc-block bg-block overflow-hidden rounded-[var(--panel-radius,0.75rem)]">
 	{#if look === 'paper-dock'}
 		<!-- One flat light grey, no border: the block reads as a shape on the white page, as the
 		     code blocks do. The props sit in a dock that floats over it, like a design tool's
@@ -411,7 +411,7 @@
 			     sets it as wide as the widest. -->
 			<div
 				{@attach fitted}
-				class="bg-block-dock mb-4 hidden max-w-[calc(100%-2rem)] flex-wrap items-end justify-center gap-x-0.5 rounded-[calc(var(--radius-lg)+4px*var(--corner-scale,1))] p-1 pt-1.5 whitespace-nowrap shadow-md md:flex"
+				class="bg-block-dock mb-4 hidden max-w-[calc(100%-2rem)] flex-wrap items-end justify-center gap-x-0.5 rounded-[calc(0.8125rem*var(--corner-scale,1))] p-1 pt-1.5 whitespace-nowrap shadow-md md:flex"
 			>
 				{#each choices as c, i (c.name)}
 					{#if i > 0}{@render dockBreak()}{/if}

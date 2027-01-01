@@ -11,7 +11,9 @@
 </script>
 
 <!-- 16px round: the sidebar keeps its items 8px in, and their 8px corner runs parallel to it. -->
-<div class="flex h-96 overflow-hidden rounded-2xl shadow-sm">
+<div
+	class="flex h-96 overflow-hidden rounded-[calc(var(--panel-radius,0.75rem)+4px*var(--corner-scale,1))] shadow-sm"
+>
 	<Sidebar.Root bind:collapsed>
 		{#snippet brand()}Clínica Norte{/snippet}
 		<NavList.Root>

@@ -22,7 +22,7 @@ export const doc: ComponentDoc = {
 	guidelines: [
 		'Use the date range picker for a stretch with a start and an end: a treatment, a leave, the period of a report. For one day, use the date picker.',
 		'Keep two months side by side where there is room: a stretch that crosses the end of a month is then picked in one view. Show one with `visibleMonths={1}` in a narrow column.',
-		'Use the `default` variant in a form, `ghost` in a toolbar and `underline` in a form drawn with lines.',
+		'Use the `filled` variant in a form, `ghost` in a toolbar and `underline` in a form drawn with lines.',
 		'Rename `startLabel` and `endLabel` to what the dates mean, "Check-in" and "Check-out", when the general words read poorly.',
 		'In a form, give `startName` and `endName`: each date travels in a hidden input of its own.'
 	],
@@ -57,7 +57,7 @@ export const doc: ComponentDoc = {
 				{
 					name: 'variant',
 					type: fieldVariantType,
-					default: "'default'",
+					default: "'filled'",
 					description: 'The look of the box, as the input has.'
 				},
 				{

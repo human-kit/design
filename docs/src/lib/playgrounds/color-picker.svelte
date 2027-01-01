@@ -12,7 +12,7 @@
 			options: ['outline', 'filled', 'ghost'],
 			default: 'outline'
 		},
-		{ type: 'choice', name: 'fieldVariant', options: fieldVariants, default: 'default' },
+		{ type: 'choice', name: 'fieldVariant', options: fieldVariants, default: 'filled' },
 		{
 			type: 'choice',
 			name: 'format',

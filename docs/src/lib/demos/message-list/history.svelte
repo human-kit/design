@@ -35,7 +35,9 @@
 	const together = (a: Message, b: Message) => a.own === b.own && a.day === b.day;
 </script>
 
-<div class="bg-surface shadow-control flex h-96 w-full max-w-sm flex-col rounded-xl">
+<div
+	class="bg-surface shadow-control flex h-96 w-full max-w-sm flex-col rounded-[var(--panel-radius,0.75rem)]"
+>
 	<MessageList.Root class="flex-1">
 		<MessageList.Viewport
 			items={messages}

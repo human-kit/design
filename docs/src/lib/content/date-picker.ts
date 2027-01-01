@@ -27,7 +27,7 @@ export const doc: ComponentDoc = {
 	guidelines: [
 		'Use the date picker for a single day that may be typed or picked: an appointment, a birth date, a due date. For a stretch of days, use the date range picker.',
 		'Typing is often quicker than the calendar for a date far away, such as a birth date. Both stay available: do not make the field read-only to force the calendar.',
-		'Use the `default` variant in a form, `ghost` in a table cell and `underline` in a form drawn with lines.',
+		'Use the `filled` variant in a form, `ghost` in a table cell and `underline` in a form drawn with lines.',
 		'Match the `size` to the buttons beside it, so the row lines up.',
 		'Put the rule that refuses a date in the form, and the error text in a `Field.Root`. The picker marks the date invalid; it does not correct it.'
 	],
@@ -62,7 +62,7 @@ export const doc: ComponentDoc = {
 				{
 					name: 'variant',
 					type: fieldVariantType,
-					default: "'default'",
+					default: "'filled'",
 					description: 'The look of the box, as the input has.'
 				},
 				{

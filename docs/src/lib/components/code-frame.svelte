@@ -15,7 +15,7 @@
 </script>
 
 <div class={className}>
-	<!-- 4px from the edges, so the button's 8px corners run parallel to a 12px frame's. -->
+	<!-- 4px from the edges, so the button's corners run parallel to those of a panel's frame. -->
 	<div class="flex justify-end px-1 pt-1" data-code-bar>
 		<CopyButton text={copy} />
 	</div>

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import * as TagsInput from '@registry/ui/tags-input';
 
-	const variants = ['default', 'filled', 'ghost', 'underline'] as const;
+	const variants = ['outline', 'filled', 'ghost', 'underline'] as const;
 </script>
 
 <div class="flex w-72 max-w-full flex-col gap-3">

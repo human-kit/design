@@ -10,7 +10,7 @@
 			type: 'choice',
 			name: 'variant',
 			options: fieldVariants,
-			default: 'default'
+			default: 'filled'
 		},
 		{ type: 'choice', name: 'size', options: fieldSizes, default: 'default' },
 		{ type: 'choice', name: 'look', options: ['field', 'button', 'inline'], default: 'field' },

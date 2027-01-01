@@ -56,8 +56,9 @@ export const doc: ComponentDoc = {
 				{
 					name: 'variant',
 					type: fieldVariantType,
-					default: "'default'",
-					description: 'A white box, no box until used, or one line under it.'
+					default: "'filled'",
+					description:
+						'A grey box, a white one with a hairline, none until used, or one line under it.'
 				},
 				{
 					name: 'size',
@@ -114,7 +115,8 @@ export const doc: ComponentDoc = {
 					name: 'readonly',
 					type: 'boolean',
 					default: 'false',
-					description: 'Shows the time in a grey box. It can be focused, not changed.'
+					description:
+						'Shows the time in a box with a line and no fill. It can be focused, not changed.'
 				},
 				{
 					name: 'disabled',

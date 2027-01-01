@@ -52,7 +52,7 @@ export const doc: ComponentDoc = {
 				{
 					name: 'variant',
 					type: fieldVariantType,
-					default: "'default'",
+					default: "'filled'",
 					description: "The box around the number, the same as the input's."
 				},
 				{

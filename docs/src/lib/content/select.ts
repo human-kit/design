@@ -184,9 +184,9 @@ export const doc: ComponentDoc = {
 				{
 					name: 'variant',
 					type: fieldVariantType,
-					default: "'default'",
+					default: "'filled'",
 					description:
-						'The look of the field, the same as an input. With `look="button"`, the button of the same weight: `default` is the outline button, `filled` the filled one, `ghost` and `underline` the ghost one.'
+						'The look of the field, the same as an input. With `look="button"` or `look="inline"`, `outline`, `filled` and `ghost` are the button of that name, and `underline` the ghost one; inline with no variant is the bare value.'
 				},
 				{
 					name: 'size',

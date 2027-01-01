@@ -1,4 +1,5 @@
 import type { ComponentDoc } from './types';
+import { fieldVariantType } from '$lib/field-docs';
 
 // A closing script tag in this string would end the page's script block, thus it is split.
 const usage = `<script lang="ts">
@@ -100,6 +101,12 @@ export const doc: ComponentDoc = {
 			part: 'Autocomplete.Input',
 			note: 'Plus every attribute of an `<input>`, such as `placeholder`.',
 			props: [
+				{
+					name: 'variant',
+					type: fieldVariantType,
+					default: "'filled'",
+					description: 'The look of the search box, as a field’s.'
+				},
 				{
 					name: 'aria-label',
 					type: 'string',

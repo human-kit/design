@@ -63,7 +63,7 @@ export const doc: ComponentDoc = {
 	guidelines: [
 		'Use a combobox to choose one value or several from a list too long to scan: doctors, labs, countries. For fewer than ten options, a select is quicker to read.',
 		'The value must be one of the rows. When any typed text is a fair answer and the list only suggests, use the autocomplete.',
-		'Use the `default` variant in a form, `ghost` in a table cell or a toolbar, and `underline` in a form drawn with lines.',
+		'Use the `filled` variant in a form, `ghost` in a table cell or a toolbar, and `underline` in a form drawn with lines.',
 		'Match the `size` to the buttons beside it, so the row lines up.',
 		'Write the `placeholder` as what to type, "Search a doctor", not as a label: it goes when the typing starts.',
 		'Give `items` when the value is set before the list has opened, so the input can show the name of the chosen row.'
@@ -121,7 +121,7 @@ export const doc: ComponentDoc = {
 				{
 					name: 'variant',
 					type: fieldVariantType,
-					default: "'default'",
+					default: "'filled'",
 					description: 'The look of the box, as the input has.'
 				},
 				{

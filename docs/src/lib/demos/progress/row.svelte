@@ -10,7 +10,7 @@
 	];
 </script>
 
-<div class="bg-surface w-80 rounded-xl py-1 shadow-sm">
+<div class="bg-surface w-80 rounded-[var(--panel-radius,0.75rem)] py-1 shadow-sm">
 	<div class="flex h-8 items-center justify-between gap-2 ps-3 pe-1">
 		<span class="text-small text-ink-muted font-medium">Uploading 3 files</span>
 		<Button.Root variant="ghost" size="sm">Cancel</Button.Root>

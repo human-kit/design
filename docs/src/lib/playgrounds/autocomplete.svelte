@@ -44,7 +44,7 @@
 	const tests = [${tests.map((test) => `'${test}'`).join(', ')}];
 </${'script'}>
 
-<div class="bg-surface w-60 rounded-xl shadow-sm">
+<div class="bg-surface w-60 rounded-[var(--panel-radius,0.75rem)] shadow-sm">
 	<Autocomplete.Root${root}>
 		<Autocomplete.Input aria-label="Search tests" placeholder="${values.placeholder}" />
 		<Autocomplete.List aria-label="Tests"${list}>
@@ -61,7 +61,7 @@
 <Playground {controls} {code}>
 	{#snippet preview(values)}
 		<!-- It has no card of its own: here a card holds it, as a panel or a popover would. -->
-		<div class="bg-surface w-60 rounded-xl shadow-sm">
+		<div class="bg-surface w-60 rounded-[var(--panel-radius,0.75rem)] shadow-sm">
 			<!-- Keyed on the mode: the list reads it once for how a press acts, and keeps extra rows. -->
 			{#key values.selectionMode}
 				<Autocomplete.Root

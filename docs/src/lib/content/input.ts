@@ -21,8 +21,8 @@ export const doc: ComponentDoc = {
 		}
 	},
 	guidelines: [
-		'Use `default` in a form, on the page or on a card.',
-		'Use `filled` for a form that should read lighter than a stack of boxes: a soft grey, no edge.',
+		'Use `filled`, the look of a field that says none, in a form, on the page or on a card: a grey box with no edge. `default` is its old name and still works.',
+		'Use `outline` where a field stands on grey or needs an edge: a white box with a hairline, as an outline button.',
 		'Use `ghost` for a value edited in place, in a row that would jump if a box came and went around it.',
 		'Use `underline` on a surface that is already a box, where a boxed field would draw a frame inside a frame.',
 		'Use `sm` in a toolbar or a dense row, and `lg` for the one field a screen is about, such as its search. Match the size of the buttons beside it.',
@@ -43,7 +43,7 @@ export const doc: ComponentDoc = {
 				{
 					name: 'variant',
 					type: fieldVariantType,
-					default: "'default'",
+					default: "'filled'",
 					description: 'The box around the value, or none.'
 				},
 				{
@@ -66,7 +66,8 @@ export const doc: ComponentDoc = {
 				{
 					name: 'readonly',
 					type: 'boolean | null',
-					description: 'Shows the value in a grey box. It can be focused and copied, not changed.'
+					description:
+						'Shows the value in a box with a line and no fill. It can be focused and copied, not changed.'
 				},
 				{
 					name: 'required',

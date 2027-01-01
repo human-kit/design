@@ -74,7 +74,7 @@ export const doc: ComponentDoc = {
 				{
 					name: 'fieldVariant',
 					type: fieldVariantType,
-					default: "'default'",
+					default: "'filled'",
 					description: 'The look of the field the colour is typed in, as any field of the kit.'
 				},
 				{
