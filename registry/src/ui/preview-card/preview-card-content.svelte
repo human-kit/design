@@ -108,13 +108,16 @@
 </script>
 
 {#if kit?.peek && kit.open}
-	<!-- Behind a peeked card the page steps back. A press on it lets the card go. -->
+	<!-- Behind a peeked card the page steps back. A press on it lets the card go. It leaves with
+	     the card, and without its blur: a phone would draw the blur of the whole page again on every
+	     frame of the fade. -->
 	<Portal>
 		<div
 			aria-hidden="true"
 			data-preview-card-curtain
-			class="fixed inset-0 z-40 bg-black/25 backdrop-blur-[6px]"
-			transition:fade|global={{ duration: reducedMotion() ? 0 : 200 }}
+			class="fixed inset-0 z-40 bg-black/25 backdrop-blur-[6px] inert:backdrop-filter-none"
+			in:fade|global={{ duration: reducedMotion() ? 0 : 200 }}
+			out:fade|global={{ duration: reducedMotion() ? 0 : 120 }}
 			onpointerdown={() => (pressed = true)}
 			onclick={() => {
 				if (pressed) kit.open = false;
@@ -137,7 +140,8 @@
 		material,
 		grow,
 		rise,
-		kit?.peek && 'touch-none select-none',
+		// A held card is carried by the finger, on a layer of its own so that nothing is repainted.
+		kit?.peek && 'touch-none select-none will-change-[translate,transform,scale]',
 		floatingPanel,
 		className
 	)}
