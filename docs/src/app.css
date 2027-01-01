@@ -191,83 +191,10 @@
 	scrollbar-color: var(--line-strong) transparent;
 }
 
-/*
- * The edges of a rail fade into the chrome while there is more to scroll that way. The scroll
- * itself drives them, in CSS: the prerendered page already fades the right edge, where a script
- * could only do it after the first paint. A rail with nothing to scroll has no timeline, and
- * both stay at 0. Without scroll-driven animations (Firefox) `scrollFade` sets the two values.
- */
-@property --fade-top {
-	syntax: '<number>';
-	inherits: true;
-	initial-value: 0;
-}
-
-@property --fade-bottom {
-	syntax: '<number>';
-	inherits: true;
-	initial-value: 0;
-}
-
-.scroll-fade {
-	--fade-size: 1.75rem;
-}
-
-@supports (animation-timeline: scroll()) {
-	.scroll-fade {
-		animation:
-			scroll-fade-top linear both,
-			scroll-fade-bottom linear both;
-		animation-timeline: scroll(self), scroll(self);
-		/* Each edge fades over the first or the last 16px of the scroll. */
-		animation-range:
-			0 16px,
-			calc(100% - 16px) 100%;
-	}
-}
-
-@keyframes scroll-fade-top {
-	from {
-		--fade-top: 0;
-	}
-	to {
-		--fade-top: 1;
-	}
-}
-
-@keyframes scroll-fade-bottom {
-	from {
-		--fade-bottom: 1;
-	}
-	to {
-		--fade-bottom: 0;
-	}
-}
-
-.scroll-fade-edge {
-	position: sticky;
-	z-index: 1;
-	height: var(--fade-size);
-	pointer-events: none;
-}
-
-.scroll-fade-edge-top {
-	top: 0;
-	margin-bottom: calc(-1 * var(--fade-size));
-	background: linear-gradient(to bottom, var(--rail-fade), transparent);
-	opacity: var(--fade-top);
-}
-
-.scroll-fade-edge-bottom {
-	bottom: 0;
-	margin-top: calc(-1 * var(--fade-size));
-	background: linear-gradient(to top, var(--rail-fade), transparent);
-	opacity: var(--fade-bottom);
-}
-
-/* A heading linked from "On this page" stops a little under the top of the pane. */
+/* A heading linked from "On this page" stops where the pane's scroll padding says: under the
+   header, clear of the fade. */
 main :is(h2, h3)[id] {
-	scroll-margin-top: 1.5rem;
+	scroll-margin-top: 0;
 }
 
 /*

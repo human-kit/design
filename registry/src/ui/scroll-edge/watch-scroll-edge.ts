@@ -61,3 +61,39 @@ function scrollerOf(node: HTMLElement, horizontal: boolean, page: Element) {
 	}
 	return page;
 }
+
+// What each edge asks of the boxes it stands in.
+const asked = new WeakMap<Element, Map<Element, string>>();
+
+function write(node: Element, edge: Element, tokens: string) {
+	const edges = asked.get(node) ?? new Map<Element, string>();
+	asked.set(node, edges);
+	if (tokens) edges.set(edge, tokens);
+	else edges.delete(edge);
+	const all = [...new Set([...edges.values()].join(' ').split(' '))].join(' ').trim();
+	if (all) node.setAttribute('data-edge-holder', all);
+	else node.removeAttribute('data-edge-holder');
+}
+
+/**
+ * Writes on the box around an edge, and on what scrolls, what the theme does to them
+ * (`data-edge-holder`). A selector with `:has()` would say it from CSS, and make the browser
+ * look up every ancestor for each change below: a long dialog opened visibly slower with it.
+ */
+export function markHolder(edge: Element, holder: string[], scroller: string[]) {
+	const box = edge.parentElement;
+	if (!box) return;
+	// A Scroll Area's edges stand in its content, and its viewport is what scrolls.
+	const scrolls = box.matches('[data-scroll-area-content]') ? box.parentElement! : box;
+	const parts: [Element, string[]][] =
+		scrolls === box
+			? [[box, [...holder, ...scroller]]]
+			: [
+					[box, holder],
+					[scrolls, scroller]
+				];
+	for (const [node, tokens] of parts) write(node, edge, tokens.join(' '));
+	return () => {
+		for (const [node] of parts) write(node, edge, '');
+	};
+}

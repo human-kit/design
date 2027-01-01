@@ -148,6 +148,7 @@
 	<DrawerPrimitive.Content
 		{@attach rise}
 		{@attach dropSecondTap}
+		data-side={side}
 		class={drawerContentVariants({
 			side,
 			size,
@@ -161,7 +162,7 @@
 			<!-- The grab bar. A mouse drags the panel by it: a drag in the body selects text. -->
 			<div
 				aria-hidden="true"
-				class="bg-track-strong mx-auto mt-2 h-1 w-9 shrink-0 rounded-full"
+				class="bg-track-strong relative z-20 mx-auto mt-2 h-1 w-9 shrink-0 rounded-full"
 			></div>
 		{/if}
 		{@render children?.()}
@@ -176,7 +177,7 @@
 					// In the corner as far in as a row sits in a panel, so the two corners run
 					// parallel; under the grab bar on a sheet. On touch, level with the title.
 					class: cn(
-						'touch:end-3 absolute z-10',
+						'touch:end-3 absolute z-20',
 						side === 'bottom'
 							? 'touch:top-6 end-1.5 top-4.5'
 							: 'touch:top-3 end-[var(--panel-pad,0.25rem)] top-[var(--panel-pad,0.25rem)]'

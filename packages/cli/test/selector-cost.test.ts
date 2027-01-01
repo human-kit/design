@@ -20,7 +20,8 @@ const ALLOWED = [
 	/^:where\(\[class\*=/,
 	// A stack of choice rows under a finger: its parent is the app's element, any tag, any class.
 	/^:where\(:not\(.*:has\(\s*>\s*\[data-choice-row\]/,
-	// Under the squircle flag only, what scrolls around a blurred Scroll Edge: the app's element.
+	// The room a bare Scroll Edge keeps under a float, on the app's element, any tag: it has to
+	// work with no script.
 	/^:where\(:has\(\s*>\s*\[data-scroll-edge\]/
 ];
 

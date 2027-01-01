@@ -19,6 +19,7 @@
 	class={overlayFooterVariants({ orientation, class: cn('mt-auto', className) })}
 	data-orientation={orientation}
 	data-overlay-part
+	data-overlay-footer
 	{...restProps}
 >
 	{@render children?.()}

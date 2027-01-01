@@ -8,11 +8,14 @@ export const TOC_SELECTOR = 'main h2[id], main h3[id]';
  */
 export function activeHeading(selector: string): string | null {
 	// The reading pane scrolls, not the window. A heading is current once its top has crossed
-	// the line where a click on its link parks it: the pane's top plus its scroll margin.
+	// the line where a click on its link parks it: the pane's top plus its scroll padding and the
+	// heading's scroll margin.
 	const pane = document.getElementById('main-scroll');
 	const list = [...document.querySelectorAll<HTMLElement>(selector)];
 	const top = pane?.getBoundingClientRect().top ?? 0;
-	const margin = list[0] ? parseFloat(getComputedStyle(list[0]).scrollMarginTop) || 0 : 0;
+	const margin =
+		(pane ? parseFloat(getComputedStyle(pane).scrollPaddingTop) || 0 : 0) +
+		(list[0] ? parseFloat(getComputedStyle(list[0]).scrollMarginTop) || 0 : 0);
 	let current: string | null = null;
 	for (const el of list) {
 		if (el.getBoundingClientRect().top <= top + margin + 1) current = el.id;
@@ -47,7 +50,9 @@ export function headingTracker(pane: HTMLElement, selector: string, onChange: ()
 		const list = [...pane.querySelectorAll<HTMLElement>(selector)];
 		// From the top of the pane's content, thus the same at any scroll.
 		const origin = pane.getBoundingClientRect().top - pane.scrollTop;
-		margin = list[0] ? parseFloat(getComputedStyle(list[0]).scrollMarginTop) || 0 : 0;
+		margin =
+			(parseFloat(getComputedStyle(pane).scrollPaddingTop) || 0) +
+			(list[0] ? parseFloat(getComputedStyle(list[0]).scrollMarginTop) || 0 : 0);
 		return list.map((el) => ({ id: el.id, top: el.getBoundingClientRect().top - origin }));
 	};
 

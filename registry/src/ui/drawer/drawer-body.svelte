@@ -2,12 +2,20 @@
 	import { Drawer as DrawerPrimitive } from '@human-kit/ui/drawer';
 	import type { ComponentProps } from 'svelte';
 	import { cn } from '@registry/lib/utils';
+	import * as ScrollEdge from '@registry/ui/scroll-edge';
+	import { underOverlay, type Under } from '@registry/lib/scroll-under';
 
-	let {
-		class: className,
-		children,
-		...restProps
-	}: ComponentProps<typeof DrawerPrimitive.Body> = $props();
+	type Props = ComponentProps<typeof DrawerPrimitive.Body> & {
+		/**
+		 * The body runs under the header and the footer while it scrolls, and blurs away there. Set
+		 * `false` to keep the three one after the other.
+		 */
+		scrollUnder?: boolean;
+	};
+
+	let { class: className, children, scrollUnder = true, ...restProps }: Props = $props();
+
+	let under = $state<Under>();
 </script>
 
 <!-- What the panel holds. It alone scrolls, and a scroll that reaches its end stops there instead
@@ -19,7 +27,9 @@
 		className
 	)}
 	data-overlay-part
+	{@attach scrollUnder && underOverlay((next) => (under = next))}
 	{...restProps}
 >
 	{@render children?.()}
 </DrawerPrimitive.Body>
+{#if under}<ScrollEdge.Beside {under} />{/if}
