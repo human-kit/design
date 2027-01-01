@@ -24,6 +24,8 @@ async function load(page: Page, path: string) {
 }
 
 test('a read-only field shows no mark that would change it', async ({ page }) => {
+	// The sheet draws every part in every state: slow to load and to walk.
+	test.slow();
 	await load(page, '/lab/surfaces');
 	for (const part of [
 		'select',
@@ -46,6 +48,8 @@ test('a read-only field shows no mark that would change it', async ({ page }) =>
 });
 
 test('a read-only date field is drawn as a read-only input', async ({ page }) => {
+	// The sheet draws every part in every state: slow to load and to walk.
+	test.slow();
 	await load(page, '/lab/surfaces');
 	for (const look of LOOKS) {
 		const drawn = (part: string) =>
