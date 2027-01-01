@@ -160,7 +160,9 @@
 		<ComboboxList
 			aria-label={listLabel ?? labels.options}
 			emptyPlaceholder={emptyText ?? labels.noResults}
-			class={styles.list()}
+			class={styles.list({
+				class: virtualizer && 'has-[[role=option][data-focus-visible]]:mask-none'
+			})}
 			{virtualizer}
 			{children}
 		/>

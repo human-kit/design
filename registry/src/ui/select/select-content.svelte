@@ -142,7 +142,16 @@
 		}
 	});
 
-	const listClasses = 'flex flex-col gap-0.5 overflow-y-auto outline-hidden';
+	// A scroller thins its rows out at an edge it goes on past; a row brought into view lands clear
+	// of that fade.
+	// A virtual list scrolls a row flush with its edge, with no clear room: the fade steps aside
+	// while the keyboard walks it.
+	const listClasses = $derived(
+		cn(
+			'flex flex-col gap-0.5 overflow-y-auto scroll-fade-y scroll-py-6 outline-hidden',
+			virtualizer && 'has-[[role=option][data-focus-visible]]:mask-none'
+		)
+	);
 </script>
 
 {#if mode === 'sheet'}
