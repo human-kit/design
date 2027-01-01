@@ -45,15 +45,15 @@ export const doc: ComponentDoc = {
 	},
 	guidelines: [
 		'Use it for a list of short labels that must keep to one line: the tags of a record, the people on a case, the filters in force.',
-		'Give `getLabel` whenever the items have a name: the chip becomes a button whose tooltip lists what it hides.',
+		'Give `getLabel` whenever the items have a name: the chip becomes a button that opens what it hides in a popover.',
 		'Keep the items about the same size. The row shows them in order, so one long item early on pushes the short ones after it out.',
 		'Put it in a box of a known width, a table cell or a card. In a box that grows with its content everything fits, and nothing is counted.',
 		'For a list the reader has to scan in full, let it wrap on several lines instead.'
 	],
 	accessibility: [
-		'The hidden items are not rendered: a screen reader reads the ones shown, then the count.',
+		'The hidden items are not in the row: a screen reader reads the ones shown, then the count.',
 		'The chip reads "3 more", from `moreLabel`. The "+3" that the eye sees is hidden from screen readers.',
-		'With `getLabel` the chip is a `<button>` named "3 more: PGT-A, ICSI, Second cycle", so the names are reachable by the keyboard and by touch, not only on hover.',
+		'With `getLabel` the chip is a `<button>` named "3 more: PGT-A, ICSI, Second cycle". A tap, a click, Enter or Space opens a dialog with the hidden items; Escape closes it and gives the focus back.',
 		'The row clips sideways, and it pads its ends by 4px so the focus ring of a chip or an item is not cut.'
 	],
 	api: [
@@ -75,13 +75,13 @@ export const doc: ComponentDoc = {
 					name: 'children',
 					type: 'Snippet<[{ item: T; index: number }]>',
 					description:
-						'Draws one item. It renders twice, once more out of sight to be measured, so it must not have effects.'
+						'Draws one item: in the row, once more out of sight to be measured, and in the popover of the chip. It must not have effects.'
 				},
 				{
 					name: 'getLabel',
 					type: '(item: T) => string',
 					description:
-						'The name of an item. With it the chip is a button with a tooltip of the hidden names.'
+						'The name of an item. With it the chip is a button that opens the hidden items.'
 				},
 				{
 					name: 'moreLabel',
