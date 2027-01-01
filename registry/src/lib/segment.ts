@@ -22,7 +22,10 @@ export const segment = {
 		'data-indicator-ready:[&>*]:data-selected:bg-transparent data-indicator-ready:[&>*]:data-selected:not-data-focus-visible:shadow-none',
 	/** The chip that slides under the picked option: a chip of its own, lifted. */
 	lifted: 'bg-surface-raised shadow-control-flat',
-	/** The slide: the pill travels on the kit's snappy spring, none when motion is reduced. */
+	/**
+	 * The slide: the pill travels in Morph's time and curve (200ms, out hard), most of the way in
+	 * the first frames; none when motion is reduced.
+	 */
 	slide:
-		'transition-[left,top,width,height,opacity] duration-(--duration-spring-snappy) ease-spring-snappy motion-reduce:transition-none'
+		'transition-[left,top,width,height,opacity] duration-200 ease-out-strong motion-reduce:transition-none'
 } as const;

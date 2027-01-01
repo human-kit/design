@@ -85,7 +85,7 @@ export const doc: ComponentDoc = {
 					type: 'boolean',
 					default: 'false',
 					description:
-						'Shows the text in a box with a line and no fill. It can be focused and copied, not changed.'
+						'Shows the text on a fainter box with no hover. It can be focused and copied, not changed.'
 				},
 				{
 					name: 'disabled',

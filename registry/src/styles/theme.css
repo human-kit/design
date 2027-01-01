@@ -187,12 +187,12 @@
 	--field-edge: oklch(0 0 0 / calc(0.08 * var(--hairline-ink)));
 	--field-edge-strong: oklch(0 0 0 / calc(0.12 * var(--hairline-ink)));
 	/* A field: an even tint of the ink with no edge, a shade deeper under the pointer. */
-	--field: oklch(0.205 0 0 / 0.06);
-	--field-hover: oklch(0.205 0 0 / 0.09);
+	--field: oklch(0.205 0 0 / 0.05);
+	--field-hover: oklch(0.205 0 0 / 0.075);
 	/* A filled control: the same flat tint, clearly deeper than a field, so the two differ. */
-	--filled: oklch(0.205 0 0 / 0.1);
-	--filled-hover: oklch(0.205 0 0 / 0.135);
-	--filled-pressed: oklch(0.205 0 0 / 0.17);
+	--filled: oklch(0.205 0 0 / 0.07);
+	--filled-hover: oklch(0.205 0 0 / 0.1);
+	--filled-pressed: oklch(0.205 0 0 / 0.13);
 	/* The line that `prefers-contrast: more` gives back to what is drawn by its fill alone. */
 	--contrast-edge: transparent;
 	/* The thumb of a segmented control, as iOS casts it. */
@@ -531,8 +531,10 @@
 }
 
 /*
- * Glass (`data-material="glass"`): a system sheet, with a wide blur and vivid colour, so words
- * behind never show through. Any of these can be set again after this file:
+ * Glass (`data-material="glass"`): a clear pane. About half of its colour stays, so the page
+ * shows through as light and colour, and the blur is wide enough to melt its words. Dark, the page
+ * behind is also dimmed, so white words hold over a white one. Any of these can be set again after
+ * this file:
  *
  *   --glass-tint        the colour the pane keeps; unset, the surface's own (`--overlay`)
  *   --glass-opacity     how much of that colour stays
@@ -546,12 +548,12 @@
  * app's own hue pulled toward the ink. Declared after `.dark`, thus an app's own `:root` wins.
  */
 :root {
-	--glass-opacity: 72%;
-	--glass-filter: blur(36px) saturate(220%);
-	--glass-rim: oklch(1 0 0 / 0.6);
+	--glass-opacity: 52%;
+	--glass-filter: blur(24px) saturate(200%);
+	--glass-rim: oklch(1 0 0 / 0.75);
 	--glass-edge: var(--elevation-edge);
-	--glass-ink-muted: oklch(0.34 0 0);
-	--glass-ink-subtle: oklch(0.42 0 0);
+	--glass-ink-muted: oklch(0.29 0 0);
+	--glass-ink-subtle: oklch(0.34 0 0);
 	--glass-ink-danger: color-mix(in oklab, var(--danger) 68%, var(--ink));
 	--glass-ink-primary: color-mix(in oklab, var(--primary) 68%, var(--ink));
 	/* The fill of a control on a pane: a button, a field. Part of it, so the pane shows through. */
@@ -561,9 +563,9 @@
 }
 
 .dark {
-	--glass-opacity: 68%;
-	--glass-filter: blur(36px) saturate(200%);
-	--glass-rim: oklch(1 0 0 / 0.14);
+	--glass-opacity: 52%;
+	--glass-filter: blur(24px) saturate(200%) brightness(0.7);
+	--glass-rim: oklch(1 0 0 / 0.18);
 	--glass-edge: transparent;
 	--glass-ink-muted: oklch(0.87 0 0);
 	--glass-ink-subtle: oklch(0.83 0 0);
@@ -1579,7 +1581,7 @@
 	--ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
 	--ease-out-cubic: cubic-bezier(0.33, 1, 0.68, 1);
 	/* A list, a menu or a popover opening: a short spring. Nearly all of the way is done in the
-	   first 70ms, so it is never waited for; the rest of its time is the hair past and back. */
+	   first 50ms, so it is never waited for; the rest of its time is the hair past and back. */
 	--ease-open: linear(
 		0,
 		0.071 3.3%,
@@ -1831,10 +1833,10 @@
 	--press-scale-sm: 0.945;
 	--press-scale-lg: 0.965;
 	--press-scale-icon: 0.935;
-	--press-in-duration: 90ms;
-	--press-release-duration: 300ms;
+	--press-in-duration: 70ms;
+	--press-release-duration: 220ms;
 	--ease-press-in: var(--ease-out-strong);
-	--ease-press-release: linear(0, 0.25 10%, 0.72 25%, 1.02 45%, 1.03 55%, 1);
+	--ease-press-release: linear(0, 0.3 10%, 0.72 20%, 0.98 30%, 1.05 42%, 1.03 55%, 1);
 
 	/* A chip that was asked for twice says where it already is. */
 	--animate-chip-bump: chip-bump 250ms var(--ease-out-cubic);
@@ -2009,7 +2011,7 @@
  *
  * `:active` alone answers without script; `data-pressed` is the primitive's, which a key press and
  * a touch on iOS (where `:active` needs a touch listener) set too. `data-sunk` is `lib/press`'s:
- * it holds the press until the sink is done, so a quick tap shows all of it, and so does a trigger
+ * it holds the press until the sink can be seen, so a quick tap shows it, and so does a trigger
  * whose panel opens under the finger. A disabled or pending part does not move, and none does under
  * reduced motion.
  *

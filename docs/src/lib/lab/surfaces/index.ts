@@ -28,6 +28,7 @@ export const groups = [
 		id: 'pickers',
 		title: 'Pickers',
 		pieces: [
+			'ways-to-open',
 			'select',
 			'combobox',
 			'autocomplete',

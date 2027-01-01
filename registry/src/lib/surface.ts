@@ -5,13 +5,13 @@
  *
  * - `outline`: a white card of its own, lifted by the kit's small shadow.
  * - `filled`: one soft grey panel with no edge, a tint lighter than a field (ink at 4%), so a
- *   field on it still shows.
+ *   field on it still shows. In dark it takes 9%: with less it reads as the outline card.
  *
  * Each value is written out whole: Tailwind finds a class only as it reads in the source.
  */
 export const surface = {
 	outline: 'rounded-[var(--panel-radius,0.75rem)] bg-surface shadow-sm',
-	filled: 'rounded-[var(--panel-radius,0.75rem)] bg-ink/4'
+	filled: 'rounded-[var(--panel-radius,0.75rem)] bg-ink/4 dark:bg-ink/9'
 } as const;
 
 export type SurfaceVariant = 'ghost' | keyof typeof surface;
@@ -26,5 +26,5 @@ export const barSurface = {
 	outline:
 		'rounded-[calc(var(--control-radius,0.5rem)+var(--panel-pad,0.25rem)*var(--corner-scale,1))] bg-control p-[var(--panel-pad,0.25rem)] shadow-control outline-hidden',
 	filled:
-		'rounded-[calc(var(--control-radius,0.5rem)+var(--panel-pad,0.25rem)*var(--corner-scale,1))] bg-ink/4 p-[var(--panel-pad,0.25rem)] outline-hidden'
+		'rounded-[calc(var(--control-radius,0.5rem)+var(--panel-pad,0.25rem)*var(--corner-scale,1))] bg-ink/4 dark:bg-ink/9 p-[var(--panel-pad,0.25rem)] outline-hidden'
 } as const;

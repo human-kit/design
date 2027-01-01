@@ -9,3 +9,5 @@ The pickers open three ways: `presentation="popover"`, `"sheet"` or `"dialog"`, 
 - New `Autocomplete.Content` opens a searchable list from a button of yours; there `auto` is a sheet on a phone and a popover elsewhere.
 
 Run `add` again for `select`, `combobox`, `autocomplete`, `date-picker`, `date-range-picker`, `time-picker` and `color-picker`: they install the new `picker-panel`.
+
+The sheet and the dialog are fetched on demand: a popover on a desktop loads neither, and a phone or a picker set to one of them fetches it as it mounts. A page with one `Select` loads less than it did.

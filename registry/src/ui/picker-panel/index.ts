@@ -1,6 +1,15 @@
-import Root from './picker-panel.svelte';
+import Root from './picker-panel-lazy.svelte';
+import { load } from './picker-panel-load.svelte';
 
 export { Root };
+
+/**
+ * Fetches the panels for a picker that will open one, before it is pressed: a finger should not
+ * wait for them. `form` is what its next opening takes.
+ */
+export function preload(form: 'popover' | 'sheet' | 'dialog') {
+	if (form !== 'popover') void load();
+}
 
 /** Closes a date or a time picker as a press outside its popover does. */
 export function closeFromOutside(onOpenChange: (open: boolean, details: never) => void) {

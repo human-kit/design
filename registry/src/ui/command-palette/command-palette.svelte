@@ -24,13 +24,11 @@
 	import { useLabels } from '@registry/lib/labels';
 	import { Command as CommandPrimitive } from '@human-kit/ui/command';
 	import { overlayMotion } from '@registry/lib/overlay-motion';
-	import { presentationLatch, type Presentation } from '@registry/lib/presentation';
+	import { isPhone, presentationLatch, type Presentation } from '@registry/lib/presentation';
 	import { searchHead } from '@registry/lib/search-head';
 	import { cn } from '@registry/lib/utils';
 	import { trackVisualViewport, viewportFit } from '@registry/lib/visual-viewport';
-	import * as Drawer from '@registry/ui/drawer';
 	import * as Kbd from '@registry/ui/kbd';
-	import * as PickerPanel from '@registry/ui/picker-panel';
 	import * as Spinner from '@registry/ui/spinner';
 	import Search from '@lucide/svelte/icons/search';
 	import SearchX from '@lucide/svelte/icons/search-x';
@@ -100,6 +98,15 @@
 
 	let query = $state('');
 
+	// The phone's form brings the drawer with it, fetched only where it may be drawn: as the
+	// palette mounts on a phone, so that it opens with no wait.
+	let Sheet = $state.raw<typeof import('./command-palette-sheet.svelte').default>();
+	const loadSheet = () =>
+		import('./command-palette-sheet.svelte').then((module) => (Sheet = module.default));
+	$effect(() => {
+		if (presentation === 'sheet' || (presentation === 'auto' && isPhone())) loadSheet();
+	});
+
 	type Command = Omit<CommandPaletteItem, 'keywords' | 'shortcut' | 'onSelect'> & {
 		keywords?: string[];
 		keys?: string[];
@@ -144,7 +151,11 @@
 				returnTo = document.activeElement as HTMLElement | null;
 				// Cleared on the way in, not out: the list must not change while it fades away.
 				query = '';
-				if (mode === 'sheet') holdKeyboard();
+				if (mode === 'sheet') {
+					holdKeyboard();
+					// A window that became a phone's since the palette mounted.
+					if (!Sheet) loadSheet();
+				}
 			});
 		} else if (closing) {
 			const target = untrack(() => returnTo);
@@ -239,29 +250,18 @@
 
 <CommandPrimitive.Root items={listed} {loading} bind:query bind:open escape="close">
 	{#if mode === 'sheet'}
-		<!--
-			The pickers' sheet, as tall as the screen leaves above the keyboard. The way out stands
-			beside the search, in place of the corner's, and a swipe down puts it away.
-		-->
-		<PickerPanel.Root
-			form="sheet"
-			{open}
-			triggerRef={returnTo}
-			onClose={() => (open = false)}
-			title={label}
-			sheetClass={cn('h-[100dvh] [&>[data-drawer-corner]]:hidden', className)}
-		>
-			{#snippet bar()}
-				<Drawer.Title class="sr-only">{label}</Drawer.Title>
-			{/snippet}
-			{#snippet search()}
-				<div class="flex shrink-0 items-center pe-2">
-					<label class={cn(searchHead.row, 'min-w-0 flex-1')}>{@render searchBox()}</label>
-					<Drawer.Action tone="cancel" close>{labels.cancel}</Drawer.Action>
-				</div>
-			{/snippet}
-			{@render rows()}
-		</PickerPanel.Root>
+		{#if Sheet}
+			<Sheet
+				{open}
+				triggerRef={returnTo}
+				onClose={() => (open = false)}
+				title={label}
+				class={className}
+				{searchBox}
+			>
+				{@render rows()}
+			</Sheet>
+		{/if}
 	{:else}
 		<CommandPrimitive.Dialog>
 			<CommandPrimitive.Portal>

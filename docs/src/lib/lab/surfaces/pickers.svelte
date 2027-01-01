@@ -18,6 +18,7 @@
 	import TimeWays from '$lib/demos/time-picker/ways.svelte';
 	import SelectWays from '$lib/demos/select/ways.svelte';
 	import TransferDemo from '$lib/demos/transfer-list/basic.svelte';
+	import TransferField from '$lib/demos/transfer-list/field.svelte';
 	import FieldLooks from './field-looks.svelte';
 	import Looks from './looks.svelte';
 	import Piece from './piece.svelte';
@@ -133,7 +134,7 @@
 	</FieldLooks>
 </Piece>
 
-<Piece id="picker-forms" title="Ways to open">
+<Piece id="ways-to-open" title="Ways to open">
 	<SelectWays />
 	<ComboboxWays />
 	<AutocompleteWays />
@@ -266,6 +267,7 @@
 
 <Piece id="transfer-list" title="Transfer list">
 	<TransferDemo />
+	<TransferField />
 </Piece>
 
 <Piece id="command-palette" title="Command palette">

@@ -18,6 +18,11 @@ const usage = `<script lang="ts">
 export const doc: ComponentDoc = {
 	usage,
 	examples: {
+		field: {
+			title: 'Behind a field',
+			description:
+				'A trigger drawn as a select opens the lists in a dialog, a sheet on a phone. The value moves as the rows do, so "Done" and Escape both only close.'
+		},
 		virtualized: {
 			title: 'A long list',
 			description:
