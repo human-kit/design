@@ -18,7 +18,9 @@ export const paginationVariants = tv({
 		list: 'flex min-w-0 items-center gap-0.5',
 		// Each place wants a square and gives way to a narrower one; it never gets narrower than its
 		// number, so a page of three digits keeps it whole.
-		place: 'flex shrink basis-[var(--control-height,1.625rem)]',
+		// A width and not a basis: a row as wide as its content measures the places by their width,
+		// and a basis left them three quarters of a square even with room to spare.
+		place: 'flex w-[var(--control-height,1.625rem)] shrink',
 		page: 'w-full min-w-[calc(var(--control-height,1.625rem)*0.75)] px-1 tabular-nums aria-[current=page]:bg-hover aria-[current=page]:font-medium aria-[current=page]:text-ink',
 		ellipsis: `h-[var(--control-height,1.625rem)] w-full min-w-[calc(var(--control-height,1.625rem)*0.75)] grid place-items-center text-ink-subtle ${density.icons.sm}`,
 		step: 'rtl:[&_svg]:-scale-x-100'
