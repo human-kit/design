@@ -8,7 +8,7 @@
 		{ type: 'choice', name: 'size', options: ['sm', 'default', 'lg'], default: 'default' },
 		{ type: 'text', name: 'label', default: 'Email reminders' },
 		{ type: 'boolean', name: 'checked', default: false },
-		{ type: 'boolean', name: 'invalid', default: false },
+		{ type: 'boolean', name: 'invalid', default: false, own: true },
 		{ type: 'boolean', name: 'readonly', default: false },
 		{ type: 'boolean', name: 'disabled', default: false }
 	];

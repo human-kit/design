@@ -28,13 +28,18 @@ export const sliderVariants = tv({
 			// lower end it falls under the thumb.
 			'rounded-full bg-(--fill) [--fill:var(--primary)] data-invalid:[--fill:var(--danger-solid)]',
 			'forced-colors:[--fill:Highlight]',
+			// An error fades in with the thumb's line. Only colour: a drag moves the fill at once.
+			'transition-[background-color,box-shadow] duration-150 ease-out motion-reduce:transition-none',
 			'data-[orientation=horizontal]:shadow-[-8px_0_0_var(--fill)] rtl:data-[orientation=horizontal]:shadow-[8px_0_0_var(--fill)]',
 			'data-[orientation=vertical]:shadow-[0_8px_0_var(--fill)]',
 			'data-[orientation=horizontal]:top-1/2 data-[orientation=horizontal]:h-1.5 data-[orientation=horizontal]:-translate-y-1/2',
 			'data-[orientation=vertical]:left-1/2 data-[orientation=vertical]:w-1.5 data-[orientation=vertical]:-translate-x-1/2'
 		],
 		thumb: [
-			'hit-area block size-4 rounded-full bg-white shadow-knob outline-hidden touch:size-6',
+			'hit-area block size-4 rounded-full bg-white outline-hidden touch:size-6',
+			// A line and a halo, clear until the focus or an error colours them: a shadow list of the
+			// same length in every state, so nothing grows out of nothing.
+			'shadow-[var(--shadow-knob),var(--shadow-field)]',
 			'transition-[scale,box-shadow] duration-150 ease-out motion-reduce:transition-none',
 			'data-dragging:scale-110',
 			// The server does not know the page's direction: without this a thumb is off by its own
