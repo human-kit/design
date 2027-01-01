@@ -4,7 +4,6 @@
 	import { isComposing } from '@registry/lib/composition';
 	import { getComposerStyle } from './composer-context';
 	import { composerVariants } from './composer-variants';
-	import { markOverflow } from '@registry/lib/scroll-fade';
 
 	type Props = ComponentProps<typeof ComposerPrimitive.Content> & {
 		/** The lines it stands at while empty. A chat box keeps one, a comment box three. */
@@ -34,7 +33,6 @@
 -->
 <ComposerPrimitive.Content
 	bind:element
-	{@attach markOverflow}
 	class={styles.content({ class: className })}
 	style="--composer-min-rows: {Math.max(1, minRows)}; --composer-max-rows: {Math.max(
 		minRows,

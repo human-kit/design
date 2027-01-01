@@ -20,7 +20,7 @@ export const autocompleteVariants = tv({
 			'disabled:cursor-not-allowed'
 		],
 		// The rows thin out at an edge the list goes on past; a row brought into view lands clear.
-		list: 'flex max-h-60 flex-col gap-0.5 overflow-y-auto data-overflows:scroll-fade-y scroll-py-6 p-[var(--panel-pad,0.25rem)] outline-hidden',
+		list: 'flex max-h-60 flex-col gap-0.5 overflow-y-auto scroll-fade-y scroll-py-6 p-[var(--panel-pad,0.25rem)] outline-hidden',
 		// The primitive counts the rows once they mount, so the server takes the list for empty: the
 		// row hides itself while the list holds a row, and the first paint has no "No results".
 		empty: [

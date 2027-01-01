@@ -45,7 +45,7 @@ export const comboboxVariants = tv({
 		list: [
 			'flex max-h-60 flex-col gap-0.5 overflow-y-auto p-[var(--panel-pad,0.25rem)] outline-hidden',
 			// The rows thin out at an edge the list goes on past; a row brought into view lands clear.
-			'data-overflows:scroll-fade-y scroll-py-6',
+			'scroll-fade-y scroll-py-6',
 			// What shows when the text matches nothing: a quiet line where the rows would be.
 			'[&_[data-empty-placeholder]]:flex [&_[data-empty-placeholder]]:h-(--row-height,1.5rem) [&_[data-empty-placeholder]]:items-center',
 			'[&_[data-empty-placeholder]]:px-[var(--row-px,0.375rem)] [&_[data-empty-placeholder]]:text-ink-subtle',

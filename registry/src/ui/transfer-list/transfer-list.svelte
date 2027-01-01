@@ -1,7 +1,6 @@
 <script lang="ts" generics="T extends object">
 	import { transferListVariants } from './transfer-list-variants';
 	import { isComposing } from '@registry/lib/composition';
-	import { markOverflow } from '@registry/lib/scroll-fade';
 	import { useLabels } from '@registry/lib/labels';
 	import { TransferList as TransferListPrimitive } from '@human-kit/ui/transfer-list';
 	import type { TransferListKey } from '@human-kit/ui/transfer-list';
@@ -87,10 +86,6 @@
 	}
 
 	const targetCount = $derived((value ?? restProps.defaultValue ?? []).length);
-
-	// The primitive's list takes no attachment, so its panel finds it.
-	const markList = (panel: HTMLElement) =>
-		markOverflow(panel.querySelector<HTMLElement>('[role=listbox]')!);
 </script>
 
 {#snippet rowContent(item: T)}
@@ -153,7 +148,7 @@
 	{...restProps}
 >
 	<div class={styles.layout()}>
-		<div class={styles.panel()} {@attach markList}>
+		<div class={styles.panel()}>
 			<div class={styles.header()}>
 				<span class={styles.title()}>{sourceLabel}</span>
 				<span class={styles.count()}>{items.length - targetCount}</span>
@@ -192,7 +187,7 @@
 			</TransferListPrimitive.MoveSelected>
 		</div>
 
-		<div class={styles.panel()} {@attach markList}>
+		<div class={styles.panel()}>
 			<div class={styles.header()}>
 				<span class={styles.title()}>{targetLabel}</span>
 				<span class={styles.count()}>{targetCount}</span>
