@@ -148,7 +148,11 @@
 	>
 		<X aria-hidden="true" />
 	</ComboboxPrimitive.Clear>
-	<ComboboxPrimitive.Trigger aria-label={toggleLabel ?? labels.showOptions} class={styles.button()}>
+	<!-- Read-only, it opens nothing: no chevron, and its room stays so the text does not move. -->
+	<ComboboxPrimitive.Trigger
+		aria-label={toggleLabel ?? labels.showOptions}
+		class={styles.button({ class: restProps.readonly && 'invisible' })}
+	>
 		<ChevronDown aria-hidden="true" class={cn(styles.chevron(), open && 'rotate-180')} />
 	</ComboboxPrimitive.Trigger>
 	<ComboboxPrimitive.Status />

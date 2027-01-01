@@ -86,7 +86,7 @@ export const colorPickerVariants = tv({
 			// The chosen one wears a ring, a gap of the card between.
 			'data-selected:shadow-[0_0_0_2px_var(--picker-ground,var(--color-surface)),0_0_0_3.5px_var(--color-ink)]',
 			'data-focus-visible:shadow-[0_0_0_2px_var(--picker-ground,var(--color-surface)),0_0_0_3px_var(--ring),0_0_0_6px_color-mix(in_oklch,var(--ring)_18%,transparent)]',
-			'data-disabled:cursor-not-allowed'
+			'data-disabled:cursor-not-allowed in-data-readonly:cursor-default'
 		]
 	},
 	variants: {
