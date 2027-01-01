@@ -113,7 +113,7 @@ export const doc: ComponentDoc = {
 	},
 	guidelines: [
 		'Use a table for records the user compares across the same fields. For a list read one item at a time, use a list.',
-		'Use `outline` on the page, where the table is a card of its own, and `ghost` inside a card or a panel. A `ghost` table on another surface sets `--table-surface` to it, which the sticky header and the pinned columns paint.',
+		'Use `outline` on the page, where the table is a card of its own, and `ghost` inside a card or a panel. A `ghost` table paints nothing at rest; with rows under its header, or columns under a pinned one, these two paint `--table-surface`, the card’s white: on another ground, set it to that one. The rules stop where the text of the first and last column does; `--table-rule-inset: 0px` runs them edge to edge.',
 		'Mark the column that names each row with `rowHeader`, as the patient or the invoice number.',
 		'Align numbers to the end, with `text-end tabular-nums`, so their digits line up.',
 		'Make a column `sortable` when its order helps the task; then sort the rows from `sortDescriptor`.',
