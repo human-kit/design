@@ -17,6 +17,11 @@ type Edges = { fade: boolean; wash: ScrollEdgeWash };
 export const setCarouselEdges = (read: () => Edges) => setContext(EDGES, read);
 export const getCarouselEdges = () => getContext<() => Edges>(EDGES);
 
+/** Whether the carousel tells how far along it is: without it no mark can glide. */
+const PROGRESS = Symbol('human-kit.carousel-progress');
+export const setCarouselProgress = (read: () => boolean) => setContext(PROGRESS, read);
+export const getCarouselProgress = () => getContext<() => boolean>(PROGRESS);
+
 /** A slide trigger in a strip of thumbnails draws itself as one. */
 export const setThumbnails = (read: () => boolean) => setContext(THUMBNAILS, read);
 export const getThumbnails = () => getContext<(() => boolean) | undefined>(THUMBNAILS);

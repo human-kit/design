@@ -54,7 +54,6 @@ export const groups = [
 			'breadcrumbs',
 			'pagination',
 			'stepper',
-			'nav-list',
 			'sidebar',
 			'navigation-menu',
 			'menubar',

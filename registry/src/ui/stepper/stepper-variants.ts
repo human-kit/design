@@ -5,6 +5,9 @@ import { tv, type VariantProps } from '@registry/lib/utils';
  * primary, as a checked box does; the current one is ringed in it; the ones ahead are plain.
  * It shows the way, it does not move along it: the page sets `current`.
  *
+ * A horizontal one in less than 32rem, as on a phone, has no room for a name beside each mark:
+ * the marks share the width, and the name of the current step goes under them.
+ *
  * Both orientations draw the same parts in the same order (mark, words, line) and only lay
  * them out differently, so a change of orientation moves the parts instead of redrawing them.
  */
@@ -20,12 +23,17 @@ export const stepperVariants = tv({
 			'[&_svg]:size-3'
 		],
 		text: 'flex min-w-0 flex-col',
-		// The label keeps the width of its medium weight in every state: becoming current does
+		// The label keeps the room of its medium weight in every state: becoming current does
 		// not push the steps after it. The weight eases with the ink.
 		label: [
 			'grid min-w-0 transition-[color,font-weight] duration-150 ease-out motion-reduce:transition-none',
-			'after:invisible after:h-0 after:overflow-hidden after:font-medium after:whitespace-nowrap after:content-[attr(data-label)]'
+			'after:invisible after:font-medium after:content-[attr(data-label)]'
 		],
+		labelText: '',
+		// The names for the narrow form, one over another in a single cell: the line under the
+		// marks is as tall as the longest, so the page below does not jump from step to step.
+		caption: 'hidden basis-full text-center',
+		captionStep: 'col-start-1 row-start-1 flex min-w-0 flex-col wrap-break-word',
 		description: 'text-small text-ink-muted',
 		// The line between two steps, and the primary filling it from the step before once that
 		// one is done: the way covered so far.
@@ -41,10 +49,16 @@ export const stepperVariants = tv({
 		variant: { outline: {}, filled: {} },
 		orientation: {
 			horizontal: {
-				root: 'w-full items-start gap-2',
+				// The intrinsic width is what it takes where nothing gives it one, as a container
+				// cannot take it from what it holds.
+				root: '@container/stepper w-full flex-wrap items-start gap-2 [contain-intrinsic-inline-size:20rem]',
 				// Every step but the last stretches, and its line fills what is left of it.
-				step: 'flex items-start gap-2 not-last:flex-1',
+				step: 'flex items-start gap-2 nth-last-[n+3]:flex-1',
 				connector: 'mt-2.5 h-px min-w-4 flex-1',
+				text: '@max-lg/stepper:sr-only',
+				label: 'after:h-0 after:overflow-hidden after:whitespace-nowrap',
+				labelText: 'truncate',
+				caption: '@max-lg/stepper:grid',
 				fill: 'ltr:origin-left rtl:origin-right'
 			},
 			vertical: {
@@ -55,6 +69,9 @@ export const stepperVariants = tv({
 				marker: 'col-start-1 row-start-1',
 				text: 'col-start-2 row-span-2 row-start-1 [li:not(:last-child)>&]:pb-4',
 				connector: 'col-start-1 row-start-2 my-1 min-h-3 w-px justify-self-center',
+				// A long name takes more lines; both weights share one cell.
+				label: 'wrap-break-word after:col-start-1 after:row-start-1',
+				labelText: 'col-start-1 row-start-1',
 				fill: 'origin-top'
 			}
 		},

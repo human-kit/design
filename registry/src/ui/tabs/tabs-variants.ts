@@ -15,12 +15,15 @@ import { density } from '@registry/lib/density';
  * Until the page hydrates it has no size, so the picked tab draws its own; the list says when the
  * indicator takes over (`data-indicator-ready`).
  *
- * Under a pointer the list does not scroll: a scrolling box clips what is drawn outside it, and the
- * focus halo is. A strip too long for its place is better split, or put in a scrolling box with
- * room around it. On a touch device the line strip scrolls sideways (see below).
+ * A segmented set with more tabs than fit scrolls inside its rail, faded at the ends, and the
+ * line strip does the same on a touch device; `keep-in-view` brings the chosen one into view. A
+ * scrolling box clips what is drawn outside it, the focus halo included, so neither clips while
+ * everything fits.
  */
 export const tabsVariants = tv({
 	slots: {
+		// The box round the list. Only a segmented set draws one.
+		rail: '',
 		list: 'relative flex max-w-full items-center',
 		tab: [
 			'relative z-10 inline-flex shrink-0 cursor-default items-center justify-center whitespace-nowrap',
@@ -52,7 +55,8 @@ export const tabsVariants = tv({
 				// rare there, so the clip it gets is the lesser loss.
 				list: [
 					'w-full gap-2 border-b border-line data-indicator-ready:[&>*]:after:hidden',
-					'touch:overflow-x-auto touch:overscroll-x-contain touch:[scrollbar-width:none] touch:[&::-webkit-scrollbar]:hidden'
+					'touch:overflow-x-auto touch:overscroll-x-contain touch:[scrollbar-width:none] touch:[&::-webkit-scrollbar]:hidden',
+					'touch:scroll-fade-x data-fits:overflow-visible data-fits:mask-none'
 				],
 				// A title, not a key: a press does not move it.
 				tab: [
@@ -73,9 +77,13 @@ export const tabsVariants = tv({
 				// The rail and the chip of lib/segment, as the segmented toggle group draws them. 26px
 				// high in all, with a button's text, so it sits in a toolbar beside one.
 				// A press on the picked tab shrinks its chip with its label, as on iOS.
+				// The rail stands still and the list scrolls in it, so the fade takes the options and not
+				// the rail. On a phone the set takes its column's width and the tabs share it.
+				rail: [segment.rail, 'flex w-fit max-w-full min-w-0 p-0 touch:w-full'],
 				list: [
-					'w-fit',
-					segment.rail,
+					'min-w-0 flex-1 gap-0.5 rounded-[var(--control-radius,0.5rem)] p-0.5',
+					'overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
+					'scroll-fade-x data-fits:overflow-visible data-fits:mask-none',
 					segment.handedOver,
 					'has-[>[data-selected][data-pressed]]:[&>[data-tabs-indicator]]:scale-(--press-scale) has-[>[data-selected][data-pressed]]:[&>[data-tabs-indicator]]:duration-(--press-in-duration) motion-reduce:[&>[data-tabs-indicator]]:scale-100!'
 				],
@@ -83,7 +91,7 @@ export const tabsVariants = tv({
 				// draw it: the server's paint does not change once the indicator takes over.
 				// An option on a rail gives a little when pressed, as a button does (the theme's `press`).
 				tab: [
-					'press',
+					'press touch:min-w-max touch:flex-1',
 					density.inset.default,
 					density.px.default,
 					density.text.control,

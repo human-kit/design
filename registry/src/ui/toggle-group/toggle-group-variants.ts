@@ -37,6 +37,8 @@ export function getToggleGroupLook(): () => Look {
  */
 export const toggleGroupVariants = tv({
 	slots: {
+		// The box round the group. Only a segmented one draws it: its rail.
+		rail: '',
 		root: ['flex w-fit items-center', density.radius],
 		item: 'data-focus-visible:z-10',
 		indicator: 'hidden'
@@ -54,9 +56,10 @@ export const toggleGroupVariants = tv({
 				// Once the chip is measured it slides under the picked toggle, which stops drawing
 				// its own look. Until then (and with several picked) each picked one draws it.
 				// A press on the picked option shrinks its chip with its label, as on iOS.
+				// The rail stands still and the options scroll in it, as the segmented tabs' do.
+				rail: [segment.rail, 'flex w-fit max-w-full min-w-0 p-0 has-[>[data-disabled]]:opacity-45'],
 				root: [
-					'relative',
-					segment.rail,
+					'relative min-w-0 flex-1 gap-0.5 p-0.5',
 					segment.handedOver,
 					'has-[>[data-selected][data-pressed]]:[&>[data-chip]]:scale-(--press-scale) has-[>[data-selected][data-pressed]]:[&>[data-chip]]:duration-(--press-in-duration) motion-reduce:[&>[data-chip]]:scale-100!'
 				],
@@ -93,17 +96,50 @@ export const toggleGroupVariants = tv({
 		// A group that is off fades whole, its box or rail with it, and not each toggle again.
 		{
 			variant: ['outline', 'segment'],
-			class: { root: 'data-disabled:opacity-45', item: '[[data-disabled]>&]:opacity-100' }
+			class: { item: '[[data-disabled]>&]:opacity-100' }
+		},
+		{ variant: 'outline', class: { root: 'data-disabled:opacity-45' } },
+		// In a row, a segmented group too long for its place scrolls, and on a phone its options
+		// share the width.
+		{
+			variant: 'segment',
+			orientation: 'horizontal',
+			class: {
+				rail: 'touch:w-full',
+				root: [
+					'overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
+					'scroll-fade-x data-fits:overflow-visible data-fits:mask-none'
+				],
+				item: 'shrink-0 touch:min-w-max touch:flex-1'
+			}
 		},
 		// A box that stacks is not a pill, and its chips run parallel to its ends.
 		{
 			variant: ['outline', 'segment'],
 			orientation: 'vertical',
 			class: {
+				rail: 'rounded-[var(--stack-radius,0.5rem)]',
 				root: 'rounded-[var(--stack-radius,0.5rem)]',
 				item: 'rounded-[calc(var(--stack-radius,0.5rem)-2px*var(--corner-scale,1))]',
 				indicator: 'rounded-[calc(var(--stack-radius,0.5rem)-2px*var(--corner-scale,1))]'
 			}
+		},
+		// The box stands 2px round the chips, so each gives that back at its sides: the labels keep
+		// their place from its edge, and the group is no wider than the toggles it holds.
+		{
+			variant: 'outline',
+			size: 'sm',
+			class: { item: 'px-[calc(var(--control-px-sm,0.375rem)-2px)]' }
+		},
+		{
+			variant: 'outline',
+			size: 'default',
+			class: { item: 'px-[calc(var(--control-px,0.5rem)-2px)]' }
+		},
+		{
+			variant: 'outline',
+			size: 'lg',
+			class: { item: 'px-[calc(var(--control-px-lg,0.75rem)-2px)]' }
 		},
 		// A chip is 4px shorter than its toggle, for the rail or the box around it.
 		{ variant: ['outline', 'segment'], size: 'sm', class: { item: density.inset.sm } },

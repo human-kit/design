@@ -10,9 +10,10 @@ export const resizableVariants = tv({
 		root: 'flex min-h-0 min-w-0 data-[orientation=vertical]:flex-col',
 		panel: 'min-h-0 min-w-0 overflow-hidden',
 		// A 1px line with a wider strip round it to catch the pointer. It darkens under the
-		// pointer and while dragged, and takes the ring's colour on focus.
+		// pointer and while dragged, and takes the ring's colour on focus. A finger on it drags
+		// the line and nothing else: without `touch-none` the browser takes the drag to scroll.
 		handle: [
-			'hit-area relative z-10 shrink-0 bg-line outline-hidden transition-colors duration-150',
+			'hit-area relative z-10 shrink-0 touch-none bg-line outline-hidden transition-colors duration-150 select-none [-webkit-touch-callout:none]',
 			'hover:bg-ink/25 focus-visible:bg-ring data-dragging:bg-ink/35',
 			'after:absolute after:content-[""]',
 			'data-[orientation=horizontal]:w-px data-[orientation=horizontal]:cursor-col-resize',

@@ -16,6 +16,11 @@ const usage = `<script lang="ts">
 export const doc: ComponentDoc = {
 	usage,
 	examples: {
+		ways: {
+			title: 'Ways to open',
+			description:
+				'`presentation` says where the rows show. `popover`, under the field, is for a mouse: the text is typed in the field itself. `sheet`, from the bottom of the screen, is for a thumb on a phone, and `dialog`, over a dimmed page, for a phone or a dense screen when the choice deserves the whole attention; both have a search box of their own at the top, and they stay put above the on-screen keyboard. Left alone it is `auto`: the popover on every screen, where the field stays in view. With one value a choice closes it; with several it stays open until Done.'
+		},
 		multiple: {
 			title: 'Several values',
 			description:
@@ -71,6 +76,7 @@ export const doc: ComponentDoc = {
 	accessibility: [
 		'In the multiple mode the chips are a list with a name. In the empty input Backspace removes the last one, and the left arrow moves onto them to remove any other.',
 		'The input is a `role="combobox"` that points at the list with `aria-activedescendant`: the focus stays in the input while the arrows move through the rows.',
+		'As a sheet or a dialog it is a modal `role="dialog"` named by the field, with the focus in its search box; the page behind is inert, and Escape, a press outside and the back gesture of Android close it.',
 		'Down and Up open the list and move through it, Home, End, Page Up and Page Down jump, and Enter takes the row. Escape closes the list, and in a dialog it closes only the list.',
 		'The open button and the clear button take no tab stop: the keys above already do their work.',
 		'A hidden live region says how many rows match while the list is open.',
@@ -148,10 +154,41 @@ export const doc: ComponentDoc = {
 						'The rows as data, so the name of a chosen value is known before the list opens. With a snippet that draws one row as `children`, the combobox filters them, with or without `virtualizer`.'
 				},
 				{
+					name: 'presentation',
+					type: "'auto' | 'popover' | 'sheet' | 'dialog'",
+					default: "'auto'",
+					description:
+						'Where the rows show: `auto` and `popover` are the popover under the field, on a phone too; `sheet` is a sheet from the bottom of the screen and `dialog` a panel in the middle of it. Decided as the list opens.'
+				},
+				{
+					name: 'sheetTitle',
+					type: 'string',
+					description:
+						'The title of the sheet and the name of the dialog. The default is the name of the field.'
+				},
+				{
+					name: 'doneLabel',
+					type: 'string',
+					default: 'labels.done',
+					description:
+						'The words of the button that closes a sheet, or a dialog with several values.'
+				},
+				{
+					name: 'sheetClass',
+					type: 'string',
+					description: 'The class of the sheet.'
+				},
+				{
+					name: 'dialogClass',
+					type: 'string',
+					description: 'The class of the dialog, as a width of its own.'
+				},
+				{
 					name: 'trigger',
 					type: "'focus' | 'input' | 'press'",
 					default: "'press'",
-					description: 'What opens the list: the focus, typing, or a press on the box.'
+					description:
+						'What opens the list: the focus, typing, or a press on the box. A sheet or a dialog never opens on focus alone: `focus` is `press` there.'
 				},
 				{
 					name: 'filter',

@@ -7,10 +7,11 @@
 	import type { ComponentProps } from 'svelte';
 	import { buttonVariants } from '@registry/ui/button';
 	import CalendarMotion from './calendar-motion.svelte';
+	import CalendarWeekdays from './calendar-weekdays.svelte';
 
 	type Props = ComponentProps<typeof CalendarPrimitive.Root> & {
 		variant?: CalendarVariant;
-		/** How the weekdays over the columns are written. */
+		/** How the weekdays are written. Names too wide for the columns are written shorter. */
 		weekdayStyle?: 'narrow' | 'short' | 'long';
 		/** The names of the two arrows, read aloud. */
 		previousLabel?: string;
@@ -59,13 +60,7 @@
 		</div>
 	</div>
 	<CalendarPrimitive.Grid {weekdayStyle} class={styles.grid()}>
-		<CalendarPrimitive.GridHeader>
-			{#snippet children(day, longDay)}
-				<CalendarPrimitive.HeaderCell class={styles.headerCell()} aria-label={longDay}>
-					{day}
-				</CalendarPrimitive.HeaderCell>
-			{/snippet}
-		</CalendarPrimitive.GridHeader>
+		<CalendarWeekdays {weekdayStyle} class={styles.headerCell()} />
 		<CalendarPrimitive.GridBody>
 			{#snippet children(date)}
 				<CalendarPrimitive.BodyCell {date} class={styles.cell()} />

@@ -28,7 +28,13 @@ export const comboboxVariants = tv({
 			'[&_svg]:pointer-events-none'
 		],
 		// Gone while there is nothing to clear; its room stays, so the text does not move.
-		clear: 'data-disabled:invisible',
+		// The clear and the toggle stand as one pair: their squares overlap in the empty room around
+		// the glyphs. Each one's target reaches out on its own side, to 24px for a mouse and 40 for a
+		// finger, and the clear keeps room for its reach, so a press beside a chip never clears.
+		clear:
+			'data-disabled:invisible relative ms-2 after:absolute after:-inset-y-0.5 after:-start-2 after:end-0 touch:ms-4 touch:after:-start-4',
+		toggle:
+			'relative -ms-2 after:absolute after:-inset-y-0.5 after:start-0 after:-end-0.5 touch:-ms-3.5 touch:after:-end-1',
 		chevron: 'transition-transform duration-150 motion-reduce:transition-none',
 		// The panel grows from the edge that faces the box, on the kit's overlay motion.
 		popover: [

@@ -42,9 +42,13 @@
 	let list = $state<HTMLOListElement | null>(null);
 	let drawn: number | undefined;
 
+	// The step the narrow form names: the current one, or the nearest when `current` is outside.
+	const named = $derived(Math.min(Math.max(current, 0), steps.length - 1));
+
 	// A mark whose number turns into a tick, or back, grows into place out of a light blur, as
 	// a swapped icon does: 200ms on the strong ease-out. Only what arrives moves; what it replaces
-	// goes at once. The first drawing is not a change, thus nothing moves then.
+	// goes at once. A number that only changes state stays put. The first drawing is not a change,
+	// thus nothing moves then.
 	$effect(() => {
 		const now = current;
 		const was = drawn;
@@ -52,8 +56,8 @@
 		if (!list || was === undefined || was === now) return;
 		if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 		const items = list.children;
-		const last = Math.min(Math.max(was, now), items.length - 1);
-		for (let index = Math.max(Math.min(was, now), 0); index <= last; index++) {
+		const last = Math.min(Math.max(was, now), steps.length);
+		for (let index = Math.max(Math.min(was, now), 0); index < last; index++) {
 			items[index]?.querySelector('[data-slot=mark] > *')?.animate(
 				[
 					{ opacity: 0, scale: 0.75, filter: 'blur(2px)' },
@@ -85,7 +89,7 @@
 			</span>
 			<div class={s.text()}>
 				<span class={s.label()} data-label={step.label}>
-					<span class="truncate">
+					<span class={s.labelText()}>
 						{step.label}
 						{#if status !== 'current'}
 							<span class="sr-only"
@@ -103,4 +107,20 @@
 			{/if}
 		</li>
 	{/each}
+	{#if orientation === 'horizontal'}
+		<!-- For the eye only: the steps above keep their names for a screen reader. -->
+		<li class={styles.caption()} aria-hidden="true" data-slot="caption">
+			{#each steps as step, index (index)}
+				<span
+					class={styles.captionStep({
+						class:
+							index === named ? 'transition-opacity duration-200 ease-out' : 'invisible opacity-0'
+					})}
+				>
+					<span class="text-ink font-medium">{step.label}</span>
+					{#if step.description}<span class={styles.description()}>{step.description}</span>{/if}
+				</span>
+			{/each}
+		</li>
+	{/if}
 </ol>
