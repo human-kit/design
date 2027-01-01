@@ -531,8 +531,10 @@
 }
 
 /*
- * Glass (`data-material="glass"`): a system sheet, with a wide blur and vivid colour, so words
- * behind never show through. Any of these can be set again after this file:
+ * Glass (`data-material="glass"`): a clear pane. About half of its colour stays, so the page
+ * shows through as light and colour, and the blur is wide enough to melt its words. Dark, the page
+ * behind is also dimmed, so white words hold over a white one. Any of these can be set again after
+ * this file:
  *
  *   --glass-tint        the colour the pane keeps; unset, the surface's own (`--overlay`)
  *   --glass-opacity     how much of that colour stays
@@ -546,12 +548,12 @@
  * app's own hue pulled toward the ink. Declared after `.dark`, thus an app's own `:root` wins.
  */
 :root {
-	--glass-opacity: 72%;
-	--glass-filter: blur(36px) saturate(220%);
-	--glass-rim: oklch(1 0 0 / 0.6);
+	--glass-opacity: 52%;
+	--glass-filter: blur(24px) saturate(200%);
+	--glass-rim: oklch(1 0 0 / 0.75);
 	--glass-edge: var(--elevation-edge);
-	--glass-ink-muted: oklch(0.34 0 0);
-	--glass-ink-subtle: oklch(0.42 0 0);
+	--glass-ink-muted: oklch(0.29 0 0);
+	--glass-ink-subtle: oklch(0.34 0 0);
 	--glass-ink-danger: color-mix(in oklab, var(--danger) 68%, var(--ink));
 	--glass-ink-primary: color-mix(in oklab, var(--primary) 68%, var(--ink));
 	/* The fill of a control on a pane: a button, a field. Part of it, so the pane shows through. */
@@ -561,9 +563,9 @@
 }
 
 .dark {
-	--glass-opacity: 68%;
-	--glass-filter: blur(36px) saturate(200%);
-	--glass-rim: oklch(1 0 0 / 0.14);
+	--glass-opacity: 52%;
+	--glass-filter: blur(24px) saturate(200%) brightness(0.7);
+	--glass-rim: oklch(1 0 0 / 0.18);
 	--glass-edge: transparent;
 	--glass-ink-muted: oklch(0.87 0 0);
 	--glass-ink-subtle: oklch(0.83 0 0);
