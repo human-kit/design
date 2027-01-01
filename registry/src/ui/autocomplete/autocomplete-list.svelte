@@ -20,6 +20,9 @@
 	{selectionMode}
 	{selectionBehavior}
 	aria-label={ariaLabel ?? labels.options}
-	class={styles.list({ class: className })}
+	class={styles.list({
+		// A virtual list scrolls a row flush with its edge: under the keyboard it would sit in the fade.
+		class: [restProps.virtualizer && 'has-[[role=option][data-focus-visible]]:mask-none', className]
+	})}
 	{...restProps}
 />
