@@ -110,7 +110,7 @@ describe('the touch density', () => {
 		);
 	});
 
-	it('keeps the corners of today and changes the heights', () => {
+	it('draws its own corners and heights', () => {
 		const touch = densities['touch (data-density)'];
 		expect({
 			panel: radii(touch).panel,
@@ -121,10 +121,10 @@ describe('the touch density', () => {
 			controlHeight: px(touch, '--control-height'),
 			sectionHeight: px(touch, '--section-height')
 		}).toEqual({
-			panel: 13,
+			panel: 14,
 			pad: 4,
-			row: 9,
-			control: 9,
+			row: 10,
+			control: 10,
 			rowHeight: 36,
 			controlHeight: 40,
 			sectionHeight: 40
