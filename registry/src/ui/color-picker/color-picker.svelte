@@ -76,7 +76,8 @@
 				</ColorPickerPrimitive.Slider>
 			{/if}
 			<div class={styles.row()}>
-				<label class={styles.field()}>
+				<!-- A field's look reads read-only off the box, which here is the label. -->
+				<label class={styles.field()} data-readonly={restProps.readonly || undefined}>
 					<ColorPickerPrimitive.Preview class={styles.preview()}>
 						<span class={styles.previewFill()}></span>
 					</ColorPickerPrimitive.Preview>
@@ -88,7 +89,7 @@
 				{#if eyeDropper}
 					<!-- A browser with no eye dropper gets no button: a control that does nothing is noise. -->
 					<ColorPickerPrimitive.EyeDropper
-						class={cn(iconButton, 'data-unsupported:hidden')}
+						class={cn(iconButton, 'data-unsupported:hidden', restProps.readonly && 'hidden')}
 						aria-label={labels.pickFromScreen}
 					>
 						<Pipette aria-hidden="true" />

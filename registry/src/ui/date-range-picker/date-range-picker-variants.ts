@@ -21,8 +21,7 @@ export const dateRangePickerVariants = tv({
 			// Either date spells no date, or a `Field` marks the range invalid: each input shows
 			// it in `data-invalid`.
 			'has-[[data-date-range-picker-input][data-invalid]]:shadow-invalid has-[[data-date-range-picker-input][data-invalid]]:data-focus-within:shadow-invalid-focus',
-			'data-disabled:cursor-not-allowed data-disabled:opacity-45',
-			'data-readonly:bg-ink/3'
+			'data-disabled:cursor-not-allowed data-disabled:opacity-45'
 		],
 		input: 'flex h-full shrink-0 items-center tabular-nums outline-hidden touch:max-[22.5rem]:h-9',
 		/** The first date when the two stack: a line of its own, which the dash ends. */

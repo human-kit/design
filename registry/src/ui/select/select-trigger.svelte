@@ -77,6 +77,9 @@
 	let nativeFocus = $state({ focused: false, visible: false });
 	let nativeHovered = $state(false);
 
+	// A read-only trigger opens nothing, so it offers no hand.
+	const readOnlyCursor = 'data-readonly:cursor-default';
+
 	const triggerClass = $derived(
 		bare
 			? cn(
@@ -119,7 +122,7 @@
 -->
 {#if !nativeOnly}
 	<SelectPrimitive.Trigger
-		class={cn(triggerClass, native === 'touch' && 'touch:hidden')}
+		class={cn(readOnlyCursor, triggerClass, native === 'touch' && 'touch:hidden')}
 		{...restProps}
 	>
 		{#if content}
@@ -141,7 +144,10 @@
 				? cn(density.icon.default, 'text-current')
 				: !asButton
 					? 'touch:size-[var(--icon-size,1rem)] size-3.5'
-					: 'size-3.5'
+					: 'size-3.5',
+			// A read-only value cannot be opened. A field keeps the room, so its text does not
+			// move; a bare value gives it back and ends where the other values of its list do.
+			ctx.isReadOnly && (bare ? 'hidden' : 'invisible')
 		)}
 	/>
 {/snippet}
@@ -155,6 +161,7 @@
 	-->
 	<span
 		class={cn(
+			readOnlyCursor,
 			triggerClass,
 			'relative',
 			native === 'touch' && (look === 'field' ? 'touch:flex hidden' : 'touch:inline-flex hidden')
