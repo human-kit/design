@@ -9,7 +9,9 @@
 	import * as Select from '@registry/ui/select';
 	import * as TimePicker from '@registry/ui/time-picker';
 	import { fieldVariants } from '@registry/lib/field-recipe';
+	import ComboboxWays from '$lib/demos/combobox/ways.svelte';
 	import CommandPaletteDemo from '$lib/demos/command-palette/basic.svelte';
+	import SelectWays from '$lib/demos/select/ways.svelte';
 	import TransferDemo from '$lib/demos/transfer-list/basic.svelte';
 	import FieldLooks from './field-looks.svelte';
 	import Looks from './looks.svelte';
@@ -52,14 +54,26 @@
 	</FieldLooks>
 	<Looks looks={fieldVariants}>
 		{#snippet children(variant)}
-			{#each ['button', 'inline'] as const as look (look)}
-				<State label="look={look}">
-					<Select.Root items={sites} defaultValue="rosario" aria-label="{look}, {variant}">
-						<Select.Trigger {variant} {look} />
+			<State label="look=button">
+				<Select.Root items={sites} defaultValue="rosario" aria-label="button, {variant}">
+					<Select.Trigger {variant} look="button" />
+					<Select.Content>{@render options()}</Select.Content>
+				</Select.Root>
+			</State>
+			<State label="look=inline">
+				<div class="text-body text-ink">
+					Seen at
+					<Select.Root
+						class="inline-block"
+						items={sites}
+						defaultValue="rosario"
+						aria-label="inline, {variant}"
+					>
+						<Select.Trigger {variant} look="inline" />
 						<Select.Content>{@render options()}</Select.Content>
 					</Select.Root>
-				</State>
-			{/each}
+				</div>
+			</State>
 			<State label="several values">
 				<Select.Root
 					items={sites}
@@ -112,6 +126,11 @@
 			</Combobox.Root>
 		{/snippet}
 	</FieldLooks>
+</Piece>
+
+<Piece id="picker-forms" title="Ways to open">
+	<SelectWays />
+	<ComboboxWays />
 </Piece>
 
 <Piece id="autocomplete" title="Autocomplete">

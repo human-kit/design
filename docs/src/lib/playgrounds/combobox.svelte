@@ -19,6 +19,12 @@
 			options: ['single', 'multiple'],
 			default: 'single'
 		},
+		{
+			type: 'choice',
+			name: 'presentation',
+			options: ['auto', 'popover', 'sheet', 'dialog'],
+			default: 'auto'
+		},
 		{ type: 'text', name: 'placeholder', default: 'Search a doctor' },
 		{ type: 'boolean', name: 'invalid', default: false },
 		{ type: 'boolean', name: 'readonly', default: false },
@@ -78,6 +84,7 @@
 				selectionMode={values.selectionMode as 'single' | 'multiple'}
 				variant={values.variant as ComboboxVariant}
 				size={values.size as ComboboxSize}
+				presentation={values.presentation as 'auto' | 'popover' | 'sheet' | 'dialog'}
 				placeholder={(values.placeholder as string) || undefined}
 				invalid={values.invalid as boolean}
 				readonly={values.readonly as boolean}

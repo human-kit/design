@@ -7,7 +7,7 @@ const checker =
 
 /** A white pill on a strip: it has no colour of its own, so the strip shows on both sides. */
 const pill = [
-	'h-4 w-2 rounded-full bg-white shadow-[0_0_0_1px_rgb(0_0_0/0.15),0_1px_2px_rgb(0_0_0/0.3)]',
+	'h-4 w-2 rounded-full bg-white shadow-handle',
 	'transition-[scale,box-shadow] duration-150 ease-out motion-reduce:transition-none data-dragging:scale-110',
 	'data-focus-visible:shadow-focus'
 ];
@@ -34,7 +34,7 @@ export const colorPickerVariants = tv({
 		],
 		// A white ring around the colour it stands on, with a hairline so it shows on white too.
 		areaThumb: [
-			'size-3.5 rounded-full bg-(--color-picker-value) ring-2 ring-white shadow-[0_0_0_3px_rgb(0_0_0/0.12),0_1px_3px_rgb(0_0_0/0.3)]',
+			'size-3.5 rounded-full bg-(--color-picker-value) ring-2 ring-white shadow-handle-ring',
 			'transition-[scale,box-shadow] duration-150 ease-out motion-reduce:transition-none data-dragging:scale-110',
 			// The kit's focus, outside the white ring: 1px of the ring colour, then the halo.
 			'data-focus-visible:shadow-[0_0_0_3px_var(--ring),0_0_0_6px_color-mix(in_oklch,var(--ring)_18%,transparent)]'

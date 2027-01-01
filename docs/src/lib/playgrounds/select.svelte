@@ -17,7 +17,7 @@
 		{
 			type: 'choice',
 			name: 'presentation',
-			options: ['auto', 'popover', 'sheet'],
+			options: ['auto', 'popover', 'sheet', 'dialog'],
 			default: 'auto'
 		},
 		{ type: 'choice', name: 'native', options: ['off', 'touch', 'always'], default: 'off' },
@@ -93,7 +93,7 @@
 				look={values.look as 'field' | 'button' | 'inline'}
 				native={off(values.native) as 'touch' | 'always' | undefined}
 			/>
-			<Select.Content presentation={values.presentation as 'auto' | 'popover' | 'sheet'}>
+			<Select.Content presentation={values.presentation as 'auto' | 'popover' | 'sheet' | 'dialog'}>
 				{#each currencies as currency (currency.id)}
 					<Select.Item id={currency.id}>{currency.label}</Select.Item>
 				{/each}
