@@ -1,9 +1,9 @@
 <script lang="ts">
 	import type { Component, Snippet } from 'svelte';
 	import type { HTMLAnchorAttributes } from 'svelte/elements';
-	import { getSidebarContext } from '@registry/ui/sidebar/context';
+	import { getSidebarContext } from './context';
 	import * as Tooltip from '@registry/ui/tooltip';
-	import { navListVariants } from './nav-list-variants';
+	import { sidebarVariants } from './sidebar-variants';
 
 	type Props = Omit<HTMLAnchorAttributes, 'class'> & {
 		class?: string;
@@ -27,7 +27,7 @@
 		...restProps
 	}: Props = $props();
 
-	const styles = navListVariants();
+	const styles = sidebarVariants();
 	const sidebar = getSidebarContext();
 	let link = $state<HTMLAnchorElement | null>(null);
 	let label = $state<HTMLSpanElement | null>(null);

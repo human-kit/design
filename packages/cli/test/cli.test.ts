@@ -246,6 +246,15 @@ describe('add', () => {
 		expect(line).not.toMatch(/@lucide\/svelte/);
 	});
 
+	it('says what replaced a component the kit removed', async () => {
+		await init();
+		await expect(add('nav-list')).rejects.toThrow(/removed from the kit.*Sidebar\.Item/s);
+
+		await mkdir(join(cwd, 'src/lib/components/ui/nav-list'), { recursive: true });
+		await add('sidebar');
+		expect(logs.some((line) => line.startsWith('warning: "nav-list" was removed'))).toBe(true);
+	});
+
 	it('shows the missing npm packages with their version range', async () => {
 		await init();
 		logs = [];
