@@ -1581,7 +1581,7 @@
 	--ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
 	--ease-out-cubic: cubic-bezier(0.33, 1, 0.68, 1);
 	/* A list, a menu or a popover opening: a short spring. Nearly all of the way is done in the
-	   first 70ms, so it is never waited for; the rest of its time is the hair past and back. */
+	   first 50ms, so it is never waited for; the rest of its time is the hair past and back. */
 	--ease-open: linear(
 		0,
 		0.071 3.3%,
@@ -2011,7 +2011,7 @@
  *
  * `:active` alone answers without script; `data-pressed` is the primitive's, which a key press and
  * a touch on iOS (where `:active` needs a touch listener) set too. `data-sunk` is `lib/press`'s:
- * it holds the press until the sink is done, so a quick tap shows all of it, and so does a trigger
+ * it holds the press until the sink can be seen, so a quick tap shows it, and so does a trigger
  * whose panel opens under the finger. A disabled or pending part does not move, and none does under
  * reduced motion.
  *

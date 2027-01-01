@@ -4,7 +4,7 @@
  * settles.
  */
 const panel =
-	'transition-[opacity,scale] [transition-duration:90ms,240ms] [transition-timing-function:ease-out,var(--ease-open)] data-entering:starting:opacity-0 data-entering:starting:scale-93 data-exiting:opacity-0 data-exiting:scale-93 data-exiting:[transition-duration:100ms,120ms] data-exiting:[transition-timing-function:ease-out,ease-in]';
+	'transition-[opacity,scale] [transition-duration:90ms,160ms] [transition-timing-function:ease-out,var(--ease-open)] data-entering:starting:opacity-0 data-entering:starting:scale-93 data-exiting:opacity-0 data-exiting:scale-93 data-exiting:[transition-duration:80ms,100ms] data-exiting:[transition-timing-function:ease-out,ease-in]';
 
 /**
  * How a floating surface comes and goes: a menu, a popover, a dialog, a tooltip.

@@ -275,11 +275,11 @@ test.describe('a trigger with its sheet open on a phone', () => {
 	});
 });
 
-// A quick tap, and a trigger whose panel opens under the finger, show the whole press
-// (`lib/press`). Read from the transition's own events: a heavy panel holds the frames back, and
-// sampling them would take a late frame for a jump. Slowed to a tenth, so every tap is shorter than
-// the sink it starts.
-test.describe('a press plays to its end', () => {
+// A quick tap, and a trigger whose panel opens under the finger, show the press (`lib/press`): the
+// sink goes most of the way before the part comes back, and the way back runs to rest. Read from
+// the part's own changes: a heavy panel holds the frames back, and sampling them would take a late
+// frame for a jump. Slowed to a tenth, so every tap is shorter than the sink it starts.
+test.describe('a press is seen through', () => {
 	async function slowed(page: Page) {
 		const cdp = await page.context().newCDPSession(page);
 		await cdp.send('Animation.enable');
@@ -288,25 +288,32 @@ test.describe('a press plays to its end', () => {
 
 	type Seen = { events: string[] };
 
-	/** Every transition of the part's `scale` from now on, with the scale it was at as each ran out. */
+	/** The scale as the mark of the press comes off, and how each later transition of it ends. */
 	const record = (locator: Locator) =>
 		locator.evaluate((node) => {
 			const seen: Seen = { events: [] };
 			(window as unknown as Seen).events = seen.events;
-			for (const type of ['transitionend', 'transitioncancel'] as const) {
-				node.addEventListener(type, (event) => {
-					if (event.target !== node || (event as TransitionEvent).propertyName !== 'scale') return;
-					const at = getComputedStyle(node).scale;
-					seen.events.push(type === 'transitioncancel' ? 'cut' : at === 'none' ? 'rest' : at);
-				});
-			}
+			const scale = () => getComputedStyle(node).scale;
+			let lifted = false;
+			new MutationObserver(() => {
+				if (lifted || node.hasAttribute('data-sunk')) return;
+				lifted = true;
+				seen.events.push(scale());
+			}).observe(node, { attributeFilter: ['data-sunk'] });
+			node.addEventListener('transitionend', (event) => {
+				if (event.target !== node || (event as TransitionEvent).propertyName !== 'scale') return;
+				if (lifted) seen.events.push(scale() === 'none' ? 'rest' : scale());
+			});
 		});
 
-	/** The sink ran to its depth and the way back ran to rest, neither of them cut short. */
-	const expectWholePress = (page: Page, deep: number) =>
-		expect
-			.poll(() => page.evaluate(() => (window as unknown as Seen).events), { timeout: 20_000 })
-			.toEqual([String(deep), 'rest']);
+	/** The sink went most of the way to its depth, and the way back ran to rest. */
+	async function expectSeenPress(page: Page, deep: number) {
+		const events = () => page.evaluate(() => (window as unknown as Seen).events);
+		await expect.poll(events, { timeout: 20_000 }).toHaveLength(2);
+		const [lifted, back] = await events();
+		expect(Number(lifted)).toBeLessThan(1 - 0.75 * (1 - deep));
+		expect(back).toBe('rest');
+	}
 
 	/** Where the floating layer put the open panel. */
 	const placeOf = (panel: Locator) =>
@@ -349,7 +356,7 @@ test.describe('a press plays to its end', () => {
 			if (finger) test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
 
 			for (const part of parts) {
-				test(`${part.name}: a quick tap shows all of it`, async ({ page }) => {
+				test(`${part.name}: a quick tap shows it`, async ({ page }) => {
 					await reach(page, part.inside);
 					await slowed(page);
 					const trigger = page.getByRole('button', { name: part.find, exact: true }).first();
@@ -362,7 +369,7 @@ test.describe('a press plays to its end', () => {
 					});
 					await record(trigger);
 					await tap(page, trigger, finger);
-					await expectWholePress(page, deep);
+					await expectSeenPress(page, deep);
 					if (part.panel && !finger) {
 						// Placed from the button at rest: it does not move once the button is back.
 						const panel = page.getByText(part.panel, { exact: true });
@@ -376,7 +383,7 @@ test.describe('a press plays to its end', () => {
 		});
 	}
 
-	test('a button-look select: a quick tap shows all of it, and keeps its box for its list', async ({
+	test('a button-look select: a quick tap shows it, and keeps its box for its list', async ({
 		page
 	}) => {
 		await loadFixture(page);
@@ -391,16 +398,16 @@ test.describe('a press plays to its end', () => {
 			width,
 			0
 		);
-		await expectWholePress(page, 0.945);
+		await expectSeenPress(page, 0.945);
 	});
 
-	test('a key shows all of it too', async ({ page }) => {
+	test('a key shows it too', async ({ page }) => {
 		await reach(page, true);
 		await slowed(page);
 		const trigger = page.getByRole('button', { name: 'Adjust dose', exact: true });
 		await trigger.focus();
 		await record(trigger);
 		await page.keyboard.press('Enter');
-		await expectWholePress(page, 0.955);
+		await expectSeenPress(page, 0.955);
 	});
 });

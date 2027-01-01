@@ -2,7 +2,7 @@
  * A press plays to its end. CSS alone takes the sink back the moment `:active` goes: a quick tap
  * let go before the button had moved, and a panel opening under the finger cut it the same way.
  * So a part with the theme's `press` is marked `data-sunk` as it is pressed, the mark stays until
- * the sink is done, and the theme's spring then brings it back.
+ * the sink can be seen, and the theme's spring then brings it back.
  *
  * A popup's trigger answers `getBoundingClientRect` with its box at rest from its first press on:
  * its panel is placed from that box, and would be moved on every frame of the way back. It keeps
@@ -11,6 +11,9 @@
  *
  * Imported for what it does, by every part that writes `press`: one set of listeners for the page.
  */
+
+/** How much of the sink a quick tap waits for: enough to be seen, short of keeping it waiting. */
+const SEEN = 0.8;
 
 let held: HTMLElement | null = null;
 
@@ -38,10 +41,20 @@ function restingBox(this: Element) {
 	);
 }
 
-/** Takes the mark off, and the theme's spring brings the part back. */
-function lift(node: HTMLElement) {
-	// Pressed again while the sink ran out: that press ends it.
-	if (held !== node) delete node.dataset.sunk;
+/** Takes the mark off once the sink can be seen, and the theme's spring brings the part back. */
+function lift(node: HTMLElement, sink: Animation | undefined) {
+	// Pressed again meanwhile: that press ends it.
+	if (held === node) return;
+	if (sink?.playState === 'running') {
+		const end = (sink.effect as KeyframeEffect).getKeyframes().at(-1);
+		const deep = parseFloat(String(end?.scale));
+		const now = parseFloat(getComputedStyle(node).scale) || 1;
+		if (!(1 - now >= SEEN * (1 - deep))) {
+			requestAnimationFrame(() => lift(node, sink));
+			return;
+		}
+	}
+	delete node.dataset.sunk;
 }
 
 function press(target: EventTarget | null) {
@@ -53,18 +66,12 @@ function press(target: EventTarget | null) {
 	if (node.hasAttribute('aria-haspopup')) node.getBoundingClientRect = restingBox;
 }
 
-/** Lets go: once the sink is done, or at once when the press was taken back. */
+/** Lets go: once the sink can be seen, or at once when the press was taken back. */
 function release(takenBack = false) {
 	const node = held;
 	if (!node) return;
 	held = null;
-	const way = takenBack ? undefined : sinking(node);
-	if (way)
-		way.finished.then(
-			() => lift(node),
-			() => lift(node)
-		);
-	else lift(node);
+	lift(node, takenBack ? undefined : sinking(node));
 }
 
 if (typeof document !== 'undefined') {
