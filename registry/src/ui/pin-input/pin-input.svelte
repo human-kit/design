@@ -17,7 +17,7 @@
 		value = $bindable(),
 		element = $bindable(null),
 		length = 6,
-		variant = 'default',
+		variant = 'filled',
 		size = 'default',
 		split,
 		class: className,

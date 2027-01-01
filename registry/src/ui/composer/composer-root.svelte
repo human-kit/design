@@ -33,7 +33,7 @@
 	};
 
 	let {
-		variant = 'default',
+		variant = 'filled',
 		size = 'default',
 		invalid = false,
 		docked = false,

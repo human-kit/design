@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { Select as SelectPrimitive, useSelectContext } from '@human-kit/ui/select';
-	import ChevronDown from '@lucide/svelte/icons/chevron-down';
+	import ChevronsUpDown from '@lucide/svelte/icons/chevrons-up-down';
 	import type { ComponentProps, Snippet } from 'svelte';
 	import { cn } from '@registry/lib/utils';
 	import { density } from '@registry/lib/density';
@@ -8,14 +8,17 @@
 	import { inputVariants, type InputSize, type InputVariant } from '@registry/ui/input';
 
 	type Props = Omit<ComponentProps<typeof SelectPrimitive.Trigger>, 'children'> & {
-		/** The look of the field, the same as an input's. */
+		/**
+		 * The look, the same as an input's: `filled` when none is given. As a button or inline,
+		 * `outline`, `filled` and `ghost` are the button of that name.
+		 */
 		variant?: InputVariant;
 		size?: InputSize;
 		/**
 		 * A field among fields, or a button among buttons: in a toolbar or a dock the trigger is the
-		 * kit's button of the same weight as `variant`, the outline, the filled or the ghost one.
-		 * `inline` is the value alone, in the muted ink with its chevron and no box: the end of a
-		 * row of a settings list, whose label names it.
+		 * kit's button named by `variant`, the filled, the outline or the ghost one. `inline` with
+		 * no `variant` is the value alone, in the muted ink with its chevron and no box: the end of
+		 * a row of a settings list, whose label names it. With one, it is that button.
 		 */
 		look?: 'field' | 'button' | 'inline';
 		/**
@@ -31,7 +34,7 @@
 	};
 
 	let {
-		variant = 'default',
+		variant,
 		size = 'default',
 		look = 'field',
 		native,
@@ -40,12 +43,14 @@
 		...restProps
 	}: Props = $props();
 
-	// As a button, each look of a field is the button of the same weight: the white box is the
-	// outline button, the grey the filled one. A line under a button reads as a link, thus the
-	// underline is the ghost button there.
+	const fieldLook = $derived(variant ?? 'filled');
+
+	// As a button, each look is the button of that name; `default` is `filled` under its old name.
+	// A line under a button reads as a link, thus the underline is the ghost button there.
 	const buttonLook = {
-		default: 'outline',
+		default: 'filled',
 		filled: 'filled',
+		outline: 'outline',
 		ghost: 'ghost',
 		underline: 'ghost'
 	} as const;
@@ -54,10 +59,15 @@
 	const buttonOpen = {
 		outline:
 			'data-[state=open]:bg-control-pressed data-[state=open]:shadow-control-pressed data-[state=open]:text-ink',
-		filled: 'data-[state=open]:bg-ink/9',
+		filled: 'data-[state=open]:bg-filled-pressed',
 		ghost: 'data-[state=open]:bg-hover data-[state=open]:text-ink'
 	} as const;
-	const buttonVariant = $derived(buttonLook[variant]);
+	const buttonVariant = $derived(buttonLook[fieldLook]);
+	// Inline stays the bare value until a look that is a button is asked for.
+	const asButton = $derived(
+		look === 'button' || (look === 'inline' && variant !== undefined && variant !== 'underline')
+	);
+	const bare = $derived(look === 'inline' && !asButton);
 
 	const ctx = useSelectContext('Select.Trigger');
 	// Native everywhere draws no trigger of the kit; native on touch draws both, one hidden by CSS,
@@ -68,7 +78,7 @@
 	let nativeHovered = $state(false);
 
 	const triggerClass = $derived(
-		look === 'inline'
+		bare
 			? cn(
 					'inline-flex max-w-full min-w-0 cursor-pointer items-center gap-1 rounded-[var(--control-radius-sm,0.375rem)] text-start',
 					density.text.row,
@@ -78,7 +88,7 @@
 					'[&_svg]:pointer-events-none [&_svg]:shrink-0',
 					className
 				)
-			: look === 'button'
+			: asButton
 				? buttonVariants({
 						variant: buttonVariant,
 						size,
@@ -88,13 +98,13 @@
 					})
 				: // A field, as an input: it has no `press`, a box to type in does not give under a finger.
 					inputVariants({
-						variant,
+						variant: fieldLook,
 						size,
 						class: cn(
 							'flex cursor-pointer items-center justify-between gap-1.5 text-start',
 							'data-[state=open]:shadow-focus data-placeholder:text-ink-subtle',
 							// A line has its halo under it only, as on its focus.
-							variant === 'underline' &&
+							fieldLook === 'underline' &&
 								'data-[state=open]:border-primary data-[state=open]:shadow-focus-line',
 							'[&_svg]:pointer-events-none [&_svg]:shrink-0',
 							className
@@ -112,28 +122,26 @@
 		class={cn(triggerClass, native === 'touch' && 'touch:hidden')}
 		{...restProps}
 	>
-		{#snippet children({ open })}
-			{#if content}
-				{@render content()}
-			{:else}
-				<SelectPrimitive.Value class="min-w-0 truncate" />
-			{/if}
-			{@render chevron(open)}
-		{/snippet}
+		{#if content}
+			{@render content()}
+		{:else}
+			<SelectPrimitive.Value class="min-w-0 truncate" />
+		{/if}
+		{@render chevron()}
 	</SelectPrimitive.Trigger>
 {/if}
 
-{#snippet chevron(open: boolean)}
-	<ChevronDown
+<!-- Two chevrons that do not turn: a select is told from a combobox at a glance. -->
+{#snippet chevron()}
+	<ChevronsUpDown
 		aria-hidden="true"
 		class={cn(
-			'text-ink-subtle transition-transform duration-150 motion-reduce:transition-none',
-			look === 'inline'
+			'text-ink-subtle',
+			bare
 				? cn(density.icon.default, 'text-current')
-				: look === 'field'
+				: !asButton
 					? 'touch:size-[var(--icon-size,1rem)] size-3.5'
-					: 'size-3.5',
-			open && 'rotate-180'
+					: 'size-3.5'
 		)}
 	/>
 {/snippet}
@@ -163,7 +171,7 @@
 		<span class="min-w-0 truncate">
 			{selectedKey === undefined ? ctx.placeholder : ctx.getLabel(selectedKey)}
 		</span>
-		{@render chevron(false)}
+		{@render chevron()}
 		<select
 			class="absolute inset-0 size-full cursor-pointer appearance-none text-base opacity-0 disabled:cursor-not-allowed"
 			id={nativeOnly ? ctx.triggerId : undefined}

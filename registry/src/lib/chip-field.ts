@@ -55,6 +55,7 @@ export const chipFieldVariants = tv({
 		variant: {
 			default: { control: field.looks.within.default, tag: chip.look.default },
 			filled: { control: field.looks.within.filled, tag: chip.look.filled },
+			outline: { control: field.looks.within.outline, tag: chip.look.outline },
 			ghost: { control: field.looks.within.ghost, tag: chip.look.ghost },
 			underline: {
 				control: [
@@ -108,5 +109,5 @@ export const chipFieldVariants = tv({
 		{ variant: 'underline', size: 'default', class: { input: 'first:ps-0 first:touch:ps-2.5' } },
 		{ variant: 'underline', size: 'lg', class: { input: 'first:ps-0 first:touch:ps-3' } }
 	],
-	defaultVariants: { variant: 'default', size: 'default' }
+	defaultVariants: { variant: 'filled', size: 'default' }
 });

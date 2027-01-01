@@ -20,6 +20,7 @@ export const pinInputVariants = tv({
 		variant: {
 			default: { cell: field.looks.within.default },
 			filled: { cell: field.looks.within.filled },
+			outline: { cell: field.looks.within.outline },
 			ghost: { cell: field.looks.within.ghost },
 			underline: {
 				cell: [
@@ -36,7 +37,7 @@ export const pinInputVariants = tv({
 			lg: { root: 'gap-2', cell: 'h-11 w-10 text-title font-medium' }
 		}
 	},
-	defaultVariants: { variant: 'default', size: 'default' }
+	defaultVariants: { variant: 'filled', size: 'default' }
 });
 
 export type PinInputVariant = NonNullable<VariantProps<typeof pinInputVariants>['variant']>;

@@ -10,7 +10,7 @@
 	};
 
 	let {
-		variant = 'default',
+		variant = 'filled',
 		size = 'default',
 		// It grows with its text from three lines, two when small, and scrolls past twelve: a note never hides
 		// its end, and a long one does not push the form off the screen.

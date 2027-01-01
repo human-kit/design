@@ -41,7 +41,7 @@
 		value = $bindable(),
 		inputValue = $bindable(),
 		open = $bindable(),
-		variant = 'default',
+		variant = 'filled',
 		size = 'default',
 		placeholder,
 		selectionMode = 'single',

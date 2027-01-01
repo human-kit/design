@@ -1,5 +1,5 @@
 import { field } from '@registry/lib/field-recipe';
-import { tv } from '@registry/lib/utils';
+import { tv, type VariantProps } from '@registry/lib/utils';
 import { density } from '@registry/lib/density';
 
 /**
@@ -11,7 +11,7 @@ export const autocompleteVariants = tv({
 	slots: {
 		root: 'flex min-w-0 flex-col text-body text-ink',
 		search: [
-			field.listSearch,
+			field.listSearchBox,
 			'has-[input:disabled]:cursor-not-allowed has-[input:disabled]:opacity-45'
 		],
 		icon: ['pointer-events-none shrink-0 text-ink-subtle', density.icon.sm],
@@ -28,7 +28,20 @@ export const autocompleteVariants = tv({
 			'flex items-center ps-[calc(var(--row-px,0.375rem)+var(--icon-size-sm,0.875rem)+var(--row-gap,0.5rem)-4px)] pe-[var(--row-px,0.375rem)] text-ink-subtle select-none',
 			'[[role=listbox]:has([data-item-id])_&]:hidden'
 		]
-	}
+	},
+	variants: {
+		// The box of the search: a field's looks.
+		variant: {
+			outline: { search: field.looks.within.outline },
+			filled: { search: field.looks.within.filled },
+			ghost: { search: field.looks.within.ghost },
+			underline: { search: field.looks.within.underline },
+			default: { search: field.looks.within.default }
+		}
+	},
+	defaultVariants: { variant: 'filled' }
 });
+
+export type AutocompleteVariant = NonNullable<VariantProps<typeof autocompleteVariants>['variant']>;
 
 export const autocompleteStyles = autocompleteVariants();

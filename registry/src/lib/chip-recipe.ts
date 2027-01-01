@@ -5,11 +5,14 @@
  */
 import { density } from '@registry/lib/density';
 
+/** On the grey field a chip stands out as a light one; on a white box or none it is grey. */
+const onGrey = 'bg-surface shadow-tag dark:bg-ink/12';
+
 /** The chip, by the look of the field it sits in. */
 const look = {
-	default: 'bg-ink/6',
-	// The box is grey already, so the chip stands out of it as a white one.
-	filled: 'bg-surface shadow-control',
+	default: onGrey,
+	filled: onGrey,
+	outline: 'bg-ink/6',
 	ghost: 'bg-ink/6',
 	underline: 'bg-ink/6'
 } as const;

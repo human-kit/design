@@ -31,6 +31,7 @@ export const mentionVariants = tv({
 		variant: {
 			default: { root: field.looks.within.default },
 			filled: { root: field.looks.within.filled },
+			outline: { root: field.looks.within.outline },
 			ghost: { root: field.looks.within.ghost },
 			underline: {
 				root: [
@@ -105,7 +106,7 @@ export const mentionVariants = tv({
 		// The text of a line starts where the line does.
 		{ variant: 'underline', class: { control: 'px-0' } }
 	],
-	defaultVariants: { variant: 'default', size: 'default', multiline: false }
+	defaultVariants: { variant: 'filled', size: 'default', multiline: false }
 });
 
 export type MentionVariant = NonNullable<VariantProps<typeof mentionVariants>['variant']>;

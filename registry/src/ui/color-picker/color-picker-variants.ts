@@ -110,6 +110,7 @@ export const colorPickerVariants = tv({
 		fieldVariant: {
 			default: { field: fieldRecipe.looks.within.default },
 			filled: { field: fieldRecipe.looks.within.filled },
+			outline: { field: fieldRecipe.looks.within.outline },
 			ghost: { field: fieldRecipe.looks.within.ghost },
 			underline: {
 				field: [
@@ -119,7 +120,7 @@ export const colorPickerVariants = tv({
 			}
 		}
 	},
-	defaultVariants: { variant: 'outline', fieldVariant: 'default' }
+	defaultVariants: { variant: 'outline', fieldVariant: 'filled' }
 });
 
 export type ColorPickerVariant = NonNullable<VariantProps<typeof colorPickerVariants>['variant']>;

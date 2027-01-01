@@ -42,15 +42,14 @@ export const dateRangePickerVariants = tv({
 		popover: [
 			'z-50 overflow-hidden rounded-[var(--panel-radius,0.75rem)] bg-overlay glass text-body p-[calc(var(--panel-pad,0.25rem)+2px)] text-ink shadow-lg outline-hidden touch:max-sm:overflow-y-auto touch:max-sm:[&_table]:w-full',
 			overlayMotion.panel,
-			'data-[placement=bottom-start]:origin-top-left data-[placement=bottom-end]:origin-top-right',
-			'data-[placement=top-start]:origin-bottom-left data-[placement=top-end]:origin-bottom-right',
-			'data-[placement=bottom]:origin-top data-[placement=top]:origin-bottom'
+			'origin-(--transform-origin)'
 		]
 	},
 	variants: {
 		variant: {
 			default: { root: field.looks.segments.default },
 			filled: { root: field.looks.segments.filled },
+			outline: { root: field.looks.segments.outline },
 			ghost: { root: field.looks.segments.ghost },
 			underline: {
 				root: [
@@ -73,7 +72,7 @@ export const dateRangePickerVariants = tv({
 	},
 	// The date of a line starts where the line does.
 	compoundVariants: [{ variant: 'underline', class: { root: 'ps-0' } }],
-	defaultVariants: { variant: 'default', size: 'default' }
+	defaultVariants: { variant: 'filled', size: 'default' }
 });
 
 export type DateRangePickerVariant = NonNullable<

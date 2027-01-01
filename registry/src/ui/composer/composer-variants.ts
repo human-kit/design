@@ -193,6 +193,7 @@ export const composerVariants = tv({
 		variant: {
 			default: { root: field.looks.within.default },
 			filled: { root: field.looks.within.filled },
+			outline: { root: field.looks.within.outline },
 			ghost: { root: field.looks.within.ghost },
 			underline: {
 				root: [
@@ -242,7 +243,7 @@ export const composerVariants = tv({
 			}
 		}
 	},
-	defaultVariants: { variant: 'default', size: 'default' }
+	defaultVariants: { variant: 'filled', size: 'default' }
 });
 
 export type ComposerVariant = NonNullable<VariantProps<typeof composerVariants>['variant']>;

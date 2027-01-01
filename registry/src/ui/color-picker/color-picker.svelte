@@ -34,7 +34,7 @@
 		swatches,
 		eyeDropper = true,
 		variant = 'outline',
-		fieldVariant = 'default',
+		fieldVariant = 'filled',
 		alpha = false,
 		invalid = false,
 		class: className,

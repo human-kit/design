@@ -40,7 +40,7 @@
 	let {
 		value = $bindable(),
 		open = $bindable(),
-		variant = 'default',
+		variant = 'filled',
 		size = 'default',
 		invalid = false,
 		'aria-describedby': describedBy,

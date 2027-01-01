@@ -30,7 +30,7 @@
 
 	let {
 		value = $bindable(),
-		variant = 'default',
+		variant = 'filled',
 		size = 'default',
 		id,
 		placeholder,

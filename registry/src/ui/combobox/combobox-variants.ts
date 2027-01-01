@@ -34,7 +34,7 @@ export const comboboxVariants = tv({
 		popover: [
 			'z-50 w-(--trigger-width) min-w-32 overflow-hidden rounded-[var(--panel-radius,0.75rem)] bg-overlay glass text-body text-ink shadow-lg outline-hidden',
 			overlayMotion.panel,
-			'data-[placement=bottom]:origin-top data-[placement=top]:origin-bottom'
+			'origin-(--transform-origin)'
 		],
 		list: [
 			'flex max-h-60 flex-col gap-0.5 overflow-y-auto p-[var(--panel-pad,0.25rem)] outline-hidden',
@@ -48,6 +48,7 @@ export const comboboxVariants = tv({
 		variant: {
 			default: { root: field.looks.within.default },
 			filled: { root: field.looks.within.filled },
+			outline: { root: field.looks.within.outline },
 			ghost: { root: field.looks.within.ghost },
 			underline: {
 				root: [field.looks.within.underline, refusedLine],
@@ -65,7 +66,7 @@ export const comboboxVariants = tv({
 	},
 	// The text of a line starts where the line does.
 	compoundVariants: [{ variant: 'underline', class: { root: 'ps-0' } }],
-	defaultVariants: { variant: 'default', size: 'default' }
+	defaultVariants: { variant: 'filled', size: 'default' }
 });
 
 export type ComboboxVariant = NonNullable<VariantProps<typeof comboboxVariants>['variant']>;
