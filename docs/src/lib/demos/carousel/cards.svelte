@@ -20,7 +20,7 @@
 	<Carousel.Viewport>
 		{#each clinics as clinic (clinic.city)}
 			<Carousel.Item>
-				<div class="bg-surface shadow-control rounded-[var(--panel-radius,0.75rem)] p-3">
+				<div class="bg-surface rounded-[var(--panel-radius,0.75rem)] p-3 shadow-sm">
 					<div class="text-ink-muted">{clinic.city}</div>
 					<div class="text-heading tabular-nums">{clinic.patients}</div>
 				</div>

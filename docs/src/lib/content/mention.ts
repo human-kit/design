@@ -45,7 +45,7 @@ const fieldProps = (element: string) => [
 	{
 		name: 'variant',
 		type: fieldVariantType,
-		default: "'default'",
+		default: "'filled'",
 		description: 'The look of the box, as the input has.'
 	},
 	{

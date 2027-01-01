@@ -94,6 +94,8 @@ export const composerVariants = tv({
 		// past 40% of what a phone's keyboard leaves of the screen.
 		content: [
 			'box-content cursor-text overflow-y-auto overscroll-contain outline-hidden',
+			// Lines thin out at an edge the text goes on past: it has no box of its own to fade with it.
+			'scroll-fade-y scroll-py-6',
 			// What scrolls past the text's foot or head is cut by the frame's corners, not over them.
 			'first:rounded-t-[inherit] last:rounded-b-[inherit]',
 			'min-h-[calc(var(--composer-min-rows,1)*1lh)]',
@@ -193,6 +195,7 @@ export const composerVariants = tv({
 		variant: {
 			default: { root: field.looks.within.default },
 			filled: { root: field.looks.within.filled },
+			outline: { root: field.looks.within.outline },
 			ghost: { root: field.looks.within.ghost },
 			underline: {
 				root: [
@@ -242,7 +245,7 @@ export const composerVariants = tv({
 			}
 		}
 	},
-	defaultVariants: { variant: 'default', size: 'default' }
+	defaultVariants: { variant: 'filled', size: 'default' }
 });
 
 export type ComposerVariant = NonNullable<VariantProps<typeof composerVariants>['variant']>;

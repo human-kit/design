@@ -35,7 +35,8 @@ export const doc: ComponentDoc = {
 					name: 'variant',
 					type: "'ghost' | 'outline'",
 					default: "'ghost'",
-					description: 'No box until the pointer is on it, or a box with an edge as a button has.'
+					description:
+						'No box until the pointer is on it, or the raised box of an outline button, which lies flat and grey while on.'
 				},
 				{
 					name: 'size',

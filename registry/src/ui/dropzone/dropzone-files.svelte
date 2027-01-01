@@ -9,7 +9,7 @@
 		chromium
 	} from './dropzone-files-variants';
 	import { useLabels } from '@registry/lib/labels';
-	import { middleTruncate, splitMiddle } from '@registry/lib/middle-truncate';
+	import { fitMiddle, middleTruncate, splitMiddle } from '@registry/lib/middle-truncate';
 	import X from '@lucide/svelte/icons/x';
 	import { cn } from '@registry/lib/utils';
 	import * as Button from '@registry/ui/button';
@@ -261,7 +261,7 @@
 	{@const { head, tail } = splitMiddle(name)}
 	<span class={cn(middleTruncate.root, className)} {title}>
 		<span class="sr-only">{name}</span>
-		<span class={middleTruncate.visual} dir="auto" aria-hidden="true"
+		<span class={middleTruncate.visual} dir="auto" aria-hidden="true" {@attach fitMiddle(name)}
 			><span class={middleTruncate.head}>{head}</span><span class={middleTruncate.tail}>{tail}</span
 			></span
 		>

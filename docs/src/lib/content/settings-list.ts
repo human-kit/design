@@ -22,6 +22,7 @@ export const doc: ComponentDoc = {
 		'Use a settings list for the preferences of an account, a clinic or a device: settings that take effect at once, read and changed one row at a time. For a form that is filled and then sent, use fields.',
 		'Group the rows under a short title, and put what the group does in its `description`, under the box, rather than in every row.',
 		'End a row with its value or its control: a `SettingsList.Value`, a switch, or a select with `look="inline"`. Lead it with a checkbox or a radio, with `leading`, as a list of options to tick.',
+		'Give a row that opens another screen an `href`: it ends in a chevron, after its value if it has one.',
 		'Use `outline` on the canvas, where each group is a card; `filled` on a white page or in a panel; `separated` for a long page that reads as one list; `ghost` inside a box that already holds it.',
 		'Keep a row to its label and a short value. A description under the label is for what the setting changes, in one line.',
 		'On a phone its selects open their options in a sheet, not in a popover over the next group: the default `presentation` of `Select.Content` does so.'
@@ -75,6 +76,12 @@ export const doc: ComponentDoc = {
 					type: 'boolean',
 					default: 'false',
 					description: 'The control leads the row: a checkbox or a radio. Otherwise it ends it.'
+				},
+				{
+					name: 'href',
+					type: 'string',
+					description:
+						'Where the row goes. The label becomes the link, which covers the row, and a chevron ends it; `children` then draws a value, not a control.'
 				},
 				{
 					name: 'id',

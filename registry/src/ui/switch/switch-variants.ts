@@ -4,19 +4,24 @@ import { tv, type VariantProps } from '@registry/lib/utils';
  * No border: a translucent rail and a white thumb that floats on it. Pressed, the thumb
  * stretches towards where it is going: off it grows to the right from its place, on it steps
  * back by as much as it grows so its right edge stays. It lands on a curve that settles
- * rather than stops.
+ * rather than stops. It can be dragged and thrown too (`lib/thumb-drag`).
  */
 export const switchVariants = tv({
 	slots: {
 		root: [
 			'hit-area relative inline-flex shrink-0 cursor-pointer items-center rounded-full ps-[calc(0.125rem*var(--choice-scale,1))] outline-hidden select-none',
+			// The thumb is dragged across; a finger that goes down the page still scrolls it. Over the
+			// label's area, which covers the row on touch and would take the finger instead.
+			'touch-pan-y touch:z-1',
 			// The thumb travels towards the end of the line, which right to left is the left.
 			'rtl:[--thumb-travel:-1]',
 			'bg-track-strong inset-shadow-2xs transition-[background-color,box-shadow,opacity] duration-200 ease-out',
 			'data-checked:bg-primary data-checked:shadow-primary-inset',
 			// The colour says the state, the halo says the focus.
 			'data-focus-visible:shadow-focus',
-			'data-invalid:shadow-invalid data-invalid:data-focus-visible:shadow-invalid-focus',
+			// The error line is always there and clear until it applies: only its colour moves.
+			'ring-1 ring-transparent data-invalid:ring-danger-solid',
+			'data-invalid:data-focus-visible:shadow-invalid-focus',
 			'data-disabled:cursor-not-allowed data-disabled:opacity-45',
 			'data-readonly:cursor-default'
 		],

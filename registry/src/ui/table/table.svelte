@@ -38,6 +38,27 @@
 	$effect(() => {
 		if (frame) return foldRows(frame);
 	});
+
+	// A ghost paints no ground of its own: it marks when rows have scrolled under its header, and
+	// when its columns overflow, so the two paint one only then.
+	$effect(() => {
+		const box = frame;
+		if (!box || variant !== 'ghost') return;
+		const mark = () => {
+			box.toggleAttribute('data-stuck', box.scrollTop > 0);
+			box.toggleAttribute('data-overflow-x', box.scrollWidth > box.clientWidth);
+		};
+		const sizes = new ResizeObserver(mark);
+		sizes.observe(box);
+		if (box.firstElementChild) sizes.observe(box.firstElementChild);
+		box.addEventListener('scroll', mark, { passive: true });
+		return () => {
+			sizes.disconnect();
+			box.removeEventListener('scroll', mark);
+			box.removeAttribute('data-stuck');
+			box.removeAttribute('data-overflow-x');
+		};
+	});
 </script>
 
 <!-- The box scrolls, so a wide table keeps its columns and the page keeps its width. -->

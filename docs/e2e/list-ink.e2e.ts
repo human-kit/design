@@ -25,10 +25,3 @@ test('the rows of an option list rest in full ink', async ({ page }) => {
 	await page.keyboard.press('ArrowDown');
 	await restsAsHovered(page.getByRole('option'));
 });
-
-test('the rows of a nav list rest in full ink', async ({ page }) => {
-	await page.goto('/docs/components/nav-list', { waitUntil: 'networkidle' });
-	const list = page.locator('.doc-block').getByRole('list').first();
-	// The current link is left out: it is lit at rest.
-	await restsAsHovered(list.locator('a:not([aria-current])'));
-});

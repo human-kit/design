@@ -305,10 +305,13 @@ test.describe('the inbox of floating bars, on a phone', () => {
 			['top', 'borderBottomLeftRadius'],
 			['bottom', 'borderTopLeftRadius']
 		] as const) {
-			const radii = await dialog
-				.locator(`[data-scroll-edge="${side}"] [data-scroll-edge-effect] > *`)
-				.evaluateAll((layers, inner) => layers.map((l) => getComputedStyle(l)[inner]), inner);
-			expect(radii.length).toBeGreaterThan(1);
+			const layers = dialog.locator(`[data-scroll-edge="${side}"] [data-scroll-edge-effect] > *`);
+			// The edge draws its layers a moment after the dialog is in.
+			await expect(layers.nth(1)).toBeAttached();
+			const radii = await layers.evaluateAll(
+				(nodes, inner) => nodes.map((node) => getComputedStyle(node)[inner]),
+				inner
+			);
 			expect([...new Set(radii)]).toEqual(['0px']);
 		}
 	});

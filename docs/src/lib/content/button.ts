@@ -37,7 +37,7 @@ export const doc: ComponentDoc = {
 	guidelines: [
 		'Use the `default` variant for the one action that the screen is for. One per screen, or per dialog.',
 		'Use `outline` for every other action of a toolbar or a form.',
-		'Use `filled` for a secondary action that should read lighter than an outlined box: a soft grey, no edge.',
+		'Use `filled` for a secondary action that should weigh less than an outlined box: a flat grey, no edge and no shadow.',
 		'Use `ghost` for icons and for actions that repeat down a list, where a box on each row would be noise.',
 		'Use `link` for an action that reads as part of a sentence.',
 		'Give `href` when the button goes to another page instead of doing something: it renders a real link, which opens in a new tab and shows its address. Do not wrap a button in an `<a>`.',

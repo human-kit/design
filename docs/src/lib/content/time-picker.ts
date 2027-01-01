@@ -13,6 +13,11 @@ const usage = `<script lang="ts">
 export const doc: ComponentDoc = {
 	usage,
 	examples: {
+		ways: {
+			title: 'Ways to open',
+			description:
+				'`presentation` says where the wheels show. `popover`, under the field, is for a mouse; `sheet`, from the bottom of the screen, for a thumb on a phone, with taller rows; `dialog`, in the middle of a dimmed page, for a phone or a dense screen. Left alone it is `auto`: the popover on every screen. A wheel takes no single choice, so the sheet and the dialog stay until `Done`; a drag on a wheel turns it and never pulls the sheet down.'
+		},
 		field: {
 			title: 'In a field, with limits',
 			description:
@@ -56,8 +61,9 @@ export const doc: ComponentDoc = {
 				{
 					name: 'variant',
 					type: fieldVariantType,
-					default: "'default'",
-					description: 'A white box, no box until used, or one line under it.'
+					default: "'filled'",
+					description:
+						'A grey box, a white one with a hairline, none until used, or one line under it.'
 				},
 				{
 					name: 'size',
@@ -114,7 +120,8 @@ export const doc: ComponentDoc = {
 					name: 'readonly',
 					type: 'boolean',
 					default: 'false',
-					description: 'Shows the time in a grey box. It can be focused, not changed.'
+					description:
+						'Shows the time on a fainter box with no hover. It can be focused, not changed.'
 				},
 				{
 					name: 'disabled',
@@ -147,6 +154,35 @@ export const doc: ComponentDoc = {
 					name: 'name',
 					type: 'string',
 					description: 'The name of the hidden input, for a form.'
+				},
+				{
+					name: 'presentation',
+					type: "'auto' | 'popover' | 'sheet' | 'dialog'",
+					default: "'auto'",
+					description:
+						'Where the wheels show: `auto` and `popover` are the popover under the field, on a phone too; `sheet` is a sheet from the bottom of the screen and `dialog` a panel in the middle of it. Decided as it opens.'
+				},
+				{
+					name: 'sheetTitle',
+					type: 'string',
+					description:
+						'The title of the sheet and of the dialog. The default is the name of the field.'
+				},
+				{
+					name: 'doneLabel',
+					type: 'string',
+					default: 'labels.done',
+					description: 'The words of the button that closes the sheet and the dialog.'
+				},
+				{
+					name: 'sheetClass',
+					type: 'string',
+					description: 'The class of the sheet.'
+				},
+				{
+					name: 'dialogClass',
+					type: 'string',
+					description: 'The class of the dialog, as a width of its own.'
 				},
 				{
 					name: 'triggerLabel',

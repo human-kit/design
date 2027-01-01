@@ -33,9 +33,7 @@ export const timePickerVariants = tv({
 		popover: [
 			'z-50 overflow-hidden rounded-[var(--panel-radius,0.75rem)] bg-overlay glass text-body p-[var(--panel-pad,0.25rem)] text-ink shadow-lg outline-hidden',
 			overlayMotion.panel,
-			'data-[placement=bottom-start]:origin-top-left data-[placement=bottom-end]:origin-top-right',
-			'data-[placement=top-start]:origin-bottom-left data-[placement=top-end]:origin-bottom-right',
-			'data-[placement=bottom]:origin-top data-[placement=top]:origin-bottom'
+			'origin-(--transform-origin)'
 		],
 		wheels: 'relative',
 		// Behind the wheels and not inside them: the columns scroll, and a marker inside one
@@ -70,6 +68,7 @@ export const timePickerVariants = tv({
 		variant: {
 			default: { root: field.looks.group.default },
 			filled: { root: field.looks.group.filled },
+			outline: { root: field.looks.group.outline },
 			ghost: { root: field.looks.group.ghost },
 			underline: {
 				root: [
@@ -92,7 +91,7 @@ export const timePickerVariants = tv({
 	},
 	// The date of a line starts where the line does.
 	compoundVariants: [{ variant: 'underline', class: { root: 'ps-0' } }],
-	defaultVariants: { variant: 'default', size: 'default' }
+	defaultVariants: { variant: 'filled', size: 'default' }
 });
 
 export type TimePickerVariant = NonNullable<VariantProps<typeof timePickerVariants>['variant']>;

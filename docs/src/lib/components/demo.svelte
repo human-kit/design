@@ -53,7 +53,7 @@
 
 <!-- The demo, its copy and code buttons in its top right corner, and the code opening under it.
      Skipped by the browser while it is far from view: a page of many demos scrolls light. -->
-<div class="doc-block overflow-hidden rounded-xl" use:deferOffscreen>
+<div class="doc-block overflow-hidden rounded-[var(--panel-radius,0.75rem)]" use:deferOffscreen>
 	<div
 		class="bg-block relative flex min-h-48 items-center justify-center p-4 pt-12 text-[0.8125rem] leading-normal sm:p-8 sm:pt-12"
 	>

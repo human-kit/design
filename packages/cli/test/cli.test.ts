@@ -246,6 +246,13 @@ describe('add', () => {
 		expect(line).not.toMatch(/@lucide\/svelte/);
 	});
 
+	it("says that a component was removed and that a copy stays the app's", async () => {
+		await init();
+		for (const name of ['nav-list', 'sidebar']) {
+			await expect(add(name)).rejects.toThrow(/removed from the kit.*keeps working/s);
+		}
+	});
+
 	it('shows the missing npm packages with their version range', async () => {
 		await init();
 		logs = [];

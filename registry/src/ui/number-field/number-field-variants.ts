@@ -43,6 +43,7 @@ export const numberFieldVariants = tv({
 		variant: {
 			default: { group: field.looks.within.default },
 			filled: { group: field.looks.within.filled },
+			outline: { group: field.looks.within.outline },
 			ghost: { group: field.looks.within.ghost },
 			underline: {
 				group: [
@@ -95,7 +96,7 @@ export const numberFieldVariants = tv({
 		// ends where the line does.
 		{ layout: 'start', variant: 'underline', class: { group: 'ps-0', input: 'pe-0' } }
 	],
-	defaultVariants: { variant: 'default', size: 'default', layout: 'start' }
+	defaultVariants: { variant: 'filled', size: 'default', layout: 'start' }
 });
 
 export type NumberFieldVariant = NonNullable<VariantProps<typeof numberFieldVariants>['variant']>;

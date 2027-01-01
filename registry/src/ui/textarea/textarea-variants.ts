@@ -23,7 +23,7 @@ export const textareaVariants = tv({
 		{ size: 'sm', class: 'rounded-[var(--stack-radius-sm,0.375rem)]' },
 		{ size: ['default', 'lg'], class: 'rounded-[var(--stack-radius,0.5rem)]' }
 	],
-	defaultVariants: { variant: 'default', size: 'default' }
+	defaultVariants: { variant: 'filled', size: 'default' }
 });
 
 export type TextareaVariant = NonNullable<VariantProps<typeof textareaVariants>['variant']>;

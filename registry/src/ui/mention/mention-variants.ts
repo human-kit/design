@@ -31,6 +31,7 @@ export const mentionVariants = tv({
 		variant: {
 			default: { root: field.looks.within.default },
 			filled: { root: field.looks.within.filled },
+			outline: { root: field.looks.within.outline },
 			ghost: { root: field.looks.within.ghost },
 			underline: {
 				root: [
@@ -105,7 +106,7 @@ export const mentionVariants = tv({
 		// The text of a line starts where the line does.
 		{ variant: 'underline', class: { control: 'px-0' } }
 	],
-	defaultVariants: { variant: 'default', size: 'default', multiline: false }
+	defaultVariants: { variant: 'filled', size: 'default', multiline: false }
 });
 
 export type MentionVariant = NonNullable<VariantProps<typeof mentionVariants>['variant']>;
@@ -211,7 +212,7 @@ export const mentionPopupVariants = tv({
 			'has-[[role=option]]:[&>[data-mention-loading]:not([data-error])]:hidden',
 			'data-loading:[&>[data-mention-list]]:opacity-55 data-loading:[&>[data-mention-list]]:delay-150'
 		],
-		list: 'flex min-h-0 flex-col gap-0.5 overflow-y-auto overscroll-contain outline-hidden transition-opacity duration-150',
+		list: 'flex min-h-0 flex-col gap-0.5 overflow-y-auto overscroll-contain scroll-fade-y scroll-py-6 outline-hidden transition-opacity duration-150',
 		item: [
 			density.row,
 			density.text.row,

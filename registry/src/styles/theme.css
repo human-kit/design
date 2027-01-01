@@ -6,8 +6,9 @@
  * Four decisions shape the whole file:
  * - Neutral greys, no tint: the only colour on screen is the primary's and the tones'.
  * - Tokens are named for what they are for (canvas, surface, ink, line), not for a shade.
- * - A control is drawn by a 1px shadow ring, not a border: the ring does not change the box,
- *   so a button, a pill and a field line up at the same height.
+ * - A control has no outline: its fill, a thin light on its edge and a wide soft fall draw it, as
+ *   on iOS. What line there is is a shadow, not a border: it does not change the box, so a button,
+ *   a pill and a field line up at the same height.
  * - Colour means something. Tones are a closed set with the same four roles (soft fill, line,
  *   ink, solid mark), and the states (danger, success, warning, info) are mapped onto them.
  *
@@ -97,33 +98,33 @@
 	 */
 
 	/*
-	 * The neutrals are few on purpose. Light: the ground at 0.985, every box and panel white on
-	 * it, and one tint of the ink for a shade, 4.5%, that falls on either. Dark: three steps 0.03
-	 * apart, 0.17 the ground, 0.2 a box, 0.23 a panel or a box under the pointer, and 0.27 for
-	 * the chip that stands on a sunk rail. A quieter box is the ground's tone.
+	 * The neutrals are few on purpose. Light: the ground a step of grey, 0.96, so a white box stands
+	 * out on it with no line around it, and every other shade is a tint of the ink, which falls on
+	 * either. Dark: the ground at 0.145, a box at 0.21, a panel at 0.27, each far enough apart to be
+	 * told with no line.
 	 */
-	--canvas: oklch(0.985 0 0);
+	--canvas: oklch(0.96 0 0);
 	--surface: oklch(1 0 0);
-	--surface-muted: oklch(0.985 0 0);
-	/* A control's box under the pointer and while pressed. In light, its shadow says it. */
+	--surface-muted: oklch(0.975 0 0);
+	/* An outline control's box under the pointer and while pressed. */
 	--surface-hover: oklch(1 0 0);
-	--surface-pressed: oklch(1 0 0);
+	--surface-pressed: oklch(0.955 0 0);
 	--overlay: oklch(1 0 0);
 	/* A track sunk under the ground (a segmented control's rail) and a box raised out of it. */
-	--surface-sunken: oklch(0 0 0 / 0.045);
+	--surface-sunken: oklch(0 0 0 / 0.07);
 	--surface-raised: oklch(1 0 0);
 	/* The shade under the pointer and on the current row. A tint of the ink, not a grey: it falls
 	   on the ground and on a white box alike. */
-	--hover: oklch(0 0 0 / 0.045);
+	--hover: oklch(0 0 0 / 0.06);
 
 	/* Ink: the text, in three weights of emphasis. Subtle is for placeholders and decoration. */
 	--ink: oklch(0.205 0 0);
-	--ink-muted: oklch(0.52 0 0);
-	--ink-subtle: oklch(0.64 0 0);
+	--ink-muted: oklch(0.49 0 0);
+	--ink-subtle: oklch(0.54 0 0);
 
-	/* Lines: dividers and the edge of a region. */
-	--line: oklch(0.93 0 0);
-	--line-strong: oklch(0.88 0 0);
+	/* Lines: dividers and the edge of a region. Tints, so they read on the ground as on a box. */
+	--line: oklch(0 0 0 / 0.08);
+	--line-strong: oklch(0 0 0 / 0.13);
 
 	--primary: oklch(0.55 0.2 277);
 	--primary-hover: oklch(0.5 0.2 277);
@@ -140,34 +141,65 @@
 	--danger-edge: oklch(0.45 0.19 22);
 	--on-danger: oklch(0.99 0 0);
 
-	/* The 1px ring that draws a control, at rest and under the pointer. */
+	/* The ring of what is drawn by one: an empty checkbox, radio or marker. */
 	--edge: oklch(0 0 0 / 0.1);
 	--edge-strong: oklch(0 0 0 / 0.14);
+	--mark-edge: var(--edge);
+	--mark-edge-strong: var(--edge-strong);
 	/* The soft fall under what stands off the page. */
 	--fall: oklch(0 0 0 / 0.08);
 	--fall-strong: oklch(0 0 0 / 0.14);
-	/* The elevation scale's edge and falls, one per height: higher boxes cast darker shadows. */
-	--elevation-edge: oklch(0 0 0 / 0.08);
-	--elevation-contact: oklch(0 0 0 / 0.05);
-	--elevation-near: oklch(0 0 0 / 0.12);
-	--elevation-panel: oklch(0 0 0 / 0.1);
-	--elevation-float: oklch(0 0 0 / 0.18);
-	--elevation-modal: oklch(0 0 0 / 0.3);
 	/*
-	 * The box of a control, a button's or a field's: its fill at rest, under the pointer and
-	 * pressed, and the ring and fall around it.
+	 * A hairline: 1px with little ink, or half of that with more of it where the screen can draw
+	 * it (some browsers drop a side of a half pixel at a low pixel ratio).
+	 */
+	--hairline: 1px;
+	--hairline-ink: 1;
+	/*
+	 * Height decides the shadow. Each is ambient light and not a drop: layers that about double in
+	 * offset and blur, none with ink enough to be seen alone, and no negative spread, which
+	 * gathers the shade under the lower edge. These are their inks, lowest first, and the hairline
+	 * that finds a white box on a white ground.
+	 */
+	--elevation-edge: oklch(0 0 0 / calc(0.04 * var(--hairline-ink)));
+	--elevation-light: transparent;
+	--elevation-contact: oklch(0 0 0 / 0.02);
+	--elevation-near: oklch(0 0 0 / 0.03);
+	--elevation-panel: oklch(0 0 0 / 0.035);
+	--elevation-float: oklch(0 0 0 / 0.04);
+	--elevation-modal: oklch(0 0 0 / 0.05);
+	/*
+	 * An outline control, a box that stands off the page: its fill at rest, under the pointer and
+	 * pressed, a hairline and a small soft fall. The hairline is drawn inside the box, so it
+	 * stands exactly as tall as a primary button or a field beside it, and `light` runs along its
+	 * top on a dark page, where no fall shows.
 	 */
 	--control: var(--surface);
 	--control-hover: var(--surface-hover);
 	--control-pressed: var(--surface-pressed);
-	/* The ring of a checkbox, a radio or a marker while it is empty. */
-	--mark-edge: var(--edge);
-	--mark-edge-strong: var(--edge-strong);
-	--control-edge: var(--edge);
-	--control-edge-strong: var(--edge-strong);
-	--control-fall: var(--fall);
-	--control-fall-strong: var(--fall-strong);
-	--primary-light: oklch(1 0 0 / 0.22);
+	--control-edge: oklch(0 0 0 / calc(0.065 * var(--hairline-ink)));
+	--control-edge-strong: oklch(0 0 0 / calc(0.095 * var(--hairline-ink)));
+	--control-light: transparent;
+	--control-contact: oklch(0 0 0 / 0.04);
+	--control-fall: oklch(0 0 0 / 0.035);
+	--control-fall-strong: oklch(0 0 0 / 0.045);
+	/* An outline field is a place to type: it lies lower than a button, on its line alone. */
+	--field-edge: oklch(0 0 0 / calc(0.08 * var(--hairline-ink)));
+	--field-edge-strong: oklch(0 0 0 / calc(0.12 * var(--hairline-ink)));
+	/* A field: an even tint of the ink with no edge, a shade deeper under the pointer. */
+	--field: oklch(0.205 0 0 / 0.05);
+	--field-hover: oklch(0.205 0 0 / 0.075);
+	/* A filled control: the same flat tint, clearly deeper than a field, so the two differ. */
+	--filled: oklch(0.205 0 0 / 0.07);
+	--filled-hover: oklch(0.205 0 0 / 0.1);
+	--filled-pressed: oklch(0.205 0 0 / 0.13);
+	/* The line that `prefers-contrast: more` gives back to what is drawn by its fill alone. */
+	--contrast-edge: transparent;
+	/* The thumb of a segmented control, as iOS casts it. */
+	--thumb-fall: oklch(0 0 0 / 0.12);
+	--thumb-contact: oklch(0 0 0 / 0.04);
+	/* The light along the top of the primary button. */
+	--primary-light: oklch(1 0 0 / 0.28);
 
 	--tone-gray-soft: oklch(0.97 0 0);
 	--tone-gray-line: oklch(0.87 0 0);
@@ -278,25 +310,24 @@
 .dark {
 	color-scheme: dark;
 
-	/* Surfaces. In dark, a shadow does not show: each level up is 0.03 lighter. */
-	--canvas: oklch(0.17 0 0);
-	--surface: oklch(0.2 0 0);
-	--surface-muted: oklch(0.17 0 0);
-	/* A shadow does not show on a dark page, thus the box itself rises and sinks. */
-	--surface-hover: oklch(0.23 0 0);
-	--surface-pressed: oklch(0.17 0 0);
-	--overlay: oklch(0.23 0 0);
-	/* Sunk under the ground, as in light: a white tint would lift it to the chip's level. */
-	--surface-sunken: oklch(0 0 0 / 0.25);
-	--surface-raised: oklch(0.27 0 0);
-	--hover: oklch(1 0 0 / 0.07);
+	/* Surfaces. In dark, a shadow barely shows: each level up is lighter. */
+	--canvas: oklch(0.145 0 0);
+	--surface: oklch(0.21 0 0);
+	--surface-muted: oklch(0.175 0 0);
+	--surface-hover: oklch(0.24 0 0);
+	--surface-pressed: oklch(0.175 0 0);
+	--overlay: oklch(0.27 0 0);
+	/* A light tint: the rail of a segmented control rises a step, its chip two. */
+	--surface-sunken: oklch(1 0 0 / 0.09);
+	--surface-raised: oklch(0.42 0 0);
+	--hover: oklch(1 0 0 / 0.08);
 
 	--ink: oklch(0.97 0 0);
 	--ink-muted: oklch(0.72 0 0);
 	--ink-subtle: oklch(0.62 0 0);
 
-	--line: oklch(0.27 0 0);
-	--line-strong: oklch(0.33 0 0);
+	--line: oklch(1 0 0 / 0.09);
+	--line-strong: oklch(1 0 0 / 0.15);
 
 	/* Less chroma than in light: a saturated fill on a dark page reads as a light source. */
 	--primary: oklch(0.5 0.15 277);
@@ -316,25 +347,40 @@
 	--edge-strong: oklch(1 0 0 / 0.16);
 	--fall: oklch(0 0 0 / 0.3);
 	--fall-strong: oklch(0 0 0 / 0.45);
-	/* On a dark page a shadow barely shows: the edge carries the box, the falls go deeper. */
-	--elevation-edge: oklch(1 0 0 / 0.06);
-	--elevation-contact: oklch(0 0 0 / 0.3);
-	--elevation-near: oklch(0 0 0 / 0.4);
-	--elevation-panel: oklch(0 0 0 / 0.4);
-	--elevation-float: oklch(0 0 0 / 0.5);
-	--elevation-modal: oklch(0 0 0 / 0.6);
-	/* A control is a thin tint of the ink inside one even line: the line says it is a box, which
-	   sets it apart from the filled look. No fall and no light along the top. */
-	--control: color-mix(in oklab, var(--ink) 4.5%, transparent);
-	--control-hover: color-mix(in oklab, var(--ink) 7.5%, transparent);
-	--control-pressed: color-mix(in oklab, var(--ink) 3%, transparent);
-	--control-edge: oklch(1 0 0 / 0.15);
-	--control-edge-strong: oklch(1 0 0 / 0.15);
+	/*
+	 * A shadow barely shows on a dark page: height is a lighter fill and a line of light along the
+	 * top, which the faint line around the box carries down its sides. The falls go deep and wide,
+	 * only to part a panel from what is under it.
+	 */
+	--elevation-edge: oklch(1 0 0 / calc(0.05 * var(--hairline-ink)));
+	--elevation-light: oklch(1 0 0 / 0.07);
+	--elevation-contact: oklch(0 0 0 / 0.16);
+	--elevation-near: oklch(0 0 0 / 0.22);
+	--elevation-panel: oklch(0 0 0 / 0.24);
+	--elevation-float: oklch(0 0 0 / 0.28);
+	--elevation-modal: oklch(0 0 0 / 0.34);
+	--control: color-mix(in oklab, var(--ink) 5%, transparent);
+	--control-hover: color-mix(in oklab, var(--ink) 8%, transparent);
+	--control-pressed: color-mix(in oklab, var(--ink) 11%, transparent);
+	--control-edge: oklch(1 0 0 / calc(0.06 * var(--hairline-ink)));
+	--control-edge-strong: oklch(1 0 0 / calc(0.09 * var(--hairline-ink)));
+	--control-light: oklch(1 0 0 / 0.1);
+	--control-contact: transparent;
 	--control-fall: transparent;
 	--control-fall-strong: transparent;
+	--field-edge: oklch(1 0 0 / calc(0.12 * var(--hairline-ink)));
+	--field-edge-strong: oklch(1 0 0 / calc(0.17 * var(--hairline-ink)));
+	--field: oklch(0.97 0 0 / 0.09);
+	--field-hover: oklch(0.97 0 0 / 0.13);
+	--filled: oklch(0.97 0 0 / 0.16);
+	--filled-hover: oklch(0.97 0 0 / 0.21);
+	--filled-pressed: oklch(0.97 0 0 / 0.26);
+	--contrast-edge: transparent;
+	--thumb-fall: oklch(0 0 0 / 0.3);
+	--thumb-contact: oklch(0 0 0 / 0.12);
 	--mark-edge: oklch(1 0 0 / 0.24);
 	--mark-edge-strong: oklch(1 0 0 / 0.36);
-	--primary-light: oklch(1 0 0 / 0.12);
+	--primary-light: oklch(1 0 0 / 0.22);
 	--primary-fall: transparent;
 
 	--tone-gray-soft: oklch(0.27 0 0);
@@ -442,9 +488,53 @@
 	--avatar-count-ink: oklch(0.8 0 0);
 }
 
+@media (min-resolution: 2dppx) {
+	:root {
+		--hairline: 0.5px;
+		--hairline-ink: 1.7;
+	}
+}
+
 /*
- * Glass (`data-material="glass"`): a system sheet, with a wide blur and vivid colour, so words
- * behind never show through. Any of these can be set again after this file:
+ * A system that asks for more contrast gets real lines back: around every control and field, the
+ * grey ones too, and around what stands off the page.
+ */
+@media (prefers-contrast: more) {
+	:root {
+		--hairline: 1px;
+		--line: oklch(0 0 0 / 0.4);
+		--line-strong: oklch(0 0 0 / 0.55);
+		--field-edge: oklch(0 0 0 / 0.55);
+		--field-edge-strong: oklch(0 0 0 / 0.75);
+		--control-edge: oklch(0 0 0 / 0.55);
+		--control-edge-strong: oklch(0 0 0 / 0.75);
+		--contrast-edge: oklch(0 0 0 / 0.55);
+		--edge: oklch(0 0 0 / 0.55);
+		--edge-strong: oklch(0 0 0 / 0.75);
+		--elevation-edge: oklch(0 0 0 / 0.45);
+	}
+
+	.dark {
+		--line: oklch(1 0 0 / 0.4);
+		--line-strong: oklch(1 0 0 / 0.55);
+		--field-edge: oklch(1 0 0 / 0.55);
+		--field-edge-strong: oklch(1 0 0 / 0.75);
+		--control-edge: oklch(1 0 0 / 0.55);
+		--control-edge-strong: oklch(1 0 0 / 0.75);
+		--contrast-edge: oklch(1 0 0 / 0.55);
+		--edge: oklch(1 0 0 / 0.55);
+		--edge-strong: oklch(1 0 0 / 0.75);
+		--mark-edge: oklch(1 0 0 / 0.55);
+		--mark-edge-strong: oklch(1 0 0 / 0.75);
+		--elevation-edge: oklch(1 0 0 / 0.45);
+	}
+}
+
+/*
+ * Glass (`data-material="glass"`): a clear pane. About half of its colour stays, so the page
+ * shows through as light and colour, and the blur is wide enough to melt its words. Dark, the page
+ * behind is also dimmed, so white words hold over a white one. Any of these can be set again after
+ * this file:
  *
  *   --glass-tint        the colour the pane keeps; unset, the surface's own (`--overlay`)
  *   --glass-opacity     how much of that colour stays
@@ -458,13 +548,12 @@
  * app's own hue pulled toward the ink. Declared after `.dark`, thus an app's own `:root` wins.
  */
 :root {
-	--glass-tint: color-mix(in oklab, var(--overlay) 96%, var(--ink));
-	--glass-opacity: 72%;
-	--glass-filter: blur(48px) saturate(260%);
-	--glass-rim: oklch(1 0 0 / 0.35);
+	--glass-opacity: 52%;
+	--glass-filter: blur(24px) saturate(200%);
+	--glass-rim: oklch(1 0 0 / 0.75);
 	--glass-edge: var(--elevation-edge);
-	--glass-ink-muted: oklch(0.34 0 0);
-	--glass-ink-subtle: oklch(0.42 0 0);
+	--glass-ink-muted: oklch(0.29 0 0);
+	--glass-ink-subtle: oklch(0.34 0 0);
 	--glass-ink-danger: color-mix(in oklab, var(--danger) 68%, var(--ink));
 	--glass-ink-primary: color-mix(in oklab, var(--primary) 68%, var(--ink));
 	/* The fill of a control on a pane: a button, a field. Part of it, so the pane shows through. */
@@ -474,10 +563,9 @@
 }
 
 .dark {
-	--glass-tint: initial;
-	--glass-opacity: 72%;
-	--glass-filter: blur(48px) saturate(240%) brightness(0.85);
-	--glass-rim: oklch(1 0 0 / 0.07);
+	--glass-opacity: 52%;
+	--glass-filter: blur(24px) saturate(200%) brightness(0.7);
+	--glass-rim: oklch(1 0 0 / 0.18);
 	--glass-edge: transparent;
 	--glass-ink-muted: oklch(0.87 0 0);
 	--glass-ink-subtle: oklch(0.83 0 0);
@@ -569,7 +657,7 @@
  *   --control-height      26        40      a button, a toggle, a tab, a field
  *   --control-height-lg   30        44      a large button, toggle or field
  *   --section-height      32        40      a row that opens, the accordion's; a settings row
- *   --nav-height          26        36      an item of a nav list or a sidebar
+ *   --nav-height          26        36      a page of a pagination, on touch
  *   --day-size            28        32      a day of a calendar
  *   --tap-target          0         44      the least a hit area grows to (`hit-area`)
  *
@@ -597,12 +685,12 @@
  *   --control-px          8         16      the side room of a control or a nav item
  *   --control-px-lg       12        18      the side room of a large control
  *   --control-gap         6         6       between a control's icon and its label
- *   --control-corner      8         9       the corner of a control or a field
- *   --control-corner-sm   6         9       the corner of a small field
+ *   --control-corner      9         10      the corner of a control or a field
+ *   --control-corner-sm   6         10      the corner of a small field
  *   --row-px              6         12      the side room of a row of a list
  *   --row-gap             8         12      between a row's icon or check and its text
  *   --panel-pad           4         4       the room between a panel and its rows
- *   --panel-corner        12        13      the corner of a panel: a menu, a list, a card
+ *   --panel-corner        13        14      the corner of a panel: a menu, a list, a card
  *   --overlay-px          12        20      the side room of a dialog's or a drawer's text
  *   --choice-scale        1         1.0625  a checkbox, a radio, a switch (16 -> 17)
  *
@@ -653,12 +741,12 @@
 	--control-px: 0.5rem;
 	--control-px-lg: 0.75rem;
 	--control-gap: 0.375rem;
-	--control-corner: 0.5rem;
+	--control-corner: 0.5625rem;
 	--control-corner-sm: 0.375rem;
 	--row-px: 0.375rem;
 	--row-gap: 0.5rem;
 	--panel-pad: 0.25rem;
-	--panel-corner: 0.75rem;
+	--panel-corner: 0.8125rem;
 	--overlay-px: 0.75rem;
 	--choice-scale: 1;
 }
@@ -703,12 +791,12 @@
 		--control-px: 1rem;
 		--control-px-lg: 1.125rem;
 		--control-gap: 0.375rem;
-		--control-corner: 0.5625rem;
-		--control-corner-sm: 0.5625rem;
+		--control-corner: 0.625rem;
+		--control-corner-sm: 0.625rem;
 		--row-px: 0.75rem;
 		--row-gap: 0.75rem;
 		--panel-pad: 0.25rem;
-		--panel-corner: 0.8125rem;
+		--panel-corner: 0.875rem;
 		--overlay-px: 1.25rem;
 		--choice-scale: 1.0625;
 	}
@@ -753,12 +841,12 @@
 	--control-px: 1rem;
 	--control-px-lg: 1.125rem;
 	--control-gap: 0.375rem;
-	--control-corner: 0.5625rem;
-	--control-corner-sm: 0.5625rem;
+	--control-corner: 0.625rem;
+	--control-corner-sm: 0.625rem;
 	--row-px: 0.75rem;
 	--row-gap: 0.75rem;
 	--panel-pad: 0.25rem;
-	--panel-corner: 0.8125rem;
+	--panel-corner: 0.875rem;
 	--overlay-px: 1.25rem;
 	--choice-scale: 1.0625;
 }
@@ -954,8 +1042,8 @@
 }
 
 /*
- * The light theme on touch: the greys of a phone, a step further apart (the ink a hair darker,
- * the quiet words and the placeholders a step lighter), and a primary a step deeper and calmer,
+ * The light theme on touch: the greys of a phone (the ink and the quiet words a hair darker), and
+ * a primary a step deeper and calmer,
  * which holds its words better on a small bright screen. Light only: the dark theme keeps its own.
  * Under a mouse nothing changes.
  *
@@ -967,15 +1055,15 @@
  */
 :root {
 	--hk-ink: oklch(0.205 0 0);
-	--hk-ink-muted: oklch(0.52 0 0);
-	--hk-ink-subtle: oklch(0.64 0 0);
+	--hk-ink-muted: oklch(0.49 0 0);
+	--hk-ink-subtle: oklch(0.54 0 0);
 	--hk-primary: oklch(0.55 0.2 277);
 	--hk-primary-hover: oklch(0.5 0.2 277);
 	--hk-primary-edge: oklch(0.45 0.2 277);
 	--hk-primary-ink: oklch(0.5 0.2 277);
 	--hk-ink-touch: oklch(0.2 0 0);
-	--hk-ink-muted-touch: oklch(0.5 0 0);
-	--hk-ink-subtle-touch: oklch(0.7 0 0);
+	--hk-ink-muted-touch: oklch(0.47 0 0);
+	--hk-ink-subtle-touch: oklch(0.54 0 0);
 	--hk-primary-touch: oklch(0.52 0.18 277);
 	--hk-primary-hover-touch: oklch(0.47 0.18 277);
 	--hk-primary-edge-touch: oklch(0.42 0.18 277);
@@ -1145,6 +1233,11 @@
 	--background-color-control: var(--surface-fill, var(--control));
 	--background-color-control-hover: var(--surface-fill-hover, var(--control-hover));
 	--background-color-control-pressed: var(--surface-fill-pressed, var(--control-pressed));
+	--color-field: var(--field);
+	--color-field-hover: var(--field-hover);
+	--color-filled: var(--filled);
+	--color-filled-hover: var(--filled-hover);
+	--color-filled-pressed: var(--filled-pressed);
 	--color-surface-muted: var(--surface-muted);
 	--color-surface-hover: var(--surface-hover);
 	--color-surface-pressed: var(--surface-pressed);
@@ -1311,9 +1404,9 @@
 	--radius-dialog: calc(0.75rem * var(--corner-scale, 1));
 
 	/*
-	 * Elevation: Tailwind's own scale, redrawn. A hairline edge holds each box and one soft fall
-	 * says how high it stands; the fall grows longer and darker with the height. Any shadow-lg
-	 * in a project gets this look. What each step is for:
+	 * Elevation: Tailwind's own scale, redrawn. A faint hairline holds each box and a soft fall says
+	 * how high it stands; the fall grows wider with the height. Any shadow-lg in a project
+	 * gets this look. What each step is for:
 	 *   2xs  an edge alone, a box on the page that does not stand off it
 	 *   xs   just set down: a sheet inside a frame
 	 *   sm   a card on the page
@@ -1322,90 +1415,134 @@
 	 *   xl   what covers the page: a dialog, a drawer, the command palette
 	 */
 	--shadow-*: initial;
-	--shadow-2xs: 0 0 0 1px var(--elevation-edge);
-	--shadow-xs: 0 0 0 1px var(--elevation-edge), 0 1px 2px var(--elevation-contact);
-	--shadow-sm: 0 0 0 1px var(--elevation-edge), 0 2px 6px -2px var(--elevation-near);
+	--shadow-2xs: 0 0 0 var(--hairline) var(--elevation-edge), inset 0 1px 0 var(--elevation-light);
+	--shadow-xs:
+		0 0 0 var(--hairline) var(--elevation-edge), inset 0 1px 0 var(--elevation-light),
+		0 1px 2px var(--elevation-contact);
+	--shadow-sm:
+		0 0 0 var(--hairline) var(--elevation-edge), inset 0 1px 0 var(--elevation-light),
+		0 1px 3px var(--elevation-contact), 0 3px 10px var(--elevation-contact);
 	--shadow-md:
-		0 0 0 1px var(--elevation-edge), 0 1px 2px var(--elevation-contact),
-		0 4px 12px -4px var(--elevation-panel);
-	--shadow-lg: 0 0 0 1px var(--elevation-edge), 0 12px 32px -8px var(--elevation-float);
-	--shadow-xl: 0 0 0 1px var(--elevation-edge), 0 24px 64px -16px var(--elevation-modal);
+		0 0 0 var(--hairline) var(--elevation-edge), inset 0 1px 0 var(--elevation-light),
+		0 2px 6px var(--elevation-near), 0 6px 18px var(--elevation-panel);
+	--shadow-lg:
+		0 0 0 var(--hairline) var(--elevation-edge), inset 0 1px 0 var(--elevation-light),
+		0 3px 10px var(--elevation-near), 0 8px 24px var(--elevation-float),
+		0 18px 56px var(--elevation-modal);
+	--shadow-xl:
+		0 0 0 var(--hairline) var(--elevation-edge), inset 0 1px 0 var(--elevation-light),
+		0 6px 18px var(--elevation-float), 0 14px 42px var(--elevation-modal),
+		0 32px 96px var(--elevation-modal);
 
 	/*
-	 * The relief of controls, named for what casts it. A control stands a little off the page and sinks
-	 * while pressed. Pressed keeps the layers of the lift, only clear: a shadow eased into `none`
-	 * shrinks its blur on the way, and for a few frames it draws a second edge half a pixel off.
+	 * The relief of controls, named for what casts it. An outline control stands off the page and
+	 * sinks while pressed. Its states keep the same layers, only lighter or clear: a shadow eased
+	 * into `none` shrinks its blur on the way, and for a few frames it draws a second edge half a
+	 * pixel off.
 	 */
 	--shadow-control:
-		0 0 0 1px var(--control-edge), 0 1px 2px var(--control-fall), 0 2px 5px -2px var(--control-fall);
+		inset 0 0 0 var(--hairline) var(--control-edge), inset 0 1px 0 var(--control-light),
+		0 1px 3px var(--control-contact), 0 3px 10px var(--control-fall);
 	--shadow-control-hover:
-		0 0 0 1px var(--control-edge-strong), 0 1px 2px var(--control-fall),
-		0 3px 8px -2px var(--control-fall-strong);
+		inset 0 0 0 var(--hairline) var(--control-edge-strong), inset 0 1px 0 var(--control-light),
+		0 2px 5px var(--control-fall-strong), 0 5px 14px var(--control-fall-strong);
 	--shadow-control-pressed:
-		0 0 0 1px var(--control-edge-strong), 0 1px 2px transparent, 0 2px 5px -2px transparent;
+		inset 0 0 0 var(--hairline) var(--control-edge-strong), inset 0 1px 0 var(--control-light),
+		0 0.5px 1.5px var(--control-contact),
+		0 1px 3px color-mix(in oklab, var(--control-contact) 50%, transparent);
+	/* A small box that sits in a line of text, a key or a badge: the hairline and the nearest
+	   fall alone, as the wider fall of a button would swallow it. */
+	--shadow-tag: inset 0 0 0 var(--hairline) var(--control-edge), 0 1px 2px var(--control-contact);
+	/* An outline field: its line and next to no fall, a step under the button beside it. The two
+	   clear layers stand where the focus and error rings go, so the box eases into them and back:
+	   between lists that are inset in different places the shadow jumps. */
+	--shadow-field-outline:
+		0 0 0 1px transparent, 0 0 0 4px transparent, inset 0 0 0 var(--hairline) var(--field-edge),
+		0 1px 3px var(--elevation-contact);
+	--shadow-field-outline-hover:
+		0 0 0 1px transparent, 0 0 0 4px transparent,
+		inset 0 0 0 var(--hairline) var(--field-edge-strong), 0 1px 3px var(--elevation-near);
 	/*
-	 * A field: the ring and the fall of a control, but no light along its top. A field is a
-	 * place to type in, not a key to press, so it does not rise or sink. Under the pointer its
-	 * ring darkens, as a button's edge does.
+	 * A field is a tint with no edge and no shadow: it is a place to type in, not a key to press.
+	 * These two are the room its focus ring fades into, and the line a contrast setting asks for.
 	 */
-	--shadow-field:
-		0 0 0 1px var(--control-edge), 0 1px 2px var(--control-fall), 0 2px 5px -2px var(--control-fall);
-	--shadow-field-hover:
-		0 0 0 1px var(--control-edge-strong), 0 1px 2px var(--control-fall),
-		0 2px 5px -2px var(--control-fall);
+	--shadow-field: 0 0 0 1px var(--contrast-edge), 0 0 0 4px transparent;
+	--shadow-field-hover: 0 0 0 1px var(--contrast-edge), 0 0 0 4px transparent;
 	/* A small mark that is empty until it is chosen, a checkbox or a radio, and a step's or a
 	   moment's marker on its line: it keeps its ring in dark, where a fill alone would read as on. */
-	--shadow-mark: 0 0 0 1px var(--mark-edge), 0 1px 2px var(--fall), 0 2px 5px -2px var(--fall);
+	--shadow-mark:
+		0 0 0 1px var(--mark-edge), inset 0 1px 0 transparent, 0 1px 2px var(--control-contact),
+		0 2px 4px var(--control-fall);
 	--shadow-mark-hover:
-		0 0 0 1px var(--mark-edge-strong), 0 1px 2px var(--fall), 0 2px 5px -2px var(--fall);
+		0 0 0 1px var(--mark-edge-strong), inset 0 1px 0 transparent, 0 1px 2px var(--control-contact),
+		0 2px 4px var(--control-fall);
+	/* A filled control has neither edge nor shadow: this is its line under a contrast setting. */
+	--shadow-filled: 0 0 0 1px var(--contrast-edge);
+	--shadow-filled-pressed: 0 0 0 1px var(--contrast-edge);
 	/*
-	 * A filled field or button on touch: a 1px edge in its own soft grey, the ring every boxed
-	 * control has, drawn in the fill. A filled part then measures what a primary or an outline one
-	 * does beside it, where without the edge it stood a pixel short on each side.
-	 */
-	--shadow-filled: 0 0 0 1px color-mix(in oklab, var(--ink) 4%, transparent);
-	--shadow-filled-pressed: 0 0 0 1px color-mix(in oklab, var(--ink) 9%, transparent);
-	/*
-	 * The primary action: an edge in its own fill, a light along its top, and a fall in its own
-	 * colour. The edge keeps the 1px every boxed control has, so a primary button stands as large
-	 * as an outline one beside it, but in the fill's colour: a darker line around it read as a
-	 * border. In dark a fall in colour is lighter than the ground and glows: `--primary-fall` takes
-	 * it away there, and `--primary-light` softens the light. Unset in light, the colour is read on
-	 * the button itself, thus a danger button falls in red and its edge is red.
+	 * The primary button: no edge, a light along its top and the same neutral fall as the outline
+	 * one, never darker, which grows under the pointer. `--primary-fall` recolours the fall.
 	 */
 	--shadow-primary:
-		0 0 0 1px var(--primary), inset 0 1px 0 var(--primary-light),
-		0 2px 6px -1px var(--primary-fall, color-mix(in oklch, var(--primary) 35%, transparent));
+		inset 0 1px 1px var(--primary-light), 0 2px 5px var(--primary-fall, var(--control-fall-strong)),
+		0 5px 14px var(--primary-fall, var(--control-fall-strong));
 	--shadow-primary-pressed:
-		0 0 0 1px var(--primary), inset 0 1px 0 transparent, 0 2px 6px -1px transparent;
-	/* The primary button at rest: flat, its edge and its fall. The light along its top comes with
-	   the pointer, so the button lifts toward it, and its fill never changes. */
+		inset 0 1px 1px transparent, 0 0.5px 1.5px transparent, 0 1px 3px transparent;
 	--shadow-primary-rest:
-		0 0 0 1px var(--primary), inset 0 1px 0 transparent,
-		0 2px 6px -1px var(--primary-fall, color-mix(in oklch, var(--primary) 35%, transparent));
-	/* A painted chip set on the surface: only the contact under it, no edge. */
-	--shadow-contact: 0 1px 2px var(--fall);
-	/* The chip of a segmented control: a control's edge and fall, without the light along the
-	   top. On a chip this short, in the dark, that line reads as a sheen over the edge. */
-	--shadow-control-flat: 0 0 0 1px var(--edge), 0 1px 2px var(--fall), 0 2px 5px -2px var(--fall);
-	/* A switch: its rail off only has an edge, so a translucent grey on grey still shows. */
-	--inset-shadow-2xs: inset 0 0 0 1px var(--edge);
+		inset 0 1px 1px var(--primary-light), 0 1px 3px var(--primary-fall, var(--control-contact)),
+		0 3px 10px var(--primary-fall, var(--control-fall));
+	/*
+	 * A ticked checkbox or a chosen radio: an edge in its own fill, as large as the ring of the empty
+	 * one, so it does not shrink when chosen. The light comes with the pointer.
+	 */
+	--shadow-mark-on:
+		0 0 0 1px var(--primary), inset 0 1px 0 transparent, 0 1px 2px var(--control-contact),
+		0 2px 4px var(--control-fall);
+	--shadow-mark-on-hover:
+		0 0 0 1px var(--primary), inset 0 1px 0 var(--primary-light), 0 1px 2px var(--control-contact),
+		0 2px 4px var(--control-fall);
+	/* A painted chip set on the surface: only the small fall under it, no edge. */
+	--shadow-contact: 0 1px 2px var(--control-contact), 0 2px 4px var(--control-fall);
+	/* The chip of a segmented control: no edge, the two falls of iOS. */
+	--shadow-control-flat:
+		0 0 0 1px var(--contrast-edge), 0 3px 8px var(--thumb-fall), 0 3px 1px var(--thumb-contact);
+	/* A switch's rail off is its tint alone; a contrast setting draws its edge. */
+	--inset-shadow-2xs: inset 0 0 0 1px var(--contrast-edge);
 	/* Its rail on: a light along the top, and an edge in its own fill. */
 	--shadow-primary-inset: inset 0 1px 1px oklch(1 0 0 / 0.25), inset 0 0 0 1px var(--primary);
-	/* Its thumb: a soft fall and a contact shadow, and a hairline to hold on white. */
+	/* Its thumb, as iOS casts a knob, and a hairline to hold it on white. */
 	--shadow-knob:
-		0 2px 6px oklch(0 0 0 / 0.15), 0 2px 1px oklch(0 0 0 / 0.06), 0 0 0 0.5px oklch(0 0 0 / 0.04);
-	/* The old names of the elevation steps, kept for projects that still write them. */
-	--shadow-card: 0 0 0 1px var(--elevation-edge), 0 2px 6px -2px var(--elevation-near);
-	--shadow-popover: 0 0 0 1px var(--elevation-edge), 0 12px 32px -8px var(--elevation-float);
-	--shadow-dialog: 0 0 0 1px var(--elevation-edge), 0 24px 64px -16px var(--elevation-modal);
-	--shadow-tooltip: inset 0 1px 0 oklch(1 0 0 / 0.14), 0 4px 10px -2px oklch(0 0 0 / 0.18);
-	--shadow-chip: 0 1px 2px var(--fall);
-	--shadow-segment-chip: 0 0 0 1px var(--edge), 0 1px 2px var(--fall), 0 2px 5px -2px var(--fall);
-	--shadow-switch-rail: inset 0 0 0 1px var(--edge);
+		0 0 0 var(--hairline) oklch(0 0 0 / 0.04), 0 3px 1px oklch(0 0 0 / 0.04),
+		0 3px 8px oklch(0 0 0 / 0.12);
+	/* A handle over a colour, ringed so that it shows on any of them; wider while it is the one. */
+	--shadow-handle:
+		0 0 0 1px oklch(0 0 0 / 0.15), 0 3px 1px oklch(0 0 0 / 0.04), 0 3px 8px oklch(0 0 0 / 0.12);
+	--shadow-handle-ring:
+		0 0 0 3px oklch(0 0 0 / 0.12), 0 3px 1px oklch(0 0 0 / 0.04), 0 3px 8px oklch(0 0 0 / 0.12);
+	/* The old names of the elevation steps, kept for projects that still write them. Each is
+	   written out: a `var()` of a step would be read at the root, past a theme set lower down. */
+	--shadow-card:
+		0 0 0 var(--hairline) var(--elevation-edge), inset 0 1px 0 var(--elevation-light),
+		0 1px 3px var(--elevation-contact), 0 3px 10px var(--elevation-contact);
+	--shadow-popover:
+		0 0 0 var(--hairline) var(--elevation-edge), inset 0 1px 0 var(--elevation-light),
+		0 3px 10px var(--elevation-near), 0 8px 24px var(--elevation-float),
+		0 18px 56px var(--elevation-modal);
+	--shadow-dialog:
+		0 0 0 var(--hairline) var(--elevation-edge), inset 0 1px 0 var(--elevation-light),
+		0 6px 18px var(--elevation-float), 0 14px 42px var(--elevation-modal),
+		0 32px 96px var(--elevation-modal);
+	--shadow-tooltip:
+		inset 0 1px 0 oklch(1 0 0 / 0.14), 0 2px 6px oklch(0 0 0 / 0.05), 0 6px 18px oklch(0 0 0 / 0.05);
+	--inset-shadow-tooltip: inset 0 1px 0 oklch(1 0 0 / 0.14);
+	--shadow-chip: 0 1px 2px var(--control-contact), 0 2px 4px var(--control-fall);
+	--shadow-segment-chip:
+		0 0 0 1px var(--contrast-edge), 0 3px 8px var(--thumb-fall), 0 3px 1px var(--thumb-contact);
+	--shadow-switch-rail: inset 0 0 0 1px var(--contrast-edge);
 	--shadow-switch-on: inset 0 1px 1px oklch(1 0 0 / 0.25), inset 0 0 0 1px var(--primary);
 	--shadow-switch-thumb:
-		0 2px 6px oklch(0 0 0 / 0.15), 0 2px 1px oklch(0 0 0 / 0.06), 0 0 0 0.5px oklch(0 0 0 / 0.04);
+		0 0 0 var(--hairline) oklch(0 0 0 / 0.04), 0 3px 1px oklch(0 0 0 / 0.04),
+		0 3px 8px oklch(0 0 0 / 0.12);
 	--shadow-focus:
 		0 0 0 1px var(--ring), 0 0 0 4px color-mix(in oklch, var(--ring) 18%, transparent);
 	/* The focus of a filled primary part: the halo alone says it, its edge stays in its fill. */
@@ -1428,8 +1565,7 @@
 	 * on every control: at rest it is a red ring only, and the halo comes with the focus, so a
 	 * field in error still shows when it has it (WCAG 2.4.7).
 	 */
-	--shadow-invalid:
-		0 0 0 1px var(--danger-solid), 0 1px 2px var(--fall), 0 2px 5px -2px var(--fall);
+	--shadow-invalid: 0 0 0 1px var(--danger-solid), 0 0 0 4px transparent;
 	--shadow-invalid-focus:
 		0 0 0 1px var(--danger-solid),
 		0 0 0 4px color-mix(in oklch, var(--danger-solid) 16%, transparent);
@@ -1444,6 +1580,27 @@
 	/* What arrives slows hard into place; what leaves goes quicker, on a softer curve. */
 	--ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
 	--ease-out-cubic: cubic-bezier(0.33, 1, 0.68, 1);
+	/* A list, a menu or a popover opening: a short spring. Nearly all of the way is done in the
+	   first 50ms, so it is never waited for; the rest of its time is the hair past and back. */
+	--ease-open: linear(
+		0,
+		0.071 3.3%,
+		0.226 6.7%,
+		0.402 10%,
+		0.566 13.3%,
+		0.704 16.7%,
+		0.81 20%,
+		0.903 24.2%,
+		0.955 28%,
+		0.986 32%,
+		1.003 36%,
+		1.01 40%,
+		1.011 45%,
+		1.008 50%,
+		1.004 58%,
+		1.001 67%,
+		1
+	);
 	/*
 	 * A curve sampled from a spring: it starts fast, runs a hair past its mark and settles back,
 	 * so a move reads as physical rather than as a curve. It settles in 600ms; most of the move
@@ -1668,42 +1825,18 @@
 	);
 
 	/*
-	 * The press of a button: it gives a little under the finger and springs back. In fast on the
-	 * strong ease-out, back slower on a spring that runs about half a step past its rest, so the
-	 * release reads as a key let go rather than as a curve played back. Each size moves about as
-	 * many pixels: a large button gives less of its width, a small one and an icon more.
+	 * The press of a button: it darkens at once, sinks under the finger and comes back on a short
+	 * spring. Each size moves about as many pixels: a large button gives less of its width, a small
+	 * one and an icon more.
 	 */
-	--press-scale: 0.97;
-	--press-scale-sm: 0.96;
-	--press-scale-lg: 0.98;
-	--press-scale-icon: 0.95;
-	--press-in-duration: 110ms;
-	--press-release-duration: 300ms;
+	--press-scale: 0.955;
+	--press-scale-sm: 0.945;
+	--press-scale-lg: 0.965;
+	--press-scale-icon: 0.935;
+	--press-in-duration: 70ms;
+	--press-release-duration: 220ms;
 	--ease-press-in: var(--ease-out-strong);
-	/* A damped spring (damping ratio 0.5): back at its rest by a quarter, 16% past it at 40%. */
-	--ease-press-release: linear(
-		0,
-		0.09 5%,
-		0.298 10%,
-		0.547 15%,
-		0.779 20%,
-		0.963 25%,
-		1.085 30%,
-		1.148 35%,
-		1.163 40%,
-		1.145 45%,
-		1.11 50%,
-		1.069 55%,
-		1.032 60%,
-		1.003 65%,
-		0.985 70%,
-		0.975 75%,
-		0.974 80%,
-		0.977 85%,
-		0.983 90%,
-		0.989 95%,
-		1
-	);
+	--ease-press-release: linear(0, 0.3 10%, 0.72 20%, 0.98 30%, 1.05 42%, 1.03 55%, 1);
 
 	/* A chip that was asked for twice says where it already is. */
 	--animate-chip-bump: chip-bump 250ms var(--ease-out-cubic);
@@ -1877,13 +2010,15 @@
  * drawn on the pixel grid again, crisp.
  *
  * `:active` alone answers without script; `data-pressed` is the primitive's, which a key press and
- * a touch on iOS (where `:active` needs a touch listener) set too. A disabled or pending part does
- * not move, and none does under reduced motion.
+ * a touch on iOS (where `:active` needs a touch listener) set too. `data-sunk` is `lib/press`'s:
+ * it holds the press until the sink can be seen, so a quick tap shows it, and so does a trigger
+ * whose panel opens under the finger. A disabled or pending part does not move, and none does under
+ * reduced motion.
  *
  * The primitive also holds `data-pressed` on a trigger for as long as its overlay is open (a
  * menu's, a popover's, a select's), so the open fill reads as pressed. The scale is the finger's
- * alone: an open trigger is back at its size, or it would sit shrunk beside its neighbours until
- * the overlay closes.
+ * alone: an open trigger comes back to its size, or it would sit shrunk beside its neighbours until
+ * the overlay closes. `lib/press` keeps the box a panel is placed from at rest meanwhile.
  *
  * A full-width button (`w-full`, `block`) does not shrink either: it shares the column's edges
  * with the fields above and below it, and 3% of a phone's width is 11px pulling away from them.
@@ -1891,7 +2026,8 @@
  * it is not, with `sm:[--press-full:initial]`.
  *
  * The part says how deep with `--press` (the control sizes set it) and how fast its fill follows
- * with `--press-fill-duration`: at once by default, as a row's hover fill is.
+ * the pointer with `--press-fill-duration`: at once by default, as a row's hover fill is. Pressed,
+ * it is at once for every part.
  */
 @utility press {
 	transition-property: color, background-color, box-shadow, opacity, scale;
@@ -1904,27 +2040,21 @@
 		--press-full: none;
 	}
 
-	/* A trigger whose popup is open takes its size back at once, with no spring: the popup is placed
-	   from the trigger's box, and would be moved on every frame the box still moved. */
-	&:where([aria-haspopup][aria-expanded='true']) {
-		transition-duration: 150ms, var(--press-fill-duration, 0s), 150ms, 150ms, 0s;
-	}
-
 	@media (prefers-reduced-motion: no-preference) {
-		&:where(:active, [data-pressed]):where(
-				:not(
-					:disabled,
-					[data-disabled],
-					[aria-disabled='true'],
-					[data-pending],
-					[aria-expanded='true'],
-					[data-state='open'],
-					[data-open]
-				)
-			) {
+		&:where(
+			[data-sunk],
+			:is(:active, [data-pressed]):not(
+				:disabled,
+				[data-disabled],
+				[aria-disabled='true'],
+				[data-pending],
+				[aria-expanded='true'],
+				[data-state='open'],
+				[data-open]
+			)
+		) {
 			scale: var(--press-full, var(--press, var(--press-scale)));
-			transition-duration:
-				150ms, var(--press-fill-duration, 0s), 150ms, 150ms, var(--press-in-duration);
+			transition-duration: 150ms, 0s, 80ms, 150ms, var(--press-in-duration);
 			transition-timing-function: ease-out, ease-out, ease-out, ease-out, var(--ease-press-in);
 		}
 	}

@@ -25,6 +25,19 @@ const ALLOWED = [
 	/^:where\(:has\(\s*>\s*\[data-scroll-edge\]/
 ];
 
+/** The `:has()` that stay on an element with no name, each with its reason. */
+const ALLOWED_HAS = [
+	// The two above: their element is the app's.
+	/:has\(\s*>\s*\[data-choice-row\]/,
+	/:where\(:has\(\s*>\s*\[data-scroll-edge\]/,
+	// Only a `form` that is a child of a part is asked, and a page has few.
+	/>\s*form:has\(\s*>\s*\[data-overlay-part\]/
+];
+
+const HAS_HELP = `A \`:has()\` on a compound with no class, attribute or id makes the browser watch every element,
+up to <body>: a press on any button then restyles the whole page. Name the element that holds it,
+as in \`in-[[data-menubar-root]:has(…)]\`.`;
+
 const HELP = `These selectors are tried on every element of a page. End each in a class, an attribute or a tag:
 - a list in :where() or :is() is not one: write \`:where(a), :where(button)\`;
 - \`*:x\`, \`**:x\` and \`divide-*\` end in \`:is(.a > *)\`: write \`[&>*]:x\`, which the browser skips on
@@ -122,6 +135,25 @@ function hasAncestor(selector: string): boolean {
 const isTriedOnEveryElement = (selector: string) =>
 	!hasBucket(compounds(selector).at(-1)!.compound) && !hasAncestor(selector);
 
+/** The compounds that hold a `:has()` and name no class, attribute or id. */
+function looseHas(selector: string, subjectNamed = false): string[] {
+	// Escapes made harmless first: a class of Tailwind holds `\\>`, which is no combinator.
+	return compounds(selector.replace(/\\./g, '_')).flatMap(({ compound }, index, list) => {
+		const parts = simples(compound);
+		const named =
+			(subjectNamed && index === list.length - 1) ||
+			parts.some((part) => {
+				const inner = single(part);
+				return inner ? simples(compounds(inner).at(-1)!.compound).some(isNamed) : isNamed(part);
+			});
+		return parts.flatMap((part) => {
+			if (part.startsWith(':has(')) return named ? [] : [compound];
+			const inner = part.match(/^:(?:where|is|not)\((.*)\)$/s);
+			return inner ? split(inner[1], /,/).flatMap((one) => looseHas(one, named)) : [];
+		});
+	});
+}
+
 describe('the classifier', () => {
 	it.each([
 		'*',
@@ -138,6 +170,22 @@ describe('the classifier', () => {
 		'[data-a] ~ *',
 		':not(.a)'
 	])('counts %s', (selector) => expect(isTriedOnEveryElement(selector)).toBe(true));
+
+	it.each([
+		':where(:has(> b)) .a',
+		'div:has(> b)',
+		':where(*:has(> [data-b])) > .a',
+		'.a :not(:has(> b))'
+	])('finds the loose :has() of %s', (selector) => expect(looseHas(selector)).not.toEqual([]));
+
+	it.each([
+		'.a:has(> b)',
+		':where([data-a]:has(> b)) .c',
+		':where(.a):has(> b) .c',
+		':is(:where(.a):has(b) *)',
+		'.a:not(:has(> b))',
+		'.has-\\[\\>b\\]\\:c:has(> b) > .d'
+	])('finds nothing loose in %s', (selector) => expect(looseHas(selector)).toEqual([]));
 
 	it.each([
 		'.a',
@@ -190,5 +238,13 @@ describe("the registry's CSS", () => {
 				isTriedOnEveryElement(selector) && !ALLOWED.some((allowed) => allowed.test(selector))
 		);
 		expect(found, `${HELP}\n\n${found.join('\n')}\n`).toEqual([]);
+	});
+
+	it('asks `:has()` of no element without a name but the known ones', () => {
+		const found = selectors.filter(
+			(selector) =>
+				looseHas(selector).length > 0 && !ALLOWED_HAS.some((allowed) => allowed.test(selector))
+		);
+		expect(found, `${HAS_HELP}\n\n${found.join('\n')}\n`).toEqual([]);
 	});
 });

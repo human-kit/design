@@ -22,7 +22,7 @@
 	};
 
 	let {
-		variant = 'default',
+		variant = 'filled',
 		size = 'default',
 		// The first Backspace next to a token selects it whole, the next deletes it: a name is
 		// never left half erased.

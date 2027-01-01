@@ -32,7 +32,7 @@ export const doc: ComponentDoc = {
 		'For a single level of groups, an `Accordion.Root` or a plain list is simpler. A tree earns its place from the second level down.',
 		'Use `selectionMode="single"` for a tree that drives the page, such as a folder list beside its files; `none` for a tree that only shows; `multiple` to pick several, as permissions.',
 		'Give a row `icon` when kinds mix in one tree, folders and files. Leave it out when every row is of one kind.',
-		'Use `outline` for a tree on its own card, `ghost` for one inside a panel or a sidebar that is already a box.',
+		'Use `outline` for a tree on its own card, `ghost` for one inside a panel that is already a box.',
 		'Open the branch that matters with `defaultExpandedKeys`, so the reader does not start from a closed list.'
 	],
 	accessibility: [

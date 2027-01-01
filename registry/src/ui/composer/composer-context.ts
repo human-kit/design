@@ -46,7 +46,7 @@ export function setComposerStyle(ctx: ComposerStyleContext) {
 export function getComposerStyle(): ComposerStyleContext {
 	return (
 		getContext<ComposerStyleContext | undefined>(KEY) ?? {
-			variant: 'default',
+			variant: 'filled',
 			size: 'default',
 			invalid: false,
 			openLink: null,

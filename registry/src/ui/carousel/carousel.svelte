@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { setCarouselEdges, setCarouselStyles } from './context';
+	import { setCarouselEdges, setCarouselProgress, setCarouselStyles } from './context';
 	import { carouselVariants } from './carousel-variants';
 	import { Carousel as CarouselPrimitive } from '@human-kit/ui/carousel';
 	import type { ScrollEdgeWash } from '@registry/ui/scroll-edge';
@@ -34,6 +34,7 @@
 
 	const styles = $derived(carouselVariants({ edgeFade, effect, touchArrows }));
 	setCarouselStyles(() => styles);
+	setCarouselProgress(() => progress);
 	setCarouselEdges(() => ({ fade: edgeFade, wash }));
 </script>
 

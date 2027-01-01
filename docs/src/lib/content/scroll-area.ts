@@ -37,7 +37,7 @@ export const doc: ComponentDoc = {
 	},
 	guidelines: [
 		'The thumb shows while scrolling and fades at rest. A mouse near the edge brings it back, wider, to be taken; pulled past an end it shrinks against it.',
-		'Use it for a part of the screen that holds more than its box: a list in a panel, a sidebar, the body of a dialog. Let the page itself scroll as the browser does.',
+		'Use it for a part of the screen that holds more than its box: a list in a panel, a column of links, the body of a dialog. Let the page itself scroll as the browser does.',
 		'Give it a height, or put it in a flex box that sets one: it scrolls only when something holds it smaller than its content.',
 		'Turn `fade` on where the cut would read as the end of the list, as a list with no edge of its own. It fades only an edge that the content goes on past.',
 		'Where content passes under a title or a foot, first see whether the kit does it already: `Drawer` and `Dialog` do it by themselves. Anywhere else use `header` and `footer` here, or `insetTop` and `insetBottom`. Place a `ScrollEdge` yourself only over a scroller of your own.',

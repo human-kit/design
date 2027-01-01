@@ -32,7 +32,7 @@ export const doc: ComponentDoc = {
 		'The line is a `role="separator"` that takes the focus, with its value in `aria-valuenow`, `aria-valuemin` and `aria-valuemax`: the share of the first panel.',
 		'Name it in `label` by what it resizes, as "Resize the patient list". The default is "Resize the panels".',
 		'The arrows move it by 2%, `Shift` and an arrow by 10%, `Home` and `End` to `min` and `max`. Side by side, the arrows turn round when the text runs right to left.',
-		'The line is 1px, but the strip that takes the pointer is 13px wide, and a press on it moves the focus to it.'
+		'The line is 1px, but the strip that takes the pointer is 13px wide, and a press on it moves the focus to it. Under a finger the strip is 44px and a small pill marks the middle of the line.'
 	],
 	api: [
 		{

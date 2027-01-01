@@ -88,7 +88,7 @@
 			<Plate />
 			<div class="flex flex-wrap items-center justify-between gap-x-8 gap-y-3 pt-4">
 				<p class="text-small text-ink-muted">
-					One screen, fifteen parts, nothing else. All of it works, with a pointer or with the
+					One screen, fourteen parts, nothing else. All of it works, with a pointer or with the
 					keyboard.
 				</p>
 				<Repaint bind:hue label="Primary" />

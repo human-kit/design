@@ -3,8 +3,7 @@ import { badgeVariants } from '@registry/ui/badge';
 
 /**
  * Items on one line, as many as fit; the rest counted in a chip at the end. With `getLabel`,
- * the chip is a button whose tooltip names what it hides, so the hidden items stay one press
- * or one hover away.
+ * the chip is a button that opens what it hides in a popover, by tap, click or key.
  */
 export const overflowRowVariants = tv({
 	slots: {
@@ -16,7 +15,11 @@ export const overflowRowVariants = tv({
 			badgeVariants({ variant: 'outline', dot: false }),
 			'text-ink-muted tabular-nums outline-hidden transition-[color,box-shadow] duration-150 ease-out'
 		),
-		moreButton: 'cursor-default hover:text-ink focus-visible:shadow-focus',
+		// A finger gets more room to press than the badge draws.
+		moreButton: [
+			'relative cursor-default hover:text-ink focus-visible:shadow-focus aria-expanded:text-ink',
+			'touch:after:absolute touch:after:-inset-x-1 touch:after:-inset-y-2'
+		],
 		// The primitive lays the row out before the first paint and then sets `data-measured`.
 		// Without JavaScript nothing measures: the edge cuts the last item, and the fade makes
 		// the cut read as "more to the right". A mask clips to the box, and the outline badges'

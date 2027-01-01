@@ -1,5 +1,7 @@
+import '@registry/lib/press';
 import { tv } from '@registry/lib/utils';
 import { density } from '@registry/lib/density';
+import { material } from '@registry/lib/material';
 
 /** What a toast may carry besides its words: one button that acts on the message. */
 export type ToastData = { action?: { label: string; onClick: () => void } };
@@ -21,8 +23,10 @@ export const toastVariants = tv({
 			// has panned the page down.
 			'toast-top:top-[calc(var(--visual-viewport-top,0px)+max(1rem,env(safe-area-inset-top)))] toast-top:bottom-auto'
 		],
+		// A toast floats, so it is of the panels' material: lighter than a card in dark.
 		root: [
-			'absolute inset-x-0 flex items-start gap-2.5 rounded-[var(--panel-radius,0.75rem)] bg-surface glass p-3 shadow-lg outline-hidden select-none',
+			material,
+			'absolute inset-x-0 flex items-start gap-2.5 rounded-[var(--panel-radius,0.75rem)] p-3 shadow-lg outline-hidden select-none',
 			'focus-visible:shadow-[var(--shadow-lg),var(--shadow-focus)]',
 			// The place in the stack: behind, 10px up and 5% smaller a step, cut to the front one's
 			// height, its words hidden; spread, the heights in front of it and a gap of 8px each.

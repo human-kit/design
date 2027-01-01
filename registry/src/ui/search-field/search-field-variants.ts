@@ -32,6 +32,7 @@ export const searchFieldVariants = tv({
 		variant: {
 			default: { root: field.looks.within.default },
 			filled: { root: field.looks.within.filled },
+			outline: { root: field.looks.within.outline },
 			ghost: { root: field.looks.within.ghost },
 			underline: {
 				root: [
@@ -60,7 +61,7 @@ export const searchFieldVariants = tv({
 	},
 	// The text of a line starts where the line does.
 	compoundVariants: [{ variant: 'underline', class: { root: 'ps-0' } }],
-	defaultVariants: { variant: 'default', size: 'default' }
+	defaultVariants: { variant: 'filled', size: 'default' }
 });
 
 export type SearchFieldVariant = NonNullable<VariantProps<typeof searchFieldVariants>['variant']>;

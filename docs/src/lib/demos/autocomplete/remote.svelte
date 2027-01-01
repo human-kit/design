@@ -22,7 +22,7 @@
 	});
 </script>
 
-<div class="bg-surface w-60 rounded-xl shadow-sm">
+<div class="bg-surface w-60 rounded-[var(--panel-radius,0.75rem)] shadow-sm">
 	<!-- `filter={null}`: the rows come filtered already, so the list shows each one it gets. -->
 	<Autocomplete.Root filter={null} bind:inputValue={query}>
 		<Autocomplete.Input aria-label="Search patients" placeholder="Search patients…" />

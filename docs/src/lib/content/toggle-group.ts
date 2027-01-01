@@ -27,13 +27,14 @@ export const doc: ComponentDoc = {
 		'Use `selectionMode="multiple"` for options that combine: bold, italic and underline.',
 		'Use `ghost` in a toolbar, `outline` beside the buttons of a form, and `segment` for a choice of one on a grey panel, where the hover grey of a picked toggle would not show.',
 		'To switch between views of the same thing, a list and a calendar, use segmented `Tabs.Root`: they pick a view, a toggle group picks a value.',
-		'Keep to two to five toggles. More options read better in a `Select.Root`.'
+		'Keep to two to five toggles. More options read better in a `Select.Root`. A segmented group that still does not fit scrolls inside its rail.'
 	],
 	accessibility: [
 		'The group is a `role="group"`. Name it with `aria-label` or `aria-labelledby`.',
 		'The group is one tab stop. The arrow keys move between its toggles, `Home` and `End` go to the first and the last.',
 		'Each toggle is a native button with `aria-pressed`; `Enter` and `Space` press it.',
-		'A toggle with an icon alone needs an `aria-label`, the same in and out.'
+		'A toggle with an icon alone needs an `aria-label`, the same in and out.',
+		'In `segment` with one to pick, the chip can be dragged from the picked toggle to another; the value changes when it is let go.'
 	],
 	api: [
 		{
@@ -45,7 +46,7 @@ export const doc: ComponentDoc = {
 					type: "'ghost' | 'outline' | 'segment'",
 					default: "'ghost'",
 					description:
-						'Joined toggles with no box, one box ruled between its toggles, or chips on a rail. The toggles read it from here.'
+						'Toggles with no box, one raised box that holds them all, or chips on a rail. The toggles read it from here.'
 				},
 				{
 					name: 'size',

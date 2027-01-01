@@ -1,3 +1,4 @@
+import '@registry/lib/press';
 import { tv } from '@registry/lib/utils';
 import { density } from '@registry/lib/density';
 
@@ -55,23 +56,51 @@ export const carouselVariants = tv({
 			'[[data-carousel-root]:not([data-has-overflow-x],[data-has-overflow-y])>&]:hidden',
 			'data-[orientation=vertical]:col-start-2 data-[orientation=vertical]:row-start-1 data-[orientation=vertical]:flex-col'
 		],
-		// A dot: a small mark in a target of its own.
+		// A dot: a small mark in a target of its own. The targets are all one width, so the mark of
+		// the current slide can glide from one to the next without moving any of them.
 		dot: [
-			'group/dot grid h-6 min-w-4 shrink-0 cursor-pointer place-items-center px-0.5 outline-hidden touch:h-9 touch:min-w-6',
-			'[[data-orientation=vertical]>&]:h-auto [[data-orientation=vertical]>&]:min-h-4 [[data-orientation=vertical]>&]:w-6 [[data-orientation=vertical]>&]:py-0.5'
+			'group/dot relative grid h-6 min-w-[calc(var(--dot-pitch)*1px)] shrink-0 cursor-pointer place-items-center outline-hidden [--dot-pitch:20] touch:h-9 touch:[--dot-pitch:24]',
+			'[[data-orientation=vertical]>&]:h-auto [[data-orientation=vertical]>&]:min-h-[calc(var(--dot-pitch)*1px)] [[data-orientation=vertical]>&]:w-6 touch:[[data-orientation=vertical]>&]:h-auto'
 		],
 		mark: [
-			// It stretches and darkens as its slide comes, by the progress of the carousel.
-			'relative block h-1.5 w-[calc(0.375rem+var(--carousel-current,0)*0.875rem)] overflow-hidden rounded-full',
-			'bg-[color-mix(in_oklab,var(--color-ink)_calc(20%+var(--carousel-current,0)*75%),transparent)]',
-			'group-data-current/dot:[--carousel-current:1] group-data-focus-visible/dot:shadow-focus',
-			'[[data-orientation=vertical]>*>&]:h-[calc(0.375rem+var(--carousel-current,0)*0.875rem)] [[data-orientation=vertical]>*>&]:w-1.5',
-			// With autoplay on, the current dot fills with the time of its slide.
-			'group-data-current/dot:group-data-rotating/carousel:bg-ink/20',
+			'relative block size-1.5 rounded-full bg-ink/20',
+			// On the current one it takes the length of the gliding mark, for the focus ring.
+			'group-data-current/dot:group-data-focus-visible/dot:w-5 group-data-focus-visible/dot:shadow-focus',
+			'[[data-orientation=vertical]>*>&]:group-data-current/dot:group-data-focus-visible/dot:h-5 [[data-orientation=vertical]>*>&]:group-data-current/dot:group-data-focus-visible/dot:w-1.5',
+			// With autoplay on, the current one fills with the time of its slide, over the gliding mark.
+			'group-data-current/dot:group-data-rotating/carousel:z-2 group-data-current/dot:group-data-rotating/carousel:w-5 group-data-current/dot:group-data-rotating/carousel:overflow-hidden group-data-current/dot:group-data-rotating/carousel:bg-transparent',
 			"after:absolute after:inset-0 after:origin-left after:rounded-full after:bg-ink after:content-[''] after:[scale:0_1]",
 			'group-data-current/dot:group-data-rotating/carousel:after:animate-carousel-time',
 			// A finger that holds the slides holds the clock too.
 			'group-has-[[data-carousel-viewport]:active]/carousel:after:[animation-play-state:paused]'
+		],
+		// Without the progress of the carousel nothing glides: the current mark is long by itself.
+		markAlone: [
+			'group-data-current/dot:w-5 group-data-current/dot:bg-ink',
+			'[[data-orientation=vertical]>*>&]:group-data-current/dot:h-5 [[data-orientation=vertical]>*>&]:group-data-current/dot:w-1.5'
+		],
+		// The mark of the current slide: one pill for all the dots, in the target of the first, that
+		// travels by the progress of the carousel, so it is under the finger all the way. Between two
+		// dots it stretches, its head setting off first and its tail catching up. Two round ends and a
+		// straight middle, moved and scaled: nothing is laid out or painted on the way.
+		glider: [
+			'pointer-events-none absolute top-[calc(50%-3px)] left-[calc(50%-10px)] z-1 h-1.5 w-5 rtl:-scale-x-100',
+			'group-data-rotating/carousel:opacity-20',
+			// In stops. On a loop it goes back along the row from the last to the first.
+			'[--x:min(var(--carousel-progress,0),var(--carousel-steps,99)*(var(--carousel-steps,99)+1-var(--carousel-progress,0)))]',
+			'motion-reduce:[--x:round(nearest,var(--carousel-progress,0),1)]',
+			'[--f:calc(var(--x)-round(down,var(--x),1))]',
+			'[--tail:calc((var(--x)-var(--f)+var(--f)*var(--f)*var(--f))*var(--dot-pitch)*1px)]',
+			'[--head:calc((var(--x)-var(--f)+1-(1-var(--f))*(1-var(--f))*(1-var(--f)))*var(--dot-pitch)*1px)]',
+			'[--stretch:calc(1+(3*var(--f)-3*var(--f)*var(--f))*var(--dot-pitch)/14)]',
+			"before:absolute before:top-0 before:left-0 before:size-1.5 before:rounded-full before:bg-ink before:content-[''] before:will-change-[translate] before:[translate:var(--tail)_0]",
+			"after:absolute after:top-0 after:left-3.5 after:size-1.5 after:rounded-full after:bg-ink after:content-[''] after:will-change-[translate] after:[translate:var(--head)_0]",
+			'[[data-orientation=vertical]>*>&]:top-[calc(50%-10px)] [[data-orientation=vertical]>*>&]:left-[calc(50%-3px)] [[data-orientation=vertical]>*>&]:h-5 [[data-orientation=vertical]>*>&]:w-1.5 [[data-orientation=vertical]>*>&]:rtl:scale-x-100',
+			'[[data-orientation=vertical]>*>&]:before:[translate:0_var(--tail)] [[data-orientation=vertical]>*>&]:after:top-3.5 [[data-orientation=vertical]>*>&]:after:left-0 [[data-orientation=vertical]>*>&]:after:[translate:0_var(--head)]'
+		],
+		gliderBar: [
+			'absolute top-0 left-[3px] h-1.5 w-3.5 origin-left bg-ink will-change-[translate,scale] [scale:var(--stretch)_1] [translate:var(--tail)_0]',
+			'[[data-orientation=vertical]>*>*>&]:top-[3px] [[data-orientation=vertical]>*>*>&]:left-0 [[data-orientation=vertical]>*>*>&]:h-3.5 [[data-orientation=vertical]>*>*>&]:w-1.5 [[data-orientation=vertical]>*>*>&]:origin-top [[data-orientation=vertical]>*>*>&]:[scale:1_var(--stretch)] [[data-orientation=vertical]>*>*>&]:[translate:0_var(--tail)]'
 		],
 		// A strip of pictures: the current one in full, with a ring of ink.
 		// Room for the ring of the current one, taken back outside: the strip starts where a slide does.
@@ -83,7 +112,12 @@ export const carouselVariants = tv({
 			'data-ring-ready:after:top-(--ring-y) data-ring-ready:after:left-(--ring-x) data-ring-ready:after:h-(--ring-height) data-ring-ready:after:w-(--ring-width)',
 			'data-ring-ready:after:rounded-[var(--control-radius,0.5rem)] data-ring-ready:after:shadow-[0_0_0_2px_var(--color-ink)]',
 			// On a loop, the way from the last to the first is not travelled: the ring waits at the end.
-			'data-ring-ready:after:[translate:calc(min(var(--carousel-progress,0),var(--ring-steps))/var(--ring-steps)*var(--ring-travel-x))_calc(min(var(--carousel-progress,0),var(--ring-steps))/var(--ring-steps)*var(--ring-travel-y))]',
+			// Between two pictures it stretches a little along its way.
+			'data-ring-ready:after:[--at:min(var(--carousel-progress,0),var(--ring-steps))] data-ring-ready:after:will-change-[translate,scale]',
+			'motion-reduce:data-ring-ready:after:[--at:round(nearest,min(var(--carousel-progress,0),var(--ring-steps)),1)]',
+			'data-ring-ready:after:[--stretch:calc(1+(var(--at)-round(down,var(--at),1))*(1-var(--at)+round(down,var(--at),1))*0.6)]',
+			'data-ring-ready:after:[translate:calc(var(--at)/var(--ring-steps)*var(--ring-travel-x))_calc(var(--at)/var(--ring-steps)*var(--ring-travel-y))]',
+			'data-ring-ready:after:[scale:var(--stretch)_1] data-[orientation=vertical]:data-ring-ready:after:[scale:1_var(--stretch)]',
 			'data-ring-ready:*:data-current:shadow-none'
 		],
 		thumbnail: [

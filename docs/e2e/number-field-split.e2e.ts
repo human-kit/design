@@ -4,7 +4,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 // its end and the number centred between them, in every variant and size, under a mouse at a
 // desktop's width and on a phone in the touch density. The buttons still step the number.
 
-const looks = ['default', 'filled', 'ghost', 'underline'] as const;
+const looks = ['outline', 'filled', 'ghost', 'underline'] as const;
 const sizes = ['sm', 'default', 'lg'] as const;
 
 const widths = [
@@ -91,8 +91,8 @@ for (const width of widths) {
 
 		test('the minus and the plus step the number, and keep their names', async ({ page }) => {
 			await load(page);
-			const input = page.getByRole('spinbutton', { name: 'Seats, default, default' });
-			const group = page.locator('[data-cell="default-default"] [role=group]');
+			const input = page.getByRole('spinbutton', { name: 'Seats, filled, default' });
+			const group = page.locator('[data-cell="filled-default"] [role=group]');
 			const minus = group.getByRole('button', { name: /decrement|decrease|reduce|minus/i });
 			const plus = group.getByRole('button', { name: /increment|increase|plus/i });
 			await expect(input).toHaveAttribute('aria-valuenow', '2');

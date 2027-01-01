@@ -52,7 +52,7 @@ export const messageListVariants = tv({
 		header:
 			'flex items-baseline gap-2 pb-1 text-[length:var(--control-text-sm,0.75rem)]/[var(--control-leading-sm,1.125rem)] text-ink-muted',
 		body: [
-			'max-w-full min-w-0 rounded-[1.125rem] text-ink wrap-break-word',
+			'max-w-full min-w-0 rounded-[calc(1.125rem*var(--corner-scale,1))] text-ink wrap-break-word',
 			'text-[length:var(--row-text,0.8125rem)]/[var(--row-leading,1.25rem)]',
 			'group-data-focus-visible/message:shadow-focus'
 		],

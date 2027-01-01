@@ -10,7 +10,7 @@
 			type: 'choice',
 			name: 'variant',
 			options: fieldVariants,
-			default: 'default'
+			default: 'filled'
 		},
 		{ type: 'choice', name: 'size', options: fieldSizes, default: 'default' },
 		{
@@ -18,6 +18,12 @@
 			name: 'granularity',
 			options: ['hour', 'minute', 'second'],
 			default: 'minute'
+		},
+		{
+			type: 'choice',
+			name: 'presentation',
+			options: ['auto', 'popover', 'sheet', 'dialog'],
+			default: 'auto'
 		},
 		{ type: 'boolean', name: 'invalid', default: false },
 		{ type: 'boolean', name: 'readonly', default: false },
@@ -48,6 +54,7 @@
 <Playground {controls} {code}>
 	{#snippet preview(values)}
 		<TimePicker.Root
+			presentation={values.presentation as 'auto' | 'popover' | 'sheet' | 'dialog'}
 			aria-label="Appointment time"
 			class={values.granularity === 'second' ? 'w-36' : 'w-32'}
 			bind:value={time}

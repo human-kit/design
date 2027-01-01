@@ -27,6 +27,7 @@ export const doc: ComponentDoc = {
 	],
 	accessibility: [
 		'It is a `role="switch"` with `aria-checked`. `Space` flips it.',
+		'The thumb can also be dragged or thrown, with a finger or the mouse. It changes the value once, when it is let go.',
 		'`label` renders a `<label>` tied to the switch, so a click on the words flips it too. Without one, name it with `aria-label`.',
 		'`description` describes the switch through `aria-describedby`.',
 		'`disabled` takes it out of the tab order. `readonly` keeps it there but stops the change.',

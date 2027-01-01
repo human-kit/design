@@ -12,7 +12,9 @@
 	const send = () => messages.push({ id: messages.length + 1, own: true, text: 'On my way.' });
 </script>
 
-<div class="bg-surface shadow-control flex h-72 w-full max-w-sm flex-col rounded-xl">
+<div
+	class="bg-surface flex h-72 w-full max-w-sm flex-col rounded-[var(--panel-radius,0.75rem)] shadow-sm"
+>
 	<MessageList.Root class="flex-1">
 		<MessageList.Viewport items={messages} isOwn={(message) => message.own} aria-label="Chat">
 			{#snippet children(message)}
