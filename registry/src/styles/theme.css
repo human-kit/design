@@ -655,7 +655,7 @@
  *   --control-height      26        40      a button, a toggle, a tab, a field
  *   --control-height-lg   30        44      a large button, toggle or field
  *   --section-height      32        40      a row that opens, the accordion's; a settings row
- *   --nav-height          26        36      an item of a nav list or a sidebar
+ *   --nav-height          26        36      an item of a sidebar
  *   --day-size            28        32      a day of a calendar
  *   --tap-target          0         44      the least a hit area grows to (`hit-area`)
  *

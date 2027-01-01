@@ -2,7 +2,7 @@
 	import { Tabs as TabsPrimitive } from '@human-kit/ui/tabs';
 	import { onMount, type ComponentProps } from 'svelte';
 	import { getTabsVariant, tabsVariants } from './tabs-variants';
-	import { keepInView } from './keep-in-view';
+	import { keepInView } from '@registry/lib/keep-in-view';
 	import { draggableChip } from '@registry/lib/thumb-drag';
 
 	let {

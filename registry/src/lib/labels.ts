@@ -78,7 +78,7 @@ export type Labels = {
 	previousPage: string;
 	nextPage: string;
 	page: (page: number) => string;
-	/** The navigation landmark of a nav list. */
+	/** The navigation landmark of a sidebar. */
 	mainNavigation: string;
 	/** The handle between two resizable panels. */
 	resizePanels: string;
