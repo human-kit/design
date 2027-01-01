@@ -26,5 +26,5 @@ export const barSurface = {
 	outline:
 		'rounded-[calc(var(--control-radius,0.5rem)+var(--panel-pad,0.25rem)*var(--corner-scale,1))] bg-control p-[var(--panel-pad,0.25rem)] shadow-control outline-hidden',
 	filled:
-		'rounded-[calc(var(--control-radius,0.5rem)+var(--panel-pad,0.25rem)*var(--corner-scale,1))] bg-ink/4 p-[var(--panel-pad,0.25rem)] outline-hidden'
+		'rounded-[calc(var(--control-radius,0.5rem)+var(--panel-pad,0.25rem)*var(--corner-scale,1))] bg-ink/4 dark:bg-ink/9 p-[var(--panel-pad,0.25rem)] outline-hidden'
 } as const;
