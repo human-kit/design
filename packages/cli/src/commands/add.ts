@@ -15,7 +15,7 @@ import {
 	splitDependencies
 } from '../install.ts';
 import { hashContent, LOCK_FILE, readLock, writeLock } from '../lock.ts';
-import { REMOVED, resolveItems } from '../registry.ts';
+import { resolveItems } from '../registry.ts';
 import { transformImports } from '../transform.ts';
 import type { Config, Logger, RegistryFile, RegistryItem } from '../types.ts';
 
@@ -180,12 +180,6 @@ export async function add(options: AddOptions): Promise<AddResult> {
 		if (style) await importStyle(cwd, config, item.name, style.content, logger);
 	}
 	reportSkipped(cwd, options, result.kept, logger);
-
-	// An update of the sidebar says nothing of the list its links used to come from: say it.
-	const ui = aliasToPath(cwd, config.aliases.ui);
-	if (items.some((item) => item.name === 'sidebar') && existsSync(join(ui, 'nav-list'))) {
-		logger.warn(REMOVED.get('nav-list')!);
-	}
 
 	// Packages only the CSS imports are dev dependencies: see buildTimeDependencies.
 	const buildTime = buildTimeDependencies(items);

@@ -2,12 +2,13 @@ import { error } from '@sveltejs/kit';
 import { docOf } from '$lib/content';
 import { demosOf } from '$lib/demos';
 import { playgroundOf } from '$lib/playgrounds';
+import { removed } from '$lib/removed';
 import { components } from '$lib/registry';
 import type { EntryGenerator, PageLoad } from './$types';
 
 // With the pages of removed components, which redirect (see the server load).
 export const entries: EntryGenerator = () =>
-	[...components.map(({ name }) => name), 'nav-list'].map((name) => ({ name }));
+	[...components.map(({ name }) => name), ...removed].map((name) => ({ name }));
 
 // The page's own modules only: its demos, its content and its playground. The load runs on the
 // server for the prerendered HTML, and again on the client before hydration (and on a hover over
