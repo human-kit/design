@@ -8,7 +8,6 @@
 	import BreadcrumbsFolded from '$lib/demos/breadcrumbs/folded.svelte';
 	import PaginationDemo from '$lib/demos/pagination/basic.svelte';
 	import PaginationSummary from '$lib/demos/pagination/summary.svelte';
-	import SidebarDemo from '$lib/demos/sidebar/basic.svelte';
 	import Looks from './looks.svelte';
 	import Piece from './piece.svelte';
 	import State from './state.svelte';
@@ -58,12 +57,6 @@
 			</State>
 		{/snippet}
 	</Looks>
-</Piece>
-
-<Piece id="sidebar" title="Sidebar">
-	<div class="max-w-full overflow-x-auto">
-		<SidebarDemo />
-	</div>
 </Piece>
 
 <Piece id="navigation-menu" title="Navigation menu">

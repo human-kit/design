@@ -61,17 +61,15 @@ export function validateItem(value: unknown, name: string): RegistryItem {
 }
 
 /**
- * Components the kit had and no longer ships, each with what to do now. A project that has one
- * keeps its copy, which gets no more updates.
+ * Components the kit had and no longer ships. A project that has one keeps its copy, which gets
+ * no more updates.
  */
-export const REMOVED = new Map([
-	[
-		'nav-list',
-		'"nav-list" was removed from the kit: the links of a sidebar are parts of Sidebar now. ' +
-			'Add or update "sidebar", use Sidebar.Nav, Sidebar.Group and Sidebar.Item where you had ' +
-			'NavList.Root, NavList.Group and NavList.Item, then delete your nav-list folder.'
-	]
-]);
+export const REMOVED = new Map(
+	['nav-list', 'sidebar'].map((name) => [
+		name,
+		`"${name}" was removed from the kit. A copy in your app keeps working: it is your own.`
+	])
+);
 
 const noItem = (name: string) => REMOVED.get(name) ?? `The registry has no item "${name}".`;
 

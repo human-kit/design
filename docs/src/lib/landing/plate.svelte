@@ -14,7 +14,6 @@
 	import * as EmptyState from '@registry/ui/empty-state';
 	import * as Field from '@registry/ui/field';
 	import * as Input from '@registry/ui/input';
-	import * as Sidebar from '@registry/ui/sidebar';
 	import * as Pagination from '@registry/ui/pagination';
 	import * as SearchField from '@registry/ui/search-field';
 	import * as Select from '@registry/ui/select';
@@ -22,6 +21,7 @@
 	import * as Table from '@registry/ui/table';
 	import type { TableSortDescriptor } from '@registry/ui/table';
 	import * as Tabs from '@registry/ui/tabs';
+	import { density } from '@registry/lib/density';
 	import { DOCTORS, STATUSES, TONES, formatDay, patients, type Status } from './clinic';
 
 	/**
@@ -75,6 +75,19 @@
 	const ANY_DOCTOR = 'any';
 	const doctorOptions = [{ id: ANY_DOCTOR, label: 'All doctors' }, ...DOCTORS];
 	const doctorName = (id: string) => DOCTORS.find((doctor) => doctor.id === id)?.label ?? '';
+
+	// A link of the rail: a row with an icon and a name, the page shown in the neutral selection.
+	const LINK = [
+		'flex h-[var(--nav-height,1.625rem)] w-full min-w-0 cursor-pointer items-center text-start text-ink outline-hidden',
+		density.text.row,
+		density.rowGap,
+		density.radius,
+		density.px.default,
+		'transition-ink motion-reduce:transition-none hover:bg-hover focus-visible:shadow-focus',
+		'aria-[current=page]:bg-hover aria-[current=page]:font-medium',
+		density.icons.default,
+		'[&_svg]:shrink-0 [&_svg]:text-ink-muted aria-[current=page]:[&_svg]:text-ink'
+	];
 
 	let section = $state('patients');
 	const shown = $derived(SECTIONS.find((item) => item.id === section) ?? MAIN[2]);
@@ -145,17 +158,36 @@
 	}
 </script>
 
-{#snippet rail(items: Section[])}
-	{#each items as item (item.id)}
-		<Sidebar.Item
-			href="#plate"
-			icon={item.icon}
-			current={item.id === section}
-			onclick={open(item.id)}
-		>
-			{item.label}
-		</Sidebar.Item>
-	{/each}
+{#snippet rail(items: Section[], heading?: string)}
+	{@const labelled = heading ? 'plate-rail-heading' : undefined}
+	<div>
+		{#if heading}
+			<span
+				id={labelled}
+				class={[
+					'text-ink-subtle flex h-6.5 items-center font-medium',
+					density.px.default,
+					density.text.meta
+				]}>{heading}</span
+			>
+		{/if}
+		<ul class="flex flex-col gap-px" aria-labelledby={labelled}>
+			{#each items as item (item.id)}
+				{@const Mark = item.icon}
+				<li class="flex">
+					<a
+						href="#plate"
+						aria-current={item.id === section ? 'page' : undefined}
+						class={LINK}
+						onclick={open(item.id)}
+					>
+						<Mark aria-hidden="true" />
+						<span class="min-w-0 flex-1 truncate">{item.label}</span>
+					</a>
+				</li>
+			{/each}
+		</ul>
+	</div>
 {/snippet}
 
 <div
@@ -172,10 +204,10 @@
 			>
 			<span class="text-ink truncate font-medium">Andes Clinic</span>
 		</div>
-		<Sidebar.Nav label="Andes Clinic" class="flex-1 p-2">
-			<Sidebar.Group>{@render rail(MAIN)}</Sidebar.Group>
-			<Sidebar.Group heading="Laboratory">{@render rail(LAB)}</Sidebar.Group>
-		</Sidebar.Nav>
+		<nav aria-label="Andes Clinic" class="text-body flex flex-1 flex-col gap-4 p-2">
+			{@render rail(MAIN)}
+			{@render rail(LAB, 'Laboratory')}
+		</nav>
 		<div
 			class="border-line flex h-(--room-bar) shrink-0 items-center gap-2 border-t px-(--room-inset)"
 		>

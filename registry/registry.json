@@ -390,11 +390,6 @@
 			"description": "The status of an agent at work (\"Thinking\", \"Searching…\"): its words crossed by a sweep of light while it runs, labels that follow each other, and the time it took.",
 			"registryDependencies": ["theme"]
 		},
-		"sidebar": {
-			"type": "registry:ui",
-			"title": "Sidebar",
-			"description": "The app's column of navigation, with a head, the links and a foot, folding to a rail of icons."
-		},
 		"slider": {
 			"type": "registry:ui",
 			"title": "Slider",

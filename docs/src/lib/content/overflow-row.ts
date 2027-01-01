@@ -30,7 +30,7 @@ export const doc: ComponentDoc = {
 		resizable: {
 			title: 'In a panel that resizes',
 			description:
-				'The row watches its parent, so it follows a width that changes after it is drawn: a split panel, a sidebar that folds, a window made narrower. Drag the divider.'
+				'The row watches its parent, so it follows a width that changes after it is drawn: a split panel, a column that folds, a window made narrower. Drag the divider.'
 		},
 		plain: {
 			title: 'A count alone',
