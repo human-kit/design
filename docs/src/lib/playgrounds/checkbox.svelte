@@ -8,7 +8,7 @@
 		{ type: 'text', name: 'label', default: 'Charge the visit' },
 		{ type: 'boolean', name: 'checked', default: false },
 		{ type: 'boolean', name: 'indeterminate', default: false },
-		{ type: 'boolean', name: 'invalid', default: false },
+		{ type: 'boolean', name: 'invalid', default: false, own: true },
 		{ type: 'boolean', name: 'disabled', default: false },
 		{ type: 'boolean', name: 'readonly', default: false }
 	];
