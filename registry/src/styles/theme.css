@@ -187,12 +187,12 @@
 	--field-edge: oklch(0 0 0 / calc(0.08 * var(--hairline-ink)));
 	--field-edge-strong: oklch(0 0 0 / calc(0.12 * var(--hairline-ink)));
 	/* A field: an even tint of the ink with no edge, a shade deeper under the pointer. */
-	--field: oklch(0.205 0 0 / 0.06);
-	--field-hover: oklch(0.205 0 0 / 0.09);
+	--field: oklch(0.205 0 0 / 0.05);
+	--field-hover: oklch(0.205 0 0 / 0.075);
 	/* A filled control: the same flat tint, clearly deeper than a field, so the two differ. */
-	--filled: oklch(0.205 0 0 / 0.1);
-	--filled-hover: oklch(0.205 0 0 / 0.135);
-	--filled-pressed: oklch(0.205 0 0 / 0.17);
+	--filled: oklch(0.205 0 0 / 0.07);
+	--filled-hover: oklch(0.205 0 0 / 0.1);
+	--filled-pressed: oklch(0.205 0 0 / 0.13);
 	/* The line that `prefers-contrast: more` gives back to what is drawn by its fill alone. */
 	--contrast-edge: transparent;
 	/* The thumb of a segmented control, as iOS casts it. */
@@ -1831,10 +1831,10 @@
 	--press-scale-sm: 0.945;
 	--press-scale-lg: 0.965;
 	--press-scale-icon: 0.935;
-	--press-in-duration: 90ms;
-	--press-release-duration: 300ms;
+	--press-in-duration: 70ms;
+	--press-release-duration: 220ms;
 	--ease-press-in: var(--ease-out-strong);
-	--ease-press-release: linear(0, 0.25 10%, 0.72 25%, 1.02 45%, 1.03 55%, 1);
+	--ease-press-release: linear(0, 0.3 10%, 0.72 20%, 0.98 30%, 1.05 42%, 1.03 55%, 1);
 
 	/* A chip that was asked for twice says where it already is. */
 	--animate-chip-bump: chip-bump 250ms var(--ease-out-cubic);
