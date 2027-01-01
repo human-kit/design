@@ -1,15 +1,16 @@
 import type { PreviewCardKit } from './context';
-import { project, rubberband, springOf, springTo, trackVelocity } from '@registry/lib/motion';
+import { project, springOf, springTo, trackVelocity } from '@registry/lib/motion';
 
 /** How long a finger holds a link before its card shows, and how far it may wander meanwhile. */
 const HOLD = 350;
 const SLOP = 10;
 /** Past this far, thrown or pulled, the card is dismissed. */
-const AWAY = 110;
+const AWAY = 140;
 
 /**
- * The card under a finger: it follows, less and less, and shrinks a little on the way out. Let
- * go far enough, or thrown, it is dismissed; else it springs back.
+ * The card under a finger: it goes where the finger goes, and shrinks a little on the way out.
+ * Let go far enough, or thrown, it is dismissed; else it springs back. Each way is a property of
+ * its own: two springs writing one would leave the card short of home.
  */
 function carry(card: () => HTMLElement | null, dismiss: () => void) {
 	const x = trackVelocity();
@@ -19,7 +20,8 @@ function carry(card: () => HTMLElement | null, dismiss: () => void) {
 	let moved = { x: 0, y: 0 };
 	const draw = (node: HTMLElement, at: { x: number; y: number }) => {
 		const far = Math.hypot(at.x, at.y);
-		node.style.translate = `${at.x}px ${at.y}px`;
+		node.style.translate = `${at.x}px`;
+		node.style.transform = `translateY(${at.y}px)`;
 		node.style.scale = `${1 - Math.min(far, 300) / 1500}`;
 	};
 	return {
@@ -40,13 +42,12 @@ function carry(card: () => HTMLElement | null, dismiss: () => void) {
 			if (!node) return;
 			const dx = event.clientX - start.x;
 			const dy = event.clientY - start.y;
-			moved = {
-				x: base.x + rubberband(dx, 320),
-				y: base.y + rubberband(dy, 480)
-			};
+			moved = { x: base.x + dx, y: base.y + dy };
 			x.add(dx);
 			y.add(dy);
 			node.style.transition = 'none';
+			// It shrinks about its own middle, not the link's corner, so it stays under the finger.
+			node.style.transformOrigin = 'center';
 			draw(node, moved);
 		},
 		release() {
@@ -70,11 +71,10 @@ function carry(card: () => HTMLElement | null, dismiss: () => void) {
 					velocity,
 					to: 0,
 					spring: 'throw',
-					style: (value) => {
-						const other = springOf(node, id === 'x' ? 'y' : 'x')?.read().value ?? 0;
-						const [a, b] = id === 'x' ? [value, other] : [other, value];
-						return { translate: a || b ? `${a}px ${b}px` : 'none' };
-					}
+					style: (value): Record<string, string> =>
+						id === 'x'
+							? { translate: value ? `${value}px` : 'none' }
+							: { transform: value ? `translateY(${value}px)` : 'none' }
 				});
 			}
 			moved = { x: 0, y: 0 };
