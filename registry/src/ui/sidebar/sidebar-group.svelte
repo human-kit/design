@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { HTMLAttributes } from 'svelte/elements';
-	import { navListVariants } from './nav-list-variants';
+	import { sidebarVariants } from './sidebar-variants';
 
 	type Props = Omit<HTMLAttributes<HTMLDivElement>, 'class'> & {
 		class?: string;
@@ -11,7 +11,7 @@
 	let { heading, class: className, children, ...restProps }: Props = $props();
 
 	const id = $props.id();
-	const styles = navListVariants();
+	const styles = sidebarVariants();
 </script>
 
 <div class={className} {...restProps}>

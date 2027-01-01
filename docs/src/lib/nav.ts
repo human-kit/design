@@ -64,10 +64,7 @@ const sections: [label: string, names: string[]][] = [
 			'tooltip'
 		]
 	],
-	[
-		'Navigation',
-		['breadcrumbs', 'link', 'nav-list', 'navigation-menu', 'pagination', 'stepper', 'tabs']
-	],
+	['Navigation', ['breadcrumbs', 'link', 'navigation-menu', 'pagination', 'stepper', 'tabs']],
 	[
 		'Layout',
 		[

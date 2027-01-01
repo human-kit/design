@@ -278,11 +278,6 @@
 			"title": "Morph",
 			"description": "Eases changes inside it — size, layout, surface and parts coming or going — instead of redrawing them at once."
 		},
-		"nav-list": {
-			"type": "registry:ui",
-			"title": "Nav List",
-			"description": "The links of a sidebar, in groups, each with its icon and a count, the current page marked."
-		},
 		"number-field": {
 			"type": "registry:ui",
 			"title": "Number Field",
@@ -376,8 +371,7 @@
 		"sidebar": {
 			"type": "registry:ui",
 			"title": "Sidebar",
-			"description": "The app's column of navigation, with a head, the links and a foot, folding to a rail of icons.",
-			"registryDependencies": ["nav-list"]
+			"description": "The app's column of navigation, with a head, the links and a foot, folding to a rail of icons."
 		},
 		"slider": {
 			"type": "registry:ui",

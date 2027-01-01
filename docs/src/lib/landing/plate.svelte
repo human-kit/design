@@ -14,7 +14,7 @@
 	import * as EmptyState from '@registry/ui/empty-state';
 	import * as Field from '@registry/ui/field';
 	import * as Input from '@registry/ui/input';
-	import * as NavList from '@registry/ui/nav-list';
+	import * as Sidebar from '@registry/ui/sidebar';
 	import * as Pagination from '@registry/ui/pagination';
 	import * as SearchField from '@registry/ui/search-field';
 	import * as Select from '@registry/ui/select';
@@ -147,14 +147,14 @@
 
 {#snippet rail(items: Section[])}
 	{#each items as item (item.id)}
-		<NavList.Item
+		<Sidebar.Item
 			href="#plate"
 			icon={item.icon}
 			current={item.id === section}
 			onclick={open(item.id)}
 		>
 			{item.label}
-		</NavList.Item>
+		</Sidebar.Item>
 	{/each}
 {/snippet}
 
@@ -172,10 +172,10 @@
 			>
 			<span class="text-ink truncate font-medium">Andes Clinic</span>
 		</div>
-		<NavList.Root label="Andes Clinic" class="flex-1 p-2">
-			<NavList.Group>{@render rail(MAIN)}</NavList.Group>
-			<NavList.Group heading="Laboratory">{@render rail(LAB)}</NavList.Group>
-		</NavList.Root>
+		<Sidebar.Nav label="Andes Clinic" class="flex-1 p-2">
+			<Sidebar.Group>{@render rail(MAIN)}</Sidebar.Group>
+			<Sidebar.Group heading="Laboratory">{@render rail(LAB)}</Sidebar.Group>
+		</Sidebar.Nav>
 		<div
 			class="border-line flex h-(--room-bar) shrink-0 items-center gap-2 border-t px-(--room-inset)"
 		>

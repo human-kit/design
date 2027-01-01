@@ -60,6 +60,21 @@ export function validateItem(value: unknown, name: string): RegistryItem {
 	return item;
 }
 
+/**
+ * Components the kit had and no longer ships, each with what to do now. A project that has one
+ * keeps its copy, which gets no more updates.
+ */
+export const REMOVED = new Map([
+	[
+		'nav-list',
+		'"nav-list" was removed from the kit: the links of a sidebar are parts of Sidebar now. ' +
+			'Add or update "sidebar", use Sidebar.Nav, Sidebar.Group and Sidebar.Item where you had ' +
+			'NavList.Root, NavList.Group and NavList.Item, then delete your nav-list folder.'
+	]
+]);
+
+const noItem = (name: string) => REMOVED.get(name) ?? `The registry has no item "${name}".`;
+
 function isUrl(source: string) {
 	return /^https?:\/\//.test(source);
 }
@@ -70,14 +85,14 @@ export async function fetchItem(source: string, name: string, cwd: string): Prom
 	if (isUrl(source)) {
 		const url = `${source.replace(/\/$/, '')}/${name}.json`;
 		const response = await fetch(url);
-		if (response.status === 404) throw new Error(`The registry has no item "${name}".`);
+		if (response.status === 404) throw new Error(noItem(name));
 		if (!response.ok) throw new Error(`GET ${url} failed with ${response.status}.`);
 		return validateItem(await response.json(), name);
 	}
 
 	const dir = isAbsolute(source) ? source : resolve(cwd, source);
 	const path = join(dir, `${name}.json`);
-	if (!existsSync(path)) throw new Error(`The registry has no item "${name}" (${path}).`);
+	if (!existsSync(path)) throw new Error(`${noItem(name)} (${path})`);
 	return validateItem(JSON.parse(await readFile(path, 'utf8')), name);
 }
 
