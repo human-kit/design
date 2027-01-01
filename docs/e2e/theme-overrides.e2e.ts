@@ -55,7 +55,7 @@ const kit: Record<'light' | 'dark', Record<Density, Colors>> = {
 		compact: colors(
 			'oklch(0.205 0 0)',
 			'oklch(0.49 0 0)',
-			'oklch(0.6 0 0)',
+			'oklch(0.54 0 0)',
 			'oklch(0.55 0.2 277)',
 			'oklch(0.5 0.2 277)',
 			'oklch(0.45 0.2 277)',
@@ -66,7 +66,7 @@ const kit: Record<'light' | 'dark', Record<Density, Colors>> = {
 		touch: colors(
 			'oklch(0.2 0 0)',
 			'oklch(0.47 0 0)',
-			'oklch(0.6 0 0)',
+			'oklch(0.54 0 0)',
 			'oklch(0.52 0.18 277)',
 			'oklch(0.47 0.18 277)',
 			'oklch(0.42 0.18 277)',
