@@ -208,7 +208,7 @@
 		class={cn(
 			'bg-overlay glass text-body text-ink w-(--trigger-width) min-w-32 overflow-hidden rounded-[var(--panel-radius,0.75rem)] shadow-lg',
 			overlayMotion.panel,
-			'data-[placement=bottom]:origin-top data-[placement=top]:origin-bottom',
+			'origin-(--transform-origin)',
 			className
 		)}
 		{offset}

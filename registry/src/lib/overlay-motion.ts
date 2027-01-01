@@ -1,4 +1,12 @@
 /**
+ * A panel grows out of what opened it on a short spring while it fades in at once, and leaves
+ * quicker. The opacity is done in 90ms, so its rows can be read and pressed while it still
+ * settles.
+ */
+const panel =
+	'transition-[opacity,scale] [transition-duration:90ms,240ms] [transition-timing-function:ease-out,var(--ease-open)] data-entering:starting:opacity-0 data-entering:starting:scale-93 data-exiting:opacity-0 data-exiting:scale-93 data-exiting:[transition-duration:100ms,120ms] data-exiting:[transition-timing-function:ease-out,ease-in]';
+
+/**
  * How a floating surface comes and goes: a menu, a popover, a dialog, a tooltip.
  *
  * Transitions, not keyframes. A keyframe starts over from its first frame, so a panel closed while
@@ -20,11 +28,10 @@ export const overlayMotion = {
 	/** A tooltip: it fades, and leaves a little faster than it came. */
 	tooltip:
 		'transition-opacity duration-100 ease-out data-entering:starting:opacity-0 data-exiting:opacity-0 data-exiting:duration-80',
-	/** A panel beside its trigger: it grows from 98% as it fades in. */
-	panel:
-		'transition-[opacity,scale] duration-100 ease-out data-entering:starting:opacity-0 data-entering:starting:scale-98 data-exiting:opacity-0 data-exiting:scale-98',
-	/** A menu: a panel that takes 20ms longer on its way in. */
-	menu: 'transition-[opacity,scale] duration-120 ease-out data-entering:starting:opacity-0 data-entering:starting:scale-98 data-exiting:opacity-0 data-exiting:scale-98 data-exiting:duration-100',
+	/** A panel beside its trigger: a popover or a list. */
+	panel,
+	/** A menu moves as every panel. */
+	menu: panel,
 	/** A dialog, in the middle of the screen: it grows from 95%. */
 	dialog:
 		'transition-[opacity,scale] duration-100 ease-out data-entering:starting:opacity-0 data-entering:starting:scale-95 data-exiting:opacity-0 data-exiting:scale-95'
