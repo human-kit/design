@@ -191,6 +191,19 @@ for (const device of devices) {
 			await expect(content).toBeVisible();
 			// The words come in until they overflow, and it stays at its end as they do.
 			for (let i = 0; i < 60; i++) {
+				// The box grows in real time and the words come by the test's clock: without the wait
+				// a fast machine is through the text before the box is at its full height.
+				await expect
+					.poll(
+						() =>
+							content.evaluate(
+								(node) =>
+									Math.min(node.scrollHeight, parseFloat(getComputedStyle(node).maxHeight)) -
+									node.clientHeight
+							),
+						{ intervals: [20] }
+					)
+					.toBeLessThanOrEqual(1);
 				// Overflowing at its full height, not on the way there as it opens.
 				const full = await content.evaluate(
 					(node) =>
