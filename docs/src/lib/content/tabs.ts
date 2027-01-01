@@ -29,7 +29,7 @@ export const doc: ComponentDoc = {
 		'Keep the labels short and of one kind: nouns for sections, not a mix of nouns and verbs.',
 		'Give `count` when the reader picks a tab by how much it holds. Zero is left out, so an empty tab stays quiet.',
 		'Do not use tabs for steps that go in order, or for content the reader has to compare: they show one panel at a time.',
-		'The list does not scroll. A strip too long for its place is better split.'
+		'A segmented set with more tabs than fit scrolls inside its rail and brings the picked one into view; on a phone the tabs share the width. A long `line` strip scrolls on a touch device only, and is better split.'
 	],
 	accessibility: [
 		'The list is a `role="tablist"`, each tab a `role="tab"` button with `aria-selected` and `aria-controls`, and each panel a `role="tabpanel"` named by its tab.',

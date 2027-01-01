@@ -20,7 +20,7 @@ export const paginationVariants = tv({
 		// number, so a page of three digits keeps it whole.
 		// A width and not a basis: a row as wide as its content measures the places by their width,
 		// and a basis left them three quarters of a square even with room to spare.
-		place: 'flex w-[var(--control-height,1.625rem)] shrink',
+		place: 'flex w-[var(--control-height,1.625rem)] min-w-fit shrink',
 		page: 'w-full min-w-[calc(var(--control-height,1.625rem)*0.75)] px-1 tabular-nums aria-[current=page]:bg-hover aria-[current=page]:font-medium aria-[current=page]:text-ink',
 		ellipsis: `h-[var(--control-height,1.625rem)] w-full min-w-[calc(var(--control-height,1.625rem)*0.75)] grid place-items-center text-ink-subtle ${density.icons.sm}`,
 		step: 'rtl:[&_svg]:-scale-x-100'
