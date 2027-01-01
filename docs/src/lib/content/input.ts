@@ -67,7 +67,7 @@ export const doc: ComponentDoc = {
 					name: 'readonly',
 					type: 'boolean | null',
 					description:
-						'Shows the value in a box with a line and no fill. It can be focused and copied, not changed.'
+						'Shows the value on a fainter box with no hover. It can be focused and copied, not changed.'
 				},
 				{
 					name: 'required',
