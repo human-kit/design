@@ -1,4 +1,4 @@
 import Root from './toggle.svelte';
-import { toggleVariants, type ToggleSize, type ToggleVariant } from './toggle-variants';
+import { toggleHeld, toggleVariants, type ToggleSize, type ToggleVariant } from './toggle-variants';
 
-export { Root, toggleVariants, type ToggleSize, type ToggleVariant };
+export { Root, toggleHeld, toggleVariants, type ToggleSize, type ToggleVariant };

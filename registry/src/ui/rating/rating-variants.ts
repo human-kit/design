@@ -33,7 +33,7 @@ export const ratingVariants = tv({
 		// Faded as a whole, not by its colour: a see-through colour doubles where the stroke laps
 		// over the fill and draws an edge.
 		empty:
-			'fill-current stroke-current stroke-[1.5] text-ink opacity-7 forced-colors:fill-transparent forced-colors:opacity-100',
+			'fill-current stroke-current stroke-[1.5] text-ink opacity-7 dark:opacity-15 forced-colors:fill-transparent forced-colors:opacity-100',
 		// The filled copy, cut from the far end back to the fill; mirrored when the text runs
 		// right to left.
 		full: [

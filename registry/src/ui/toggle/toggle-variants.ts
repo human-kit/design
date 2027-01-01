@@ -3,9 +3,20 @@ import { controlSize } from '@registry/lib/control';
 import { density } from '@registry/lib/density';
 
 /**
+ * How an `outline` toggle, or a chip of an outline group, looks while it is on: a flat grey with
+ * no line and no shadow, thus a key held down beside the raised ones. The press shows the same
+ * grey. A system that asks for more contrast gets its line (`shadow-filled`).
+ */
+export const toggleHeld = [
+	'data-pressed:bg-filled data-selected:bg-filled',
+	'data-selected:hovered:not-data-pressed:bg-filled-hover data-selected:data-pressed:bg-filled-pressed',
+	'data-selected:not-data-focus-visible:shadow-filled'
+];
+
+/**
  * A button that stays in when pressed: bold in an editor, a filter left on. In, it keeps its
- * shape and takes the light grey of a hover, the label in full ink; nothing else moves. The
- * press shows the same fill, so it already looks like what it leads to.
+ * shape and takes a grey fill, the label in full ink; nothing else moves. The press shows the
+ * same fill, so it already looks like what it leads to.
  */
 export const toggleVariants = tv({
 	base: [
@@ -26,16 +37,13 @@ export const toggleVariants = tv({
 		variant: {
 			// No box until the pointer is on it: for a toolbar of icons.
 			ghost: 'hovered:not-data-pressed:not-data-selected:bg-hover',
-			// A box with an edge, as a button has: beside the buttons of a form. In, it sinks: it
-			// keeps its edge but loses its lift, as a key held down. Its grey is laid over the white
-			// box, not in its place, so a neighbour's edge never shows through it in a group.
+			// The raised box of an outline button, beside the buttons of a form. On, it lies flat.
 			outline: [
 				'bg-control not-data-focus-visible:shadow-control',
 				'hovered:not-data-pressed:not-data-selected:bg-control-hover',
-				'data-pressed:bg-control data-selected:bg-control',
-				'data-pressed:bg-linear-to-b data-pressed:from-hover data-pressed:to-hover',
-				'data-selected:bg-linear-to-b data-selected:from-hover data-selected:to-hover',
-				'data-selected:not-data-focus-visible:shadow-control-pressed'
+				'hovered:not-data-pressed:not-data-selected:not-data-focus-visible:shadow-control-hover',
+				'data-pressed:not-data-focus-visible:shadow-filled',
+				...toggleHeld
 			]
 		},
 		// A button's sizes: a toggle beside a button stands as tall as it.

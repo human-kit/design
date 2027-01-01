@@ -1,8 +1,8 @@
 import { getContext } from 'svelte';
 import { segment } from '@registry/lib/segment';
-import { controlSize, press, type ControlSize } from '@registry/lib/control';
+import { controlSize, type ControlSize } from '@registry/lib/control';
 import { tv } from '@registry/lib/utils';
-import type { ToggleSize, ToggleVariant } from '@registry/ui/toggle';
+import { toggleHeld, type ToggleSize, type ToggleVariant } from '@registry/ui/toggle';
 import { density } from '@registry/lib/density';
 
 type Orientation = 'horizontal' | 'vertical';
@@ -28,9 +28,8 @@ export function getToggleGroupLook(): () => Look {
  * toggle reaches the group.
  *
  * In `ghost` they stand 2px apart, each with its corners, as icons in a toolbar. In `outline`
- * they make one piece: no gap, the corners only at its two ends, each toggle laid 1px over the
- * one before, so one line parts them. The picked one sinks, the others stand. Being
- * one piece, they do not shrink when pressed; the ghost and segment toggles, apart, do.
+ * one raised box holds them all, with no line between two: each is a chip 2px inside it, and the
+ * ones that are on lie grey, as an outline toggle does.
  *
  * In `segment` it is the rail and chips of lib/segment, as the segmented tabs draw them: a
  * value picked, where tabs pick a view. For a choice of one on a grey panel, where the hover
@@ -45,26 +44,38 @@ export const toggleGroupVariants = tv({
 	variants: {
 		variant: {
 			ghost: { root: 'gap-0.5' },
-			// Joined, a toggle does not give under a press: it shares its edges with its
-			// neighbours, and shrinking would pull it away from the seams.
-			outline: { item: ['rounded-none', press.none] },
+			// One box for the group, the toggles chips inside it. Forced colours draw the hidden
+			// outline as its line.
+			outline: {
+				root: 'gap-0.5 bg-control p-0.5 shadow-control outline-hidden',
+				item: [segment.chip, ...toggleHeld]
+			},
 			segment: {
 				// Once the chip is measured it slides under the picked toggle, which stops drawing
 				// its own look. Until then (and with several picked) each picked one draws it.
-				root: ['relative', segment.rail, segment.handedOver],
+				// A press on the picked option shrinks its chip with its label, as on iOS.
+				root: [
+					'relative',
+					segment.rail,
+					segment.handedOver,
+					'has-[>[data-selected][data-pressed]]:[&>[data-chip]]:scale-(--press-scale) has-[>[data-selected][data-pressed]]:[&>[data-chip]]:duration-(--press-in-duration) motion-reduce:[&>[data-chip]]:scale-100!'
+				],
 				item: [
 					'z-10',
 					segment.chip,
 					segment.picked,
 					// On the rail the hover grey would not show: the label's ink is the hover.
-					'hovered:not-data-pressed:not-data-selected:bg-transparent data-pressed:bg-transparent'
+					'hovered:not-data-pressed:not-data-selected:bg-transparent data-pressed:bg-transparent',
+					// Held, another option dims: with no box of its own, its shrink barely shows.
+					'data-pressed:not-data-selected:opacity-50'
 				],
 				indicator: [
 					'pointer-events-none absolute z-0 block data-hidden:opacity-0',
 					'top-(--chip-top) left-(--chip-left) h-(--chip-height) w-(--chip-width)',
 					segment.chip,
 					segment.lifted,
-					segment.slide
+					segment.slide,
+					'transition-[left,top,width,height,opacity,scale]'
 				]
 			}
 		},
@@ -79,35 +90,28 @@ export const toggleGroupVariants = tv({
 		}
 	},
 	compoundVariants: [
-		// Joined into one piece, the corners only at its two ends.
+		// A group that is off fades whole, its box or rail with it, and not each toggle again.
 		{
-			variant: 'outline',
-			orientation: 'horizontal',
-			class: {
-				item: 'not-first:-ms-px first:rounded-s-[var(--control-radius,0.5rem)] last:rounded-e-[var(--control-radius,0.5rem)]'
-			}
+			variant: ['outline', 'segment'],
+			class: { root: 'data-disabled:opacity-45', item: '[[data-disabled]>&]:opacity-100' }
 		},
+		// A box that stacks is not a pill, and its chips run parallel to its ends.
 		{
-			variant: 'outline',
+			variant: ['outline', 'segment'],
 			orientation: 'vertical',
 			class: {
 				root: 'rounded-[var(--stack-radius,0.5rem)]',
-				item: 'not-first:-mt-px first:rounded-t-[var(--stack-radius,0.5rem)] last:rounded-b-[var(--stack-radius,0.5rem)]'
+				item: 'rounded-[calc(var(--stack-radius,0.5rem)-2px*var(--corner-scale,1))]',
+				indicator: 'rounded-[calc(var(--stack-radius,0.5rem)-2px*var(--corner-scale,1))]'
 			}
 		},
-		// A rail that stacks its chips is not a pill: its ends run parallel to the chips'.
-		{
-			variant: 'segment',
-			orientation: 'vertical',
-			class: { root: 'rounded-[var(--stack-radius,0.5rem)]' }
-		},
-		// A chip is 4px shorter than its toggle, for the rail around it.
-		{ variant: 'segment', size: 'sm', class: { item: density.inset.sm } },
-		{ variant: 'segment', size: 'default', class: { item: density.inset.default } },
-		{ variant: 'segment', size: 'lg', class: { item: density.inset.lg } },
-		{ variant: 'segment', size: 'icon-sm', class: { item: density.insetSquare.sm } },
-		{ variant: 'segment', size: 'icon', class: { item: density.insetSquare.default } },
-		{ variant: 'segment', size: 'icon-lg', class: { item: density.insetSquare.lg } }
+		// A chip is 4px shorter than its toggle, for the rail or the box around it.
+		{ variant: ['outline', 'segment'], size: 'sm', class: { item: density.inset.sm } },
+		{ variant: ['outline', 'segment'], size: 'default', class: { item: density.inset.default } },
+		{ variant: ['outline', 'segment'], size: 'lg', class: { item: density.inset.lg } },
+		{ variant: ['outline', 'segment'], size: 'icon-sm', class: { item: density.insetSquare.sm } },
+		{ variant: ['outline', 'segment'], size: 'icon', class: { item: density.insetSquare.default } },
+		{ variant: ['outline', 'segment'], size: 'icon-lg', class: { item: density.insetSquare.lg } }
 	],
 	defaultVariants: { variant: 'ghost', orientation: 'horizontal' }
 });

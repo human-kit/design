@@ -10,7 +10,9 @@ export const radioVariants = tv({
 			// The ring eases under the pointer; the fill does not. The ring of a ticked box cannot be
 			// eased into from an empty one's, so it swaps at once, and a fill that eased behind it
 			// showed a white box in a coloured ring for a few frames.
-			'transition-[box-shadow] duration-75 ease-out',
+			'transition-[box-shadow,scale] duration-75 ease-out motion-reduce:transition-none',
+			// It gives under a press, as a button does. Not marked while read-only or off.
+			'motion-safe:data-pressed:scale-90',
 			// Empty, it is a field: the ring of an input, darker under the pointer. Chosen, it is
 			// the primary colour, as a ticked checkbox is.
 			'bg-surface shadow-mark hover:shadow-mark-hover',

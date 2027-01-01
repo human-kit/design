@@ -69,6 +69,7 @@
 {#snippet content()}
 	{#if sliding}
 		<span
+			data-chip
 			class={styles.indicator()}
 			aria-hidden="true"
 			data-hidden={!chip || undefined}
