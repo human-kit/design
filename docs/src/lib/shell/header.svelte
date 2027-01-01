@@ -17,7 +17,9 @@
 </script>
 
 <!-- eslint-disable svelte/no-navigation-without-resolve -->
-<header class="relative mx-auto flex h-7 w-full max-w-(--frame-max) items-center gap-2 px-3 pe-1.5">
+<header
+	class="relative mx-auto flex h-7 w-full max-w-(--frame-max) items-center gap-1 px-3 pe-1.5 sm:gap-2"
+>
 	{#if docs}
 		<div class="-ms-1.5 flex items-center md:hidden">
 			<MobileNav {nav} />
@@ -43,7 +45,13 @@
 		{#if docs}<MobileToc />{/if}
 		<!-- Below `md` the docs header has room for the logo and the icon buttons only. -->
 		<div class="items-center gap-1 {docs ? 'hidden md:flex' : 'flex'}">
-			<Button.Root href="https://ui.human-kit.com" variant="ghost" size="sm">
+			<!-- A phone has no room for it beside the buttons; the landing links to it further down. -->
+			<Button.Root
+				href="https://ui.human-kit.com"
+				variant="ghost"
+				size="sm"
+				class="hidden sm:inline-flex"
+			>
 				@human-kit/ui
 			</Button.Root>
 			<Button.Root

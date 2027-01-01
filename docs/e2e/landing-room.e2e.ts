@@ -21,6 +21,21 @@ async function load(page: Page) {
 	await page.waitForLoadState('networkidle');
 }
 
+test('the page is as wide as the screen, its header included', async ({ page }) => {
+	for (const width of [320, 360, 390, 412, 480, 639, 640, 768]) {
+		await page.setViewportSize({ width, height: 844 });
+		await load(page);
+		const over = await page.evaluate(() => {
+			const header = document.querySelector('header')!;
+			return [
+				document.documentElement.scrollWidth - document.documentElement.clientWidth,
+				header.scrollWidth - header.clientWidth
+			];
+		});
+		expect(over, `${width}px`).toEqual([0, 0]);
+	}
+});
+
 /** The gap between controls, read off the page's own token in pixels: 12 on touch. */
 const roomGap = (page: Page) =>
 	page.evaluate(() => {

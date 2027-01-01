@@ -153,7 +153,7 @@
 		class={buttonVariants({
 			variant: 'ghost',
 			size: 'default',
-			class: 'max-sm:size-6.5 max-sm:px-0 sm:gap-1.5 sm:pe-1'
+			class: 'max-sm:aspect-square max-sm:px-0 sm:gap-1.5 sm:pe-1'
 		})}
 	>
 		<Search class="sm:hidden" aria-hidden="true" />
