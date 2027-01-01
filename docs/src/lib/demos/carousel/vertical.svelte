@@ -13,7 +13,7 @@
 		{#each notices as notice (notice)}
 			<Carousel.Item>
 				<div
-					class="bg-surface shadow-control grid size-full place-items-center rounded-[var(--panel-radius,0.75rem)] px-12 text-center"
+					class="bg-surface shadow-sm grid size-full place-items-center rounded-[var(--panel-radius,0.75rem)] px-12 text-center"
 				>
 					{notice}
 				</div>

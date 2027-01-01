@@ -13,7 +13,7 @@
 				class="[opacity:calc(1-max(var(--carousel-slide-progress,0),-1*var(--carousel-slide-progress,0)))]"
 			>
 				<div
-					class="bg-surface text-heading shadow-control grid h-40 place-items-center rounded-[var(--panel-radius,0.75rem)]"
+					class="bg-surface text-heading shadow-sm grid h-40 place-items-center rounded-[var(--panel-radius,0.75rem)]"
 				>
 					{index + 1}. {step}
 				</div>
