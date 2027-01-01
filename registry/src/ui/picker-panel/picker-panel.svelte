@@ -31,7 +31,7 @@
 		focus?: (panel: HTMLElement) => HTMLElement | null | undefined;
 		/** A search box at the head. The panel then keeps its place while the results change. */
 		search?: Snippet;
-		/** A sheet's own bar, in place of the title and `done`. */
+		/** A sheet's own bar, in place of the title and `done`. It brings its own way out. */
 		bar?: Snippet;
 		footer?: Snippet;
 		/** The class of the dialog. */
@@ -184,6 +184,7 @@
 				sheetClass
 			)}
 			initialFocus={search || focus ? inSheet : undefined}
+			showCloseButton={!bar}
 		>
 			{#if bar}
 				{@render bar()}

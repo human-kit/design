@@ -249,7 +249,7 @@
 			triggerRef={returnTo}
 			onClose={() => (open = false)}
 			title={label}
-			sheetClass={cn('h-[100dvh] [&>[data-drawer-corner]]:hidden', className)}
+			sheetClass={cn('h-[100dvh]', className)}
 		>
 			{#snippet bar()}
 				<Drawer.Title class="sr-only">{label}</Drawer.Title>
