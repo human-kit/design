@@ -12,10 +12,17 @@
 	const wash = '[--scroll-edge-color:var(--pane)]';
 </script>
 
-<!-- A side rail, on the frame's own ground. Its links wash into it while there is more to scroll,
-     with no blur: it is on every page, beside what scrolls. -->
-<aside {id} class="rail-scrollbar bg-pane min-h-0 [--scroll-edge-size:2.5rem] {className}">
-	<ScrollEdge.Root variant="fade" class={wash} />
-	{@render children()}
-	<ScrollEdge.Root variant="fade" side="bottom" class={wash} />
+<!-- A side rail, on the frame's own ground, from the window's top to its bottom: its links pass
+     under the header and blur away there. The room inside keeps its first link where the columns
+     start. `--above` and `--below` are how far each edge reaches, and what a focused link keeps
+     clear of. The blur costs the reading pane nothing: the two never overlap. -->
+<aside
+	{id}
+	class="rail-scrollbar bg-pane -mt-(--rail-top) -mb-(--docs-gap) min-h-0 scroll-pt-(--above) scroll-pb-(--below) [--above:calc(var(--rail-top)+2.5rem)] [--below:calc(var(--docs-gap)+2.5rem)] {className}"
+>
+	<ScrollEdge.Root size="var(--above)" class={wash} />
+	<div class="pt-(--rail-top) pb-(--docs-gap)">
+		{@render children()}
+	</div>
+	<ScrollEdge.Root side="bottom" size="var(--below)" class={wash} />
 </aside>

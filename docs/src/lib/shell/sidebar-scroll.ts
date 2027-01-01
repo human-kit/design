@@ -31,25 +31,25 @@ export function placeSidebar(nav: HTMLElement, remember: boolean): boolean {
 		if (kept !== null && Number.isFinite(+kept))
 			scroller.scrollTo({ top: +kept, behavior: 'instant' });
 	}
-	// The rail's faded edges hide what sits under them: a link there does not count as in view.
-	const edge =
-		parseFloat(getComputedStyle(scroller).getPropertyValue('--scroll-edge-size')) * 16 || 0;
-	const inView = (margin: number) => {
+	// The edges hide what sits under them, and the scroll padding says how far: a link there does
+	// not count as in view.
+	const style = getComputedStyle(scroller);
+	const above = parseFloat(style.scrollPaddingTop) || 0;
+	const below = parseFloat(style.scrollPaddingBottom) || 0;
+	const inView = (top: number, bottom: number) => {
 		const outer = scroller.getBoundingClientRect();
 		const rect = link.getBoundingClientRect();
-		return (
-			rect.height > 0 && rect.top >= outer.top + margin && rect.bottom <= outer.bottom - margin
-		);
+		return rect.height > 0 && rect.top >= outer.top + top && rect.bottom <= outer.bottom - bottom;
 	};
 	if (link.getBoundingClientRect().height === 0) return false;
-	if (!inView(edge)) {
+	if (!inView(above, below)) {
 		const outer = scroller.getBoundingClientRect();
 		const rect = link.getBoundingClientRect();
 		const centre = rect.top - outer.top - (outer.height - rect.height) / 2;
 		scroller.scrollTo({ top: scroller.scrollTop + centre, behavior: 'instant' });
 	}
 	// The last links cannot clear the bottom fade, the scroll ends first: in the rail is enough.
-	return inView(0);
+	return inView(0, 0);
 }
 
 /** The inline form of `placeSidebar`, run against the element just before the script. */
@@ -75,10 +75,9 @@ export function revealCurrent(nav: HTMLElement) {
 	const outer = scroller.getBoundingClientRect();
 	const rect = link.getBoundingClientRect();
 	if (rect.height === 0) return;
-	const edge =
-		parseFloat(getComputedStyle(scroller).getPropertyValue('--scroll-edge-size')) * 16 || 0;
-	const top = outer.top + edge;
-	const bottom = outer.bottom - edge;
+	const style = getComputedStyle(scroller);
+	const top = outer.top + (parseFloat(style.scrollPaddingTop) || 0);
+	const bottom = outer.bottom - (parseFloat(style.scrollPaddingBottom) || 0);
 	const delta = rect.top < top ? rect.top - top : rect.bottom > bottom ? rect.bottom - bottom : 0;
 	if (delta === 0) return;
 	const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
