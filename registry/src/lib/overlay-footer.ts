@@ -9,13 +9,16 @@ import { tv, type VariantProps } from '@registry/lib/utils';
  * end from `sm` up and stacks them below it; `vertical` stacks them at every width, each as wide
  * as the footer. Stacked, the main action comes first, on top.
  *
- * On touch there is no ledge: the buttons stand on the panel itself, as far from its edge as the
- * text, a box fewer on a small screen. In a row they share the width half and half, the main
+ * Where the body runs under it (`data-floats`, `lib/scroll-under`) there is no ledge either: a
+ * strip beside a fade would cut it. On touch there is no ledge: the buttons stand on the panel
+ * itself, as far from its edge as the text, a box fewer on a small screen. In a row they share the width half and half, the main
  * action at the end, where a thumb reaches it.
  */
 export const overlayFooterVariants = tv({
 	base: [
 		'flex shrink-0 gap-2 border-t border-line bg-surface-muted p-[var(--panel-pad,0.25rem)] empty:hidden',
+		// Clear and not gone, thus the buttons stay where they were.
+		'data-floats:border-transparent data-floats:bg-transparent',
 		'touch:gap-3 touch:border-t-0 touch:bg-transparent touch:px-[var(--overlay-px,0.75rem)] touch:pt-1 touch:pb-[var(--overlay-px,0.75rem)]'
 	],
 	variants: {

@@ -6,7 +6,7 @@
 		type ScrollEdgeVariant,
 		type ScrollEdgeWash
 	} from './scroll-edge-variants';
-	import { watchScrollEdge } from './watch-scroll-edge';
+	import { markHolder, watchScrollEdge } from './watch-scroll-edge';
 	import type { HTMLAttributes } from 'svelte/elements';
 
 	type Props = Omit<HTMLAttributes<HTMLDivElement>, 'class'> & {
@@ -71,6 +71,29 @@
 		if (!element || show === 'always' || told !== undefined) return;
 		const follow = !CSS.supports('animation-timeline: scroll()');
 		return watchScrollEdge(element, side, position, (next) => (watched = next), follow);
+	});
+
+	// Beside its scroller or around what it holds, an edge asks less of its parent.
+	$effect(() => {
+		if (!element) return;
+		const beside = 'data-beside' in restProps;
+		const free = !beside && !children;
+		const scrolls = show === 'scroll';
+		const holder: string[] = [];
+		const scroller: string[] = [];
+		if (variant === 'blur') {
+			holder.push('blur');
+			// A squircle clip needs a backdrop root to keep the blur's mask.
+			if (scrolls && position !== 'fixed' && !beside) holder.push('clip', `clip-${wash}`);
+		}
+		if (free && (side === 'top' || side === 'bottom')) {
+			const more = told ?? watched;
+			const end = side === 'top' ? 'above' : 'below';
+			if (scrolls && position === 'sticky') scroller.push('mask');
+			if (scrolls && more !== false) scroller.push(end);
+			if (more) scroller.push(`past-${side}`);
+		}
+		return markHolder(element, holder, scroller);
 	});
 </script>
 

@@ -740,12 +740,14 @@ test.describe('on a component page', () => {
 test.describe('the theming guide scrolls light', () => {
 	test.use({ deviceScaleFactor: 1, viewport: { width: 1440, height: 900 } });
 
+	// But for the edges of the two rails, which stand beside the pane and never over it.
 	test('only the comparison carries a blur, and nothing does with the flags off elsewhere', async ({
 		page
 	}) => {
 		await openDocs(page, '/docs/theming');
 		const filtered = await page.evaluate(() =>
 			[...document.querySelectorAll('body *')]
+				.filter((element) => !element.closest('aside.rail-scrollbar [data-scroll-edge]'))
 				.filter((element) => getComputedStyle(element).backdropFilter !== 'none')
 				.map((element) => Boolean(element.closest('[data-flags-compare] [data-material=glass]')))
 		);

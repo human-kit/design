@@ -21,9 +21,10 @@ export const scrollAreaVariants = tv({
 		scrollbar: [
 			'z-1 flex rounded-full p-0.5 data-[orientation=vertical]:py-1 data-[orientation=horizontal]:px-1 touch:data-[orientation=vertical]:py-1.5 touch:data-[orientation=horizontal]:px-1.5',
 			'data-[orientation=vertical]:w-3 data-[orientation=horizontal]:h-3',
-			// On a rounded area the track ends where the corners do (motion.ts).
-			'data-[orientation=vertical]:mt-[max(0px,var(--thumb-inset-start,0px)-4px)] data-[orientation=vertical]:mb-[max(0px,var(--thumb-inset-end,0px)-4px)] data-[orientation=horizontal]:ml-[max(0px,var(--thumb-inset-start,0px)-4px)] data-[orientation=horizontal]:mr-[max(0px,var(--thumb-inset-end,0px)-4px)]',
-			'touch:data-[orientation=vertical]:mt-[max(0px,var(--thumb-inset-start,0px)-6px)] touch:data-[orientation=vertical]:mb-[max(0px,var(--thumb-inset-end,0px)-6px)] touch:data-[orientation=horizontal]:ml-[max(0px,var(--thumb-inset-start,0px)-6px)] touch:data-[orientation=horizontal]:mr-[max(0px,var(--thumb-inset-end,0px)-6px)]',
+			// On a rounded area the track ends where the corners do (motion.ts), and under a header
+			// or a footer where they do.
+			'data-[orientation=vertical]:mt-[max(var(--scroll-bar-top,0px),var(--thumb-inset-start,0px)-4px)] data-[orientation=vertical]:mb-[max(var(--scroll-bar-bottom,0px),var(--thumb-inset-end,0px)-4px)] data-[orientation=horizontal]:ml-[max(0px,var(--thumb-inset-start,0px)-4px)] data-[orientation=horizontal]:mr-[max(0px,var(--thumb-inset-end,0px)-4px)]',
+			'touch:data-[orientation=vertical]:mt-[max(var(--scroll-bar-top,0px),var(--thumb-inset-start,0px)-6px)] touch:data-[orientation=vertical]:mb-[max(var(--scroll-bar-bottom,0px),var(--thumb-inset-end,0px)-6px)] touch:data-[orientation=horizontal]:ml-[max(0px,var(--thumb-inset-start,0px)-6px)] touch:data-[orientation=horizontal]:mr-[max(0px,var(--thumb-inset-end,0px)-6px)]',
 			'transition-[opacity,visibility,background-color] duration-100 ease-out not-data-visible:duration-500',
 			'data-near:pointer-events-auto! data-near:bg-ink/5 data-near:opacity-100! data-dragging:bg-ink/5 data-pulled:opacity-100!'
 		],

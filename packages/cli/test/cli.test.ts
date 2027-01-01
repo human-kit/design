@@ -615,6 +615,29 @@ describe('registry dependencies', () => {
 		expect(existsSync(join(cwd, 'src/lib/components/ui/field/index.ts'))).toBe(true);
 	});
 
+	// What floats over a scroller is handled by one lib file and drawn by Scroll Edge: a part that
+	// does it copies both.
+	for (const name of ['drawer', 'dialog', 'scroll-area']) {
+		it(`copies what ${name} floats its header and footer with`, async () => {
+			await init();
+			await add(name);
+			for (const file of [
+				'src/lib/scroll-under.ts',
+				'src/lib/components/ui/scroll-edge/index.ts',
+				'src/lib/components/ui/scroll-edge/scroll-edge-beside.svelte'
+			]) {
+				expect(existsSync(join(cwd, file)), file).toBe(true);
+			}
+			const theme = await read('src/human-kit-theme.css');
+			expect(theme).toContain('[data-scroll-under]');
+			const source =
+				name === 'scroll-area'
+					? await read('src/lib/components/ui/scroll-area/scroll-area.svelte')
+					: await read(`src/lib/components/ui/${name}/${name}-body.svelte`);
+			expect(source).toContain("from '$lib/scroll-under'");
+		});
+	}
+
 	it('copies every part that the documented usage of an item imports', async () => {
 		// Morph wraps any part; its usage shows it around an alert, which it does not need.
 		const subjects: Record<string, string[]> = { morph: ['alert'] };

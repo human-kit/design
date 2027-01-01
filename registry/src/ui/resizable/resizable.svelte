@@ -121,7 +121,9 @@
 		onpointercancel={onPointerEnd}
 		onlostpointercapture={onPointerEnd}
 		onkeydown={onKeydown}
-	></div>
+	>
+		<span aria-hidden="true" data-resizable-grip class={styles.grip()}></span>
+	</div>
 	<div class={styles.panel({ class: 'flex-1' })}>
 		{@render end()}
 	</div>
