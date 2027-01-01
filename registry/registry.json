@@ -302,7 +302,7 @@
 		"overflow-row": {
 			"type": "registry:ui",
 			"title": "Overflow Row",
-			"description": "Items on one line, as many as fit, the rest counted in a chip that names them."
+			"description": "Items on one line, as many as fit, the rest counted in a chip that opens them."
 		},
 		"picker-panel": {
 			"type": "registry:ui",

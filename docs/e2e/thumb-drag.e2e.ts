@@ -208,21 +208,79 @@ test.describe('under a finger', () => {
 		await expect(page.getByTestId('switch-state')).toHaveText('off, 2 changes');
 	});
 
-	test('a long strip scrolls from any tab but the chosen one', async ({ page }) => {
-		await load(page);
-		const strip = page.getByRole('tablist', { name: 'Reports' });
-		await swipe(page, strip.getByRole('tab', { name: 'Admissions' }), -120, 0);
-		await expect.poll(() => strip.evaluate((node) => node.scrollLeft)).toBeGreaterThan(40);
-		await expect(strip.getByRole('tab', { name: 'Overview' })).toHaveAttribute(
-			'aria-selected',
-			'true'
-		);
+	for (const set of [
+		{ name: 'Reports', strip: 'tablist', option: 'tab', chip: '[data-tabs-indicator]' },
+		{ name: 'Wards', strip: 'group', option: 'radio', chip: '[data-chip]' }
+	] as const) {
+		const stripOf = (page: Page) => page.locator(`[aria-label="${set.name}"]`);
+		const optionOf = (page: Page, name: string) => stripOf(page).getByText(name, { exact: true });
+		const scrolled = (page: Page) => stripOf(page).evaluate((node) => node.scrollLeft);
+		const chosenText = (page: Page) => stripOf(page).locator('[data-selected]').innerText();
 
-		await strip.evaluate((node) => node.scrollTo(0, 0));
-		await page.waitForTimeout(300);
-		const chosen = strip.getByRole('tab', { name: 'Overview' });
-		await swipe(page, chosen, 90, 0);
-		await expect(chosen).toHaveAttribute('aria-selected', 'false');
-		expect(await strip.evaluate((node) => node.scrollLeft)).toBeLessThan(80);
-	});
+		test(`a long strip scrolls from any option but the chosen one: ${set.name}`, async ({
+			page
+		}) => {
+			await load(page);
+			await swipe(page, optionOf(page, 'Admissions'), -120, 0);
+			await expect.poll(() => scrolled(page)).toBeGreaterThan(40);
+			expect(await chosenText(page)).toBe('Overview');
+
+			await stripOf(page).evaluate((node) => node.scrollTo(0, 0));
+			await page.waitForTimeout(300);
+			await swipe(page, optionOf(page, 'Overview'), 90, 0);
+			await expect.poll(() => chosenText(page)).not.toBe('Overview');
+		});
+
+		test(`the chip held at an edge stays in the strip, which scrolls: ${set.name}`, async ({
+			page
+		}) => {
+			await load(page);
+			const strip = stripOf(page);
+			await strip.scrollIntoViewIfNeeded();
+			const box = (await strip.boundingBox())!;
+			const from = await middle(optionOf(page, 'Overview'));
+			const client = await page.context().newCDPSession(page);
+			const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', x?: number) =>
+				client.send('Input.dispatchTouchEvent', {
+					type,
+					touchPoints: x === undefined ? [] : [{ x, y: from.y }]
+				});
+			/** How far the chip sticks out of the strip, on the side that sticks out more. */
+			const out = async () => {
+				const chip = (await strip.locator(set.chip).boundingBox())!;
+				return Math.max(box.x - chip.x, chip.x + chip.width - (box.x + box.width), 0);
+			};
+			const drive = async (a: number, b: number) => {
+				for (let step = 1; step <= 10; step++) {
+					await touch('touchMove', a + ((b - a) * step) / 10);
+					await page.waitForTimeout(16);
+					expect(await out()).toBeLessThan(1);
+				}
+			};
+
+			await touch('touchStart', from.x);
+			const edge = box.x + box.width - 4;
+			await drive(from.x, edge);
+			// Held there, the strip goes on under the chip to its end.
+			await expect
+				.poll(() => strip.evaluate((node) => node.scrollWidth - node.clientWidth - node.scrollLeft))
+				.toBeLessThan(1);
+			expect(await out()).toBeLessThan(1);
+			await page.waitForTimeout(150);
+			await touch('touchEnd');
+			await expect.poll(() => chosenText(page)).toBe('Inventory');
+			await expect.poll(() => chipOff(strip, set.chip)).toBeLessThan(0.6);
+
+			// And back, to the start.
+			await page.waitForTimeout(600);
+			const back = await middle(optionOf(page, 'Inventory'));
+			await touch('touchStart', back.x);
+			await drive(back.x, box.x + 4);
+			await expect.poll(() => scrolled(page)).toBeLessThan(1);
+			await page.waitForTimeout(150);
+			await touch('touchEnd');
+			await expect.poll(() => chosenText(page)).toBe('Overview');
+			await client.detach();
+		});
+	}
 });

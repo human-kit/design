@@ -21,6 +21,8 @@ import {
 const SLACK = { mouse: 4, touch: 6 };
 /** The most a chip goes past the end of its rail. */
 const GIVE = 8;
+/** How far inside a strip that scrolls the chip is held: the length of its fade. */
+const EDGE = 12;
 /** What a hand throws stops sooner than what it scrolls. */
 const DECELERATION = 0.99;
 /** What says that a control takes no new value. */
@@ -160,6 +162,15 @@ function caught(node: HTMLElement) {
 	return off;
 }
 
+/** Brings `segment` into the part of `list` that shows, if the strip has moved off it. */
+function reveal(list: HTMLElement, segment: HTMLElement | undefined) {
+	if (!segment) return;
+	const before = segment.offsetLeft - list.scrollLeft;
+	const after = before + segment.offsetWidth - list.clientWidth;
+	const left = before < 0 ? before - EDGE : after > 0 ? after + EDGE : 0;
+	if (left) list.scrollBy({ left, behavior: reducedMotion() ? 'instant' : 'smooth' });
+}
+
 /** The thumb of a switch, whose track takes the colour of the side that the thumb is nearer. */
 export function draggableSwitch(root: HTMLElement) {
 	return draggable(root, () => {
@@ -215,7 +226,8 @@ export function draggableSwitch(root: HTMLElement) {
 /**
  * The chip of a segmented set in a row: `chip` slides under the `segments` of `list`, and takes
  * the width of the one it is over. A drag begins on the chosen segment alone; a disabled one is
- * passed over.
+ * passed over. In a strip that scrolls, the chip stops at the edge of what shows and the strip
+ * goes on under it.
  */
 export function draggableChip(list: HTMLElement, chipSelector: string, segments: string) {
 	return draggable(list, (event) => {
@@ -244,11 +256,50 @@ export function draggableChip(list: HTMLElement, chipSelector: string, segments:
 			// Held, it stays a little smaller, as on iOS.
 			if (!reducedMotion()) chip.style.scale = 'var(--press-scale)';
 
+			// A strip with more than fits runs from `least` to `most`, below zero when read from the
+			// right. The finger's place is kept in the part that shows, which the scrolling leaves be.
+			const span = list.scrollWidth - list.clientWidth;
+			const rtl = getComputedStyle(list).direction === 'rtl';
+			const [least, most] = rtl ? [-span, 0] : [0, span];
+			const seen = start - list.scrollLeft;
+			let asked = seen;
+			let frame = 0;
+
 			const put = () => {
 				chip.style.left = `${at}px`;
 				chip.style.width = `${width}px`;
 			};
+			/** Draws the chip, and says how far past an edge of the strip the finger asks for it. */
+			const place = () => {
+				let shown = asked;
+				if (span > 1) {
+					const min = Math.min(EDGE, list.scrollLeft - least);
+					const max = list.clientWidth - width - Math.min(EDGE, most - list.scrollLeft);
+					shown = Math.min(Math.max(asked, min), max);
+				}
+				at = within(shown + list.scrollLeft, first.offsetLeft, last.offsetLeft, GIVE);
+				// The width of the place: between two segments, some of each.
+				const next = stops.findIndex((stop) => stop.offsetLeft >= at);
+				const after = stops[next < 0 ? stops.length - 1 : next];
+				const before = stops[Math.max(0, (next < 0 ? stops.length : next) - 1)];
+				const way = after.offsetLeft - before.offsetLeft;
+				const part = way ? Math.min(Math.max((at - before.offsetLeft) / way, 0), 1) : 1;
+				width = before.offsetWidth + (after.offsetWidth - before.offsetWidth) * part;
+				put();
+				return asked - shown;
+			};
+			// Held past an edge, the strip scrolls, faster the further the finger goes.
+			const scroll = () => {
+				frame = 0;
+				const past = place();
+				const from = list.scrollLeft;
+				list.scrollLeft += Math.sign(past) * Math.min(Math.max(Math.abs(past) / 5, 1), 12);
+				if (!past || list.scrollLeft === from) return;
+				place();
+				frame = requestAnimationFrame(scroll);
+			};
 			const settle = async (to: HTMLElement | undefined, velocity: number) => {
+				cancelAnimationFrame(frame);
 				const focused = list.contains(document.activeElement);
 				await choose(to === chosen ? undefined : to);
 				if (focused && to?.hasAttribute('data-selected')) to.focus({ preventScroll: true });
@@ -264,20 +315,17 @@ export function draggableChip(list: HTMLElement, chipSelector: string, segments:
 					chip.animate(widths, springEasing('snappy'));
 				}
 				land(chip, at - offsetLeft, velocity);
+				reveal(
+					list,
+					all.find((segment) => segment.hasAttribute('data-selected'))
+				);
 			};
 			put();
 
 			return {
 				move: (dx) => {
-					at = within(start + dx, first.offsetLeft, last.offsetLeft, GIVE);
-					// The width of the place: between two segments, some of each.
-					const next = stops.findIndex((stop) => stop.offsetLeft >= at);
-					const after = stops[next < 0 ? stops.length - 1 : next];
-					const before = stops[Math.max(0, (next < 0 ? stops.length : next) - 1)];
-					const way = after.offsetLeft - before.offsetLeft;
-					const part = way ? Math.min(Math.max((at - before.offsetLeft) / way, 0), 1) : 1;
-					width = before.offsetWidth + (after.offsetWidth - before.offsetWidth) * part;
-					put();
+					asked = seen + dx;
+					if (place() && !frame) frame = requestAnimationFrame(scroll);
 				},
 				release: (velocity) => {
 					const aim = at + width / 2 + project(velocity, DECELERATION);
