@@ -9,7 +9,9 @@
 	import * as Select from '@registry/ui/select';
 	import * as TimePicker from '@registry/ui/time-picker';
 	import { fieldVariants } from '@registry/lib/field-recipe';
+	import ComboboxWays from '$lib/demos/combobox/ways.svelte';
 	import CommandPaletteDemo from '$lib/demos/command-palette/basic.svelte';
+	import SelectWays from '$lib/demos/select/ways.svelte';
 	import TransferDemo from '$lib/demos/transfer-list/basic.svelte';
 	import FieldLooks from './field-looks.svelte';
 	import Looks from './looks.svelte';
@@ -112,6 +114,11 @@
 			</Combobox.Root>
 		{/snippet}
 	</FieldLooks>
+</Piece>
+
+<Piece id="picker-forms" title="Ways to open">
+	<SelectWays />
+	<ComboboxWays />
 </Piece>
 
 <Piece id="autocomplete" title="Autocomplete">
