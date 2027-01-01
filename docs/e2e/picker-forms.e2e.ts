@@ -395,6 +395,253 @@ test.describe('on a phone', () => {
 	}
 });
 
+// The date pickers: a field's button opens the month in one of the three forms.
+const calendarButton = (page: Page, field: string) =>
+	page.getByRole('group', { name: field }).first().locator('xpath=..').getByRole('button');
+const day = (within: Page | Locator, date: string) =>
+	within.locator(`[role="button"][data-date="${date}"]:not([data-outside-month])`);
+
+for (const device of ['mouse', 'finger'] as const) {
+	test.describe(`dates under a ${device}`, () => {
+		if (device === 'finger') test.use(phone);
+		const press = (locator: Locator) => (device === 'finger' ? locator.tap() : locator.click());
+
+		for (const form of ['sheet', 'dialog'] as const) {
+			test(`a day in a ${form} is taken and the button gets the focus back`, async ({ page }) => {
+				await load(page);
+				const button = calendarButton(page, `Day ${form}`);
+				await press(button);
+				const open = await settled(page, form);
+				await expect(page.getByRole('dialog', { name: `Day ${form}` })).toBeVisible();
+				await expect(day(open, '2027-01-14')).toBeFocused();
+				await press(day(open, '2027-01-21'));
+				await gone(page);
+				await expect(button).toBeFocused();
+				expect((await values(page))[`date-${form}`]).toBe('2027-01-21');
+
+				await press(button);
+				await settled(page, form);
+				await page.keyboard.press('Escape');
+				await gone(page);
+				await expect(button).toBeFocused();
+
+				await press(button);
+				await settled(page, form);
+				if (device === 'finger') await page.touchscreen.tap(5, 5);
+				else await page.mouse.click(5, 300);
+				await gone(page);
+			});
+
+			test(`a range in a ${form} shows its two ends and closes at the second`, async ({ page }) => {
+				await load(page);
+				const button = page
+					.getByRole('button', { name: 'Choose dates' })
+					.nth(form === 'sheet' ? 1 : 2);
+				await press(button);
+				const open = await settled(page, form);
+				const ends = open.locator('[data-range-ends] > div');
+				await expect(ends.nth(0)).toHaveAttribute('data-active');
+				await expect(open.getByRole('grid')).toHaveCount(device === 'finger' ? 1 : 2);
+				await press(day(open, '2027-01-05'));
+				await expect(ends.nth(0)).toContainText(/Jan 5, 2027|5 Jan 2027/);
+				await expect(ends.nth(1)).toHaveAttribute('data-active');
+				await press(day(open, '2027-01-08'));
+				await gone(page);
+				await expect(button).toBeFocused();
+				expect((await values(page))[`range-${form}`]).toEqual({
+					start: '2027-01-05',
+					end: '2027-01-08'
+				});
+			});
+		}
+	});
+}
+
+test.describe('the month of a panel', () => {
+	test.use(phone);
+
+	test('turns without moving the panel, with its arrow and with a swipe', async ({ page }) => {
+		await load(page);
+		await calendarButton(page, 'Day dialog').tap();
+		const open = await settled(page, 'dialog');
+		// A day is as large as a thumb.
+		expect((await day(open, '2027-01-14').boundingBox())!.width).toBeGreaterThanOrEqual(40);
+		const before = (await open.boundingBox())!;
+		// February 2027 starts on a Monday and takes four weeks, January five, May six.
+		for (const _ of [1, 2, 3, 4]) {
+			await open.getByRole('button', { name: 'Next month' }).tap();
+			await page.waitForTimeout(250);
+			expect((await open.boundingBox())!).toEqual(before);
+		}
+		await expect(day(open, '2027-05-31')).toBeInViewport();
+	});
+});
+
+// A finger drawn down from the middle of an element: what would pull a sheet away.
+async function dragDown(page: Page, locator: Locator, distance = 260) {
+	const box = (await locator.boundingBox())!;
+	const x = box.x + box.width / 2;
+	const y = box.y + box.height / 2;
+	const session = await page.context().newCDPSession(page);
+	await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+	for (let step = 1; step <= 8; step++) {
+		await session.send('Input.dispatchTouchEvent', {
+			type: 'touchMove',
+			touchPoints: [{ x, y: y + (distance * step) / 8 }]
+		});
+	}
+	await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+	await page.waitForTimeout(400);
+}
+
+const clockButton = (page: Page, field: string) =>
+	page.getByRole('group', { name: field }).first().locator('xpath=..').getByRole('button');
+
+for (const device of ['mouse', 'finger'] as const) {
+	test.describe(`times, colours and lists under a ${device}`, () => {
+		if (device === 'finger') test.use(phone);
+		const press = (locator: Locator) => (device === 'finger' ? locator.tap() : locator.click());
+
+		for (const form of ['sheet', 'dialog'] as const) {
+			test(`the wheels of a ${form} stay until Done`, async ({ page }) => {
+				await load(page);
+				const button = clockButton(page, `Time ${form}`);
+				await press(button);
+				const open = await settled(page, form);
+				await expect(page.getByRole('dialog', { name: `Time ${form}` })).toBeVisible();
+				const hour = open.getByRole('spinbutton').first();
+				await expect(hour).toBeFocused();
+				await page.keyboard.press('ArrowDown');
+				await expect.poll(async () => (await values(page))[`time-${form}`]).toBe('10:30');
+				await expect(open).toBeVisible();
+				await press(open.getByRole('button', { name: 'Done' }));
+				await gone(page);
+				await expect(button).toBeFocused();
+
+				await press(button);
+				await settled(page, form);
+				await page.keyboard.press('Escape');
+				await gone(page);
+			});
+
+			test(`a colour taken in a ${form} is painted there and kept until Done`, async ({ page }) => {
+				await load(page);
+				const button = page.getByRole('button', { name: `Colour ${form}` });
+				await expect(button).toHaveAccessibleName(`Colour ${form} #4f46e5`);
+				await press(button);
+				const open = await settled(page, form);
+				// The panel is out of the picker's root: its colours have to be carried to it.
+				await expect
+					.poll(() =>
+						open
+							.getByRole('slider', { name: 'Saturation' })
+							.evaluate((node) =>
+								getComputedStyle(node).getPropertyValue('--color-picker-hue-color')
+							)
+					)
+					.not.toBe('');
+				await press(open.getByRole('option').nth(1));
+				expect((await values(page))[`colour-${form}`]).toBe('#0ea5e9');
+				await expect(open).toBeVisible();
+				await press(open.getByRole('button', { name: 'Done' }));
+				await gone(page);
+				await expect(button).toBeFocused();
+				await expect(button).toHaveAccessibleName(`Colour ${form} #0ea5e9`);
+			});
+
+			test(`a list in a ${form} closes at a row taken, by a press or by Enter`, async ({
+				page
+			}) => {
+				await load(page);
+				const button = page.getByRole('button', { name: `Add a test ${form}` });
+				await press(button);
+				const open = await settled(page, form);
+				const search = open.getByRole('searchbox', { name: `Test ${form}` });
+				await expect(search).toBeFocused();
+				await press(open.getByRole('option', { name: 'Chaco' }));
+				await gone(page);
+				await expect(button).toBeFocused();
+				expect((await values(page))[`test-${form}`]).toEqual(['chaco']);
+
+				await press(button);
+				await settled(page, form);
+				await search.fill('sal');
+				await page.keyboard.press('Enter');
+				await gone(page);
+				expect((await values(page))[`test-${form}`]).toEqual(['salta']);
+				await expect(button).toBeFocused();
+
+				// The search is a new one each time.
+				await press(button);
+				await settled(page, form);
+				await expect(search).toHaveValue('');
+			});
+		}
+
+		// The two whose popover is new: a button of its own opens it, and shuts it again.
+		for (const [kind, name] of [
+			['a colour field', 'Colour popover'],
+			['a list', 'Add a test popover']
+		] as const) {
+			test(`the popover of ${kind} opens and shuts from its button`, async ({ page }) => {
+				await load(page);
+				const button = page.getByRole('button', { name });
+				await button.scrollIntoViewIfNeeded();
+				const box = (await button.boundingBox())!;
+				await press(button);
+				await settled(page, 'popover');
+				// The popover is modal: a second press on the button's place is a press outside.
+				const at = [box.x + box.width / 2, box.y + box.height / 2] as const;
+				if (device === 'finger') await page.touchscreen.tap(...at);
+				else await page.mouse.click(...at);
+				await gone(page);
+
+				await press(button);
+				await settled(page, 'popover');
+				await page.keyboard.press('Escape');
+				await gone(page);
+				await expect(button).toBeFocused();
+			});
+		}
+
+		test('a list of several stays until Done', async ({ page }) => {
+			await load(page);
+			const button = page.getByRole('button', { name: 'Several tests' });
+			await press(button);
+			const open = await settled(page, 'dialog');
+			await press(open.getByRole('option', { name: 'Chaco' }));
+			await press(open.getByRole('option', { name: 'Catamarca' }));
+			await expect(open).toBeVisible();
+			await press(open.getByRole('button', { name: 'Done' }));
+			await gone(page);
+			await expect(button).toBeFocused();
+			expect((await values(page))['tests']).toEqual(['chaco', 'catamarca']);
+		});
+	});
+}
+
+test.describe('a drag inside a sheet', () => {
+	test.use(phone);
+
+	test('turns a wheel and leaves the sheet where it is', async ({ page }) => {
+		await load(page);
+		await clockButton(page, 'Time sheet').tap();
+		const open = await settled(page, 'sheet');
+		await dragDown(page, open.getByRole('spinbutton').first(), 120);
+		await expect(open).toHaveAttribute('data-state', 'open');
+		await expect.poll(async () => (await values(page))['time-sheet']).toBeDefined();
+	});
+
+	test('moves over a colour square and leaves the sheet where it is', async ({ page }) => {
+		await load(page);
+		await page.getByRole('button', { name: 'Colour sheet' }).tap();
+		const open = await settled(page, 'sheet');
+		await dragDown(page, open.getByRole('slider', { name: 'Saturation' }).locator('xpath=..'), 300);
+		await expect(open).toHaveAttribute('data-state', 'open');
+		await expect.poll(async () => (await values(page))['colour-sheet']).toBeDefined();
+	});
+});
+
 test.describe('the back gesture of Android', () => {
 	test.use({
 		...phone,

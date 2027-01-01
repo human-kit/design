@@ -10,6 +10,8 @@
 	import Pipette from '@lucide/svelte/icons/pipette';
 	import type { ComponentProps } from 'svelte';
 	import { buttonVariants } from '@registry/ui/button';
+	import type { PickerPresentation } from '@registry/lib/presentation';
+	import ColorPickerContent from './color-picker-content.svelte';
 	import { fieldLabelVariants } from '@registry/ui/field/recipes';
 
 	type Props = Omit<ComponentProps<typeof ColorPickerPrimitive.Root>, 'children'> & {
@@ -23,6 +25,19 @@
 		variant?: ColorPickerVariant;
 		/** The look of the field the colour is typed in, as any field of the kit. */
 		fieldVariant?: ColorPickerFieldVariant;
+		/**
+		 * Where the picker shows. `auto`, the default, draws it on the page. `popover`, `sheet` and
+		 * `dialog` draw a field with the colour, which opens it under itself, from the bottom of the
+		 * screen or in the middle of it.
+		 */
+		presentation?: PickerPresentation;
+		/** The name of the sheet and of the dialog. The default is the picker's. */
+		sheetTitle?: string;
+		/** The CSS class names of the sheet and of the dialog. */
+		sheetClass?: string;
+		dialogClass?: string;
+		/** The words of the button that closes the sheet and the dialog. */
+		doneLabel?: string;
 	};
 
 	let {
@@ -37,6 +52,11 @@
 		fieldVariant = 'filled',
 		alpha = false,
 		invalid = false,
+		presentation = 'auto',
+		sheetTitle,
+		sheetClass,
+		dialogClass,
+		doneLabel,
 		class: className,
 		...restProps
 	}: Props = $props();
@@ -44,34 +64,31 @@
 	const labels = useLabels();
 
 	const styles = $derived(colorPickerVariants({ variant, fieldVariant }));
+	// In a panel the picker has no card of its own: the panel is its box.
+	const panelStyles = $derived(colorPickerVariants({ variant: 'ghost', fieldVariant }));
 	const iconButton = buttonVariants({ variant: 'ghost', size: 'icon-sm' });
 
 	// The alpha as a share, beside the hex: the strip is where it is changed.
 	const alphaPercent = $derived(Math.round((parseColor(value ?? '')?.a ?? 1) * 100));
 </script>
 
-<ColorPickerPrimitive.Root
-	bind:value
-	{alpha}
-	{invalid}
-	class={styles.root({ class: className })}
-	{...restProps}
->
-	{#if label}
-		<ColorPickerPrimitive.Label class={fieldLabelVariants({ invalid })}>
-			{label}
-		</ColorPickerPrimitive.Label>
-	{/if}
+{#snippet inside(styles: ReturnType<typeof colorPickerVariants>, inPanel = false)}
 	<div class={styles.card()}>
-		<ColorPickerPrimitive.Area class={styles.area()}>
+		<ColorPickerPrimitive.Area class={cn(styles.area(), inPanel && 'touch:h-56 h-44')}>
 			<ColorPickerPrimitive.AreaThumb class={styles.areaThumb()} />
 		</ColorPickerPrimitive.Area>
 		<div class={styles.body()}>
-			<ColorPickerPrimitive.Slider channel="hue" class={cn(styles.strip(), styles.hue())}>
+			<ColorPickerPrimitive.Slider
+				channel="hue"
+				class={cn(styles.strip(), styles.hue(), inPanel && 'touch:h-5')}
+			>
 				<ColorPickerPrimitive.SliderThumb class={styles.stripThumb()} />
 			</ColorPickerPrimitive.Slider>
 			{#if alpha}
-				<ColorPickerPrimitive.Slider channel="alpha" class={cn(styles.strip(), styles.alpha())}>
+				<ColorPickerPrimitive.Slider
+					channel="alpha"
+					class={cn(styles.strip(), styles.alpha(), inPanel && 'touch:h-5')}
+				>
 					<ColorPickerPrimitive.SliderThumb class={styles.stripThumb()} />
 				</ColorPickerPrimitive.Slider>
 			{/if}
@@ -105,4 +122,38 @@
 			{/if}
 		</div>
 	</div>
+{/snippet}
+
+<ColorPickerPrimitive.Root
+	bind:value
+	{alpha}
+	{invalid}
+	class={styles.root({ class: cn(presentation !== 'auto' && 'w-56', className) })}
+	{...restProps}
+>
+	{#if label}
+		<ColorPickerPrimitive.Label class={fieldLabelVariants({ invalid })}>
+			{label}
+		</ColorPickerPrimitive.Label>
+	{/if}
+	{#if presentation === 'auto'}
+		{@render inside(styles)}
+	{:else}
+		<ColorPickerContent
+			{presentation}
+			{sheetTitle}
+			{sheetClass}
+			{dialogClass}
+			{doneLabel}
+			{label}
+			aria-label={restProps['aria-label']}
+			value={value ?? ''}
+			percent={alpha ? alphaPercent : undefined}
+			{fieldVariant}
+		>
+			{#snippet card()}
+				{@render inside(panelStyles, true)}
+			{/snippet}
+		</ColorPickerContent>
+	{/if}
 </ColorPickerPrimitive.Root>

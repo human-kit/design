@@ -12,6 +12,13 @@ const usage = `<script lang="ts">
 
 export const doc: ComponentDoc = {
 	usage,
+	examples: {
+		ways: {
+			title: 'Ways to open',
+			description:
+				'`presentation` puts the picker behind a field with the colour. `popover`, under the field, is for a mouse; `sheet`, from the bottom of the screen, gives a thumb a taller square; `dialog`, in the middle of a dimmed page, is for a phone or a dense screen. Left alone it is `auto`: the picker drawn on the page, with no field. A colour is tried and not chosen once, so the sheet and the dialog stay until `Done`.'
+		}
+	},
 	guidelines: [
 		'Use the colour picker when any colour is a fair answer: a calendar, a tag, a brand. When only a few colours are allowed, give them as `swatches`, or offer them alone in a radio group.',
 		'Give `swatches` with the colours the product already uses, so most people take one with a press and the screen stays in tune.',
@@ -76,6 +83,34 @@ export const doc: ComponentDoc = {
 					type: fieldVariantType,
 					default: "'filled'",
 					description: 'The look of the field the colour is typed in, as any field of the kit.'
+				},
+				{
+					name: 'presentation',
+					type: "'auto' | 'popover' | 'sheet' | 'dialog'",
+					default: "'auto'",
+					description:
+						'Where the picker shows: `auto` draws it on the page; the others draw a field with the colour, which opens it as a popover under the field, a sheet from the bottom of the screen or a dialog in the middle of it.'
+				},
+				{
+					name: 'sheetTitle',
+					type: 'string',
+					description: 'The title of the sheet and of the dialog. The default is the label.'
+				},
+				{
+					name: 'doneLabel',
+					type: 'string',
+					default: 'labels.done',
+					description: 'The words of the button that closes the sheet and the dialog.'
+				},
+				{
+					name: 'sheetClass',
+					type: 'string',
+					description: 'The class of the sheet.'
+				},
+				{
+					name: 'dialogClass',
+					type: 'string',
+					description: 'The class of the dialog, as a width of its own.'
 				},
 				{
 					name: 'eyeDropper',
