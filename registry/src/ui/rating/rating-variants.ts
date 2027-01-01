@@ -3,7 +3,8 @@ import { tv, type VariantProps } from '@registry/lib/utils';
 /**
  * A row of stars. Each star is two copies of the same shape: a faint one underneath, and the
  * amber one on top, cut by `--rating-item-fill`, so a half value shows half a star. The pointer
- * fills the stars up to it before a press, and the output beside the label follows it.
+ * fills the stars up to it before a press, and the output beside the label follows it. A press
+ * can be dragged across them, and the star under it grows, as in a dock.
  */
 export const ratingVariants = tv({
 	slots: {
@@ -26,10 +27,13 @@ export const ratingVariants = tv({
 			// overlap the next star's and give the tap to the wrong one. A read-only or disabled
 			// rating takes no tap, thus keeps its stars together, as a score shown in a list.
 			'relative grid shrink-0 cursor-pointer place-items-center rounded-[max(calc(0.5rem*var(--corner-scale,1)),var(--pill-radius,0px))] p-0.5 outline-hidden touch:not-data-readonly:not-data-disabled:size-(--tap-target)',
-			'transition-[scale,box-shadow] duration-150 ease-out motion-reduce:transition-none',
-			'active:scale-90 data-focus-visible:shadow-focus',
-			'data-disabled:cursor-not-allowed data-readonly:cursor-default data-readonly:active:scale-100'
+			'transition-shadow duration-150 ease-out motion-reduce:transition-none',
+			'data-focus-visible:shadow-focus',
+			'data-disabled:cursor-not-allowed data-readonly:cursor-default'
 		],
+		// What grows under a drag is inside the item: the item is what the pointer is measured
+		// against, and it keeps its size. The growth itself is in the component's style.
+		star: 'relative grid place-items-center',
 		// Faded as a whole, not by its colour: a see-through colour doubles where the stroke laps
 		// over the fill and draws an edge.
 		empty:
