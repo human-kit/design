@@ -61,6 +61,8 @@
 
 	// The primitives take a panel that is open as it mounts for one that was always there, and show
 	// it with no way in. It mounts closed and opens a moment later.
+	// An effect, not a derived: it has to be false at the mount and true right after it.
+	// eslint-disable-next-line svelte/prefer-writable-derived
 	let ready = $state(false);
 	$effect(() => {
 		ready = true;
