@@ -1451,10 +1451,14 @@
 	/* A small box that sits in a line of text, a key or a badge: the hairline and the nearest
 	   fall alone, as the wider fall of a button would swallow it. */
 	--shadow-tag: inset 0 0 0 var(--hairline) var(--control-edge), 0 1px 2px var(--control-contact);
-	/* An outline field: its line and next to no fall, a step under the button beside it. */
+	/* An outline field: its line and next to no fall, a step under the button beside it. The two
+	   clear layers stand where the focus and error rings go, so the box eases into them and back:
+	   between lists that are inset in different places the shadow jumps. */
 	--shadow-field-outline:
-		inset 0 0 0 var(--hairline) var(--field-edge), 0 1px 3px var(--elevation-contact);
+		0 0 0 1px transparent, 0 0 0 4px transparent, inset 0 0 0 var(--hairline) var(--field-edge),
+		0 1px 3px var(--elevation-contact);
 	--shadow-field-outline-hover:
+		0 0 0 1px transparent, 0 0 0 4px transparent,
 		inset 0 0 0 var(--hairline) var(--field-edge-strong), 0 1px 3px var(--elevation-near);
 	/*
 	 * A field is a tint with no edge and no shadow: it is a place to type in, not a key to press.
