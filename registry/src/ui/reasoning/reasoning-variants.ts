@@ -236,7 +236,8 @@ export const reasoningVariants = tv({
 					'hovered:bg-hover data-pressed:bg-hover'
 				],
 				chevron: 'ms-auto',
-				body: 'mx-[calc(var(--control-px,0.5rem)+var(--panel-pad,0.25rem))] pb-3'
+				// The rail ends with the words, not at the box's edge.
+				body: 'mx-[calc(var(--control-px,0.5rem)+var(--panel-pad,0.25rem))] pb-3 before:bottom-3'
 			},
 			filled: {
 				root: disclosure.boxed.filled.box,
@@ -248,7 +249,7 @@ export const reasoningVariants = tv({
 				chevron: 'ms-auto',
 				// On the grey panel the kit's line is nearly the panel's own grey: the rail is drawn in
 				// ink, as the Timeline's. The tile keeps the surface; the code frame a shade deeper.
-				body: 'mx-[calc(var(--control-px,0.5rem)+var(--panel-pad,0.25rem))] pb-3 before:bg-ink/10',
+				body: 'mx-[calc(var(--control-px,0.5rem)+var(--panel-pad,0.25rem))] pb-3 before:bottom-3 before:bg-ink/10',
 				io: 'bg-ink/5'
 			}
 		},
