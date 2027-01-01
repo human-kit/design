@@ -10,7 +10,7 @@ Content now passes under what floats over it, and the kit does it by itself.
 
 On glass (`data-material="glass"`) a bare edge no longer draws a band of flat colour over the pane. The content itself fades there, with a mask on what scrolls.
 
-In a rounded box the wash no longer rounds the corners at its inner end, which showed as a curve across the content. A Scroll Area with a header or a footer has round corners under the squircle flag, so nothing shows sharp past them.
+In a rounded box the wash no longer rounds the corners at its inner end, which showed as a curve across the content.
 
 What changes in an existing Drawer or Dialog, when its body scrolls: the body is taller (it is pulled under the header and the footer, with the same room added as padding), and the footer loses its background and its border.
 

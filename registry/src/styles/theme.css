@@ -2263,10 +2263,19 @@
 		visibility: hidden;
 	}
 
-	/* A Scroll Area with a header or a footer holds its edges in its content, thus the clip they
-	   have to fill is the viewport's: round as they are, or what scrolls shows sharp past them. */
-	[data-scroll-area-viewport][data-scroll-under] {
-		corner-shape: round;
+	/*
+	 * A Scroll Area with a header or a footer holds its edges in its content, thus the clip they
+	 * have to fill is the viewport's. A squircle one cuts a blur as it should: their layers take no
+	 * corner there, or their round ones would leave what scrolls sharp in each. A round one lets
+	 * the blur spill, and they keep theirs.
+	 */
+	@container not style(--squircle: 0) {
+		[data-scroll-area-viewport][data-scroll-under]
+			[data-scroll-edge]
+			> [data-scroll-edge-effect]
+			> * {
+			border-radius: 0;
+		}
 	}
 
 	/*

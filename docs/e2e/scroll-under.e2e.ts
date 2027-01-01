@@ -298,12 +298,14 @@ test.describe('the inbox of floating bars, on a phone', () => {
 	});
 
 	test('no layer of an edge rounds a corner at its inner end', async ({ page }) => {
-		const { area } = await inbox(page);
+		await visit(page, '/docs/components/dialog');
+		await page.getByRole('button', { name: 'Patient record' }).first().click();
+		const dialog = page.getByRole('dialog', { name: 'Patient record' });
 		for (const [side, inner] of [
 			['top', 'borderBottomLeftRadius'],
 			['bottom', 'borderTopLeftRadius']
 		] as const) {
-			const radii = await area
+			const radii = await dialog
 				.locator(`[data-scroll-edge="${side}"] [data-scroll-edge-effect] > *`)
 				.evaluateAll((layers, inner) => layers.map((l) => getComputedStyle(l)[inner]), inner);
 			expect(radii.length).toBeGreaterThan(1);
@@ -311,10 +313,17 @@ test.describe('the inbox of floating bars, on a phone', () => {
 		}
 	});
 
-	test('under squircle corners it is clipped as round as its edges are', async ({ page }) => {
-		const { viewport } = await inbox(page, '{"corners":"squircle"}');
-		// How a browser computes `round`.
-		await expect(viewport).toHaveCSS('corner-shape', 'superellipse(1)');
+	test('under squircle corners the viewport shapes its edges, which have no corner', async ({
+		page
+	}) => {
+		const { area, viewport } = await inbox(page, '{"corners":"squircle"}');
+		const radii = await area
+			.locator('[data-scroll-edge-effect] > *')
+			.evaluateAll((layers) => layers.map((layer) => getComputedStyle(layer).borderRadius));
+		expect([...new Set(radii)]).toEqual(['0px']);
+		// The shape of the box it is in, whatever a browser calls it.
+		const shape = (node: Element) => getComputedStyle(node).getPropertyValue('corner-shape');
+		expect(await viewport.evaluate(shape)).toBe(await area.evaluate(shape));
 	});
 });
 

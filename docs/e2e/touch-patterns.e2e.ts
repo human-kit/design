@@ -201,16 +201,18 @@ test.describe('on a touch device', () => {
 			drawer.getByRole('button', { name: 'Cancel' }),
 			drawer.getByRole('button', { name: 'Save' })
 		];
-		// Cancel, the title and Save on one line at the top.
-		const tops = await Promise.all(
-			[cancel, drawer.getByRole('heading', { name: 'New supplier' }), save].map((part) =>
-				part.evaluate((node) => {
-					const { top, height } = node.getBoundingClientRect();
-					return Math.round(top + height / 2);
-				})
-			)
+		// Cancel, the title and Save on one line at the top. Read in one go: the drawer may still be
+		// on its way in, and three reads would see three places.
+		const parts = [cancel, drawer.getByRole('heading', { name: 'New supplier' }), save];
+		const tops = await drawer.evaluate(
+			(_, nodes) =>
+				nodes.map((node) => {
+					const { top, height } = node!.getBoundingClientRect();
+					return top + height / 2;
+				}),
+			await Promise.all(parts.map((part) => part.elementHandle()))
 		);
-		expect(new Set(tops).size).toBe(1);
+		expect(Math.max(...tops) - Math.min(...tops)).toBeLessThan(1);
 		// The bar's look, now drawn from the shared sheet bar, is the drawer's as before.
 		const look = await drawer.locator('[data-drawer-bar]').evaluate((bar) => {
 			const style = getComputedStyle(bar);
