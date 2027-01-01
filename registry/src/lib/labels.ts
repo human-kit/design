@@ -78,8 +78,14 @@ export type Labels = {
 	previousPage: string;
 	nextPage: string;
 	page: (page: number) => string;
+	/** @deprecated For the copies of Sidebar and Nav List in an app: the kit has neither. */
+	mainNavigation: string;
 	/** The handle between two resizable panels. */
 	resizePanels: string;
+	/** @deprecated As above. */
+	collapseSidebar: string;
+	/** @deprecated As above. */
+	expandSidebar: string;
 	/** What a spinner says to a screen reader. */
 	loading: string;
 	/** What a meter adds to its value, to a screen reader, when the value is not a good one. */
@@ -178,7 +184,10 @@ export const defaultLabels: Labels = {
 	previousPage: 'Previous page',
 	nextPage: 'Next page',
 	page: (page) => `Page ${page}`,
+	mainNavigation: 'Main',
 	resizePanels: 'Resize the panels',
+	collapseSidebar: 'Collapse the sidebar',
+	expandSidebar: 'Expand the sidebar',
 	loading: 'Loading',
 	meterWarning: 'warning',
 	meterCritical: 'critical',
