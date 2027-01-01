@@ -4,21 +4,12 @@
 	Several: it stays until `Done`.
 -->
 <script lang="ts">
-	import {
-		Autocomplete as AutocompletePrimitive,
-		useAutocompleteContext
-	} from '@human-kit/ui/autocomplete';
-	import { Popover as PopoverPrimitive } from '@human-kit/ui/popover';
-	import Search from '@lucide/svelte/icons/search';
+	import { useAutocompleteContext } from '@human-kit/ui/autocomplete';
 	import type { Snippet } from 'svelte';
 	import { createAttachmentKey } from 'svelte/attachments';
-	import * as PickerPanel from '@registry/ui/picker-panel';
-	import * as Popover from '@registry/ui/popover';
 	import { useLabels } from '@registry/lib/labels';
-	import { presentationLatch, type PickerPresentation } from '@registry/lib/presentation';
-	import { searchHead } from '@registry/lib/search-head';
-	import { cn } from '@registry/lib/utils';
-	import Input from './autocomplete-input.svelte';
+	import { isPhone, presentationLatch, type PickerPresentation } from '@registry/lib/presentation';
+	import type AutocompletePanels from './autocomplete-panels.svelte';
 
 	/** What the button that opens it takes: spread them on it. */
 	type TriggerProps = {
@@ -84,6 +75,17 @@
 
 	const latch = presentationLatch<'popover' | 'dialog'>('popover');
 	const mode = $derived(latch(open, presentation));
+	// The popover, the sheet and the dialog are fetched once the button is on the page: a list that
+	// is always in sight has none of them, and does not pay for them.
+	let Panels = $state.raw<typeof AutocompletePanels>();
+	$effect(() => {
+		void import('./autocomplete-panels.svelte').then((module) => (Panels = module.default));
+	});
+	// A phone's `auto` is the sheet, fetched before the finger asks.
+	$effect(() => {
+		const form = presentation === 'auto' ? (isPhone() ? 'sheet' : 'popover') : presentation;
+		void import('@registry/ui/picker-panel').then((panel) => panel.preload(form));
+	});
 	const several = $derived(ctx.listboxCtx?.selectionMode === 'multiple');
 
 	// A row taken, by a press or by Enter, closes a choice of one, the same row again too.
@@ -110,48 +112,19 @@
 
 {@render trigger(triggerProps)}
 
-{#if mode === 'popover'}
-	<PopoverPrimitive.Root
+{#if Panels}
+	<Panels
+		{mode}
 		{open}
-		triggerRef={button ?? undefined}
 		onOpenChange={(next: boolean) => (open = next)}
-	>
-		<Popover.Content presentation="popover" flush class={cn('w-64', className)} aria-label={name}>
-			<div class="flex min-h-0 flex-col" {@attach takes}>
-				<Input aria-label={name} {placeholder} />
-				{@render children()}
-			</div>
-		</Popover.Content>
-	</PopoverPrimitive.Root>
-{:else}
-	<PickerPanel.Root
-		form={mode}
-		{open}
-		triggerRef={button}
-		onClose={() => (open = false)}
+		trigger={button}
 		title={name}
+		{placeholder}
 		done={mode === 'sheet' || several ? (doneLabel ?? labels.done) : undefined}
-		class={dialogClass}
+		class={className}
 		{sheetClass}
-	>
-		{#snippet search()}
-			<label
-				class={cn(searchHead.row, mode === 'sheet' && 'px-(--overlay-px,0.75rem)')}
-				{@attach takes}
-			>
-				<Search class={searchHead.icon} aria-hidden="true" />
-				<AutocompletePrimitive.Input class={searchHead.input} aria-label={name} {placeholder} />
-			</label>
-		{/snippet}
-		<div
-			class={cn(
-				'flex min-h-0 flex-1 flex-col [&_[role=listbox]]:max-h-none [&_[role=listbox]]:min-h-0 [&_[role=listbox]]:flex-1',
-				mode === 'sheet' &&
-					'[&_[role=listbox]]:px-[calc(var(--overlay-px,0.75rem)-var(--row-px,0.375rem))] [&_[role=listbox]]:pb-3'
-			)}
-			{@attach takes}
-		>
-			{@render children()}
-		</div>
-	</PickerPanel.Root>
+		{dialogClass}
+		{takes}
+		{children}
+	/>
 {/if}

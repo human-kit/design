@@ -5,17 +5,15 @@
 <script lang="ts">
 	import { useColorPickerContext } from '@human-kit/ui/color-picker';
 	import { ColorPicker as ColorPickerPrimitive } from '@human-kit/ui/color-picker';
-	import { Popover as PopoverPrimitive } from '@human-kit/ui/popover';
 	import ChevronsUpDown from '@lucide/svelte/icons/chevrons-up-down';
 	import type { Snippet } from 'svelte';
-	import * as PickerPanel from '@registry/ui/picker-panel';
 	import { fieldName } from '@registry/ui/picker-panel';
-	import * as Popover from '@registry/ui/popover';
 	import { field, fieldSize } from '@registry/lib/field-recipe';
 	import { presentationLatch, type PickerPresentation } from '@registry/lib/presentation';
 	import { useLabels } from '@registry/lib/labels';
 	import { cn } from '@registry/lib/utils';
 	import type { ColorPickerFieldVariant } from './color-picker-variants';
+	import type ColorPickerPanels from './color-picker-panels.svelte';
 
 	type Props = {
 		presentation: Exclude<PickerPresentation, 'auto'>;
@@ -56,6 +54,13 @@
 
 	const latch = presentationLatch<'popover' | 'dialog'>('popover');
 	const mode = $derived(latch(open, presentation));
+
+	// The popover, the sheet and the dialog are fetched once the field is on the page: a picker
+	// drawn inline has none of them, and does not pay for them.
+	let Panels = $state.raw<typeof ColorPickerPanels>();
+	$effect(() => {
+		void import('./color-picker-panels.svelte').then((module) => (Panels = module.default));
+	});
 
 	// A `Field` names the picker on its root, the button's parent: the button takes that name and
 	// says the colour after it.
@@ -130,30 +135,16 @@
 	{@render face()}
 </button>
 
-{#if mode === 'popover'}
-	<PopoverPrimitive.Root
+{#if Panels}
+	<Panels
+		{mode}
 		{open}
-		triggerRef={button ?? undefined}
 		onOpenChange={(next: boolean) => (open = next)}
-	>
-		<Popover.Content presentation="popover" aria-label={title}>
-			{@render panel()}
-		</Popover.Content>
-	</PopoverPrimitive.Root>
-{:else}
-	<PickerPanel.Root
-		form={mode}
-		{open}
-		triggerRef={button}
-		onClose={() => (open = false)}
+		trigger={button}
 		{title}
 		done={doneLabel ?? labels.done}
-		class={cn('w-[min(20rem,calc(100vw-3rem))]', dialogClass)}
+		{dialogClass}
 		{sheetClass}
-		sheetProps={{ 'data-color-sheet': '' }}
-	>
-		<div class="min-h-0 overflow-y-auto px-3 pt-1 pb-3">
-			{@render panel()}
-		</div>
-	</PickerPanel.Root>
+		body={panel}
+	/>
 {/if}
