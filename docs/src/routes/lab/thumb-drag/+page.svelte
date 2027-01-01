@@ -12,6 +12,7 @@
 	let view = $state('day');
 	let picks = $state(0);
 	let align = $state<string[]>(['left']);
+	let ward = $state<string[]>(['Overview']);
 	// The tests wait for it: a pointer before hydration drags nothing.
 	let hydrated = $state(false);
 	onMount(() => {
@@ -66,6 +67,14 @@
 			{/each}
 		</Tabs.List>
 	</Tabs.Root>
+
+	<div class="w-72">
+		<ToggleGroup.Root variant="segment" selectionMode="single" aria-label="Wards" bind:value={ward}>
+			{#each reports as value (value)}
+				<ToggleGroup.Item {value}>{value}</ToggleGroup.Item>
+			{/each}
+		</ToggleGroup.Root>
+	</div>
 
 	<div class="h-[200vh]"></div>
 </main>
