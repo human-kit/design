@@ -9,3 +9,4 @@ Fields and pickers, from a pass on a phone and on the desktop. Run `add` again f
 - `Calendar`: long weekday names shorten as the columns ask, and a swipe changes the month on a touch screen.
 - The caret of an empty tags input or multiple combobox shows on a phone, and the button that clears a combobox stands beside the one that opens it.
 - The lists of the fields fade at the edge they go on past, and a read-only field offers nothing to change and draws no line: a fainter box and its value in full ink.
+- An `outline` field eases into its error ring and out of it, and into its focus ring, where it jumped.
