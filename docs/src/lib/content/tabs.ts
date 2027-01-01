@@ -37,7 +37,8 @@ export const doc: ComponentDoc = {
 		'With `keyboardActivation="automatic"` an arrow opens the tab it lands on. Use `manual` when a panel is slow to draw: the arrows only move the focus, and `Enter` or `Space` opens.',
 		'`Tab` from the list goes into the open panel, so its content is one key away.',
 		'Name the list with `aria-label` when nothing on the page already says what the tabs split.',
-		'A disabled tab is skipped by the arrow keys.'
+		'A disabled tab is skipped by the arrow keys.',
+		'The chip of a `segment` set can be dragged from the picked tab to another; the tab opens when it is let go.'
 	],
 	api: [
 		{

@@ -4,6 +4,7 @@
 	import type { ComponentProps } from 'svelte';
 	import { cn } from '@registry/lib/utils';
 	import { density } from '@registry/lib/density';
+	import { draggableSwitch } from '@registry/lib/thumb-drag';
 	import { fieldLabelVariants, fieldMessageVariants } from '@registry/ui/field/recipes';
 
 	type Props = Omit<ComponentProps<typeof SwitchPrimitive.Root>, 'children'> & {
@@ -38,6 +39,8 @@
 	const descriptionId = $derived(`${controlId}-description`);
 
 	const styles = $derived(switchVariants({ size }));
+
+	$effect(() => (element ? draggableSwitch(element) : undefined));
 </script>
 
 {#snippet control(controlClass?: string)}

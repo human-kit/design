@@ -85,7 +85,7 @@ export const tabsVariants = tv({
 				list: [
 					'min-w-0 flex-1 gap-0.5 rounded-[var(--control-radius,0.5rem)] p-0.5',
 					'overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
-					'scroll-fade-x data-fits:overflow-visible data-fits:mask-none',
+					'scroll-fade-x data-fits:overflow-visible data-fits:mask-none data-fits:touch-pan-y',
 					segment.handedOver,
 					'has-[>[data-selected][data-pressed]]:[&>[data-tabs-indicator]]:scale-(--press-scale) has-[>[data-selected][data-pressed]]:[&>[data-tabs-indicator]]:duration-(--press-in-duration) motion-reduce:[&>[data-tabs-indicator]]:scale-100!'
 				],
@@ -100,6 +100,8 @@ export const tabsVariants = tv({
 					density.icons.sm,
 					segment.chip,
 					segment.picked,
+					// The chip is dragged from the picked tab; from any other a long strip scrolls.
+					'data-selected:touch-pan-y',
 					// Held, another tab dims: with no box of its own, its shrink barely shows.
 					'data-pressed:not-data-selected:opacity-50'
 				],

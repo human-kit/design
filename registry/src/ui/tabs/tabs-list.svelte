@@ -3,6 +3,7 @@
 	import { onMount, type ComponentProps } from 'svelte';
 	import { getTabsVariant, tabsVariants } from './tabs-variants';
 	import { keepInView } from './keep-in-view';
+	import { draggableChip } from '@registry/lib/thumb-drag';
 
 	let {
 		class: className,
@@ -20,6 +21,13 @@
 	onMount(() => (ready = true));
 
 	$effect(() => (element ? keepInView(element) : undefined));
+
+	// The chip of a segmented set can be dragged from the chosen tab to another.
+	$effect(() =>
+		variant === 'segment' && element
+			? draggableChip(element, '[data-tabs-indicator]', '[role="tab"]')
+			: undefined
+	);
 </script>
 
 <!-- Name the list with `aria-label` when nothing on the page already says what the tabs split. -->

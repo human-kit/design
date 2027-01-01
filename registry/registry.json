@@ -473,6 +473,11 @@
 			"title": "Tree",
 			"description": "Nested rows that open and close, to pick one or several."
 		},
+		"thumb-drag": {
+			"type": "registry:lib",
+			"title": "Thumb Drag",
+			"description": "A thumb that follows a finger or the mouse and goes where it is thrown, as on iOS. Shared by Switch and the segmented Tabs and Toggle Group."
+		},
 		"motion": {
 			"type": "registry:lib",
 			"title": "Motion",
