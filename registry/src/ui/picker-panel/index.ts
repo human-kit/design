@@ -1,4 +1,5 @@
-import Root, { load } from './picker-panel-lazy.svelte';
+import Root from './picker-panel-lazy.svelte';
+import { load } from './picker-panel-load.svelte';
 
 export { Root };
 
