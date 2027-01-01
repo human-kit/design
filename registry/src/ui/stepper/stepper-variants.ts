@@ -37,7 +37,7 @@ export const stepperVariants = tv({
 		]
 	},
 	variants: {
-		/** How a step ahead is drawn: on a control's edge, or on the kit's filled grey with none. */
+		/** How a step ahead is drawn: white with a mark's ring, or the grey of a filled button. */
 		variant: { outline: {}, filled: {} },
 		orientation: {
 			horizontal: {
@@ -71,14 +71,14 @@ export const stepperVariants = tv({
 				label: 'font-medium text-ink'
 			},
 			upcoming: {
-				marker: 'text-ink-subtle forced-colors:outline-1 forced-colors:outline-solid',
+				marker: 'text-ink-muted forced-colors:outline-1 forced-colors:outline-solid',
 				label: 'text-ink-muted'
 			}
 		}
 	},
 	compoundVariants: [
 		{ variant: 'outline', status: 'upcoming', class: { marker: 'bg-surface shadow-mark' } },
-		{ variant: 'filled', status: 'upcoming', class: { marker: 'bg-ink/4' } }
+		{ variant: 'filled', status: 'upcoming', class: { marker: 'bg-filled' } }
 	],
 	defaultVariants: { variant: 'outline', orientation: 'horizontal', status: 'upcoming' }
 });
