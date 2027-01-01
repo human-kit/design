@@ -2216,6 +2216,16 @@
 	inherits: false;
 	initial-value: 0px;
 }
+/* The glass mask and how far it fades, read by what is masked alone. Not inherited: a change of
+   them would restyle all it holds, as a long form in a drawer that opens. */
+@property --scroll-edge-mask {
+	syntax: '*';
+	inherits: false;
+}
+@property --scroll-edge-reach {
+	syntax: '*';
+	inherits: false;
+}
 /* The one of its side, handed by an edge to its panes. */
 @property --scroll-edge-clear {
 	syntax: '<length>';
@@ -2285,44 +2295,25 @@
 	 * Not over a canvas (`show='always'`): the background would hide it.
 	 */
 	@container not style(--squircle: 0) {
-		:where(
-			:has(
-				> [data-scroll-edge][data-variant='blur'][data-show='scroll']:not(
-						[data-position='fixed'],
-						[data-beside]
-					)
-			)
-		) {
+		:where([data-edge-holder~='clip']) {
 			corner-shape: round;
 			/* Both: a root that is not positioned loses its blur under some clips. */
 			position: relative;
 			will-change: opacity;
 			background-color: var(--canvas);
 		}
-		:where(
-			:has(
-				> [data-scroll-edge][data-surface='surface'][data-variant='blur'][data-show='scroll']:not(
-						[data-position='fixed'],
-						[data-beside]
-					)
-			)
-		) {
+		:where([data-edge-holder~='clip-surface']) {
 			background-color: var(--surface);
 		}
-		:where(
-			:has(
-				> [data-scroll-edge][data-surface='overlay'][data-variant='blur'][data-show='scroll']:not(
-						[data-position='fixed'],
-						[data-beside]
-					)
-			)
-		) {
+		:where([data-edge-holder~='clip-overlay']) {
 			background-color: var(--overlay);
 		}
 	}
 
 	/* The room kept under a float: 0 where nothing floats, and any class of the scroller's wins.
-	   One selector for both ends, as the holder of a bare edge is the app's element, any tag. */
+	   One selector for both ends, as the holder of a bare edge is the app's element, any tag.
+	   The one `:has()` of the edges: the rest asks `data-edge-holder`, which a script writes, and
+	   an address with an anchor is scrolled to before any runs. */
 	:where(:has(> [data-scroll-edge]:not([data-holds], [data-beside]))),
 	:where([data-scroll-under]) {
 		scroll-padding-top: calc(
@@ -2655,6 +2646,12 @@
 		visibility: visible;
 	}
 
+	/* A panel on its way in draws its blur again on each frame: the panes come when it is there.
+	   Not drawn rather than see-through, so that they appear with nothing to ease. */
+	[data-entering] [data-scroll-edge][data-beside] > [data-scroll-edge-effect] > [data-pane] {
+		display: none;
+	}
+
 	/* The wash alone, held further in, where there is no blur to keep the controls readable. */
 	@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
 		[data-scroll-edge-effect] > [data-wash] {
@@ -2688,7 +2685,7 @@
 	 * and the edge is the wash alone.
 	 */
 	@container style(--squircle: 1) and style(--glass: 1) {
-		.glass :where(:has(> [data-scroll-edge][data-variant='blur'])) {
+		.glass :where([data-edge-holder~='blur']) {
 			background-color: transparent;
 			will-change: auto;
 		}
@@ -2714,25 +2711,7 @@
 	 * pulled under a float. An edge that holds something keeps its wash: the mask would take what
 	 * it holds too.
 	 */
-	.glass
-		:where(
-			:has(
-				> :is(
-						[data-scroll-edge='top'],
-						[data-scroll-edge='bottom']
-					)[data-show='scroll'][data-position='sticky']:not([data-holds], [data-beside])
-			)
-		):not([data-scroll-area-content]),
-	.glass
-		:where(
-			[data-scroll-area-viewport]:has(
-				> [data-scroll-area-content]
-					> :is(
-						[data-scroll-edge='top'],
-						[data-scroll-edge='bottom']
-					)[data-show='scroll'][data-position='sticky']:not([data-holds], [data-beside])
-			)
-		),
+	.glass :where([data-edge-holder~='mask']),
 	:where([data-scroll-under]) {
 		--scroll-edge-reach: var(
 			--scroll-edge-size,
@@ -2768,75 +2747,17 @@
 			rgb(0 0 0 / calc(1 - var(--scroll-edge-below)))
 		);
 	}
-	.glass
-		:where(
-			:has(
-				> [data-scroll-edge='top'][data-show='scroll']:not(
-						[data-holds],
-						[data-beside],
-						[data-more='false']
-					)
-			)
-		),
-	.glass
-		:where(
-			[data-scroll-area-viewport]:has(
-				> [data-scroll-area-content]
-					> [data-scroll-edge='top'][data-show='scroll']:not(
-						[data-holds],
-						[data-beside],
-						[data-more='false']
-					)
-			)
-		),
+	.glass :where([data-edge-holder~='above']),
 	:where([data-scroll-under~='top']) {
 		--above: scroll-edge-above;
 	}
-	.glass
-		:where(
-			:has(
-				> [data-scroll-edge='bottom'][data-show='scroll']:not(
-						[data-holds],
-						[data-beside],
-						[data-more='false']
-					)
-			)
-		),
-	.glass
-		:where(
-			[data-scroll-area-viewport]:has(
-				> [data-scroll-area-content]
-					> [data-scroll-edge='bottom'][data-show='scroll']:not(
-						[data-holds],
-						[data-beside],
-						[data-more='false']
-					)
-			)
-		),
+	.glass :where([data-edge-holder~='below']),
 	:where([data-scroll-under~='bottom']) {
 		--below: scroll-edge-below;
 	}
 	/* On glass a wash is a band of flat colour over what shows through: the mask instead. */
 	@container style(--glass: 1) {
-		.glass
-			:where(
-				:has(
-					> :is(
-							[data-scroll-edge='top'],
-							[data-scroll-edge='bottom']
-						)[data-show='scroll'][data-position='sticky']:not([data-holds], [data-beside])
-				)
-			):not([data-scroll-area-content]),
-		.glass
-			:where(
-				[data-scroll-area-viewport]:has(
-					> [data-scroll-area-content]
-						> :is(
-							[data-scroll-edge='top'],
-							[data-scroll-edge='bottom']
-						)[data-show='scroll'][data-position='sticky']:not([data-holds], [data-beside])
-				)
-			),
+		.glass :where([data-edge-holder~='mask']),
 		.glass :where([data-scroll-under]) {
 			mask-image: var(--scroll-edge-mask);
 			/* In full: a minifier drops a shorthand with no name, and its fill with it. */
@@ -2880,14 +2801,10 @@
 	}
 	/* No scroll-driven animations: what is past each end is said. */
 	@supports not (animation-timeline: scroll()) {
-		.glass
-			:where(:has(> [data-scroll-edge='top'][data-more='true']:not([data-holds], [data-beside]))) {
+		.glass :where([data-edge-holder~='past-top']) {
 			--scroll-edge-above: 1;
 		}
-		.glass
-			:where(
-				:has(> [data-scroll-edge='bottom'][data-more='true']:not([data-holds], [data-beside]))
-			) {
+		.glass :where([data-edge-holder~='past-bottom']) {
 			--scroll-edge-below: 1;
 		}
 		/* A scroller under a float says so itself, or its Scroll Area does. */

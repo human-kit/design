@@ -84,8 +84,9 @@ function measure(scroller: HTMLElement, { frame, header, footer }: Parts, by: Ro
 	};
 	// With a float at one end and the panel's own edge at the other, that one fades too: a row cut
 	// flat there would look like another material.
-	if (room.top !== null && !footer && frame.clientHeight - end <= 1) room.bottom = 0;
-	if (room.bottom !== null && !header && start <= 1) room.top = 0;
+	const { top, bottom } = room;
+	if (top !== null && !footer && frame.clientHeight - end <= 1) room.bottom = 0;
+	if (bottom !== null && !header && start <= 1) room.top = 0;
 	return room;
 }
 
@@ -93,7 +94,8 @@ const ENDS = ['top', 'bottom'] as const;
 
 export function scrollUnder(scroller: HTMLElement, { parts, drag, report }: Options) {
 	let floats: { node: HTMLElement; release: () => void }[] = [];
-	let told = '';
+	// Nothing to say until something runs under: a panel that fits mounts no edge.
+	let told = Object.values(NONE).join();
 	let under = NONE;
 	// How far the scroller is pulled now, and what for: nothing is written while it stays.
 	let room: Room = { top: null, bottom: null };
@@ -128,10 +130,13 @@ export function scrollUnder(scroller: HTMLElement, { parts, drag, report }: Opti
 		told = text;
 	};
 
-	const past = () => {
+	// Whether the content goes on past each end. The pull does not change it.
+	const where = () => {
 		const { scrollTop, clientHeight, scrollHeight } = scroller;
-		const above = scrollTop > 1;
-		const below = scrollTop + clientHeight < scrollHeight - 1;
+		return { above: scrollTop > 1, below: scrollTop + clientHeight < scrollHeight - 1 };
+	};
+
+	const past = ({ above, below } = where()) => {
 		// What theme.css reads where CSS cannot follow the scroll.
 		// Written on a change only: a scroll runs this on every frame.
 		const past = [above && 'top', below && 'bottom'].filter(Boolean).join(' ');
@@ -182,15 +187,30 @@ export function scrollUnder(scroller: HTMLElement, { parts, drag, report }: Opti
 			scroller.scrollHeight > scroller.clientHeight + 1 &&
 			style.maxHeight === 'none' &&
 			style.flexGrow !== '0';
+		// All is read before anything is written, so nothing is laid out twice.
+		const at = scrolls ? where() : undefined;
 		if (found && scrolls) apply(measure(scroller, found, room), found);
 		else reset();
 		if (!applied) return tell(NONE);
 		under = { ...under, ...room };
-		past();
+		past(at);
 	};
 
+	// A panel's first two frames are its busiest: it mounts, then the page behind it turns inert,
+	// and what reads its size there (a drawer does) would lay it out twice after the pull. The third
+	// one is free, and nothing moves in between: at rest it shows the same either way.
+	let ready = false;
+	let waiting = 0;
+	const wait = (frames: number) =>
+		(waiting = requestAnimationFrame(() => {
+			if (frames > 1) return wait(frames - 1);
+			ready = true;
+			update();
+		}));
+	wait(3);
+
 	// The scroller by its content box, which the pull does not change: it never calls itself back.
-	const resize = new ResizeObserver(() => update());
+	const resize = new ResizeObserver(() => ready && update());
 	const watch = () => {
 		resize.disconnect();
 		const found = parts();
@@ -217,9 +237,10 @@ export function scrollUnder(scroller: HTMLElement, { parts, drag, report }: Opti
 	watch();
 
 	const listeners = new AbortController();
-	scroller.addEventListener('scroll', past, { passive: true, signal: listeners.signal });
+	scroller.addEventListener('scroll', () => past(), { passive: true, signal: listeners.signal });
 
 	return () => {
+		cancelAnimationFrame(waiting);
 		listeners.abort();
 		mutation.disconnect();
 		resize.disconnect();
