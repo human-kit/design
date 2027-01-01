@@ -44,7 +44,6 @@ async function heights(page: Page) {
 		treeItem: await height(lists.getByRole('treeitem', { name: 'Consent form' })),
 		day: await height(family(page, 'calendar').getByRole('button', { name: /20/ }).first()),
 		accordion: await height(family(page, 'accordion').getByRole('button', { name: 'Retrieval' })),
-		navItem: await height(family(page, 'navigation').getByRole('link', { name: 'Patients' })),
 		page: await height(family(page, 'navigation').getByRole('button', { name: /5/ })),
 		selectableRow: await height(table.getByRole('row').nth(2).locator('td').first()),
 		plainRow: await height(
@@ -72,7 +71,6 @@ const compact = {
 	treeItem: 24,
 	day: 28,
 	accordion: 32,
-	navItem: 26,
 	page: 26,
 	selectableRow: 32,
 	plainRow: 32
@@ -93,7 +91,6 @@ const touch = {
 	treeItem: 36,
 	day: 32,
 	accordion: 40,
-	navItem: 36,
 	page: 36,
 	selectableRow: 36,
 	plainRow: 32
@@ -115,7 +112,6 @@ async function proportions(page: Page) {
 	const favourite = family(page, 'buttons').getByRole('button', { name: 'Favourite' });
 	const option = lists.getByRole('option', { name: 'Rosario' });
 	const tree = lists.getByRole('treeitem', { name: 'Consent form' });
-	const nav = family(page, 'navigation').getByRole('link', { name: 'Patients' });
 	const choices = family(page, 'choices');
 	return {
 		button: await style(button, 'font-size', 'padding-left', 'border-top-left-radius'),
@@ -132,8 +128,6 @@ async function proportions(page: Page) {
 		check: await icon(lists.getByRole('option', { name: 'Córdoba' })),
 		tree: await style(tree, 'font-size'),
 		treeIcon: await icon(tree),
-		nav: await style(nav, 'font-size', 'padding-left'),
-		navIcon: await icon(nav),
 		accordion: await style(
 			family(page, 'accordion').getByRole('button', { name: 'Retrieval' }),
 			'font-size'
@@ -150,18 +144,16 @@ async function proportions(page: Page) {
 }
 
 const compactProportions = {
-	button: '12px 8px 8px',
+	button: '12px 8px 9px',
 	buttonSm: '12px 6px',
 	buttonIcon: '16px',
 	iconButton: '16px',
 	tab: '13px',
 	segment: '12px',
-	option: '13px 6px 8px',
+	option: '13px 6px 9px',
 	check: '14px',
 	tree: '13px',
 	treeIcon: '14px',
-	nav: '13px 8px',
-	navIcon: '16px',
 	accordion: '13px',
 	day: '13px',
 	label: '13px',
@@ -171,18 +163,16 @@ const compactProportions = {
 };
 
 const touchProportions = {
-	button: '15px 16px 9px',
+	button: '15px 16px 10px',
 	buttonSm: '14px 12px',
 	buttonIcon: '18px',
 	iconButton: '18px',
 	tab: '14px',
 	segment: '15px',
-	option: '16px 12px 9px',
+	option: '16px 12px 10px',
 	check: '18px',
 	tree: '16px',
 	treeIcon: '18px',
-	nav: '16px 16px',
-	navIcon: '18px',
 	accordion: '16px',
 	day: '14px',
 	label: '14px',

@@ -2,7 +2,6 @@
 	import * as Avatar from '@registry/ui/avatar';
 	import * as Button from '@registry/ui/button';
 	import * as ScrollArea from '@registry/ui/scroll-area';
-	import * as ScrollEdge from '@registry/ui/scroll-edge';
 	import CalendarIcon from '@lucide/svelte/icons/calendar-days';
 	import InboxIcon from '@lucide/svelte/icons/inbox';
 	import FilterIcon from '@lucide/svelte/icons/list-filter';
@@ -107,16 +106,40 @@
 </script>
 
 <div class="bg-canvas w-full max-w-[22.5rem] overflow-hidden rounded-[2rem] shadow-md">
-	<ScrollArea.Root label="Inbox" class="h-[36rem] scroll-pt-16 scroll-pb-20">
-		<ScrollEdge.Root class="flex items-center justify-between gap-3 px-4 pt-4 pb-3">
-			<Button.Root variant="outline" size="icon-lg" class="rounded-full" aria-label="Filter">
-				<FilterIcon />
-			</Button.Root>
-			<p class="text-emphasis touch:text-heading text-ink font-semibold">Inbox</p>
-			<Button.Root variant="outline" size="icon-lg" class="rounded-full" aria-label="New message">
-				<WriteIcon />
-			</Button.Root>
-		</ScrollEdge.Root>
+	<ScrollArea.Root label="Inbox" class="h-[36rem]">
+		{#snippet header()}
+			<div class="flex items-center justify-between gap-3 px-4 pt-4 pb-3">
+				<Button.Root variant="outline" size="icon-lg" class="rounded-full" aria-label="Filter">
+					<FilterIcon />
+				</Button.Root>
+				<p class="text-emphasis touch:text-heading text-ink font-semibold">Inbox</p>
+				<Button.Root variant="outline" size="icon-lg" class="rounded-full" aria-label="New message">
+					<WriteIcon />
+				</Button.Root>
+			</div>
+		{/snippet}
+
+		{#snippet footer()}
+			<div class="flex justify-center px-4 pt-3 pb-4">
+				<!-- The buttons give way on the narrowest phones, where four do not fit whole. -->
+				<nav aria-label="Sections" class="bg-surface flex min-w-0 gap-1 rounded-full p-1 shadow-lg">
+					{#each tabs as item (item.id)}
+						<Button.Root
+							variant="ghost"
+							size="icon-lg"
+							class="touch:w-15 w-13 min-w-0 shrink rounded-full {tab === item.id
+								? 'bg-hover text-ink'
+								: ''}"
+							aria-label={item.label}
+							aria-current={tab === item.id ? 'page' : undefined}
+							onclick={() => (tab = item.id)}
+						>
+							<item.icon />
+						</Button.Root>
+					{/each}
+				</nav>
+			</div>
+		{/snippet}
 
 		<ul>
 			{#each messages as message (message.name)}
@@ -143,22 +166,5 @@
 				</li>
 			{/each}
 		</ul>
-
-		<ScrollEdge.Root side="bottom" class="flex justify-center px-4 pt-3 pb-4">
-			<nav aria-label="Sections" class="bg-surface flex gap-1 rounded-full p-1 shadow-lg">
-				{#each tabs as item (item.id)}
-					<Button.Root
-						variant="ghost"
-						size="icon-lg"
-						class="touch:w-15 w-13 rounded-full {tab === item.id ? 'bg-hover text-ink' : ''}"
-						aria-label={item.label}
-						aria-current={tab === item.id ? 'page' : undefined}
-						onclick={() => (tab = item.id)}
-					>
-						<item.icon />
-					</Button.Root>
-				{/each}
-			</nav>
-		</ScrollEdge.Root>
 	</ScrollArea.Root>
 </div>

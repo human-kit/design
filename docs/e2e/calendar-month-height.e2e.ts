@@ -82,8 +82,9 @@ test('with reduced motion the calendar takes its new height at once', async ({ p
 });
 
 // A second step while the days of the first still fade in started them over from nothing: the grid
-// blinked (0.99, 0, 0.56 on three frames). It carries on from the opacity it had reached. The
-// motion is slowed tenfold so the second press lands inside the first fade on any machine.
+// blinked (0.99, 0, 0.56 on three frames). It carries on from the opacity it had reached. The first
+// fade is held part of the way and the second press made there, all in the page, so a slow
+// machine cannot let the fade end before the press.
 test('a month step taken during the fade carries on from where the days are', async ({ page }) => {
 	await page.goto('/docs/components/calendar');
 	await page.waitForFunction(() => 'hydrated' in document.documentElement.dataset);
@@ -91,36 +92,27 @@ test('a month step taken during the fade carries on from where the days are', as
 		.locator('article .doc-block')
 		.first()
 		.getByRole('button', { name: 'Next month' });
-	await next.scrollIntoViewIfNeeded();
-	const session = await page.context().newCDPSession(page);
-	await session.send('Animation.enable');
-	await session.send('Animation.setPlaybackRate', { playbackRate: 0.1 });
-	await next.evaluate((button) => {
+	const seen = await next.evaluate(async (button) => {
 		const body = button.closest('[role="group"]')!.querySelector('tbody')!;
-		const frames: number[] = [];
-		(window as unknown as { dayFrames: number[] }).dayFrames = frames;
-		const sample = () => {
-			frames.push(Number(getComputedStyle(body).opacity));
-			requestAnimationFrame(sample);
-		};
-		sample();
+		const frame = () => new Promise(requestAnimationFrame);
+		const fade = () => body.getAnimations().find((animation) => animation.id === 'calendar-days')!;
+		const opacity = () => Number(getComputedStyle(body).opacity);
+		(button as HTMLElement).click();
+		await frame();
+		const first = fade();
+		first.pause();
+		first.currentTime = 60;
+		const held = opacity();
+		(button as HTMLElement).click();
+		await frame();
+		const second = fade();
+		second.pause();
+		second.currentTime = 0;
+		return { held, from: opacity(), other: second !== first };
 	});
-	await next.click();
-	await page.waitForFunction(() => {
-		const seen = (window as unknown as { dayFrames: number[] }).dayFrames;
-		const last = seen[seen.length - 1];
-		return seen.some((value) => value < 0.3) && last > 0.5 && last < 0.95;
-	});
-	const before = await page.evaluate(
-		() => (window as unknown as { dayFrames: number[] }).dayFrames.length
-	);
-	await next.click();
-	await page.waitForTimeout(300);
-	const after = (
-		await page.evaluate(() => (window as unknown as { dayFrames: number[] }).dayFrames)
-	).slice(before);
-	expect(after.length).toBeGreaterThan(3);
-	expect(Math.min(...after)).toBeGreaterThan(0.45);
+	expect(seen.other, 'the second step did not start a fade of its own').toBe(true);
+	expect(seen.held).toBeGreaterThan(0.45);
+	expect(seen.from).toBeCloseTo(seen.held, 1);
 });
 
 // Inside a date picker the height was read while the popover still grew from 98%, so the first

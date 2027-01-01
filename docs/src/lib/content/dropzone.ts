@@ -36,7 +36,7 @@ export const doc: ComponentDoc = {
 		'Give it a name with `aria-label`, or `aria-labelledby` pointing at a visible label.',
 		'A drop does not move the focus, so a screen reader hears nothing on its own. Put the result in `announcement`, "2 files added", and it is read out politely.',
 		'The focus ring shows for the keyboard only. `disabled` takes the zone out of the tab order.',
-		'`Dropzone.Files` cuts a long name in the middle, `1797288114184…336580.jpg`, so the extension shows. A long name with right-to-left text can be cut at its end. A screen reader hears the whole name, and a copy of the row takes it whole. The split and its classes are the `middle-truncate` lib, `splitMiddle()` and `middleTruncate`, for your own lists of files.'
+		'`Dropzone.Files` cuts a long name at the middle of what fits, `1797288114184…10336580.jpg`, with the extension whole, and again as the width changes. A screen reader hears the whole name, and a copy of the row takes it whole. Before the page has run, the cut is by CSS alone, near the end of the name. The split, its classes and the fit are the `middle-truncate` lib, `splitMiddle()`, `middleTruncate` and `{@attach fitMiddle(name)}`, for your own lists of files.'
 	],
 	api: [
 		{

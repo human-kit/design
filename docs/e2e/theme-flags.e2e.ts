@@ -71,7 +71,7 @@ test.describe('pill', () => {
 			section.dataset.shape = 'default';
 			return getComputedStyle(section.querySelector('button')!).borderTopLeftRadius;
 		});
-		expect(radius).toBe('8px');
+		expect(radius).toBe('9px');
 	});
 
 	test("what is taller than one line stops at a one-line field's corner", async ({ page }) => {
@@ -118,8 +118,8 @@ test.describe('squircle', () => {
 		});
 		expect(shapes.button).toBe('superellipse(1.7)');
 		expect(shapes.image).toBe('superellipse(1.7)');
-		// 8px scaled to cut as deep as the round corner it replaces.
-		expect(parseFloat(shapes.radius)).toBeCloseTo(12.2, 1);
+		// 9px scaled to cut as deep as the round corner it replaces.
+		expect(parseFloat(shapes.radius)).toBeCloseTo(13.7, 1);
 
 		await applyFlags(page, 'all');
 		const pill = await page.evaluate(
@@ -181,7 +181,7 @@ test.describe('scope', () => {
 			section.dataset.density = 'compact';
 			return getComputedStyle(section.querySelector('button')!).borderTopLeftRadius;
 		});
-		expect(inner).toBe('8px');
+		expect(inner).toBe('9px');
 	});
 });
 
@@ -223,7 +223,7 @@ test.describe('glass', () => {
 		await expect(menu).toBeVisible();
 		await expect
 			.poll(() => page.evaluate(backdrops))
-			.toEqual([{ glass: true, menu: true, filter: 'blur(48px) saturate(2.6)' }]);
+			.toEqual([{ glass: true, menu: true, filter: 'blur(24px) saturate(2)' }]);
 	});
 
 	test('a submenu beside a glass menu is the same glass', async ({ page }) => {
@@ -253,7 +253,7 @@ test.describe('glass', () => {
 		await expect(dialog).toBeVisible();
 		await expect
 			.poll(() => dialog.evaluate((element) => getComputedStyle(element).backdropFilter))
-			.toBe('blur(48px) saturate(2.6)');
+			.toBe('blur(24px) saturate(2)');
 	});
 
 	test('a select opened inside a dialog is the same glass as the dialog', async ({ page }) => {
@@ -285,7 +285,7 @@ test.describe('glass', () => {
 		await expect(page.locator('[data-toast-root][data-expanded]')).toHaveCount(3);
 		await page.waitForTimeout(600);
 		const [first, ...rest] = await toasts.evaluateAll(material);
-		expect(first.filter).toBe('blur(48px) saturate(2.6)');
+		expect(first.filter).toBe('blur(24px) saturate(2)');
 		expect(rest).toEqual([first, first]);
 	});
 
@@ -298,7 +298,7 @@ test.describe('glass', () => {
 		const menu = page.locator('[data-menu-content]').first();
 		await expect(menu).toBeVisible();
 		await page.waitForTimeout(300);
-		expect((await menu.evaluateAll(material))[0].filter).toBe('blur(48px) saturate(2.6)');
+		expect((await menu.evaluateAll(material))[0].filter).toBe('blur(24px) saturate(2)');
 
 		await open(page);
 		await applyFlags(page, 'glass');
@@ -311,7 +311,7 @@ test.describe('glass', () => {
 		await expect(page.locator('[data-toast-root]')).toHaveCount(1);
 		await page.waitForTimeout(300);
 		expect(await dialog.evaluateAll(material)).toEqual(before);
-		expect(before[0].filter).toBe('blur(48px) saturate(2.6)');
+		expect(before[0].filter).toBe('blur(24px) saturate(2)');
 	});
 
 	test('the front of a stack of three looks as a toast alone', async ({ page }) => {
@@ -371,7 +371,7 @@ test.describe('glass', () => {
 		await page.evaluate(() => (document.documentElement.dataset.material = 'glass'));
 		await expect
 			.poll(() => menu.evaluate((element) => getComputedStyle(element).backdropFilter))
-			.toBe('blur(48px) saturate(2.6)');
+			.toBe('blur(24px) saturate(2)');
 	});
 
 	for (const [name, emulate] of [
@@ -499,8 +499,9 @@ test.describe('no layout shift', () => {
 
 /**
  * Runs in the page: the contrast of a pane's words against its own fill laid over a flat backdrop,
- * composited as the browser does it. The blur changes nothing over a flat colour, thus this is
- * the pane over the worst backdrop there is: black under a light glass, white under a dark one.
+ * composited as the browser does it: the backdrop first goes through the pane's own filter, less
+ * the blur, which changes nothing over a flat colour. Thus this is the pane over the worst
+ * backdrop there is: black under a light glass, white under a dark one.
  */
 function contrastOverBackdrop({ selector, backdrop }: { selector: string; backdrop: string }) {
 	const panel = document.querySelector<HTMLElement>(selector)!;
@@ -521,7 +522,10 @@ function contrastOverBackdrop({ selector, backdrop }: { selector: string; backdr
 		};
 		return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
 	};
-	const ground = luminance(pixel(backdrop, css.backgroundColor));
+	context.filter = css.backdropFilter.replace(/blur\([^)]*\)/, '').trim() || 'none';
+	const filtered = `rgb(${[...pixel(backdrop)].slice(0, 3).join(' ')})`;
+	context.filter = 'none';
+	const ground = luminance(pixel(filtered, css.backgroundColor));
 	const against = (ink: string) => {
 		const text = luminance(pixel(ink));
 		return (Math.max(ground, text) + 0.05) / (Math.min(ground, text) + 0.05);
@@ -683,7 +687,7 @@ test.describe('on a component page', () => {
 					shape: css.cornerTopLeftShape ?? ''
 				};
 			});
-			expect(paint.filter).toContain('blur(48px)');
+			expect(paint.filter).toContain('blur(24px)');
 			expect(paint.fill).toMatch(/\/ 0\.\d+\)$/);
 			expect(paint.shadow).toContain('inset');
 			if (corner.squircle) expect(paint.shape).toContain('superellipse');
@@ -720,7 +724,7 @@ test.describe('on a component page', () => {
 				await expect
 					.poll(() => surface.evaluate((el) => getComputedStyle(el).backdropFilter))
 					// The label is inverted and has its own, thinner values.
-					.toContain(part === 'tooltip' ? 'blur(16px)' : 'blur(48px)');
+					.toContain(part === 'tooltip' ? 'blur(16px)' : 'blur(24px)');
 				expect(await surface.evaluate((el) => getComputedStyle(el).backgroundColor)).toMatch(
 					/\/ 0\.\d+\)$/
 				);
@@ -736,12 +740,14 @@ test.describe('on a component page', () => {
 test.describe('the theming guide scrolls light', () => {
 	test.use({ deviceScaleFactor: 1, viewport: { width: 1440, height: 900 } });
 
+	// But for the edges of the two rails, which stand beside the pane and never over it.
 	test('only the comparison carries a blur, and nothing does with the flags off elsewhere', async ({
 		page
 	}) => {
 		await openDocs(page, '/docs/theming');
 		const filtered = await page.evaluate(() =>
 			[...document.querySelectorAll('body *')]
+				.filter((element) => !element.closest('aside.rail-scrollbar [data-scroll-edge]'))
 				.filter((element) => getComputedStyle(element).backdropFilter !== 'none')
 				.map((element) => Boolean(element.closest('[data-flags-compare] [data-material=glass]')))
 		);

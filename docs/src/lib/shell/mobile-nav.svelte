@@ -32,13 +32,19 @@
 		<Drawer.Header>
 			<Drawer.Title>Navigation</Drawer.Title>
 		</Drawer.Header>
-		<Drawer.Body class="min-h-0 flex-1 overflow-y-auto p-0">
+		<!-- The groups' names start on the title's line. -->
+		<Drawer.Body
+			class="touch:gap-0 touch:pb-0 gap-0 px-[calc(var(--overlay-px,0.75rem)-0.75rem)] py-0"
+		>
 			<Sidebar {nav} />
 		</Drawer.Body>
 		<!-- What the header has no room for on a phone: the theme, the repository and the ui kit.
-		     At the foot of the drawer, a thumb reaches it; a panel's room in, so the corners nest. -->
+		     At the foot of the drawer, a thumb reaches it; as far in on every side, so the corners
+		     nest, and its words on the title's line. -->
 		<!-- eslint-disable svelte/no-navigation-without-resolve -->
-		<div class="border-line flex shrink-0 items-center gap-1 border-t p-[var(--panel-pad,0.25rem)]">
+		<Drawer.Footer
+			class="touch:gap-1 touch:p-2 touch:*:flex-none flex-row items-center gap-1 p-2 sm:justify-start"
+		>
 			<Button.Root href="https://ui.human-kit.com" variant="ghost" size="sm">
 				@human-kit/ui
 			</Button.Root>
@@ -55,6 +61,6 @@
 			</Button.Root>
 			<ThemeFlags />
 			<ThemeToggle />
-		</div>
+		</Drawer.Footer>
 	</Drawer.Content>
 </Drawer.Root>

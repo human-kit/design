@@ -10,21 +10,28 @@
 		shortcut?: string[];
 		/** More words it is found by: "appointment" for "New visit". */
 		keywords?: string;
+		/** A few words after the label that tell it from the others. The search reads them too. */
+		description?: string;
+		/** The heading it is listed under. */
+		group?: string;
 		onSelect: () => void;
 	};
 </script>
 
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import { isComposing } from '@registry/lib/composition';
 	import { useLabels } from '@registry/lib/labels';
-	import { Autocomplete as AutocompletePrimitive } from '@human-kit/ui/autocomplete';
-	import { Dialog as DialogPrimitive } from '@human-kit/ui/dialog';
+	import { Command as CommandPrimitive } from '@human-kit/ui/command';
 	import { overlayMotion } from '@registry/lib/overlay-motion';
+	import { isPhone, presentationLatch, type Presentation } from '@registry/lib/presentation';
+	import { searchHead } from '@registry/lib/search-head';
 	import { cn } from '@registry/lib/utils';
 	import { trackVisualViewport, viewportFit } from '@registry/lib/visual-viewport';
-	import * as Autocomplete from '@registry/ui/autocomplete';
 	import * as Kbd from '@registry/ui/kbd';
+	import * as Spinner from '@registry/ui/spinner';
 	import Search from '@lucide/svelte/icons/search';
+	import SearchX from '@lucide/svelte/icons/search-x';
 
 	type Props = {
 		open?: boolean;
@@ -35,6 +42,16 @@
 		label?: string;
 		placeholder?: string;
 		emptyText?: string;
+		/**
+		 * The ids listed first while nothing is typed, as the recent commands or the ones most
+		 * likely now, under `suggestedLabel`.
+		 */
+		suggested?: string[];
+		suggestedLabel?: string;
+		/** Shows a spinner, and the word for it while there is no row: the items are on their way. */
+		loading?: boolean;
+		/** `auto`, on a phone, is a sheet from the bottom that stands on the keyboard. */
+		presentation?: Presentation<'dialog'>;
 		/**
 		 * The keys at the foot, with what each does: a palette is used from the keyboard. Never on
 		 * touch (a coarse pointer, or `data-density="touch"`), where there are no such keys.
@@ -57,6 +74,10 @@
 		label: labelProp,
 		placeholder: placeholderProp,
 		emptyText: emptyTextProp,
+		suggested,
+		suggestedLabel: suggestedLabelProp,
+		loading = false,
+		presentation = 'auto',
 		hints = true,
 		hintLabels,
 		virtualized = false,
@@ -67,70 +88,91 @@
 	const label = $derived(labelProp ?? labels.commandPalette);
 	const placeholder = $derived(placeholderProp ?? labels.commandPlaceholder);
 	const emptyText = $derived(emptyTextProp ?? labels.nothingMatches);
+	const suggestedLabel = $derived(suggestedLabelProp ?? labels.suggestions);
 	const hintText = $derived(
 		hintLabels ?? { open: labels.hintOpen, move: labels.hintMove, close: labels.close }
 	);
 
-	// A row is 26px (`h-6.5`) and the list puts 2px between rows: the list measures the gap.
-	const ROW_HEIGHT = 26;
-
-	const rowClass = cn(
-		'flex h-6.5 shrink-0 cursor-default items-center gap-2 rounded-[var(--row-radius,0.5rem)] ps-1.5 pe-1',
-		'text-body text-ink transition-ink outline-hidden select-none',
-		'hovered:bg-hover data-focused:bg-hover',
-		'data-disabled:pointer-events-none data-disabled:opacity-45',
-		'[&>svg]:text-ink-muted [&>svg]:size-4 [&>svg]:shrink-0'
-	);
-
-	function textOf(item: CommandPaletteItem) {
-		return item.keywords ? `${item.label} ${item.keywords}` : item.label;
-	}
+	const form = presentationLatch('dialog');
+	const mode = $derived(form(open, presentation));
 
 	let query = $state('');
-	let panel = $state<HTMLElement | null>(null);
-	let returnTo: HTMLElement | null = null;
 
-	// The search takes the focus each time it opens, once the panel is in the page, and gives it
-	// back to where it was when it closes: opened by its keys, there is no trigger for the dialog
-	// to return it to.
+	// The phone's form brings the drawer with it, fetched only where it may be drawn: as the
+	// palette mounts on a phone, so that it opens with no wait.
+	let Sheet = $state.raw<typeof import('./command-palette-sheet.svelte').default>();
+	const loadSheet = () =>
+		import('./command-palette-sheet.svelte').then((module) => (Sheet = module.default));
 	$effect(() => {
-		if (open) returnTo ??= document.activeElement as HTMLElement | null;
-		else if (returnTo) {
-			const target = returnTo;
-			returnTo = null;
-			setTimeout(() => target.isConnected && target.focus());
+		if (presentation === 'sheet' || (presentation === 'auto' && isPhone())) loadSheet();
+	});
+
+	type Command = Omit<CommandPaletteItem, 'keywords' | 'shortcut' | 'onSelect'> & {
+		keywords?: string[];
+		keys?: string[];
+		onAction: () => void;
+	};
+
+	const commands = $derived(
+		items.map(({ keywords, shortcut, onSelect, ...item }): Command => ({
+			...item,
+			keywords: keywords?.split(/\s+/),
+			keys: shortcut,
+			// The sheet is not the primitive's dialog, which closes by itself.
+			onAction: () => {
+				open = false;
+				onSelect();
+			}
+		}))
+	);
+
+	// With nothing typed the suggested ones lead, and are not listed a second time below.
+	const listed = $derived.by(() => {
+		if (query || !suggested?.length) return commands;
+		const byId = new Map(commands.map((command) => [command.id, command]));
+		const first = suggested.flatMap((id) => {
+			const command = byId.get(id);
+			return command ? [{ ...command, group: suggestedLabel }] : [];
+		});
+		const taken = new Set(first.map((command) => command.id));
+		return [...first, ...commands.filter((command) => !taken.has(command.id))];
+	});
+
+	// Where the focus was, to give it back to: opened by its keys, there is no trigger to return
+	// it to. Read before the update that brings the panel in and takes it.
+	let returnTo = $state.raw<HTMLElement | null>(null);
+	let wasOpen = false;
+	$effect.pre(() => {
+		const opening = open && !wasOpen;
+		const closing = !open && wasOpen;
+		wasOpen = open;
+		if (opening) {
+			untrack(() => {
+				returnTo = document.activeElement as HTMLElement | null;
+				// Cleared on the way in, not out: the list must not change while it fades away.
+				query = '';
+				if (mode === 'sheet') {
+					holdKeyboard();
+					// A window that became a phone's since the palette mounted.
+					if (!Sheet) loadSheet();
+				}
+			});
+		} else if (closing) {
+			const target = untrack(() => returnTo);
+			setTimeout(() => target?.isConnected && target.focus());
 		}
 	});
-	// The panel is inert for its first moments while the dialog takes it in, and a dialog closed a
-	// moment before may hand the focus back to the page when its exit ends, after this one has
-	// opened. So the search takes the focus as soon as the panel lets it, and for the first second
-	// a focus that falls out of the panel is brought back; one moved within it, by a click or by
-	// Tab, is left alone. Driven by events, not frames: a tab in the background runs few frames.
-	$effect(() => {
-		if (!open || !panel) return;
-		const area = panel;
-		const input = area.querySelector<HTMLInputElement>('input');
-		const content = area.closest<HTMLElement>('[data-dialog-content]');
-		const until = performance.now() + 1000;
-		const pull = () => {
-			if (performance.now() < until && !area.contains(document.activeElement)) input?.focus();
-		};
-		const onFocusOut = (event: FocusEvent) => {
-			if (!event.relatedTarget) setTimeout(pull);
-		};
-		const observer = new MutationObserver(pull);
-		if (content) observer.observe(content, { attributes: true, attributeFilter: ['inert'] });
-		document.addEventListener('focusin', pull);
-		area.addEventListener('focusout', onFocusOut);
-		pull();
-		const retry = setTimeout(pull, 50);
-		return () => {
-			observer.disconnect();
-			clearTimeout(retry);
-			document.removeEventListener('focusin', pull);
-			area.removeEventListener('focusout', onFocusOut);
-		};
-	});
+
+	// A phone raises its keyboard only for a focus made as the finger lifts, and the sheet's
+	// search is not in the page yet: a stand-in takes the focus now, and the search takes it over.
+	function holdKeyboard() {
+		const stand = document.createElement('input');
+		stand.tabIndex = -1;
+		stand.className = 'fixed bottom-0 left-0 size-px text-[1rem] opacity-0';
+		document.body.append(stand);
+		stand.addEventListener('blur', () => stand.remove(), { once: true });
+		stand.focus({ preventScroll: true });
+	}
 
 	// While open, the panel ends above a phone's keyboard.
 	$effect(() => {
@@ -144,120 +186,121 @@
 		open = !open;
 	}
 
-	function onEscape(event: KeyboardEvent) {
-		if (event.key !== 'Escape') return;
-		event.preventDefault();
-		event.stopPropagation();
-		// The Escape of an input method cancels its composition, not the palette.
-		if (isComposing(event)) return;
-		open = false;
-		query = '';
-	}
+	// The row Enter would run. Under a finger, with nothing typed, no row is picked out yet.
+	const marked = $derived(mode !== 'sheet' || query !== '');
 
-	function run(selection: Set<string | number>) {
-		const item = items.find((entry) => selection.has(entry.id));
-		if (!item) return;
-		open = false;
-		query = '';
-		item.onSelect();
-	}
+	const rowClass = cn(
+		'flex shrink-0 cursor-default items-center gap-2.5 outline-hidden select-none',
+		'rounded-[var(--row-radius,0.5rem)] text-body text-ink transition-ink',
+		'h-9 px-2.5 touch:h-11 touch:text-emphasis',
+		'data-disabled:pointer-events-none data-disabled:opacity-45',
+		'[&>svg]:text-ink-muted [&>svg]:size-4 [&>svg]:shrink-0 touch:[&>svg]:size-5'
+	);
+	// The rows fade at an edge they go on past, and a row brought into view lands clear of the fade.
+	const listClass =
+		'flex min-h-0 flex-1 flex-col gap-px overflow-y-auto overscroll-contain px-1.5 pb-1.5 scroll-fade-y scroll-py-6 outline-hidden data-empty:hidden';
 </script>
 
-{#snippet row(item: CommandPaletteItem)}
-	<AutocompletePrimitive.Item id={item.id} textValue={textOf(item)} class={rowClass}>
-		{#if item.icon}<item.icon aria-hidden="true" />{/if}
-		<span class="min-w-0 flex-1 truncate">{item.label}</span>
-		{#if item.shortcut}
-			<Kbd.Root variant="filled" keys={item.shortcut} aria-hidden="true" />
-		{/if}
-	</AutocompletePrimitive.Item>
+{#snippet rows()}
+	<CommandPrimitive.List
+		aria-label={label}
+		virtualized={virtualized ? true : undefined}
+		class={listClass}
+		headingClass="px-2.5 pt-3 pb-1 text-small font-medium text-ink-muted"
+		groupClass="flex shrink-0 flex-col gap-px"
+	>
+		{#snippet children(item: Command)}
+			<CommandPrimitive.Item {item} class={cn(rowClass, marked && 'data-focused:bg-hover')}>
+				{#if item.icon}<item.icon aria-hidden="true" />{/if}
+				<span class="flex min-w-0 flex-1 items-baseline gap-2">
+					<span class="truncate">{item.label}</span>
+					{#if item.description}
+						<span class="text-ink-muted min-w-0 flex-1 truncate">{item.description}</span>
+					{/if}
+				</span>
+				{#if item.keys}
+					<Kbd.Root variant="filled" keys={item.keys} aria-hidden="true" class="touch:hidden" />
+				{/if}
+			</CommandPrimitive.Item>
+		{/snippet}
+	</CommandPrimitive.List>
+	<CommandPrimitive.Loading class="text-ink-muted flex justify-center py-10">
+		{labels.loading}
+	</CommandPrimitive.Loading>
+	{#if !loading}
+		<CommandPrimitive.Empty
+			class="text-ink-muted flex flex-col items-center gap-2 px-4 py-10 text-center"
+		>
+			<SearchX class="text-ink-subtle size-6" aria-hidden="true" />
+			{emptyText}
+		</CommandPrimitive.Empty>
+	{/if}
+{/snippet}
+
+{#snippet searchBox()}
+	{#if loading}
+		<Spinner.Root class={searchHead.icon} aria-hidden="true" />
+	{:else}
+		<Search class={searchHead.icon} aria-hidden="true" />
+	{/if}
+	<CommandPrimitive.Input aria-label={label} {placeholder} class={searchHead.input} />
 {/snippet}
 
 <svelte:window onkeydown={onKeydown} />
 
-<DialogPrimitive.Root bind:open>
-	<DialogPrimitive.Portal>
-		<DialogPrimitive.Overlay
-			class={cn('fixed inset-0 bg-black/20 backdrop-blur-sm', overlayMotion.fade)}
-		/>
-		<!-- High on the screen, not centred: the list grows down as it fills, and the search
-		     row stays where the eye found it. With a phone's keyboard up, it ends above it. -->
-		<DialogPrimitive.Content
-			class={cn(
-				'flex w-[calc(100vw-2rem)] max-w-136 flex-col self-start overflow-hidden',
-				viewportFit.high,
-				'bg-overlay glass text-body text-ink rounded-[var(--panel-radius,0.75rem)] shadow-xl outline-hidden',
-				overlayMotion.dialog,
-				className
-			)}
-		>
-			<DialogPrimitive.Title class="sr-only">{label}</DialogPrimitive.Title>
-			<!-- Escape closes at once: the search row would spend it clearing the text, and a palette
-			     is put away with one key. -->
-			<div class="contents" bind:this={panel} onkeydowncapture={onEscape}>
-				<Autocomplete.Root
-					bind:inputValue={query}
-					class="min-h-0 flex-1"
-					items={virtualized ? items : undefined}
-					getItemText={(item) => textOf(item as CommandPaletteItem)}
+<CommandPrimitive.Root items={listed} {loading} bind:query bind:open escape="close">
+	{#if mode === 'sheet'}
+		{#if Sheet}
+			<Sheet
+				{open}
+				triggerRef={returnTo}
+				onClose={() => (open = false)}
+				title={label}
+				class={className}
+				{searchBox}
+			>
+				{@render rows()}
+			</Sheet>
+		{/if}
+	{:else}
+		<CommandPrimitive.Dialog>
+			<CommandPrimitive.Portal>
+				<!-- Dimmed and not blurred, as the pickers' dialogs: a blur of the whole page is drawn
+				     again on each frame of the fade. -->
+				<CommandPrimitive.Overlay class={cn('fixed inset-0 bg-black/25', overlayMotion.fade)} />
+				<!-- High on the screen, not centred: the list grows down as it fills, and the search
+				     stays where the eye found it. -->
+				<CommandPrimitive.Content
+					aria-label={label}
+					data-presentation="dialog"
+					class={cn(
+						'flex w-[calc(100vw-2rem)] max-w-152 flex-col self-start overflow-hidden',
+						viewportFit.high,
+						'bg-overlay text-body text-ink glass rounded-[var(--panel-radius,0.75rem)] shadow-xl outline-hidden',
+						overlayMotion.dialog,
+						className
+					)}
 				>
-					<!-- The search is the panel's head, a step darker, not a box inside it: the glass and the
-					     text stand on the rows' column (the list's 4px and a row's 6px), so it reads as the
-					     first line of the list. -->
-					<label
-						class="border-line bg-surface-muted flex h-10 shrink-0 cursor-text items-center gap-2 border-b px-2.5"
-					>
-						<Search class="text-ink-subtle size-4 shrink-0" aria-hidden="true" />
-						<AutocompletePrimitive.Input
-							aria-label={label}
-							{placeholder}
-							class="text-ink placeholder:text-ink-subtle h-full min-w-0 flex-1 bg-transparent outline-hidden"
-						/>
-					</label>
-					{#if virtualized}
-						<Autocomplete.List
-							aria-label={label}
-							class="max-h-none min-h-0 flex-1"
-							onChange={run}
-							virtualizer={{ rowHeight: ROW_HEIGHT }}
+					<label class={searchHead.row}>{@render searchBox()}</label>
+					{@render rows()}
+					{#if hints}
+						<div
+							class="border-line text-small text-ink-muted touch:hidden flex shrink-0 items-center gap-4 border-t px-4 py-2"
+							aria-hidden="true"
+							data-command-hints
 						>
-							{#snippet children(item: CommandPaletteItem)}
-								{@render row(item)}
-							{/snippet}
-							{#snippet empty()}
-								<Autocomplete.Empty class="h-auto justify-center py-10 ps-1.5"
-									>{emptyText}</Autocomplete.Empty
-								>
-							{/snippet}
-						</Autocomplete.List>
-					{:else}
-						<Autocomplete.List aria-label={label} class="max-h-none min-h-0 flex-1" onChange={run}>
-							{#each items as item (item.id)}
-								{@render row(item)}
-							{/each}
-							<Autocomplete.Empty class="h-auto justify-center py-10 ps-1.5"
-								>{emptyText}</Autocomplete.Empty
+							<span class="flex items-center gap-1.5"><Kbd.Root keys={['↵']} />{hintText.open}</span
 							>
-						</Autocomplete.List>
+							<span class="flex items-center gap-1.5"
+								><Kbd.Root keys={['↑↓']} />{hintText.move}</span
+							>
+							<span class="flex items-center gap-1.5">
+								<Kbd.Root keys={['Esc']} />{hintText.close}
+							</span>
+						</div>
 					{/if}
-				</Autocomplete.Root>
-				{#if hints}
-					<!-- The first key sits as far from the left edge as from the top and the bottom. Gone on
-					     touch: a phone has no such keys, and the row would take height from the list
-					     above the on-screen keyboard. -->
-					<div
-						class="border-line bg-surface-muted text-small text-ink-muted touch:hidden flex shrink-0 items-center gap-4 border-t p-2"
-						aria-hidden="true"
-						data-command-hints
-					>
-						<span class="flex items-center gap-1.5"><Kbd.Root keys={['↵']} />{hintText.open}</span>
-						<span class="flex items-center gap-1.5"><Kbd.Root keys={['↑↓']} />{hintText.move}</span>
-						<span class="flex items-center gap-1.5"
-							><Kbd.Root keys={['Esc']} />{hintText.close}</span
-						>
-					</div>
-				{/if}
-			</div>
-		</DialogPrimitive.Content>
-	</DialogPrimitive.Portal>
-</DialogPrimitive.Root>
+				</CommandPrimitive.Content>
+			</CommandPrimitive.Portal>
+		</CommandPrimitive.Dialog>
+	{/if}
+</CommandPrimitive.Root>

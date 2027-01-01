@@ -25,7 +25,7 @@
 			arrows: true
 		},
 		{ type: 'text', name: 'moreLabel', default: 'more' },
-		// Off, the chip is the bare count of `plain`: no button, no tooltip.
+		// Off, the chip is the bare count of `plain`: no button, nothing to open.
 		{ type: 'boolean', name: 'getLabel', default: true }
 	];
 </script>

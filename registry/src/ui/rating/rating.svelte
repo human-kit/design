@@ -30,6 +30,7 @@
 		invalid = false,
 		class: className,
 		element = $bindable(null),
+		context = $bindable(),
 		'aria-describedby': describedBy,
 		...restProps
 	}: Props = $props();
@@ -43,6 +44,7 @@
 <RatingPrimitive.Root
 	bind:value
 	bind:element
+	bind:context
 	{count}
 	{invalid}
 	aria-describedby={cn(description && descriptionId, describedBy) || undefined}
@@ -65,11 +67,21 @@
 			{/if}
 		</div>
 	{/if}
-	<div class={styles.items()}>
+	<!-- The field is as wide as its column, so the preview has to end where the stars do, not
+	where the field does. A drag keeps its value wherever it goes. -->
+	<!-- svelte-ignore a11y_no_static_element_interactions -->
+	<div
+		class={styles.items()}
+		onpointerleave={() => {
+			if (!context?.isDragging) context?.setHoverValue(null);
+		}}
+	>
 		{#each { length: count }, index (index)}
 			<RatingPrimitive.Item {index} class={styles.item()}>
-				<Star class={styles.empty()} aria-hidden="true" />
-				<Star class={styles.full()} aria-hidden="true" />
+				<span class={['star', styles.star()]}>
+					<Star class={styles.empty()} aria-hidden="true" />
+					<Star class={styles.full()} aria-hidden="true" />
+				</span>
 			</RatingPrimitive.Item>
 		{/each}
 	</div>
@@ -77,3 +89,36 @@
 		<p id={descriptionId} class={fieldMessageVariants()}>{description}</p>
 	{/if}
 </RatingPrimitive.Root>
+
+<style>
+	/*
+	 * A gate from 0 to 1 over the growth. It opens 150ms after the press, so a tap is over before
+	 * any star grows; from then the scale has no transition and follows the finger at once.
+	 */
+	@property --rating-gate {
+		syntax: '<number>';
+		inherits: false;
+		initial-value: 0;
+	}
+
+	.star {
+		--rating-gate: 0;
+		scale: calc(1 + var(--rating-item-proximity, 0) * 0.35 * var(--rating-gate));
+		/* From the base, up and away from the finger that covers it. */
+		transform-origin: bottom;
+		transition:
+			scale 100ms cubic-bezier(0.23, 1, 0.32, 1),
+			--rating-gate 100ms;
+	}
+
+	:global([data-dragging]) > .star {
+		--rating-gate: 1;
+		transition: --rating-gate 150ms cubic-bezier(0.23, 1, 0.32, 1) 150ms;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.star {
+			scale: none;
+		}
+	}
+</style>

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import * as Combobox from '@registry/ui/combobox';
 
-	const variants = ['default', 'filled', 'ghost', 'underline'] as const;
+	const variants = ['outline', 'filled', 'ghost', 'underline'] as const;
 
 	const sites = [
 		{ id: 'belgrano', name: 'Belgrano' },

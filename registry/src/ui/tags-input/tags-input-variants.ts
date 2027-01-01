@@ -21,6 +21,7 @@ export const tagsInputVariants = tv({
 		variant: {
 			default: {},
 			filled: {},
+			outline: {},
 			ghost: {},
 			underline: {
 				control:
@@ -33,7 +34,7 @@ export const tagsInputVariants = tv({
 			lg: { clear: fieldSize.addon.lg }
 		}
 	},
-	defaultVariants: { variant: 'default', size: 'default' }
+	defaultVariants: { variant: 'filled', size: 'default' }
 });
 
 export type TagsInputVariant = NonNullable<VariantProps<typeof tagsInputVariants>['variant']>;

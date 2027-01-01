@@ -3,7 +3,7 @@ import { floatingPanel } from '@registry/lib/floating';
 import { tv } from '@registry/lib/utils';
 
 // The pieces of the dark label, shared by the tooltip alone and by the one a group moves.
-const paint = 'rounded-lg bg-ink shadow-lg inset-shadow-[0_1px_0_oklch(1_0_0/0.14)]';
+const paint = 'rounded-lg bg-ink shadow-lg inset-shadow-tooltip';
 const type = 'text-caption leading-4 font-medium text-canvas';
 const layout = 'inline-flex items-baseline gap-1.5 px-2 py-1';
 // The label is inverted, so the page's glass values do not suit it: a light filter would lift a

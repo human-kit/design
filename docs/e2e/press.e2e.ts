@@ -40,7 +40,7 @@ test('a pressed button shrinks, and is back at rest once let go', async ({ page 
 			width: node.getBoundingClientRect().width / node.offsetWidth
 		}))
 	);
-	expect(pressed.scale).toBe('0.97');
+	expect(pressed.scale).toBe('0.955');
 	// `scale`, not `transform`: the layout box is untouched, only the paint shrinks.
 	expect(pressed.transform).toBe('none');
 	expect(pressed.width).toBeLessThan(0.985);
@@ -53,8 +53,8 @@ test('the press goes deeper on a small box than on a large one', async ({ page }
 	await load(page, '/docs/components/button');
 	const button = saveButton(page);
 	for (const [size, scale] of [
-		['Small', '0.96'],
-		['Large', '0.98']
+		['Small', '0.945'],
+		['Large', '0.965']
 	]) {
 		await page.getByRole('combobox', { name: 'size' }).click();
 		await page.getByRole('option', { name: size, exact: true }).click();
@@ -63,22 +63,34 @@ test('the press goes deeper on a small box than on a large one', async ({ page }
 
 	await load(page, '/docs/components/toggle-group');
 	const item = page.getByRole('button', { name: 'Mine' }).first();
-	expect(await holding(page, item, () => scaleOf(item))).toBe('0.97');
+	expect(await holding(page, item, () => scaleOf(item))).toBe('0.955');
 });
 
-test('a toggle joined into an outline group does not move, one on a rail does', async ({
-	page
-}) => {
+test('a toggle of an outline group gives a little, as one on a rail does', async ({ page }) => {
 	await load(page, '/docs/components/toggle-group');
 	const item = () => page.getByRole('button', { name: 'Mine' }).first();
 
+	// Each is a chip of its own inside the box, with no edge shared with its neighbours.
 	await page.getByRole('combobox').filter({ hasText: 'Ghost' }).click();
 	await page.getByRole('option', { name: 'Outline' }).click();
-	expect(await holding(page, item(), () => scaleOf(item()))).toBe('none');
+	expect(await holding(page, item(), () => scaleOf(item()))).toBe('0.955');
 
 	await page.getByRole('combobox').filter({ hasText: 'Outline' }).click();
 	await page.getByRole('option', { name: 'Segment' }).click();
-	expect(await holding(page, item(), () => scaleOf(item()))).toBe('0.97');
+	expect(await holding(page, item(), () => scaleOf(item()))).toBe('0.955');
+});
+
+test('the chip of a segmented control shrinks with the picked option', async ({ page }) => {
+	await load(page, '/docs/components/tabs');
+	await page.getByRole('combobox').filter({ hasText: 'Line' }).click();
+	await page.getByRole('option', { name: 'Segment' }).click();
+	const list = page.locator('main [role=tablist]').first();
+	const chip = list.locator('[data-tabs-indicator]');
+	const picked = list.getByRole('tab').first();
+	expect(await holding(page, picked, () => scaleOf(chip))).toBe('0.955');
+	await expect.poll(() => scaleOf(chip)).toBe('none');
+	// A press on another tab leaves the chip alone.
+	expect(await holding(page, list.getByRole('tab').nth(1), () => scaleOf(chip))).toBe('none');
 });
 
 test('a segmented tab gives a little, a line tab does not move', async ({ page }) => {
@@ -89,7 +101,7 @@ test('a segmented tab gives a little, a line tab does not move', async ({ page }
 	await page.getByRole('combobox').filter({ hasText: 'Line' }).click();
 	await page.getByRole('option', { name: 'Segment' }).click();
 	const tab = page.locator('main [role=tablist]').first().getByRole('tab').nth(2);
-	expect(await holding(page, tab, () => scaleOf(tab))).toBe('0.97');
+	expect(await holding(page, tab, () => scaleOf(tab))).toBe('0.955');
 });
 
 test('with reduced motion a pressed button does not move', async ({ page }) => {
@@ -124,7 +136,7 @@ test.describe('on a touch device', () => {
 		const cdp = await page.context().newCDPSession(page);
 		await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] });
 		await page.waitForTimeout(250);
-		expect(await scaleOf(button)).toBe('0.97');
+		expect(await scaleOf(button)).toBe('0.955');
 		await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
 		await expect.poll(() => scaleOf(button)).toBe('none');
 	});
@@ -140,13 +152,25 @@ async function loadFixture(page: Page) {
 
 const sheetForm = (page: Page) => page.locator('[data-sheet-form]');
 
+/** Until the part has stopped moving: a page that has just hydrated draws few frames. */
+const still = (locator: Locator) =>
+	locator.evaluate(async (node) => {
+		// Two frames, for a transition that the last event asks for to have started.
+		await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+		await Promise.all(node.getAnimations().map((animation) => animation.finished.catch(() => {})));
+	});
+
 /** The scale while the mouse holds the part, and once let go with its overlay open. */
 async function pressAndOpen(page: Page, trigger: Locator) {
 	await trigger.scrollIntoViewIfNeeded();
-	const held = await holding(page, trigger, () => scaleOf(trigger));
+	const held = await holding(page, trigger, async () => {
+		await still(trigger);
+		return scaleOf(trigger);
+	});
 	await expect(trigger).toHaveAttribute('aria-expanded', 'true');
 	// The spring of the release has run out: what is left is the open state's own.
-	await page.waitForTimeout(400);
+	await expect(trigger).not.toHaveAttribute('data-sunk');
+	await still(trigger);
 	const open = await scaleOf(trigger);
 	await page.keyboard.press('Escape');
 	await expect(trigger).toHaveAttribute('aria-expanded', 'false');
@@ -172,20 +196,22 @@ test('a button-look trigger gives under the press and is back at its size once o
 }) => {
 	await loadFixture(page);
 	const select = sheetForm(page).locator('[aria-label="Provincia (botón)"]');
-	expect(await pressAndOpen(page, select)).toEqual({ held: '0.96', open: 'none' });
+	expect(await pressAndOpen(page, select)).toEqual({ held: '0.945', open: 'none' });
 	// The primitive keeps it marked pressed while open: the fill holds, the size does not.
 	const menu = page.getByRole('button', { name: 'Disponibles primero' });
 	await menu.scrollIntoViewIfNeeded();
-	const held = await holding(page, menu, () => scaleOf(menu));
-	expect(held).toBe('0.96');
+	const held = await holding(page, menu, async () => {
+		await still(menu);
+		return scaleOf(menu);
+	});
+	expect(held).toBe('0.945');
 	await expect(menu).toHaveAttribute('data-pressed', 'true');
-	await page.waitForTimeout(400);
-	expect(await scaleOf(menu)).toBe('none');
+	await expect.poll(() => scaleOf(menu)).toBe('none');
 	await page.keyboard.press('Escape');
 
 	await load(page, '/docs/components/popover');
 	const popover = page.locator('main button[aria-haspopup=dialog]').first();
-	expect(await pressAndOpen(page, popover)).toEqual({ held: '0.97', open: 'none' });
+	expect(await pressAndOpen(page, popover)).toEqual({ held: '0.955', open: 'none' });
 });
 
 test('a full-width button sinks its fill but keeps its width', async ({ page }) => {
@@ -242,9 +268,146 @@ test.describe('a trigger with its sheet open on a phone', () => {
 		}
 
 		const small = form.locator('[aria-label="Provincia (botón)"]');
-		expect(await tap(page, small)).toBe('0.96');
+		expect(await tap(page, small)).toBe('0.945');
 		await expect(small).toHaveAttribute('aria-expanded', 'true');
 		await page.waitForTimeout(400);
 		expect(await scaleOf(small)).toBe('none');
+	});
+});
+
+// A quick tap, and a trigger whose panel opens under the finger, show the press (`lib/press`): the
+// sink goes most of the way before the part comes back, and the way back runs to rest. Read from
+// the part's own changes: a heavy panel holds the frames back, and sampling them would take a late
+// frame for a jump. Slowed to a tenth, so every tap is shorter than the sink it starts.
+test.describe('a press is seen through', () => {
+	async function slowed(page: Page) {
+		const cdp = await page.context().newCDPSession(page);
+		await cdp.send('Animation.enable');
+		await cdp.send('Animation.setPlaybackRate', { playbackRate: 0.1 });
+	}
+
+	type Seen = { events: string[] };
+
+	/** The scale as the mark of the press comes off, and how each later transition of it ends. */
+	const record = (locator: Locator) =>
+		locator.evaluate((node) => {
+			const seen: Seen = { events: [] };
+			(window as unknown as Seen).events = seen.events;
+			const scale = () => getComputedStyle(node).scale;
+			let lifted = false;
+			new MutationObserver(() => {
+				if (lifted || node.hasAttribute('data-sunk')) return;
+				lifted = true;
+				seen.events.push(scale());
+			}).observe(node, { attributeFilter: ['data-sunk'] });
+			node.addEventListener('transitionend', (event) => {
+				if (event.target !== node || (event as TransitionEvent).propertyName !== 'scale') return;
+				if (lifted) seen.events.push(scale() === 'none' ? 'rest' : scale());
+			});
+		});
+
+	/** The sink went most of the way to its depth, and the way back ran to rest. */
+	async function expectSeenPress(page: Page, deep: number) {
+		const events = () => page.evaluate(() => (window as unknown as Seen).events);
+		await expect.poll(events, { timeout: 20_000 }).toHaveLength(2);
+		const [lifted, back] = await events();
+		expect(Number(lifted)).toBeLessThan(1 - 0.75 * (1 - deep));
+		expect(back).toBe('rest');
+	}
+
+	/** Where the floating layer put the open panel. */
+	const placeOf = (panel: Locator) =>
+		panel.evaluate((node) => {
+			let placed = node as HTMLElement;
+			while (!placed.style.left && placed.parentElement) placed = placed.parentElement;
+			return [placed.style.left, placed.style.top, placed.offsetWidth];
+		});
+
+	async function tap(page: Page, trigger: Locator, touch: boolean) {
+		const box = await trigger.boundingBox();
+		if (!box) throw new Error('The trigger is not on the page.');
+		const x = box.x + box.width / 2;
+		const y = box.y + box.height / 2;
+		if (touch) await page.touchscreen.tap(x, y);
+		else await page.mouse.click(x, y);
+	}
+
+	// `inside`: the part is in the lab's dialog, which is opened first. `panel` opens beside it.
+	const parts = [
+		{ name: 'a button', find: 'Print', inside: true, panel: null },
+		{ name: 'a popover trigger', find: 'Adjust dose', inside: true, panel: 'Daily dose' },
+		{ name: 'a menu trigger', find: 'Actions', inside: true, panel: 'Edit' },
+		{ name: 'a dialog trigger', find: 'Open dialog', inside: false, panel: null },
+		{ name: 'a drawer trigger', find: 'Open drawer', inside: false, panel: null }
+	] as const;
+
+	async function reach(page: Page, inside: boolean) {
+		await load(page, '/lab/overlays');
+		await page.locator('main[data-hydrated]').waitFor();
+		if (!inside) return;
+		await page.getByRole('button', { name: 'Open dialog' }).click();
+		await expect(page.getByRole('button', { name: 'Print' })).toBeVisible();
+		// The dialog's own way in is over before its parts are measured.
+		await page.waitForTimeout(400);
+	}
+
+	for (const finger of [false, true]) {
+		test.describe(finger ? 'with a finger' : 'with a mouse', () => {
+			if (finger) test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
+
+			for (const part of parts) {
+				test(`${part.name}: a quick tap shows it`, async ({ page }) => {
+					await reach(page, part.inside);
+					await slowed(page);
+					const trigger = page.getByRole('button', { name: part.find, exact: true }).first();
+					await trigger.scrollIntoViewIfNeeded();
+					const deep = await trigger.evaluate((node) => {
+						const own = getComputedStyle(node);
+						return parseFloat(
+							own.getPropertyValue('--press') || own.getPropertyValue('--press-scale')
+						);
+					});
+					await record(trigger);
+					await tap(page, trigger, finger);
+					await expectSeenPress(page, deep);
+					if (part.panel && !finger) {
+						// Placed from the button at rest: it does not move once the button is back.
+						const panel = page.getByText(part.panel, { exact: true });
+						await expect(panel).toBeVisible();
+						const placed = await placeOf(panel);
+						await page.waitForTimeout(300);
+						expect(await placeOf(panel)).toEqual(placed);
+					}
+				});
+			}
+		});
+	}
+
+	test('a button-look select: a quick tap shows it, and keeps its box for its list', async ({
+		page
+	}) => {
+		await loadFixture(page);
+		await slowed(page);
+		const select = sheetForm(page).locator('[aria-label="Provincia (botón)"]');
+		await select.scrollIntoViewIfNeeded();
+		const width = await select.evaluate((node: HTMLElement) => node.offsetWidth);
+		await record(select);
+		await tap(page, select, false);
+		await expect(select).toHaveAttribute('aria-expanded', 'true');
+		expect(await select.evaluate((node) => node.getBoundingClientRect().width)).toBeCloseTo(
+			width,
+			0
+		);
+		await expectSeenPress(page, 0.945);
+	});
+
+	test('a key shows it too', async ({ page }) => {
+		await reach(page, true);
+		await slowed(page);
+		const trigger = page.getByRole('button', { name: 'Adjust dose', exact: true });
+		await trigger.focus();
+		await record(trigger);
+		await page.keyboard.press('Enter');
+		await expectSeenPress(page, 0.955);
 	});
 });

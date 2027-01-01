@@ -161,7 +161,9 @@
 			{/if}
 			<TransferListPrimitive.Source
 				label={sourceLabel}
-				class={styles.list()}
+				class={styles.list({
+					class: virtualizer && 'has-[[role=option][data-focus-visible]]:mask-none'
+				})}
 				filter={filterBy(sourceQuery)}
 				emptyPlaceholder={emptySource}
 				{virtualizer}
@@ -210,7 +212,9 @@
 			{/if}
 			<TransferListPrimitive.Target
 				label={targetLabel}
-				class={styles.list()}
+				class={styles.list({
+					class: virtualizer && 'has-[[role=option][data-focus-visible]]:mask-none'
+				})}
 				filter={filterBy(targetQuery)}
 				emptyPlaceholder={emptyTarget}
 				{virtualizer}

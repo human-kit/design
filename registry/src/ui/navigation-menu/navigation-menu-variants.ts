@@ -21,8 +21,9 @@ export const navigationMenuVariants = tv({
 			density.radius,
 			segment.slide,
 			'data-exiting:animate-out data-exiting:fade-out-0 data-exiting:animation-duration-[100ms] data-exiting:fill-mode-forwards',
-			// The name has its own fill back: the two would add up.
-			'in-[:has([data-navigation-menu-trigger]:is([data-hovered],[data-pressed]))]:data-exiting:animation-duration-[1ms]'
+			// The name has its own fill back: the two would add up. Said of the menu by name: a `:has()`
+			// on any element makes every press restyle the page.
+			'in-[[data-navigation-menu-root]:has([data-navigation-menu-trigger]:is([data-hovered],[data-pressed]))]:data-exiting:animation-duration-[1ms]'
 		],
 		// The panel's room is the box's: a row's corner plus that room is the box's corner. It grows
 		// from its name, and its place and size spring from one panel to the next (`springBox`).

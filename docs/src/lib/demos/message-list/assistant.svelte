@@ -33,7 +33,9 @@
 	$effect(() => () => clearInterval(timer));
 </script>
 
-<div class="bg-surface flex h-96 w-full max-w-md flex-col rounded-xl shadow-sm">
+<div
+	class="bg-surface flex h-96 w-full max-w-md flex-col rounded-[var(--panel-radius,0.75rem)] shadow-sm"
+>
 	<MessageList.Root class="flex-1">
 		<MessageList.Viewport
 			items={messages}

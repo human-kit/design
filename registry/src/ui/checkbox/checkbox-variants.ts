@@ -10,25 +10,29 @@ export const checkboxVariants = tv({
 			// The ring eases under the pointer; the fill does not. The ring of a ticked box cannot be
 			// eased into from an empty one's, so it swaps at once, and a fill that eased behind it
 			// showed a white box in a coloured ring for a few frames.
-			'transition-[box-shadow] duration-75 ease-out',
+			// Quick, since it is the answer to a touch. The line of an error takes its time to come.
+			'transition-[box-shadow,scale] duration-75 motion-reduce:transition-none',
+			'group-data-invalid/checkbox-group:[transition-duration:150ms,75ms] data-invalid:[transition-duration:150ms,75ms]',
+			// It gives under a press, as a button does. Not marked while read-only or off.
+			'motion-safe:data-pressed:scale-90',
 			// Empty, it is a field: the ring of an input, darker under the pointer.
 			'bg-surface shadow-mark hover:shadow-mark-hover',
-			// Ticked, it is the primary colour, since the tick is the answer it gives: flat as a filled
-			// button at rest, its top edge lit under the pointer.
-			'data-checked:bg-primary data-checked:text-on-primary data-checked:shadow-primary-rest data-checked:hover:shadow-primary',
-			'data-indeterminate:bg-primary data-indeterminate:text-on-primary data-indeterminate:shadow-primary-rest data-indeterminate:hover:shadow-primary',
+			// Ticked, it is the primary colour, since the tick is the answer it gives: flat at rest, its
+			// top edge lit under the pointer.
+			'data-checked:bg-primary data-checked:text-on-primary data-checked:shadow-mark-on data-checked:hover:shadow-mark-on-hover',
+			'data-indeterminate:bg-primary data-indeterminate:text-on-primary data-indeterminate:shadow-mark-on data-indeterminate:hover:shadow-mark-on-hover',
 			// The colour says the state, the halo says the focus.
 			'data-focus-visible:shadow-focus',
-			'data-invalid:shadow-invalid data-invalid:data-focus-visible:shadow-invalid-focus',
+			// The error is a red line laid over the edge, there and clear until it applies: only its
+			// colour changes. Swapping the whole shadow for another made an edge grow out of nothing.
 			// A group with an error turns every box red, as it does with one alone.
-			'group-data-invalid/checkbox-group:shadow-invalid group-data-invalid/checkbox-group:data-focus-visible:shadow-invalid-focus',
-			// Red stays red under the pointer, as an input's ring does: the hover would wash the error out.
-			'data-invalid:hover:shadow-invalid group-data-invalid/checkbox-group:hover:shadow-invalid',
+			'ring-1 ring-transparent data-invalid:ring-danger-solid group-data-invalid/checkbox-group:ring-danger-solid',
+			'data-invalid:data-focus-visible:shadow-invalid-focus group-data-invalid/checkbox-group:data-focus-visible:shadow-invalid-focus',
 			'data-invalid:data-focus-visible:hover:shadow-invalid-focus group-data-invalid/checkbox-group:data-focus-visible:hover:shadow-invalid-focus',
 			'data-disabled:cursor-not-allowed data-disabled:opacity-45',
 			// Read-only keeps its state and its focus, and stops looking pressable.
 			'data-readonly:cursor-default data-readonly:hover:shadow-mark',
-			'data-readonly:data-checked:hover:shadow-primary-rest data-readonly:data-indeterminate:hover:shadow-primary-rest'
+			'data-readonly:data-checked:hover:shadow-mark-on data-readonly:data-indeterminate:hover:shadow-mark-on'
 		],
 		// Both marks are drawn and the state picks one, so an uncontrolled box shows the right one.
 		check:

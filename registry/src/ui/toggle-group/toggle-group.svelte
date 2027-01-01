@@ -2,6 +2,8 @@
 	import { type ToggleGroupVariant, KEY, toggleGroupVariants } from './toggle-group-variants';
 	import { setContext } from 'svelte';
 	import type { ToggleSize } from '@registry/ui/toggle';
+	import { keepInView } from '@registry/lib/keep-in-view';
+	import { draggableChip } from '@registry/lib/thumb-drag';
 	import { ToggleGroup as ToggleGroupPrimitive } from '@human-kit/ui/toggle-group';
 	import type { ComponentProps } from 'svelte';
 
@@ -29,6 +31,15 @@
 	// the pick or a size changes.
 	const sliding = $derived(variant === 'segment' && restProps.selectionMode !== 'multiple');
 	let chip = $state<{ left: number; top: number; width: number; height: number } | null>(null);
+
+	$effect(() => (variant === 'segment' && element ? keepInView(element) : undefined));
+
+	// The chip can be dragged from the picked toggle to another.
+	$effect(() =>
+		sliding && element
+			? draggableChip(element, '[data-chip]', ':scope > :not([data-chip])')
+			: undefined
+	);
 
 	$effect(() => {
 		const root = element;
@@ -69,6 +80,7 @@
 {#snippet content()}
 	{#if sliding}
 		<span
+			data-chip
 			class={styles.indicator()}
 			aria-hidden="true"
 			data-hidden={!chip || undefined}
@@ -86,12 +98,22 @@
 	(`aria-label="Text style"`). With `selectionMode="single"` it picks one, as a radio would; for
 	views of the same thing a segmented set of tabs reads better.
 -->
-<ToggleGroupPrimitive.Root
-	bind:element
-	bind:value
-	{orientation}
-	class={styles.root({ class: className })}
-	data-indicator-ready={(sliding && chip !== null) || undefined}
-	{...restProps}
-	children={content}
-/>
+<!-- A segmented group has a box round it for the rail. The others have none: a parent that
+	measures its children, as a toolbar does, must find the group itself. -->
+{#snippet group(groupClass: string)}
+	<ToggleGroupPrimitive.Root
+		bind:element
+		bind:value
+		{orientation}
+		class={groupClass}
+		data-indicator-ready={(sliding && chip !== null) || undefined}
+		{...restProps}
+		children={content}
+	/>
+{/snippet}
+
+{#if variant === 'segment'}
+	<div class={styles.rail({ class: className })}>{@render group(styles.root())}</div>
+{:else}
+	{@render group(styles.root({ class: className }))}
+{/if}

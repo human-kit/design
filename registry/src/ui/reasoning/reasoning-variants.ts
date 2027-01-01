@@ -1,3 +1,4 @@
+import '@registry/lib/press';
 import { getContext, setContext } from 'svelte';
 import { tv, type VariantProps } from '@registry/lib/utils';
 import { density } from '@registry/lib/density';
@@ -100,7 +101,7 @@ export const reasoningVariants = tv({
 		// One tile in every look, the Timeline's: a white disc with the control's edge, which covers
 		// the rail and reads on the page, on the card and on the grey panel alike.
 		mark: [
-			'grid size-(--reasoning-mark) place-items-center rounded-full bg-surface text-ink-subtle shadow-control',
+			'grid size-(--reasoning-mark) place-items-center rounded-full bg-surface text-ink-subtle shadow-tag',
 			'[&_svg]:size-[calc(var(--reasoning-mark)*0.6)] [&_svg]:stroke-[2.25]'
 		],
 		// The step's label and its row of trailing marks; under them, on a failed step, what
@@ -236,7 +237,8 @@ export const reasoningVariants = tv({
 					'hovered:bg-hover data-pressed:bg-hover'
 				],
 				chevron: 'ms-auto',
-				body: 'mx-[calc(var(--control-px,0.5rem)+var(--panel-pad,0.25rem))] pb-3'
+				// The rail ends with the words, not at the box's edge.
+				body: 'mx-[calc(var(--control-px,0.5rem)+var(--panel-pad,0.25rem))] pb-3 before:bottom-3'
 			},
 			filled: {
 				root: disclosure.boxed.filled.box,
@@ -248,7 +250,7 @@ export const reasoningVariants = tv({
 				chevron: 'ms-auto',
 				// On the grey panel the kit's line is nearly the panel's own grey: the rail is drawn in
 				// ink, as the Timeline's. The tile keeps the surface; the code frame a shade deeper.
-				body: 'mx-[calc(var(--control-px,0.5rem)+var(--panel-pad,0.25rem))] pb-3 before:bg-ink/10',
+				body: 'mx-[calc(var(--control-px,0.5rem)+var(--panel-pad,0.25rem))] pb-3 before:bottom-3 before:bg-ink/10',
 				io: 'bg-ink/5'
 			}
 		},

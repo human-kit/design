@@ -28,14 +28,15 @@ export const doc: ComponentDoc = {
 		'Keep the five stars of the default `count`. A longer scale is hard to read at a glance, and stars do not suit a scale with a middle.',
 		'Ask whole stars when a person gives the score; half stars are for an average that you show.',
 		'Turn `showValue` on when the exact value matters, as "3.5 of 5" next to an average.',
-		'A press on the chosen star clears the score. Turn `allowClear` off when a score, once given, must stay.'
+		'A press on the chosen star clears the score, at the release. Turn `allowClear` off when a score, once given, must stay.',
+		'A press can be dragged across the stars, with a finger or a mouse: the score follows it, and the star under it grows.'
 	],
 	accessibility: [
 		'With whole stars it is a `role="radiogroup"` and each star a `role="radio"` named "3 of 5". With half stars it is one `role="slider"`, since a radio cannot say 3.5.',
 		'The arrows move the score by one step, `Home` and `End` go to the lowest and the highest score, and `Delete` or `Backspace` clear it while `allowClear` is on.',
 		'`label` names the rating; without one, give it an `aria-label`. The description is read with it through `aria-describedby`.',
 		'`invalid` sets `aria-invalid` and turns the label red. `required` sets `aria-required`.',
-		'The stars shrink a little on a press, unless motion is reduced.'
+		'With reduced motion the stars keep their size under a drag.'
 	],
 	api: [
 		{

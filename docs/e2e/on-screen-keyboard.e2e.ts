@@ -62,7 +62,7 @@ for (const mode of ['covers', 'resizes'] as const) {
 			await load(page);
 			await page.getByRole('button', { name: 'Find a record' }).click();
 			const panel = page.getByRole('dialog', { name: 'Command palette' });
-			const input = panel.getByRole('searchbox');
+			const input = panel.getByRole('combobox');
 			await expect(input).toBeFocused();
 			await raiseKeyboard(page, mode);
 
@@ -349,7 +349,7 @@ test('the palette shows its key hints under a mouse only', async ({ browser }) =
 		await load(page);
 		await page.getByRole('button', { name: 'Find a record' }).click();
 		const panel = page.getByRole('dialog', { name: 'Command palette' });
-		await expect(panel.getByRole('searchbox')).toBeFocused();
+		await expect(panel.getByRole('combobox')).toBeFocused();
 		const hints = panel.locator('[data-command-hints]');
 		if (shown) await expect(hints).toBeVisible();
 		else await expect(hints).toBeHidden();

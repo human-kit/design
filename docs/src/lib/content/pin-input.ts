@@ -35,7 +35,7 @@ export const doc: ComponentDoc = {
 		'Set `otp` for a code that arrives by text message: the phone fills every cell in one touch.',
 		'Use `split` for six or more characters, at the place the message groups them.',
 		'Use `mask` only for a secret the person chose, as a PIN. A one-time code is short-lived and better seen.',
-		'Use `default` in a form, and `underline` in a dense form where boxes would crowd.'
+		'Use `filled` in a form, and `underline` in a dense form where boxes would crowd.'
 	],
 	accessibility: [
 		'The cells sit in a `role="group"`, named by a `Field.Root`\'s label or by `aria-label`. With `otp` and no name it is called "Verification code".',
@@ -69,8 +69,9 @@ export const doc: ComponentDoc = {
 				{
 					name: 'variant',
 					type: fieldVariantType,
-					default: "'default'",
-					description: 'The look of a cell: a white box or a line under it.'
+					default: "'filled'",
+					description:
+						'The look of a cell: a grey box, a white one with a hairline, none until used, or a line under it.'
 				},
 				{
 					name: 'size',

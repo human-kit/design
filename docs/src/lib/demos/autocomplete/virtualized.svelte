@@ -22,7 +22,7 @@
 </script>
 
 <!-- The root filters `items` itself; the list draws only the rows near its viewport. -->
-<div class="bg-surface w-80 rounded-xl shadow-sm">
+<div class="bg-surface w-80 rounded-[var(--panel-radius,0.75rem)] shadow-sm">
 	<Autocomplete.Root items={embryos}>
 		<Autocomplete.Input aria-label="Search embryos" placeholder="Search embryos…" />
 		<Autocomplete.List aria-label="Embryos" virtualizer={{ rowHeight }}>

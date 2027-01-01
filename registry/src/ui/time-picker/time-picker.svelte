@@ -8,6 +8,8 @@
 	import { TimePicker as TimePickerPrimitive } from '@human-kit/ui/timepicker';
 	import ClockIcon from '@lucide/svelte/icons/clock';
 	import type { ComponentProps } from 'svelte';
+	import type { PickerPresentation } from '@registry/lib/presentation';
+	import TimePickerContent from './time-picker-content.svelte';
 
 	type Props = ComponentProps<typeof TimePickerPrimitive.Root> & {
 		variant?: TimePickerVariant;
@@ -22,12 +24,24 @@
 		/** The names of the button and of the panel, read aloud. */
 		triggerLabel?: string;
 		panelLabel?: string;
+		/**
+		 * Where the wheels show. `auto`, the default, is the popover on every screen. `sheet` opens
+		 * them from the bottom of the screen and `dialog` in the middle of it, each with `Done`.
+		 */
+		presentation?: PickerPresentation;
+		/** The name of the sheet and of the dialog. The default is the field's. */
+		sheetTitle?: string;
+		/** The CSS class names of the sheet and of the dialog. */
+		sheetClass?: string;
+		dialogClass?: string;
+		/** The words of the button that closes the sheet and the dialog. */
+		doneLabel?: string;
 	};
 
 	let {
 		value = $bindable(),
 		open = $bindable(),
-		variant = 'default',
+		variant = 'filled',
 		size = 'default',
 		invalid = false,
 		'aria-label': ariaLabel,
@@ -37,6 +51,11 @@
 		name,
 		triggerLabel,
 		panelLabel,
+		presentation,
+		sheetTitle,
+		sheetClass,
+		dialogClass,
+		doneLabel,
 		class: className,
 		...restProps
 	}: Props = $props();
@@ -80,32 +99,17 @@
 	>
 		<ClockIcon aria-hidden="true" />
 	</TimePickerPrimitive.Trigger>
-	<!-- Its start lines up with the box's start, 4px below it, as a select's panel does. -->
-	<TimePickerPrimitive.Popover
-		anchorRef={trigger?.parentElement}
-		offset={4}
-		aria-label={panelLabel ?? labels.time}
-		class={styles.popover()}
-	>
-		<div class={styles.wheels()}>
-			<div class={styles.band()} aria-hidden="true"></div>
-			<TimePickerPrimitive.Clock class={styles.clock()}>
-				{#snippet column(col)}
-					{#if col.type === 'minute' || col.type === 'second'}
-						<span class={styles.separator()} aria-hidden="true">:</span>
-					{/if}
-					<TimePickerPrimitive.WheelColumn type={col.type} class={styles.column()}>
-						{#snippet children(option, selected)}
-							<TimePickerPrimitive.WheelItem
-								type={col.type}
-								{option}
-								{selected}
-								class={styles.item()}
-							/>
-						{/snippet}
-					</TimePickerPrimitive.WheelColumn>
-				{/snippet}
-			</TimePickerPrimitive.Clock>
-		</div>
-	</TimePickerPrimitive.Popover>
+	<!-- A popover starts where the box does, 4px below it, as a select's panel does. -->
+	<TimePickerContent
+		{presentation}
+		{sheetTitle}
+		{sheetClass}
+		{dialogClass}
+		{doneLabel}
+		aria-label={ariaLabel}
+		aria-labelledby={labelledBy}
+		anchor={trigger?.parentElement}
+		{styles}
+		{panelLabel}
+	/>
 </TimePickerPrimitive.Root>

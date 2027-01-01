@@ -10,7 +10,8 @@ const registryDir = join(import.meta.dirname, '..', 'static', 'r');
 const components = readdirSync(registryDir)
 	.filter((file) => file.endsWith('.json') && file !== 'index.json')
 	.map((file) => JSON.parse(readFileSync(join(registryDir, file), 'utf8')))
-	.filter((item) => item.type === 'registry:ui')
+	// An internal item comes with the components that use it, and has no page.
+	.filter((item) => item.type === 'registry:ui' && !item.internal)
 	.map((item) => item.name as string)
 	.sort();
 

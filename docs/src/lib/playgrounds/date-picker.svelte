@@ -10,9 +10,15 @@
 			type: 'choice',
 			name: 'variant',
 			options: fieldVariants,
-			default: 'default'
+			default: 'filled'
 		},
 		{ type: 'choice', name: 'size', options: fieldSizes, default: 'default' },
+		{
+			type: 'choice',
+			name: 'presentation',
+			options: ['auto', 'popover', 'sheet', 'dialog'],
+			default: 'auto'
+		},
 		{ type: 'boolean', name: 'closeOnSelect', default: true },
 		{ type: 'boolean', name: 'invalid', default: false },
 		{ type: 'boolean', name: 'readonly', default: false },
@@ -48,6 +54,7 @@
 			bind:value
 			variant={values.variant as DatePickerVariant}
 			size={values.size as DatePickerSize}
+			presentation={values.presentation as 'auto' | 'popover' | 'sheet' | 'dialog'}
 			closeOnSelect={values.closeOnSelect as boolean}
 			invalid={values.invalid as boolean}
 			readonly={values.readonly as boolean}

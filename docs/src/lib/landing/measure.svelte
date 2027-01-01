@@ -20,7 +20,7 @@
 		{ size: 'default', name: 'default', height: 'var(--control-height)', px: 26, touch: 40 },
 		{ size: 'lg', name: 'large', height: 'var(--control-height-lg)', px: 30, touch: 44 }
 	] as const;
-	const LOOKS = ['default', 'filled', 'ghost', 'underline'] as const;
+	const LOOKS = ['outline', 'filled', 'ghost', 'underline'] as const;
 
 	const terms = [
 		{ id: 'cash', label: 'Cash' },

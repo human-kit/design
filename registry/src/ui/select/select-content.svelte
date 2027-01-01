@@ -4,13 +4,12 @@
 		useSelectContext,
 		type SelectKey
 	} from '@human-kit/ui/select';
-	import { Drawer as DrawerPrimitive } from '@human-kit/ui/drawer';
 	import { untrack, type ComponentProps, type Snippet } from 'svelte';
 	import { overlayMotion } from '@registry/lib/overlay-motion';
 	import { cn } from '@registry/lib/utils';
-	import { presentationLatch, type Presentation } from '@registry/lib/presentation';
+	import { isPhone, presentationLatch, type PickerPresentation } from '@registry/lib/presentation';
 	import { useLabels } from '@registry/lib/labels';
-	import * as Drawer from '@registry/ui/drawer';
+	import * as PickerPanel from '@registry/ui/picker-panel';
 	import { setSelectSheetContext } from './select-sheet-context';
 
 	type ListProps = ComponentProps<typeof SelectPrimitive.List<T>>;
@@ -35,17 +34,19 @@
 		/**
 		 * How the options show. `auto`, on a phone, is a sheet from the bottom of the screen, where a
 		 * popover would cover the next field of the form; elsewhere a popover under the field, which
-		 * keeps the field and its options in one glance. `popover` and `sheet` force one. The sheet
-		 * has a bar with the title and a button that closes it, and rows as tall as a field.
+		 * keeps the field and its options in one glance. `popover`, `sheet` and `dialog` force one.
+		 * The sheet has a bar with the title and a button that closes it; the dialog is a panel in the
+		 * middle of the screen, over a dimmed page. In both, rows are as tall as a field for a finger.
 		 */
-		presentation?: Presentation;
+		presentation?: PickerPresentation;
 		/**
 		 * @deprecated Use `presentation`: `always` is `presentation="sheet"`, and `touch` is the
 		 * default, `auto`, now on a phone only.
 		 */
 		sheet?: 'touch' | 'always';
 		/**
-		 * The title of the sheet. The default is the field's name: the text of `Select.Label`, of
+		 * The title of the sheet and of the dialog. The default is the field's name: the text of
+		 * `Select.Label`, of
 		 * what the root's `aria-labelledby` points at, or its `aria-label`.
 		 */
 		sheetTitle?: string;
@@ -54,12 +55,17 @@
 		 * (`w-56`) would squeeze the sheet, which spans the screen.
 		 */
 		sheetClass?: string;
-		/** The words of the button that closes the sheet. A `Select.SheetBar` replaces it. */
+		/** The CSS class names of the dialog, as its width. */
+		dialogClass?: string;
+		/**
+		 * The words of the button that closes the sheet, or a dialog of several values. A
+		 * `Select.SheetBar` replaces the sheet's.
+		 */
 		doneLabel?: string;
 		/**
 		 * The options, or with `items`, a snippet that draws one. Among the options, a
 		 * `Select.SheetBar` replaces the sheet's bar and a `Select.SheetFooter` adds a footer under
-		 * the list; in a popover they draw nothing.
+		 * the list; they are the sheet's, and a popover or a dialog draws none.
 		 */
 		children?: Snippet | Snippet<[T]>;
 	};
@@ -76,6 +82,7 @@
 		sheet,
 		sheetTitle,
 		sheetClass,
+		dialogClass,
 		doneLabel,
 		children,
 		...restProps
@@ -84,14 +91,32 @@
 	const ctx = useSelectContext('Select.Content');
 	const labels = useLabels();
 
-	// Popover or sheet, decided as the list opens, where the device is known, and kept while it
-	// closes, so the sheet slides away instead of turning into a popover on its way out. The old
+	// Popover, sheet or dialog, decided as the list opens, where the device is known, and kept while
+	// it closes, so a sheet slides away instead of turning into a popover on its way out. The old
 	// `sheet` prop still says it when `presentation` does not.
-	const latch = presentationLatch('popover');
-	const mode = $derived(latch(ctx.isOpen, presentation ?? (sheet === 'always' ? 'sheet' : 'auto')));
+	const latch = presentationLatch<'popover' | 'dialog'>('popover');
+	const asked = $derived(presentation ?? (sheet === 'always' ? 'sheet' : 'auto'));
+	const mode = $derived(latch(ctx.isOpen, asked));
+	// A phone's `auto` is the sheet, fetched before the finger asks.
+	$effect(() => {
+		PickerPanel.preload(asked === 'auto' ? (isPhone() ? 'sheet' : 'popover') : asked);
+	});
 
-	// The sheet's title: the field's own name, read as it opens and kept while it closes, so the
-	// bar holds its words until the sheet has slid away instead of losing them as it starts.
+	const multiple = $derived(ctx.selectionMode === 'multiple');
+
+	// Tab closes a select, as a native one. With several values in a dialog it goes to `Done`.
+	function toDone(event: KeyboardEvent & { currentTarget: HTMLElement }) {
+		if (event.key !== 'Tab') return;
+		const done = event.currentTarget
+			.closest('[data-picker-dialog]')
+			?.querySelector<HTMLElement>('[data-picker-done]');
+		if (!done) return;
+		event.preventDefault();
+		done.focus();
+	}
+
+	// The panel's title: the field's own name, read as it opens and kept while it closes, so a
+	// sheet holds its words until it has slid away instead of losing them as it starts.
 	let titled = '';
 	const title = $derived.by(() => {
 		if (sheetTitle) return sheetTitle;
@@ -142,62 +167,19 @@
 		}
 	});
 
-	const listClasses = 'flex flex-col gap-0.5 overflow-y-auto outline-hidden';
+	// A scroller thins its rows out at an edge it goes on past; a row brought into view lands clear
+	// of that fade.
+	// A virtual list scrolls a row flush with its edge, with no clear room: the fade steps aside
+	// while the keyboard walks it.
+	const listClasses = $derived(
+		cn(
+			'flex flex-col gap-0.5 overflow-y-auto scroll-fade-y scroll-py-6 outline-hidden',
+			virtualizer && 'has-[[role=option][data-focus-visible]]:mask-none'
+		)
+	);
 </script>
 
-{#if mode === 'sheet'}
-	<!--
-		The sheet: the kit's drawer, opened and closed by the select. A press outside, a swipe down,
-		the Escape key and the button in the bar all close the select; a choice closes it as the
-		popover's does. Its rows are a field's height, and their text starts where the bar's does.
-		A `Select.SheetBar` among the options takes the default bar's place, and a
-		`Select.SheetFooter` stands under the list.
-	-->
-	<DrawerPrimitive.Root
-		side="bottom"
-		open={ctx.isOpen}
-		controlledOpen
-		triggerRef={ctx.triggerRef}
-		onOpenChange={(open) => {
-			if (!open) ctx.close('imperative-action');
-		}}
-	>
-		<Drawer.Content
-			side="bottom"
-			size="sm"
-			data-select-sheet
-			data-presentation="sheet"
-			class={sheetClass}
-		>
-			{#if parts.bar}
-				{@render parts.bar()}
-			{:else}
-				<Drawer.Bar>
-					<Drawer.Title>{title}</Drawer.Title>
-					{#snippet end()}
-						<Drawer.Action tone="confirm" close>{doneLabel ?? labels.done}</Drawer.Action>
-					{/snippet}
-				</Drawer.Bar>
-			{/if}
-			<SelectPrimitive.List
-				class={cn(
-					listClasses,
-					'min-h-0 flex-1 [--row-height:var(--control-height,1.625rem)]',
-					// No pointer rests on a row of a sheet: each is in full ink, as the menu's.
-					'[&_[role=option]]:text-ink',
-					'px-[calc(var(--overlay-px,0.75rem)-var(--row-px,0.375rem))] pt-1 pb-3',
-					listClass
-				)}
-				{items}
-				{virtualizer}
-				{getItemKey}
-				{getItemText}
-				{children}
-			/>
-			{@render parts.footer?.()}
-		</Drawer.Content>
-	</DrawerPrimitive.Root>
-{:else}
+{#if mode === 'popover'}
 	<!--
 		The panel grows from the edge that faces the field, read from the side it opened on: from the
 		centre, a tall panel's near edge slid toward the field while it faded in. Its way in and
@@ -208,7 +190,7 @@
 		class={cn(
 			'bg-overlay glass text-body text-ink w-(--trigger-width) min-w-32 overflow-hidden rounded-[var(--panel-radius,0.75rem)] shadow-lg',
 			overlayMotion.panel,
-			'data-[placement=bottom]:origin-top data-[placement=top]:origin-bottom',
+			'origin-(--transform-origin)',
 			className
 		)}
 		{offset}
@@ -223,4 +205,44 @@
 			{children}
 		/>
 	</SelectPrimitive.Popover>
+{:else}
+	<!--
+		A sheet or a dialog, opened and closed by the select; a choice closes it as the popover's
+		does. In a sheet a `Select.SheetBar` among the options takes the default bar's place. Both
+		draw a `Select.SheetFooter` under the list.
+	-->
+	<PickerPanel.Root
+		form={mode}
+		open={ctx.isOpen}
+		triggerRef={ctx.triggerRef}
+		onClose={() => ctx.close('imperative-action')}
+		{title}
+		done={mode === 'sheet' || multiple || parts.bar ? (doneLabel ?? labels.done) : undefined}
+		bar={mode === 'sheet' ? (parts.bar ?? undefined) : undefined}
+		footer={mode === 'sheet' ? (parts.footer ?? undefined) : undefined}
+		class={dialogClass}
+		{sheetClass}
+		sheetProps={{ 'data-select-sheet': '' }}
+	>
+		<SelectPrimitive.List
+			class={cn(
+				listClasses,
+				'min-h-0 flex-1',
+				mode === 'sheet'
+					? [
+							// A sheet's rows are a field's height, and their text starts where the bar's does.
+							'[&_[role=option]]:text-ink [--row-height:var(--control-height,1.625rem)]',
+							'px-[calc(var(--overlay-px,0.75rem)-var(--row-px,0.375rem))] pt-1 pb-3'
+						]
+					: 'p-[var(--panel-pad,0.25rem)]',
+				listClass
+			)}
+			onkeydowncapture={mode === 'dialog' && multiple ? toDone : undefined}
+			{items}
+			{virtualizer}
+			{getItemKey}
+			{getItemText}
+			{children}
+		/>
+	</PickerPanel.Root>
 {/if}

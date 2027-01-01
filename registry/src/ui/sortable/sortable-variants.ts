@@ -1,6 +1,7 @@
 import { tv, type VariantProps } from '@registry/lib/utils';
 import { density } from '@registry/lib/density';
 import { drag } from '@registry/lib/drag';
+import { surface } from '@registry/lib/surface';
 
 /**
  * A list whose rows the user puts in order: by a drag with a mouse, a pen or a finger, by the
@@ -77,9 +78,9 @@ export const sortableVariants = tv({
 			// The rows straight on what holds them: a card, a panel.
 			ghost: { list: 'rounded-[var(--panel-radius,0.75rem)]' },
 			// A card of its own around the rows.
-			outline: { list: 'rounded-[var(--panel-radius,0.75rem)] bg-surface shadow-sm' },
+			outline: { list: surface.outline },
 			// On a soft grey with no edge, as a filled field.
-			filled: { list: 'rounded-[var(--panel-radius,0.75rem)] bg-ink/4' }
+			filled: { list: surface.filled }
 		},
 		orientation: {
 			vertical: { item: drag.shiftY },

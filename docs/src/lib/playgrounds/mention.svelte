@@ -22,7 +22,7 @@
 			labels: { all: 'All three' }
 		},
 		{ type: 'boolean', name: 'multiline', title: 'Multiline', default: true },
-		{ type: 'choice', name: 'variant', options: fieldVariants, default: 'default' },
+		{ type: 'choice', name: 'variant', options: fieldVariants, default: 'filled' },
 		{ type: 'choice', name: 'size', options: fieldSizes, default: 'default' },
 		{ type: 'boolean', name: 'async', title: 'From a server', default: false },
 		{ type: 'boolean', name: 'tones', title: 'Color by type', default: false },

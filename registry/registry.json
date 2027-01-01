@@ -6,6 +6,11 @@
 			"title": "Utils",
 			"description": "The cn() helper that merges Tailwind class names."
 		},
+		"search-head": {
+			"type": "registry:lib",
+			"title": "Search Head",
+			"description": "The search at the head of a panel, with no box of its own. Shared by the command palette and the pickers' dialogs and sheets."
+		},
 		"composition": {
 			"type": "registry:lib",
 			"title": "Composition",
@@ -25,6 +30,11 @@
 			"type": "registry:lib",
 			"title": "Density",
 			"description": "The kit's density read from the theme's variables: heights, type, icons, side room, gaps and corners, compact under a mouse and grown in proportion on a touch device. Shared by every part with a row, a control or a field."
+		},
+		"press": {
+			"type": "registry:lib",
+			"title": "Press",
+			"description": "Plays a press to its end: a quick tap shows all of it, and a panel opening under the finger does not cut it. Imported by every part with the theme's press."
 		},
 		"control": {
 			"type": "registry:lib",
@@ -55,6 +65,11 @@
 			"type": "registry:lib",
 			"title": "Surface",
 			"description": "The two boxes a part can stand on, outline and filled, beside ghost. Shared by Collapsible, Accordion and Timeline."
+		},
+		"scroll-under": {
+			"type": "registry:lib",
+			"title": "Scroll Under",
+			"description": "Makes a scroller run under what stands at its ends, a title or a foot, keeping its first and last row clear. Shared by the dialog's and the drawer's body, the select's sheet and Scroll Area's header and footer."
 		},
 		"overlay-footer": {
 			"type": "registry:lib",
@@ -278,11 +293,6 @@
 			"title": "Morph",
 			"description": "Eases changes inside it — size, layout, surface and parts coming or going — instead of redrawing them at once."
 		},
-		"nav-list": {
-			"type": "registry:ui",
-			"title": "Nav List",
-			"description": "The links of a sidebar, in groups, each with its icon and a count, the current page marked."
-		},
 		"number-field": {
 			"type": "registry:ui",
 			"title": "Number Field",
@@ -292,7 +302,13 @@
 		"overflow-row": {
 			"type": "registry:ui",
 			"title": "Overflow Row",
-			"description": "Items on one line, as many as fit, the rest counted in a chip that names them."
+			"description": "Items on one line, as many as fit, the rest counted in a chip that opens them."
+		},
+		"picker-panel": {
+			"type": "registry:ui",
+			"internal": true,
+			"title": "Picker Panel",
+			"description": "The sheet and the dialog a picker opens in. The pickers install it."
 		},
 		"pagination": {
 			"type": "registry:ui",
@@ -339,7 +355,8 @@
 		"scroll-area": {
 			"type": "registry:ui",
 			"title": "Scroll Area",
-			"description": "A region that scrolls on its own, with a thin bar and edges that fade where there is more."
+			"description": "A region that scrolls on its own, with a thin bar and edges that fade where there is more.",
+			"registryDependencies": ["theme"]
 		},
 		"scroll-edge": {
 			"type": "registry:ui",
@@ -372,12 +389,6 @@
 			"title": "Shimmer",
 			"description": "The status of an agent at work (\"Thinking\", \"Searching…\"): its words crossed by a sweep of light while it runs, labels that follow each other, and the time it took.",
 			"registryDependencies": ["theme"]
-		},
-		"sidebar": {
-			"type": "registry:ui",
-			"title": "Sidebar",
-			"description": "The app's column of navigation, with a head, the links and a foot, folding to a rail of icons.",
-			"registryDependencies": ["nav-list"]
 		},
 		"slider": {
 			"type": "registry:ui",
@@ -462,6 +473,16 @@
 			"type": "registry:ui",
 			"title": "Tree",
 			"description": "Nested rows that open and close, to pick one or several."
+		},
+		"keep-in-view": {
+			"type": "registry:lib",
+			"title": "Keep In View",
+			"description": "A row that scrolls keeps its chosen item in view and fades its ends. Shared by Tabs and Toggle Group."
+		},
+		"thumb-drag": {
+			"type": "registry:lib",
+			"title": "Thumb Drag",
+			"description": "A thumb that follows a finger or the mouse and goes where it is thrown, as on iOS. Shared by Switch and the segmented Tabs and Toggle Group."
 		},
 		"motion": {
 			"type": "registry:lib",
