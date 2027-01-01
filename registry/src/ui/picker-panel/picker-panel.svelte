@@ -27,6 +27,8 @@
 		title: string;
 		/** The words of the button that closes it. A dialog without them closes by a choice. */
 		done?: string;
+		/** What takes the focus as it opens, when the first control of the panel is not it. */
+		focus?: (panel: HTMLElement) => HTMLElement | null | undefined;
 		/** A search box at the head. The panel then keeps its place while the results change. */
 		search?: Snippet;
 		/** A sheet's own bar, in place of the title and `done`. */
@@ -48,6 +50,7 @@
 		onClose,
 		title,
 		done,
+		focus,
 		search,
 		bar,
 		footer,
@@ -109,6 +112,18 @@
 		return () => cancelAnimationFrame(frame);
 	}
 
+	// The dialog's focus trap takes the first control a frame after it opens: this comes after it.
+	// The drawer is told what to focus instead.
+	function toFocus(node: HTMLElement) {
+		let frame = requestAnimationFrame(() => {
+			frame = requestAnimationFrame(() => focus?.(node)?.focus({ preventScroll: true }));
+		});
+		return () => cancelAnimationFrame(frame);
+	}
+
+	const inSheet = () =>
+		body ? ((focus ? focus(body) : body.querySelector<HTMLElement>('input')) ?? null) : null;
+
 	// Rows as tall as a field for a finger, and in full ink: no pointer rests on one.
 	const rows = '[&_[role=option]]:text-ink touch:[--row-height:var(--control-height,1.625rem)]';
 
@@ -121,10 +136,7 @@
 		<div class="flex shrink-0 items-center">
 			<div class="min-w-0 flex-1">{@render search()}</div>
 			{#if done}
-				<DialogPrimitive.Close
-					data-picker-done=""
-					class={cn(confirm, 'me-[var(--panel-pad,0.25rem)]')}
-				>
+				<DialogPrimitive.Close data-picker-done="" class={cn(confirm, 'me-2')}>
 					{done}
 				</DialogPrimitive.Close>
 			{/if}
@@ -171,7 +183,7 @@
 				search && 'h-[min(32rem,calc(var(--visual-viewport-height,100dvh)-4rem))]',
 				sheetClass
 			)}
-			initialFocus={search ? () => body?.querySelector<HTMLElement>('input') ?? null : undefined}
+			initialFocus={search || focus ? inSheet : undefined}
 		>
 			{#if bar}
 				{@render bar()}
@@ -193,9 +205,9 @@
 {:else}
 	<DialogPrimitive.Root open={shown} controlledOpen {triggerRef} onOpenChange={change}>
 		<DialogPrimitive.Portal>
-			<DialogPrimitive.Overlay
-				class={cn('fixed inset-0 bg-black/20 backdrop-blur-sm', overlayMotion.fade)}
-			/>
+			<!-- Dimmed and not blurred: a phone draws the blur of the whole page again on each frame
+			     of the fade, and drops frames by it. -->
+			<DialogPrimitive.Overlay class={cn('fixed inset-0 bg-black/25', overlayMotion.fade)} />
 			<!--
 				As wide as its rows ask, between 18 and 22rem, and at most 70% of what is visible. With a
 				search box its width is fixed and its top stays put: centred when the list is full, and on
@@ -225,10 +237,18 @@
 					overlayMotion.panel,
 					'data-exiting:scale-95 data-entering:starting:scale-90',
 					rows,
+					// Row text starts on the line of the search head and of the title, 16px in.
+					'[--row-px:0.75rem]',
 					className
 				)}
 			>
-				<div bind:this={body} class="contents" {@attach fromTrigger} {@attach reveal}>
+				<div
+					bind:this={body}
+					class="contents"
+					{@attach fromTrigger}
+					{@attach reveal}
+					{@attach toFocus}
+				>
 					{@render head()}
 					{@render children()}
 				</div>

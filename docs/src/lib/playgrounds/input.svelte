@@ -14,7 +14,7 @@
 		},
 		{ type: 'choice', name: 'size', options: fieldSizes, default: 'default' },
 		{ type: 'text', name: 'placeholder', default: 'name@example.com' },
-		{ type: 'boolean', name: 'invalid', default: false },
+		{ type: 'boolean', name: 'invalid', default: false, own: true },
 		{ type: 'boolean', name: 'readonly', default: false },
 		{ type: 'boolean', name: 'disabled', default: false }
 	];

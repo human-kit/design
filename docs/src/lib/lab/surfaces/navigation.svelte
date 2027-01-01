@@ -6,7 +6,6 @@
 	import * as Tabs from '@registry/ui/tabs';
 	import BreadcrumbsDemo from '$lib/demos/breadcrumbs/basic.svelte';
 	import BreadcrumbsFolded from '$lib/demos/breadcrumbs/folded.svelte';
-	import NavListDemo from '$lib/demos/nav-list/basic.svelte';
 	import PaginationDemo from '$lib/demos/pagination/basic.svelte';
 	import PaginationSummary from '$lib/demos/pagination/summary.svelte';
 	import SidebarDemo from '$lib/demos/sidebar/basic.svelte';
@@ -59,10 +58,6 @@
 			</State>
 		{/snippet}
 	</Looks>
-</Piece>
-
-<Piece id="nav-list" title="Nav list">
-	<NavListDemo />
 </Piece>
 
 <Piece id="sidebar" title="Sidebar">

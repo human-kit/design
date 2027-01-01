@@ -1,3 +1,4 @@
+import '@registry/lib/press';
 import { tv } from '@registry/lib/utils';
 import { density } from '@registry/lib/density';
 

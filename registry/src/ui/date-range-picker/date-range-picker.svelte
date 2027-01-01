@@ -7,12 +7,9 @@
 	import { useLabels } from '@registry/lib/labels';
 	import { DateRangePicker as DateRangePickerPrimitive } from '@human-kit/ui/daterangepicker';
 	import CalendarIcon from '@lucide/svelte/icons/calendar';
-	import ChevronLeft from '@lucide/svelte/icons/chevron-left';
-	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import type { ComponentProps } from 'svelte';
-	import { buttonVariants } from '@registry/ui/button';
-	import * as Calendar from '@registry/ui/calendar';
-	import { calendarVariants } from '@registry/ui/calendar';
+	import type { PickerPresentation } from '@registry/lib/presentation';
+	import DateRangePickerContent from './date-range-picker-content.svelte';
 
 	type Props = ComponentProps<typeof DateRangePickerPrimitive.Root> & {
 		variant?: DateRangePickerVariant;
@@ -35,6 +32,19 @@
 		triggerLabel?: string;
 		previousLabel?: string;
 		nextLabel?: string;
+		/**
+		 * Where the months show. `auto`, the default, is the popover on every screen. `sheet` opens
+		 * them from the bottom of the screen and `dialog` in the middle of it, each with the two
+		 * dates at its head.
+		 */
+		presentation?: PickerPresentation;
+		/** The name of the sheet and of the dialog. The default is the field's. */
+		sheetTitle?: string;
+		/** The CSS class names of the sheet and of the dialog. */
+		sheetClass?: string;
+		dialogClass?: string;
+		/** The words of the button that closes the sheet. */
+		doneLabel?: string;
 	};
 
 	let {
@@ -52,6 +62,11 @@
 		triggerLabel,
 		previousLabel,
 		nextLabel,
+		presentation,
+		sheetTitle,
+		sheetClass,
+		dialogClass,
+		doneLabel,
 		class: className,
 		...restProps
 	}: Props = $props();
@@ -59,17 +74,6 @@
 	const labels = useLabels();
 
 	const styles = $derived(dateRangePickerVariants({ variant, size }));
-	// Read as the panel opens: it is drawn only in the browser. The query of `touch:max-sm`.
-	function panelMonths() {
-		if (visibleMonths !== undefined) return visibleMonths;
-		return window.matchMedia('(pointer: coarse) and (width < 40rem)').matches ? 1 : 2;
-	}
-	const month = calendarVariants({ variant: 'ghost' });
-	const navButton = buttonVariants({
-		variant: 'ghost',
-		size: 'icon-sm',
-		class: 'rtl:-scale-x-100'
-	});
 
 	// The panel hangs from the whole box: the input the primitive anchors it to sits inside its inset.
 	// The box is the trigger's parent; the root hands out no element of its own.
@@ -115,49 +119,21 @@
 	>
 		<CalendarIcon aria-hidden="true" />
 	</DateRangePickerPrimitive.Trigger>
-	<!-- Its start lines up with the box's start, 4px below it, as a select's panel does. -->
-	<DateRangePickerPrimitive.Popover
-		anchorRef={trigger?.parentElement}
-		offset={4}
-		class={styles.popover()}
-	>
-		<DateRangePickerPrimitive.Calendar
-			visibleMonths={panelMonths()}
-			monthHeadingStyle="month-year"
-			class={month.root()}
-		>
-			<div class={month.header()}>
-				<DateRangePickerPrimitive.Heading class={month.heading()} />
-				<div class={month.nav()}>
-					<DateRangePickerPrimitive.TriggerPrevious
-						aria-label={previousLabel ?? labels.previousMonth}
-						class={navButton}
-					>
-						<ChevronLeft aria-hidden="true" />
-					</DateRangePickerPrimitive.TriggerPrevious>
-					<DateRangePickerPrimitive.TriggerNext
-						aria-label={nextLabel ?? labels.nextMonth}
-						class={navButton}
-					>
-						<ChevronRight aria-hidden="true" />
-					</DateRangePickerPrimitive.TriggerNext>
-				</div>
-			</div>
-			<DateRangePickerPrimitive.Grid class={month.grid()}>
-				<DateRangePickerPrimitive.GridHeader>
-					{#snippet children(day, longDay)}
-						<DateRangePickerPrimitive.HeaderCell class={month.headerCell()} aria-label={longDay}>
-							{day}
-						</DateRangePickerPrimitive.HeaderCell>
-					{/snippet}
-				</DateRangePickerPrimitive.GridHeader>
-				<DateRangePickerPrimitive.GridBody>
-					{#snippet children(date)}
-						<DateRangePickerPrimitive.BodyCell {date} class={month.cell()} />
-					{/snippet}
-				</DateRangePickerPrimitive.GridBody>
-			</DateRangePickerPrimitive.Grid>
-			<Calendar.Motion />
-		</DateRangePickerPrimitive.Calendar>
-	</DateRangePickerPrimitive.Popover>
+	<!-- A popover starts where the box does, 4px below it, as a select's panel does. -->
+	<DateRangePickerContent
+		{presentation}
+		{sheetTitle}
+		{sheetClass}
+		{dialogClass}
+		{doneLabel}
+		closeOnSelect={restProps.closeOnSelect}
+		aria-label={restProps['aria-label']}
+		anchor={trigger?.parentElement}
+		popoverClass={styles.popover()}
+		{visibleMonths}
+		{startLabel}
+		{endLabel}
+		{previousLabel}
+		{nextLabel}
+	/>
 </DateRangePickerPrimitive.Root>

@@ -30,6 +30,8 @@ type Manifest = {
 			registryDependencies?: string[];
 			/** npm package names, without a version: the range comes from `package.json`. */
 			dependencies?: string[];
+			/** Installed by the components that use it: no page of its own. */
+			internal?: boolean;
 		}
 	>;
 };
@@ -44,6 +46,7 @@ export type RegistryItem = {
 	dependencies: string[];
 	registryDependencies: string[];
 	files: RegistryFile[];
+	internal?: true;
 };
 
 const registryDir = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -150,7 +153,8 @@ async function buildItem(
 		description: meta.description,
 		dependencies: [...dependencies].sort(),
 		registryDependencies: [...registryDependencies].sort(),
-		files
+		files,
+		...(meta.internal && { internal: true })
 	};
 }
 

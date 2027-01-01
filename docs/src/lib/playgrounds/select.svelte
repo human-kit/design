@@ -21,7 +21,7 @@
 			default: 'auto'
 		},
 		{ type: 'choice', name: 'native', options: ['off', 'touch', 'always'], default: 'off' },
-		{ type: 'boolean', name: 'invalid', default: false },
+		{ type: 'boolean', name: 'invalid', default: false, own: true },
 		{ type: 'boolean', name: 'disabled', default: false }
 	];
 

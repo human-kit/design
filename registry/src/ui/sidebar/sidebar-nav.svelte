@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { useLabels } from '@registry/lib/labels';
 	import type { HTMLAttributes } from 'svelte/elements';
-	import { navListVariants } from './nav-list-variants';
+	import { sidebarVariants } from './sidebar-variants';
 
 	type Props = Omit<HTMLAttributes<HTMLElement>, 'class'> & {
 		class?: string;
@@ -13,12 +13,12 @@
 
 	const labels = useLabels();
 
-	const styles = navListVariants();
+	const styles = sidebarVariants();
 </script>
 
 <nav
 	aria-label={label ?? labels.mainNavigation}
-	class={styles.root({ class: className })}
+	class={styles.nav({ class: className })}
 	{...restProps}
 >
 	{@render children?.()}

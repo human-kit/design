@@ -20,6 +20,12 @@
 			default: '2',
 			labels: { '1': 'One month', '2': 'Two months' }
 		},
+		{
+			type: 'choice',
+			name: 'presentation',
+			options: ['auto', 'popover', 'sheet', 'dialog'],
+			default: 'auto'
+		},
 		{ type: 'boolean', name: 'invalid', default: false },
 		{ type: 'boolean', name: 'readonly', default: false },
 		{ type: 'boolean', name: 'disabled', default: false }
@@ -60,6 +66,7 @@
 			variant={values.variant as DateRangePickerVariant}
 			size={values.size as DateRangePickerSize}
 			visibleMonths={values.visibleMonths === '2' ? undefined : 1}
+			presentation={values.presentation as 'auto' | 'popover' | 'sheet' | 'dialog'}
 			invalid={values.invalid as boolean}
 			readonly={values.readonly as boolean}
 			disabled={values.disabled as boolean}

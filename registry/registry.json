@@ -6,6 +6,11 @@
 			"title": "Utils",
 			"description": "The cn() helper that merges Tailwind class names."
 		},
+		"search-head": {
+			"type": "registry:lib",
+			"title": "Search Head",
+			"description": "The search at the head of a panel, with no box of its own. Shared by the command palette and the pickers' dialogs and sheets."
+		},
 		"composition": {
 			"type": "registry:lib",
 			"title": "Composition",
@@ -25,6 +30,11 @@
 			"type": "registry:lib",
 			"title": "Density",
 			"description": "The kit's density read from the theme's variables: heights, type, icons, side room, gaps and corners, compact under a mouse and grown in proportion on a touch device. Shared by every part with a row, a control or a field."
+		},
+		"press": {
+			"type": "registry:lib",
+			"title": "Press",
+			"description": "Plays a press to its end: a quick tap shows all of it, and a panel opening under the finger does not cut it. Imported by every part with the theme's press."
 		},
 		"control": {
 			"type": "registry:lib",
@@ -278,11 +288,6 @@
 			"title": "Morph",
 			"description": "Eases changes inside it — size, layout, surface and parts coming or going — instead of redrawing them at once."
 		},
-		"nav-list": {
-			"type": "registry:ui",
-			"title": "Nav List",
-			"description": "The links of a sidebar, in groups, each with its icon and a count, the current page marked."
-		},
 		"number-field": {
 			"type": "registry:ui",
 			"title": "Number Field",
@@ -296,6 +301,7 @@
 		},
 		"picker-panel": {
 			"type": "registry:ui",
+			"internal": true,
 			"title": "Picker Panel",
 			"description": "The sheet and the dialog a picker opens in. The pickers install it."
 		},
@@ -381,8 +387,7 @@
 		"sidebar": {
 			"type": "registry:ui",
 			"title": "Sidebar",
-			"description": "The app's column of navigation, with a head, the links and a foot, folding to a rail of icons.",
-			"registryDependencies": ["nav-list"]
+			"description": "The app's column of navigation, with a head, the links and a foot, folding to a rail of icons."
 		},
 		"slider": {
 			"type": "registry:ui",
