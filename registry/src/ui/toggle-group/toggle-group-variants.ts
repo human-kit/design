@@ -95,11 +95,15 @@ export const toggleGroupVariants = tv({
 			variant: ['outline', 'segment'],
 			class: { root: 'data-disabled:opacity-45', item: '[[data-disabled]>&]:opacity-100' }
 		},
-		// A box that stacks is not a pill: its ends run parallel to the chips'.
+		// A box that stacks is not a pill, and its chips run parallel to its ends.
 		{
 			variant: ['outline', 'segment'],
 			orientation: 'vertical',
-			class: { root: 'rounded-[var(--stack-radius,0.5rem)]' }
+			class: {
+				root: 'rounded-[var(--stack-radius,0.5rem)]',
+				item: 'rounded-[calc(var(--stack-radius,0.5rem)-2px*var(--corner-scale,1))]',
+				indicator: 'rounded-[calc(var(--stack-radius,0.5rem)-2px*var(--corner-scale,1))]'
+			}
 		},
 		// A chip is 4px shorter than its toggle, for the rail or the box around it.
 		{ variant: ['outline', 'segment'], size: 'sm', class: { item: density.inset.sm } },
