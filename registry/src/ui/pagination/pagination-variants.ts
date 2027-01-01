@@ -15,12 +15,11 @@ export const paginationVariants = tv({
 		// narrow, down to three quarters of a square, so the row fits rather than pushing the page
 		// sideways; the arrows keep their square.
 		root: 'flex w-fit max-w-full min-w-0 items-center gap-0.5 touch:[--control-height:var(--nav-height,2.25rem)]',
-		list: 'flex min-w-0 items-center gap-0.5',
-		// Each place wants a square and gives way to a narrower one; it never gets narrower than its
-		// number, so a page of three digits keeps it whole.
-		// A width and not a basis: a row as wide as its content measures the places by their width,
-		// and a basis left them three quarters of a square even with room to spare.
-		place: 'flex w-[var(--control-height,1.625rem)] min-w-fit shrink',
+		// Each column is a square where there is room and narrows where there is not, never past
+		// its number, so a page of three digits keeps it whole. A grid and not fixed widths: a
+		// width also counts as the least a row takes, and pushed a narrow box open.
+		list: 'grid min-w-0 grid-flow-col items-center gap-0.5 auto-cols-[minmax(min-content,var(--control-height,1.625rem))]',
+		place: 'flex',
 		page: 'w-full min-w-[calc(var(--control-height,1.625rem)*0.75)] px-1 tabular-nums aria-[current=page]:bg-hover aria-[current=page]:font-medium aria-[current=page]:text-ink',
 		ellipsis: `h-[var(--control-height,1.625rem)] w-full min-w-[calc(var(--control-height,1.625rem)*0.75)] grid place-items-center text-ink-subtle ${density.icons.sm}`,
 		step: 'rtl:[&_svg]:-scale-x-100'

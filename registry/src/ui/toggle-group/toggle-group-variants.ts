@@ -124,6 +124,23 @@ export const toggleGroupVariants = tv({
 				indicator: 'rounded-[calc(var(--stack-radius,0.5rem)-2px*var(--corner-scale,1))]'
 			}
 		},
+		// The box stands 2px round the chips, so each gives that back at its sides: the labels keep
+		// their place from its edge, and the group is no wider than the toggles it holds.
+		{
+			variant: 'outline',
+			size: 'sm',
+			class: { item: 'px-[calc(var(--control-px-sm,0.375rem)-2px)]' }
+		},
+		{
+			variant: 'outline',
+			size: 'default',
+			class: { item: 'px-[calc(var(--control-px,0.5rem)-2px)]' }
+		},
+		{
+			variant: 'outline',
+			size: 'lg',
+			class: { item: 'px-[calc(var(--control-px-lg,0.75rem)-2px)]' }
+		},
 		// A chip is 4px shorter than its toggle, for the rail or the box around it.
 		{ variant: ['outline', 'segment'], size: 'sm', class: { item: density.inset.sm } },
 		{ variant: ['outline', 'segment'], size: 'default', class: { item: density.inset.default } },
