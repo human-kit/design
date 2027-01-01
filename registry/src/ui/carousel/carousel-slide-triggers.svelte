@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { getCarouselStyles, setThumbnails } from './context';
-	import { thumbnailRing } from './gestures';
+	import { countStops, thumbnailRing } from './gestures';
 	import SlideTrigger from './carousel-slide-trigger.svelte';
 	import { Carousel as CarouselPrimitive } from '@human-kit/ui/carousel';
 	import type { ComponentProps } from 'svelte';
@@ -27,7 +27,7 @@
 	class={styles().triggers({
 		class: [thumbnails && styles().thumbnails(), className]
 	})}
-	{@attach thumbnails && thumbnailRing}
+	{@attach thumbnails ? thumbnailRing : countStops}
 	{...restProps}
 >
 	{#snippet children(stop)}
