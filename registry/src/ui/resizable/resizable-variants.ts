@@ -20,6 +20,15 @@ export const resizableVariants = tv({
 			'data-[orientation=horizontal]:after:inset-y-0 data-[orientation=horizontal]:after:-inset-x-1.5',
 			'data-[orientation=vertical]:h-px data-[orientation=vertical]:cursor-row-resize',
 			'data-[orientation=vertical]:after:inset-x-0 data-[orientation=vertical]:after:-inset-y-1.5'
+		],
+		// A finger has no cursor to find the line by: a small pill on its middle says it drags, as
+		// iPadOS marks the split of two apps. Opaque, so the line does not show through it.
+		grip: [
+			'pointer-events-none absolute top-1/2 left-1/2 hidden -translate-1/2 rounded-full pointer-coarse:block',
+			'bg-[color-mix(in_oklab,var(--color-ink)_25%,var(--color-surface))] in-data-dragging:bg-[color-mix(in_oklab,var(--color-ink)_45%,var(--color-surface))]',
+			'[[data-orientation=horizontal]>&]:h-9 [[data-orientation=horizontal]>&]:w-1',
+			'[[data-orientation=vertical]>&]:h-1 [[data-orientation=vertical]>&]:w-9',
+			'forced-colors:bg-[CanvasText]'
 		]
 	}
 });
