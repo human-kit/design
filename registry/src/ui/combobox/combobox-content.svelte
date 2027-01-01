@@ -51,7 +51,11 @@
 
 	const latch = presentationLatch<'popover' | 'dialog'>('popover');
 	// A combobox is typed in, so `auto` keeps its popover on a phone too: the field stays in view.
-	const mode = $derived(latch(ctx.isOpen, presentation === 'auto' ? 'popover' : presentation));
+	const asked = $derived(presentation === 'auto' ? 'popover' : presentation);
+	const mode = $derived(latch(ctx.isOpen, asked));
+	$effect(() => {
+		PickerPanel.preload(asked);
+	});
 
 	// The panel's name, the field's, read as it opens and kept while it closes.
 	let titled = '';

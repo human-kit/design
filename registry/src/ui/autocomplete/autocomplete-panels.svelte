@@ -1,0 +1,86 @@
+<!-- What an autocomplete's button opens: the search and its rows in a popover, a sheet or a dialog. -->
+<script lang="ts">
+	import { Autocomplete as AutocompletePrimitive } from '@human-kit/ui/autocomplete';
+	import { Popover as PopoverPrimitive } from '@human-kit/ui/popover';
+	import Search from '@lucide/svelte/icons/search';
+	import type { Snippet } from 'svelte';
+	import type { Attachment } from 'svelte/attachments';
+	import * as PickerPanel from '@registry/ui/picker-panel';
+	import * as Popover from '@registry/ui/popover';
+	import { searchHead } from '@registry/lib/search-head';
+	import { cn } from '@registry/lib/utils';
+	import Input from './autocomplete-input.svelte';
+
+	type Props = {
+		mode: 'popover' | 'sheet' | 'dialog';
+		open: boolean;
+		onOpenChange: (open: boolean) => void;
+		trigger: HTMLElement | null;
+		title: string;
+		placeholder?: string;
+		done?: string;
+		class?: string;
+		sheetClass?: string;
+		dialogClass?: string;
+		/** Closes a choice of one as a row of it is taken. */
+		takes: Attachment<HTMLElement>;
+		children: Snippet;
+	};
+
+	let {
+		mode,
+		open,
+		onOpenChange,
+		trigger,
+		title,
+		placeholder,
+		done,
+		class: className,
+		sheetClass,
+		dialogClass,
+		takes,
+		children
+	}: Props = $props();
+</script>
+
+{#if mode === 'popover'}
+	<PopoverPrimitive.Root {open} triggerRef={trigger ?? undefined} {onOpenChange}>
+		<Popover.Content presentation="popover" flush class={cn('w-64', className)} aria-label={title}>
+			<div class="flex min-h-0 flex-col" {@attach takes}>
+				<Input aria-label={title} {placeholder} />
+				{@render children()}
+			</div>
+		</Popover.Content>
+	</PopoverPrimitive.Root>
+{:else}
+	<PickerPanel.Root
+		form={mode}
+		{open}
+		triggerRef={trigger}
+		onClose={() => onOpenChange(false)}
+		{title}
+		{done}
+		class={dialogClass}
+		{sheetClass}
+	>
+		{#snippet search()}
+			<label
+				class={cn(searchHead.row, mode === 'sheet' && 'px-(--overlay-px,0.75rem)')}
+				{@attach takes}
+			>
+				<Search class={searchHead.icon} aria-hidden="true" />
+				<AutocompletePrimitive.Input class={searchHead.input} aria-label={title} {placeholder} />
+			</label>
+		{/snippet}
+		<div
+			class={cn(
+				'flex min-h-0 flex-1 flex-col [&_[role=listbox]]:max-h-none [&_[role=listbox]]:min-h-0 [&_[role=listbox]]:flex-1',
+				mode === 'sheet' &&
+					'[&_[role=listbox]]:px-[calc(var(--overlay-px,0.75rem)-var(--row-px,0.375rem))] [&_[role=listbox]]:pb-3'
+			)}
+			{@attach takes}
+		>
+			{@render children()}
+		</div>
+	</PickerPanel.Root>
+{/if}

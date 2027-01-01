@@ -3,6 +3,13 @@
 	The way out stands beside the search, in place of the corner's, and a swipe down puts it away.
 	In a file of its own so that the drawer is fetched only where it is drawn.
 -->
+<script lang="ts" module>
+	import { preload } from '@registry/ui/picker-panel';
+
+	// Its panel comes with this file, and not at the first opening.
+	preload('sheet');
+</script>
+
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import { useLabels } from '@registry/lib/labels';
@@ -35,7 +42,7 @@
 	{triggerRef}
 	{onClose}
 	{title}
-	sheetClass={cn('h-[100dvh] [&>[data-drawer-corner]]:hidden', className)}
+	sheetClass={cn('h-[100dvh]', className)}
 >
 	{#snippet bar()}
 		<Drawer.Title class="sr-only">{title}</Drawer.Title>

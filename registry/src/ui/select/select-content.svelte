@@ -7,7 +7,7 @@
 	import { untrack, type ComponentProps, type Snippet } from 'svelte';
 	import { overlayMotion } from '@registry/lib/overlay-motion';
 	import { cn } from '@registry/lib/utils';
-	import { presentationLatch, type PickerPresentation } from '@registry/lib/presentation';
+	import { isPhone, presentationLatch, type PickerPresentation } from '@registry/lib/presentation';
 	import { useLabels } from '@registry/lib/labels';
 	import * as PickerPanel from '@registry/ui/picker-panel';
 	import { setSelectSheetContext } from './select-sheet-context';
@@ -95,7 +95,12 @@
 	// it closes, so a sheet slides away instead of turning into a popover on its way out. The old
 	// `sheet` prop still says it when `presentation` does not.
 	const latch = presentationLatch<'popover' | 'dialog'>('popover');
-	const mode = $derived(latch(ctx.isOpen, presentation ?? (sheet === 'always' ? 'sheet' : 'auto')));
+	const asked = $derived(presentation ?? (sheet === 'always' ? 'sheet' : 'auto'));
+	const mode = $derived(latch(ctx.isOpen, asked));
+	// A phone's `auto` is the sheet, fetched before the finger asks.
+	$effect(() => {
+		PickerPanel.preload(asked === 'auto' ? (isPhone() ? 'sheet' : 'popover') : asked);
+	});
 
 	const multiple = $derived(ctx.selectionMode === 'multiple');
 
