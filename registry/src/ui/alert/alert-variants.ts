@@ -1,3 +1,4 @@
+import '@registry/lib/press';
 import { tv, type VariantProps } from '@registry/lib/utils';
 
 /**

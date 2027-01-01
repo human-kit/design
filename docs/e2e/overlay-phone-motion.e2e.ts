@@ -94,7 +94,7 @@ test('the glass stays the same from the first frame to the last', async ({ page 
 	await expect(page.getByRole('dialog')).toHaveCount(0);
 	const seen = await page.evaluate(() => [...(window as unknown as { seen: Set<string> }).seen]);
 	expect(seen).toHaveLength(1);
-	expect(seen[0]).toContain('2: blur(36px)');
+	expect(seen[0]).toContain('2: blur(24px)');
 });
 
 test('a searchable submenu takes the keyboard once its card has arrived', async ({ page }) => {

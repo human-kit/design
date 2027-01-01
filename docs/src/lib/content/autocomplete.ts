@@ -20,6 +20,11 @@ const usage = `<script lang="ts">
 export const doc: ComponentDoc = {
 	usage,
 	examples: {
+		ways: {
+			title: 'Ways to open',
+			description:
+				'Wrap the list in `Autocomplete.Content` to open it from a button of yours, with the search at its head. `popover`, under the button, is for a mouse; `sheet`, from the bottom of the screen, for a thumb on a phone; `dialog`, in the middle of a dimmed page, for a phone or a dense screen. Left alone it is `auto`: a sheet on a phone, a popover elsewhere. A choice of one closes it; of several, it stays until `Done`.'
+		},
 		remote: {
 			title: 'Filtered by a server',
 			description:
@@ -94,6 +99,62 @@ export const doc: ComponentDoc = {
 					type: 'string',
 					description:
 						'The base of the ARIA ids inside. Give a stable one when the page is drawn on a server.'
+				}
+			]
+		},
+		{
+			part: 'Autocomplete.Content',
+			note: 'For a list behind a button. It draws its own search box: give the list and the empty text alone.',
+			props: [
+				{
+					name: 'trigger',
+					type: 'Snippet<[props]>',
+					description: 'The button that opens it: spread the props on it.'
+				},
+				{
+					name: 'presentation',
+					type: "'auto' | 'popover' | 'sheet' | 'dialog'",
+					default: "'auto'",
+					description:
+						'Where it shows: `auto` is a sheet on a phone and a popover under the button elsewhere; the others force one. Decided as it opens.'
+				},
+				{
+					name: 'open',
+					type: 'boolean',
+					default: 'false',
+					description: 'Whether it shows. Bindable.'
+				},
+				{
+					name: 'title',
+					type: 'string',
+					default: 'labels.options',
+					description: 'The name of the panel and of its search box.'
+				},
+				{
+					name: 'placeholder',
+					type: 'string',
+					description: 'The words in the empty search box.'
+				},
+				{
+					name: 'doneLabel',
+					type: 'string',
+					default: 'labels.done',
+					description: 'The words of the button that closes the sheet, and a dialog of several.'
+				},
+				{
+					name: 'class',
+					type: 'string',
+					description: 'The class of the popover, as a width of its own.'
+				},
+				{
+					name: 'sheetClass',
+					type: 'string',
+					description: 'The class of the sheet.'
+				},
+				{
+					name: 'dialogClass',
+					type: 'string',
+					description: 'The class of the dialog.'
 				}
 			]
 		},

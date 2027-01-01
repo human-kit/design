@@ -3,12 +3,11 @@ import { tv, type VariantProps } from '@registry/lib/utils';
 
 /**
  * The toolbar marks the controls, not the box a composite field draws round them: the box of a
- * search field, a number field or a date picker dims with them.
+ * search field or a number field dims with them. A date picker dims its own.
  */
 const DISABLED_FIELDS = [
 	'[&[data-disabled]_[data-search-field-root]:has(>input[data-disabled])]:opacity-45',
-	'[&[data-disabled]_[data-number-field-group]:has(>input[data-disabled])]:opacity-45',
-	'[&[data-disabled]_div:has(>[role=group]>[data-date-picker-segment][data-disabled])]:opacity-45'
+	'[&[data-disabled]_[data-number-field-group]:has(>input[data-disabled])]:opacity-45'
 ];
 
 /**

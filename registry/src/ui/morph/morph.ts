@@ -222,6 +222,44 @@ function seenOf(style: CSSStyleDeclaration): Keyframe {
 	};
 }
 
+/**
+ * Each element's box without the CSS `scale` of it and of what holds it. A size read here is
+ * written back as `width` or `height`: read off a button on its way back from a press, it was the
+ * shrunk one, and the morph ran to the wrong width.
+ */
+function restingRects(elements: Element[]) {
+	const scaled = new Map<Element, { scale: number; x: number; y: number } | null>();
+	const scaleOf = (node: Element) => {
+		let found = scaled.get(node);
+		if (found === undefined) {
+			// 'none' at rest.
+			const scale = parseFloat(getComputedStyle(node).scale) || 1;
+			found = null;
+			if (scale !== 1) {
+				// Scaled about its middle, which therefore stays where it is.
+				const box = node.getBoundingClientRect();
+				found = { scale, x: box.x + box.width / 2, y: box.y + box.height / 2 };
+			}
+			scaled.set(node, found);
+		}
+		return found;
+	};
+	return new Map(
+		elements.map((element) => {
+			let { x, y, width, height } = element.getBoundingClientRect();
+			for (let node: Element | null = element; node; node = node.parentElement) {
+				const by = scaleOf(node);
+				if (!by) continue;
+				x = by.x + (x - by.x) / by.scale;
+				y = by.y + (y - by.y) / by.scale;
+				width /= by.scale;
+				height /= by.scale;
+			}
+			return [element, new DOMRect(x, y, width, height)];
+		})
+	);
+}
+
 /** Where an element stands in its nearest rendered ancestor, so a parent's move is not doubled. */
 function offset(element: Element, parentBox: Element | null, rects?: Map<Element, DOMRect>) {
 	const own = rects?.get(element) ?? element.getBoundingClientRect();
@@ -341,7 +379,7 @@ function shadowPair(from: string, to: string): [string, string] {
 export function snapshot(container: HTMLElement): MorphSnapshot {
 	const pieces = [...container.children];
 	const all = [...container.querySelectorAll(PARTS)];
-	const rects = new Map(all.map((element) => [element, element.getBoundingClientRect()]));
+	const rects = restingRects(all);
 	const styles = new Map(all.map((element) => [element, getComputedStyle(element)]));
 	return {
 		pieces,
@@ -862,7 +900,7 @@ export function play(container: HTMLElement, before: MorphSnapshot, options?: Mo
 	const runner = createRunner(container, options);
 
 	const afterAll = [...container.querySelectorAll(PARTS)];
-	const afterRects = new Map(afterAll.map((element) => [element, element.getBoundingClientRect()]));
+	const afterRects = restingRects(afterAll);
 	const afterStyles = new Map(afterAll.map((element) => [element, getComputedStyle(element)]));
 	const afterLooks = new Map(
 		afterAll.map((element) => [element, lookOf(afterStyles.get(element)!)])
