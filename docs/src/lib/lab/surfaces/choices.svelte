@@ -7,6 +7,7 @@
 	import * as Slider from '@registry/ui/slider';
 	import * as Switch from '@registry/ui/switch';
 	import Piece from './piece.svelte';
+	import { showFocus } from './show-focus';
 	import State from './state.svelte';
 </script>
 
@@ -17,7 +18,7 @@
 		<Checkbox.Root label="All tests" indeterminate />
 	</State>
 	<State label="focused">
-		<div data-focus-sim class="rounded-[0.25rem]">
+		<div class="contents" {@attach showFocus}>
 			<Checkbox.Root aria-label="Focused" />
 		</div>
 	</State>
@@ -74,6 +75,12 @@
 	<State label="off and on">
 		<Switch.Root label="Remind by email" />
 		<Switch.Root label="Show the prices" checked />
+	</State>
+	<State label="focused">
+		<div class="contents" {@attach showFocus}>
+			<Switch.Root aria-label="Focused, off" />
+			<Switch.Root aria-label="Focused, on" checked />
+		</div>
 	</State>
 	<State label="sizes">
 		<Switch.Root size="sm" aria-label="Small" checked />

@@ -12,7 +12,7 @@
 			options: ['vertical', 'horizontal'],
 			default: 'vertical'
 		},
-		{ type: 'boolean', name: 'invalid', default: false },
+		{ type: 'boolean', name: 'invalid', default: false, own: true },
 		{ type: 'boolean', name: 'required', default: false },
 		{ type: 'boolean', name: 'readonly', default: false },
 		{ type: 'boolean', name: 'disabled', default: false }

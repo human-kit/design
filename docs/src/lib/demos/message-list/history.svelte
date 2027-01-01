@@ -36,7 +36,7 @@
 </script>
 
 <div
-	class="bg-surface shadow-control flex h-96 w-full max-w-sm flex-col rounded-[var(--panel-radius,0.75rem)]"
+	class="bg-surface flex h-96 w-full max-w-sm flex-col rounded-[var(--panel-radius,0.75rem)] shadow-sm"
 >
 	<MessageList.Root class="flex-1">
 		<MessageList.Viewport

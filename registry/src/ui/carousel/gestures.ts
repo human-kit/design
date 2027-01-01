@@ -108,3 +108,18 @@ export function thumbnailRing(strip: HTMLElement) {
 		stops.disconnect();
 	};
 }
+
+/**
+ * On a row of dots: tells the gliding mark how far the last one is, for the way back from it to
+ * the first on a loop.
+ */
+export function countStops(strip: HTMLElement) {
+	const count = () => {
+		const stops = strip.querySelectorAll('[data-carousel-slide-trigger]').length;
+		strip.style.setProperty('--carousel-steps', `${Math.max(0, stops - 1)}`);
+	};
+	const stops = new MutationObserver(count);
+	stops.observe(strip, { childList: true });
+	count();
+	return () => stops.disconnect();
+}

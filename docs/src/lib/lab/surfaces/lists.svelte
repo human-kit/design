@@ -3,7 +3,9 @@
 	import * as Badge from '@registry/ui/badge';
 	import * as Collapsible from '@registry/ui/collapsible';
 	import * as Listbox from '@registry/ui/listbox';
+	import * as Checkbox from '@registry/ui/checkbox';
 	import * as MessageList from '@registry/ui/message-list';
+	import * as SettingsList from '@registry/ui/settings-list';
 	import * as Table from '@registry/ui/table';
 	import * as Timeline from '@registry/ui/timeline';
 	import * as Tree from '@registry/ui/tree';
@@ -127,6 +129,23 @@
 </Piece>
 
 <Piece id="settings-list" title="Settings list">
+	<Looks looks={['outline', 'separated', 'filled', 'ghost'] as const}>
+		{#snippet children(variant)}
+			<SettingsList.Root {variant} class="w-full">
+				<SettingsList.Section title="Clinic">
+					<SettingsList.Row label="Name">
+						<SettingsList.Value>Clínica Palermo</SettingsList.Value>
+					</SettingsList.Row>
+					<SettingsList.Row label="Hours" href="#settings-list">
+						<SettingsList.Value>8:00 to 18:00</SettingsList.Value>
+					</SettingsList.Row>
+					<SettingsList.Row label="HIV screening" leading>
+						{#snippet children(control)}<Checkbox.Root {...control} checked />{/snippet}
+					</SettingsList.Row>
+				</SettingsList.Section>
+			</SettingsList.Root>
+		{/snippet}
+	</Looks>
 	<SettingsDemo />
 </Piece>
 
