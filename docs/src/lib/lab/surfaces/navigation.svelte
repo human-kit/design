@@ -13,6 +13,7 @@
 	import Looks from './looks.svelte';
 	import Piece from './piece.svelte';
 	import State from './state.svelte';
+	import { showFocus } from './show-focus';
 
 	const steps = [{ label: 'Stimulation' }, { label: 'Retrieval' }, { label: 'Transfer' }];
 	const bars = ['ghost', 'outline', 'filled'] as const;
@@ -121,6 +122,11 @@
 			<State label="rest and external">
 				<Link.Root {variant} href="#link">Read the consent form</Link.Root>
 				<Link.Root {variant} href="#link" external>SAMeR</Link.Root>
+			</State>
+			<State label="focused">
+				<div class="contents" {@attach showFocus}>
+					<Link.Root {variant} href="#link">Read the consent form</Link.Root>
+				</div>
 			</State>
 			<State label="current and disabled">
 				<Link.Root {variant} href="#link" current>Agenda</Link.Root>

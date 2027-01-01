@@ -14,6 +14,7 @@
 	import KbdShortcut from '$lib/demos/kbd/shortcut.svelte';
 	import Looks from './looks.svelte';
 	import Piece from './piece.svelte';
+	import { showFocus } from './show-focus';
 	import State from './state.svelte';
 
 	const buttons = ['default', 'outline', 'filled', 'ghost', 'link'] as const;
@@ -30,7 +31,7 @@
 				<Button.Root {variant} icon={Plus} count={3}>Add</Button.Root>
 			</State>
 			<State label="focused">
-				<div data-focus-sim class="rounded-[var(--control-radius,0.5rem)]">
+				<div class="contents" {@attach showFocus}>
 					<Button.Root {variant}>Save patient</Button.Root>
 				</div>
 			</State>
@@ -63,7 +64,7 @@
 				<Toggle.Root {variant} defaultSelected>Favourite</Toggle.Root>
 			</State>
 			<State label="focused">
-				<div data-focus-sim class="rounded-[var(--control-radius,0.5rem)]">
+				<div class="contents" {@attach showFocus}>
 					<Toggle.Root {variant}>Favourite</Toggle.Root>
 				</div>
 			</State>
