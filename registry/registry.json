@@ -56,6 +56,11 @@
 			"title": "Surface",
 			"description": "The two boxes a part can stand on, outline and filled, beside ghost. Shared by Collapsible, Accordion and Timeline."
 		},
+		"scroll-under": {
+			"type": "registry:lib",
+			"title": "Scroll Under",
+			"description": "Makes a scroller run under what stands at its ends, a title or a foot, keeping its first and last row clear. Shared by the dialog's and the drawer's body, the select's sheet and Scroll Area's header and footer."
+		},
 		"overlay-footer": {
 			"type": "registry:lib",
 			"title": "Overlay Footer",
@@ -339,7 +344,8 @@
 		"scroll-area": {
 			"type": "registry:ui",
 			"title": "Scroll Area",
-			"description": "A region that scrolls on its own, with a thin bar and edges that fade where there is more."
+			"description": "A region that scrolls on its own, with a thin bar and edges that fade where there is more.",
+			"registryDependencies": ["theme"]
 		},
 		"scroll-edge": {
 			"type": "registry:ui",

@@ -14,6 +14,16 @@ const usage = `<script lang="ts">
 export const doc: ComponentDoc = {
 	usage,
 	examples: {
+		floating: {
+			title: 'A header and a footer',
+			description:
+				'`header` and `footer` float over the ends of the area, which runs under them. Its first and last row stand clear, a focused row scrolls into the clear, the scroll bar ends where they do, and a wheel or a drag that starts on them scrolls the list. With nothing to scroll the three stand one after the other.'
+		},
+		inset: {
+			title: 'Under something outside it',
+			description:
+				"`insetTop` and `insetBottom` tell the area how much of each end something else covers, as a header over two areas. Nothing is measured, so the server's HTML is right with no script."
+		},
 		horizontal: {
 			title: 'Sideways, with a fade',
 			description:
@@ -30,7 +40,8 @@ export const doc: ComponentDoc = {
 		'Use it for a part of the screen that holds more than its box: a list in a panel, a sidebar, the body of a dialog. Let the page itself scroll as the browser does.',
 		'Give it a height, or put it in a flex box that sets one: it scrolls only when something holds it smaller than its content.',
 		'Turn `fade` on where the cut would read as the end of the list, as a list with no edge of its own. It fades only an edge that the content goes on past.',
-		'Where content passes under floating controls, use `ScrollEdge` instead: it blurs and washes what runs beneath them.',
+		'Where content passes under a title or a foot, first see whether the kit does it already: `Drawer` and `Dialog` do it by themselves. Anywhere else use `header` and `footer` here, or `insetTop` and `insetBottom`. Place a `ScrollEdge` yourself only over a scroller of your own.',
+		'Give `wash` the surface the area stands on: `canvas` for a page, `surface` for a card, `overlay` for a panel.',
 		'Use `horizontal` for a row of items, as chips or days, and `both` for a wide table. `fade` does nothing with `both`.',
 		'Keep one scrolling region per direction in a view. A region inside a region traps the wheel.'
 	],
@@ -69,10 +80,30 @@ export const doc: ComponentDoc = {
 					description: 'The direction it scrolls in. The other one is clipped.'
 				},
 				{
+					name: 'header',
+					type: 'Snippet',
+					description: 'Floats over the top of the area, which runs under it. Not for `horizontal`.'
+				},
+				{ name: 'footer', type: 'Snippet', description: 'The same at the bottom.' },
+				{
+					name: 'insetTop',
+					type: 'string',
+					description:
+						'The room that something outside the area takes over its top, as a CSS length.'
+				},
+				{ name: 'insetBottom', type: 'string', description: 'The same at the bottom.' },
+				{
+					name: 'wash',
+					type: "'canvas' | 'surface' | 'overlay'",
+					default: "'canvas'",
+					description: 'The surface it stands on: what passes under washes into its colour.'
+				},
+				{
 					name: 'fade',
 					type: 'boolean',
 					default: 'false',
-					description: 'Thins the content out at an edge it goes on past. Not for `both`.'
+					description:
+						'Thins the content out at an edge it goes on past. Not for `both`, nor with a header, a footer or an inset.'
 				},
 				{
 					name: 'label',

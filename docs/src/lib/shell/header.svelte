@@ -17,8 +17,12 @@
 </script>
 
 <!-- eslint-disable svelte/no-navigation-without-resolve -->
+<!-- In the docs it floats over the rails, which run under it: above their edges, and the pointer
+     goes through its empty room to them. -->
 <header
-	class="relative mx-auto flex h-7 w-full max-w-(--frame-max) items-center gap-1 px-3 pe-1.5 sm:gap-2"
+	class="relative mx-auto flex h-(--docs-header,1.75rem) w-full max-w-(--frame-max) items-center gap-1 px-3 pe-1.5 sm:gap-2 {docs
+		? 'pointer-events-none z-20 *:pointer-events-auto'
+		: ''}"
 >
 	{#if docs}
 		<div class="-ms-1.5 flex items-center md:hidden">

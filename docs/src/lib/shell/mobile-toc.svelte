@@ -25,9 +25,11 @@
 		<Drawer.Header>
 			<Drawer.Title>On this page</Drawer.Title>
 		</Drawer.Header>
-		<!-- Its links scroll the pane instead of changing the page, thus a click on one closes it. -->
+		<!-- Its links scroll the pane instead of changing the page, thus a click on one closes it.
+		     The titles start on the title's line, and the bar of the current one stands clear of the
+		     panel's edge. -->
 		<Drawer.Body
-			class="min-h-0 flex-1 overflow-y-auto p-0"
+			class="touch:gap-0 touch:pb-0 gap-0 px-[calc(var(--overlay-px,0.75rem)-0.5rem)] py-0"
 			onclick={(event: MouseEvent) => {
 				if ((event.target as HTMLElement).closest('a')) open = false;
 			}}

@@ -13,6 +13,7 @@
 		'touch:gap-1 touch:pt-4 touch:pe-14 touch:pb-3',
 		className
 	)}
+	data-overlay-header
 	{...restProps}
 >
 	{@render children?.()}
