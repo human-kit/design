@@ -9,8 +9,7 @@
 	import { untrack, type ComponentProps } from 'svelte';
 	import * as PickerPanel from '@registry/ui/picker-panel';
 	import { presentationLatch, type PickerPresentation } from '@registry/lib/presentation';
-	import { field } from '@registry/lib/field-recipe';
-	import { density } from '@registry/lib/density';
+	import { searchHead } from '@registry/lib/search-head';
 	import { useLabels } from '@registry/lib/labels';
 	import { cn } from '@registry/lib/utils';
 	import { comboboxVariants } from './combobox-variants';
@@ -144,15 +143,11 @@
 {/snippet}
 
 {#snippet search()}
-	<label
-		class={cn(
-			field.listSearch,
-			mode === 'sheet' && 'mx-[calc(var(--overlay-px,0.75rem)-var(--row-px,0.375rem))]'
-		)}
-	>
-		<Search class={cn('text-ink-subtle shrink-0', density.icon.sm)} aria-hidden="true" />
+	<!-- In a sheet the head keeps to the sheet's side room, as its rows do. -->
+	<label class={cn(searchHead.row, mode === 'sheet' && 'px-(--overlay-px,0.75rem)')}>
+		<Search class={searchHead.icon} aria-hidden="true" />
 		<input
-			class="text-ink placeholder:text-ink-subtle h-full min-w-0 flex-1 bg-transparent outline-hidden"
+			class={searchHead.input}
 			type="text"
 			role="combobox"
 			aria-expanded="true"

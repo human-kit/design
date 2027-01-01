@@ -121,10 +121,7 @@
 		<div class="flex shrink-0 items-center">
 			<div class="min-w-0 flex-1">{@render search()}</div>
 			{#if done}
-				<DialogPrimitive.Close
-					data-picker-done=""
-					class={cn(confirm, 'me-[var(--panel-pad,0.25rem)]')}
-				>
+				<DialogPrimitive.Close data-picker-done="" class={cn(confirm, 'me-2')}>
 					{done}
 				</DialogPrimitive.Close>
 			{/if}
@@ -193,9 +190,9 @@
 {:else}
 	<DialogPrimitive.Root open={shown} controlledOpen {triggerRef} onOpenChange={change}>
 		<DialogPrimitive.Portal>
-			<DialogPrimitive.Overlay
-				class={cn('fixed inset-0 bg-black/20 backdrop-blur-sm', overlayMotion.fade)}
-			/>
+			<!-- Dimmed and not blurred: a phone draws the blur of the whole page again on each frame
+			     of the fade, and drops frames by it. -->
+			<DialogPrimitive.Overlay class={cn('fixed inset-0 bg-black/25', overlayMotion.fade)} />
 			<!--
 				As wide as its rows ask, between 18 and 22rem, and at most 70% of what is visible. With a
 				search box its width is fixed and its top stays put: centred when the list is full, and on
@@ -225,6 +222,8 @@
 					overlayMotion.panel,
 					'data-exiting:scale-95 data-entering:starting:scale-90',
 					rows,
+					// Row text starts on the line of the search head and of the title, 16px in.
+					'[--row-px:0.75rem]',
 					className
 				)}
 			>
