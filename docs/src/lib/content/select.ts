@@ -26,6 +26,11 @@ const usage = `<script lang="ts">
 export const doc: ComponentDoc = {
 	usage,
 	examples: {
+		ways: {
+			title: 'Ways to open',
+			description:
+				'`presentation` on `Select.Content` says where the options show. `popover`, under the field, is for a mouse and a short choice; `sheet`, from the bottom of the screen, for a thumb on a phone; `dialog`, in the middle of the screen over a dimmed page, for a phone or a dense screen when the choice deserves the whole attention. Left alone it is `auto`: the sheet on a phone, the popover elsewhere. Focus goes to the chosen row, which the list shows, and back to the trigger. With one value a choice closes it; with several it stays open until Done.'
+		},
 		placeholder: {
 			title: 'Placeholder and disabled options',
 			description:
@@ -70,6 +75,7 @@ export const doc: ComponentDoc = {
 		'Use `look="button"` in a toolbar or a dock, where the trigger sits among buttons, not fields.',
 		'Use `look="inline"` at the end of a row of a settings list: the value alone, with its chevron, named by the row.',
 		"Use `native` when the options are plain words and the phone's own picker is what people expect, as in a long form. Keep the kit's list when an option needs more than its text, or the sheet when the select should look the same on every phone.",
+		'Give `presentation="dialog"` to a choice that should stop everything else, as the site a whole screen is about.',
 		'Keep the default sheet on a phone for a select in a form. Give `presentation="popover"` to one in a toolbar or a filter, where the popover keeps the list beside what it changes.',
 		'Keep the default bar of the sheet unless the choice must be confirmed: `Select.SheetBar` with Cancel and Done is for a value that changes something at once, as a price, where a wrong tap should be undone with one press.'
 	],
@@ -227,10 +233,10 @@ export const doc: ComponentDoc = {
 				},
 				{
 					name: 'presentation',
-					type: "'auto' | 'popover' | 'sheet'",
+					type: "'auto' | 'popover' | 'sheet' | 'dialog'",
 					default: "'auto'",
 					description:
-						'How the options show: `auto` is a sheet from the bottom of the screen on a phone (a coarse pointer on a screen 40rem wide or 30rem tall at most) and the popover elsewhere. `popover` and `sheet` force one. Decided as the list opens.'
+						'How the options show: `auto` is a sheet from the bottom of the screen on a phone (a coarse pointer on a screen 40rem wide or 30rem tall at most) and the popover elsewhere. `popover`, `sheet` and `dialog`, a panel in the middle of the screen, force one. Decided as the list opens.'
 				},
 				{
 					name: 'sheet',
@@ -242,20 +248,25 @@ export const doc: ComponentDoc = {
 					name: 'sheetTitle',
 					type: 'string',
 					description:
-						"The title of the sheet. The default is the text of `Select.Label`, or the root's `aria-label`."
+						"The title of the sheet and of the dialog, and their name. The default is the text of `Select.Label`, or the root's `aria-label`."
 				},
 				{
 					name: 'doneLabel',
 					type: 'string',
 					default: "'Done'",
 					description:
-						'The words of the button that closes the sheet. The `done` label sets it for every select.'
+						'The words of the button that closes a sheet, or a dialog with several values. The `done` label sets it for every select.'
 				},
 				{
 					name: 'sheetClass',
 					type: 'string',
 					description:
 						"The class of the sheet. `class` is the popover's: a width set for the popover would squeeze the sheet."
+				},
+				{
+					name: 'dialogClass',
+					type: 'string',
+					description: 'The class of the dialog, as a width of its own.'
 				},
 				{
 					name: 'listClass',

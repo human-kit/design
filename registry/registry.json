@@ -294,6 +294,11 @@
 			"title": "Overflow Row",
 			"description": "Items on one line, as many as fit, the rest counted in a chip that names them."
 		},
+		"picker-panel": {
+			"type": "registry:ui",
+			"title": "Picker Panel",
+			"description": "The sheet and the dialog a picker opens in. The pickers install it."
+		},
 		"pagination": {
 			"type": "registry:ui",
 			"title": "Pagination",
