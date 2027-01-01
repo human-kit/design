@@ -2193,10 +2193,19 @@
 }
 
 /*
- * How far from the top and the bottom of what scrolls something floats over it from outside, as a
- * drawer's title: set on the scroller, which keeps that much room clear in its content. On glass
- * nothing of the content shows there, and off glass a bare edge blurs as deep as one that holds it.
+ * How far from the top and the bottom of what scrolls something stands over it from outside, as a
+ * header over several columns. Set on the scroller, with a bare edge first in it (and one last):
+ * the edges take that much room in the content, so the first and last row stand clear, focus and
+ * anchors land clear (`scroll-padding`), the effect reaches past it, and on glass nothing of the
+ * content shows behind it. Drawers, dialogs and Scroll Area's `header` and `footer` measure it.
  */
+:root {
+	/* The blur ends this far past what floats, as a share of its height: it thins to nothing there,
+	   and ending where the float does would show that end as a line. */
+	--scroll-edge-overshoot: 1.4;
+	/* What a focused or linked row stands past a float, clear of the fade. */
+	--scroll-edge-ramp: 1.5rem;
+}
 @property --scroll-edge-clear-top {
 	syntax: '<length>';
 	inherits: false;
@@ -2254,6 +2263,12 @@
 		visibility: hidden;
 	}
 
+	/* A Scroll Area with a header or a footer holds its edges in its content, thus the clip they
+	   have to fill is the viewport's: round as they are, or what scrolls shows sharp past them. */
+	[data-scroll-area-viewport][data-scroll-under] {
+		corner-shape: round;
+	}
+
 	/*
 	 * Under a squircle clip Chrome drops the mask of a backdrop blur, which then ends in a hard
 	 * line, unless a backdrop root with a background stands between the two. What holds a sticky
@@ -2263,7 +2278,10 @@
 	@container not style(--squircle: 0) {
 		:where(
 			:has(
-				> [data-scroll-edge][data-variant='blur'][data-show='scroll']:not([data-position='fixed'])
+				> [data-scroll-edge][data-variant='blur'][data-show='scroll']:not(
+						[data-position='fixed'],
+						[data-beside]
+					)
 			)
 		) {
 			corner-shape: round;
@@ -2275,7 +2293,8 @@
 		:where(
 			:has(
 				> [data-scroll-edge][data-surface='surface'][data-variant='blur'][data-show='scroll']:not(
-						[data-position='fixed']
+						[data-position='fixed'],
+						[data-beside]
 					)
 			)
 		) {
@@ -2284,7 +2303,8 @@
 		:where(
 			:has(
 				> [data-scroll-edge][data-surface='overlay'][data-variant='blur'][data-show='scroll']:not(
-						[data-position='fixed']
+						[data-position='fixed'],
+						[data-beside]
 					)
 			)
 		) {
@@ -2292,14 +2312,80 @@
 		}
 	}
 
+	/* The room kept under a float: 0 where nothing floats, and any class of the scroller's wins.
+	   One selector for both ends, as the holder of a bare edge is the app's element, any tag. */
+	:where(:has(> [data-scroll-edge]:not([data-holds], [data-beside]))),
+	:where([data-scroll-under]) {
+		scroll-padding-top: calc(
+			var(--scroll-edge-clear-top) +
+				min(var(--scroll-edge-clear-top) * 999, var(--scroll-edge-ramp))
+		);
+		scroll-padding-bottom: calc(
+			var(--scroll-edge-clear-bottom) +
+				min(var(--scroll-edge-clear-bottom) * 999, var(--scroll-edge-ramp))
+		);
+	}
+	/* A Scroll Area's edges stand in its content: what the scroller was told reaches them. */
+	[data-scroll-area-content] {
+		--scroll-edge-clear-top: inherit;
+		--scroll-edge-clear-bottom: inherit;
+	}
+	/* What the content draws with a `z-index` stays under the floats. */
+	[data-scroll-under] {
+		isolation: isolate;
+	}
+	/* Over the edges, which are at 10, and under a panel's close button. */
+	[data-floats] {
+		position: relative;
+		z-index: 11;
+	}
+	/* A wheel or a finger goes through to the scroller, and its momentum with it: only what is
+	   there to press takes them. Not in a sheet, which a drag on its title closes. */
+	[data-floats][data-pass] {
+		pointer-events: none;
+	}
+	[data-floats][data-pass]
+		:where(
+			a,
+			button,
+			input,
+			select,
+			textarea,
+			label,
+			summary,
+			[tabindex],
+			[role='button'],
+			[contenteditable]
+		) {
+		pointer-events: auto;
+	}
+
 	/* A scrolling box draws its focus ring just inside its edge: the effect stands clear of the line. */
 	:focus-visible [data-scroll-edge-effect] {
 		margin: 1px;
 	}
 
+	/* The corners at the inner end of the panes and of the wash are square: only the outer ones meet
+	   the frame, and a rounded inner one is a curve drawn across the content. */
+	[data-scroll-edge='top'] > [data-scroll-edge-effect] > * {
+		border-bottom-left-radius: 0;
+		border-bottom-right-radius: 0;
+	}
+	[data-scroll-edge='bottom'] > [data-scroll-edge-effect] > * {
+		border-top-left-radius: 0;
+		border-top-right-radius: 0;
+	}
+	[data-scroll-edge='left'] > [data-scroll-edge-effect] > * {
+		border-top-right-radius: 0;
+		border-bottom-right-radius: 0;
+	}
+	[data-scroll-edge='right'] > [data-scroll-edge-effect] > * {
+		border-top-left-radius: 0;
+		border-bottom-left-radius: 0;
+	}
+
 	/* The panes: `--rest` is what each leaves clear of the reach, `--over` how far it runs on under
-	   its clip. The blurs add up as squares, to `--scroll-edge-blur` at the edge. The corners at the
-	   inner end are square: only the outer ones meet the frame. */
+	   its clip. The blurs add up as squares, to `--scroll-edge-blur` at the edge. */
 	[data-scroll-edge-effect] > [data-pane] {
 		/* 0, or past any percentage where something floats over the edge: its `--rest` then falls to
 		   the floor of its `max`, that of an edge that holds. */
@@ -2319,26 +2405,18 @@
 	}
 	[data-scroll-edge='top'] > [data-scroll-edge-effect] > [data-pane] {
 		bottom: var(--end);
-		border-bottom-left-radius: 0;
-		border-bottom-right-radius: 0;
 		clip-path: inset(0 0 var(--over) 0);
 	}
 	[data-scroll-edge='bottom'] > [data-scroll-edge-effect] > [data-pane] {
 		top: var(--end);
-		border-top-left-radius: 0;
-		border-top-right-radius: 0;
 		clip-path: inset(var(--over) 0 0 0);
 	}
 	[data-scroll-edge='left'] > [data-scroll-edge-effect] > [data-pane] {
 		right: var(--end);
-		border-top-right-radius: 0;
-		border-bottom-right-radius: 0;
 		clip-path: inset(0 var(--over) 0 0);
 	}
 	[data-scroll-edge='right'] > [data-scroll-edge-effect] > [data-pane] {
 		left: var(--end);
-		border-top-left-radius: 0;
-		border-bottom-left-radius: 0;
 		clip-path: inset(0 0 0 var(--over));
 	}
 	[data-scroll-edge-effect] > [data-pane='1'] {
@@ -2454,17 +2532,19 @@
 	/*
 	 * The fade alone (`variant='fade'`). It thins from the very edge, so no row is hidden. Holding
 	 * something, it is solid as far as the middle, where a title stands: no blur softens what would
-	 * show through behind it.
+	 * show through behind it. So it is over most of a clear length, where a float stands.
 	 */
 	[data-scroll-edge][data-variant='fade'] > [data-scroll-edge-effect] > [data-wash] {
+		--held: calc(var(--scroll-edge-clear, 0px) * 0.6);
+		--thins: calc(100% - var(--held));
 		background-image: linear-gradient(
 			var(--scroll-edge-to),
-			var(--wash),
-			color-mix(in srgb, var(--wash) 95%, transparent) 12%,
-			color-mix(in srgb, var(--wash) 81%, transparent) 28%,
-			color-mix(in srgb, var(--wash) 50%, transparent) 50%,
-			color-mix(in srgb, var(--wash) 19%, transparent) 72%,
-			color-mix(in srgb, var(--wash) 5%, transparent) 88%,
+			var(--wash) var(--held),
+			color-mix(in srgb, var(--wash) 95%, transparent) calc(var(--held) + var(--thins) * 0.12),
+			color-mix(in srgb, var(--wash) 81%, transparent) calc(var(--held) + var(--thins) * 0.28),
+			color-mix(in srgb, var(--wash) 50%, transparent) calc(var(--held) + var(--thins) * 0.5),
+			color-mix(in srgb, var(--wash) 19%, transparent) calc(var(--held) + var(--thins) * 0.72),
+			color-mix(in srgb, var(--wash) 5%, transparent) calc(var(--held) + var(--thins) * 0.88),
 			transparent
 		);
 	}
@@ -2618,12 +2698,116 @@
 		}
 	}
 	/*
-	 * On glass a wash is a band of flat colour over what shows through. A bare edge at the top or the
-	 * bottom fades the content itself there instead: a mask on what scrolls, which stays glass. An
-	 * edge that holds something keeps its wash, as the mask would take what it holds too. The reach
-	 * is `--scroll-edge-size` set on the scroller: the edges inherit it. It starts past
-	 * `--scroll-edge-clear-top` or `-bottom`, where nothing shows.
+	 * The mask for where a wash or a blur cannot be: the content itself fades at its ends, on what
+	 * scrolls. Its reach is `--scroll-edge-size` set on the scroller (the edges inherit it), and it
+	 * starts past `--scroll-edge-clear-top` or `-bottom`, where nothing shows. What scrolls is the
+	 * holder of a bare edge, a Scroll Area's viewport when the edge is in its content, or what was
+	 * pulled under a float. An edge that holds something keeps its wash: the mask would take what
+	 * it holds too.
 	 */
+	.glass
+		:where(
+			:has(
+				> :is(
+						[data-scroll-edge='top'],
+						[data-scroll-edge='bottom']
+					)[data-show='scroll'][data-position='sticky']:not([data-holds], [data-beside])
+			)
+		):not([data-scroll-area-content]),
+	.glass
+		:where(
+			[data-scroll-area-viewport]:has(
+				> [data-scroll-area-content]
+					> :is(
+						[data-scroll-edge='top'],
+						[data-scroll-edge='bottom']
+					)[data-show='scroll'][data-position='sticky']:not([data-holds], [data-beside])
+			)
+		),
+	:where([data-scroll-under]) {
+		--scroll-edge-reach: var(
+			--scroll-edge-size,
+			calc(2.5rem - min(var(--scroll-edge-clear-top) * 999, 1rem))
+		);
+		--scroll-edge-mask: linear-gradient(
+			to bottom,
+			rgb(0 0 0 / calc(1 - var(--scroll-edge-above))),
+			rgb(0 0 0 / calc(1 - var(--scroll-edge-above))) var(--scroll-edge-clear-top),
+			rgb(0 0 0 / calc(1 - 0.96 * var(--scroll-edge-above)))
+				calc(var(--scroll-edge-clear-top) + var(--scroll-edge-reach) * 0.125),
+			rgb(0 0 0 / calc(1 - 0.84 * var(--scroll-edge-above)))
+				calc(var(--scroll-edge-clear-top) + var(--scroll-edge-reach) * 0.25),
+			rgb(0 0 0 / calc(1 - 0.5 * var(--scroll-edge-above)))
+				calc(var(--scroll-edge-clear-top) + var(--scroll-edge-reach) * 0.5),
+			rgb(0 0 0 / calc(1 - 0.16 * var(--scroll-edge-above)))
+				calc(var(--scroll-edge-clear-top) + var(--scroll-edge-reach) * 0.75),
+			rgb(0 0 0 / calc(1 - 0.04 * var(--scroll-edge-above)))
+				calc(var(--scroll-edge-clear-top) + var(--scroll-edge-reach) * 0.875),
+			black calc(var(--scroll-edge-clear-top) + var(--scroll-edge-reach)),
+			black calc(100% - var(--scroll-edge-clear-bottom) - var(--scroll-edge-reach)),
+			rgb(0 0 0 / calc(1 - 0.04 * var(--scroll-edge-below)))
+				calc(100% - var(--scroll-edge-clear-bottom) - var(--scroll-edge-reach) * 0.875),
+			rgb(0 0 0 / calc(1 - 0.16 * var(--scroll-edge-below)))
+				calc(100% - var(--scroll-edge-clear-bottom) - var(--scroll-edge-reach) * 0.75),
+			rgb(0 0 0 / calc(1 - 0.5 * var(--scroll-edge-below)))
+				calc(100% - var(--scroll-edge-clear-bottom) - var(--scroll-edge-reach) * 0.5),
+			rgb(0 0 0 / calc(1 - 0.84 * var(--scroll-edge-below)))
+				calc(100% - var(--scroll-edge-clear-bottom) - var(--scroll-edge-reach) * 0.25),
+			rgb(0 0 0 / calc(1 - 0.96 * var(--scroll-edge-below)))
+				calc(100% - var(--scroll-edge-clear-bottom) - var(--scroll-edge-reach) * 0.125),
+			rgb(0 0 0 / calc(1 - var(--scroll-edge-below))) calc(100% - var(--scroll-edge-clear-bottom)),
+			rgb(0 0 0 / calc(1 - var(--scroll-edge-below)))
+		);
+	}
+	.glass
+		:where(
+			:has(
+				> [data-scroll-edge='top'][data-show='scroll']:not(
+						[data-holds],
+						[data-beside],
+						[data-more='false']
+					)
+			)
+		),
+	.glass
+		:where(
+			[data-scroll-area-viewport]:has(
+				> [data-scroll-area-content]
+					> [data-scroll-edge='top'][data-show='scroll']:not(
+						[data-holds],
+						[data-beside],
+						[data-more='false']
+					)
+			)
+		),
+	:where([data-scroll-under~='top']) {
+		--above: scroll-edge-above;
+	}
+	.glass
+		:where(
+			:has(
+				> [data-scroll-edge='bottom'][data-show='scroll']:not(
+						[data-holds],
+						[data-beside],
+						[data-more='false']
+					)
+			)
+		),
+	.glass
+		:where(
+			[data-scroll-area-viewport]:has(
+				> [data-scroll-area-content]
+					> [data-scroll-edge='bottom'][data-show='scroll']:not(
+						[data-holds],
+						[data-beside],
+						[data-more='false']
+					)
+			)
+		),
+	:where([data-scroll-under~='bottom']) {
+		--below: scroll-edge-below;
+	}
+	/* On glass a wash is a band of flat colour over what shows through: the mask instead. */
 	@container style(--glass: 1) {
 		.glass
 			:where(
@@ -2631,39 +2815,21 @@
 					> :is(
 							[data-scroll-edge='top'],
 							[data-scroll-edge='bottom']
-						)[data-show='scroll'][data-position='sticky']:not([data-holds])
+						)[data-show='scroll'][data-position='sticky']:not([data-holds], [data-beside])
 				)
-			) {
-			--reach: var(--scroll-edge-size, 2.5rem);
-			mask-image: linear-gradient(
-				to bottom,
-				rgb(0 0 0 / calc(1 - var(--scroll-edge-above))),
-				rgb(0 0 0 / calc(1 - var(--scroll-edge-above))) var(--scroll-edge-clear-top),
-				rgb(0 0 0 / calc(1 - 0.96 * var(--scroll-edge-above)))
-					calc(var(--scroll-edge-clear-top) + var(--reach) * 0.125),
-				rgb(0 0 0 / calc(1 - 0.84 * var(--scroll-edge-above)))
-					calc(var(--scroll-edge-clear-top) + var(--reach) * 0.25),
-				rgb(0 0 0 / calc(1 - 0.5 * var(--scroll-edge-above)))
-					calc(var(--scroll-edge-clear-top) + var(--reach) * 0.5),
-				rgb(0 0 0 / calc(1 - 0.16 * var(--scroll-edge-above)))
-					calc(var(--scroll-edge-clear-top) + var(--reach) * 0.75),
-				rgb(0 0 0 / calc(1 - 0.04 * var(--scroll-edge-above)))
-					calc(var(--scroll-edge-clear-top) + var(--reach) * 0.875),
-				black calc(var(--scroll-edge-clear-top) + var(--reach)),
-				black calc(100% - var(--scroll-edge-clear-bottom) - var(--reach)),
-				rgb(0 0 0 / calc(1 - 0.04 * var(--scroll-edge-below)))
-					calc(100% - var(--scroll-edge-clear-bottom) - var(--reach) * 0.875),
-				rgb(0 0 0 / calc(1 - 0.16 * var(--scroll-edge-below)))
-					calc(100% - var(--scroll-edge-clear-bottom) - var(--reach) * 0.75),
-				rgb(0 0 0 / calc(1 - 0.5 * var(--scroll-edge-below)))
-					calc(100% - var(--scroll-edge-clear-bottom) - var(--reach) * 0.5),
-				rgb(0 0 0 / calc(1 - 0.84 * var(--scroll-edge-below)))
-					calc(100% - var(--scroll-edge-clear-bottom) - var(--reach) * 0.25),
-				rgb(0 0 0 / calc(1 - 0.96 * var(--scroll-edge-below)))
-					calc(100% - var(--scroll-edge-clear-bottom) - var(--reach) * 0.125),
-				rgb(0 0 0 / calc(1 - var(--scroll-edge-below))) calc(100% - var(--scroll-edge-clear-bottom)),
-				rgb(0 0 0 / calc(1 - var(--scroll-edge-below)))
-			);
+			):not([data-scroll-area-content]),
+		.glass
+			:where(
+				[data-scroll-area-viewport]:has(
+					> [data-scroll-area-content]
+						> :is(
+							[data-scroll-edge='top'],
+							[data-scroll-edge='bottom']
+						)[data-show='scroll'][data-position='sticky']:not([data-holds], [data-beside])
+				)
+			),
+		.glass :where([data-scroll-under]) {
+			mask-image: var(--scroll-edge-mask);
 			/* In full: a minifier drops a shorthand with no name, and its fill with it. */
 			animation-timing-function: linear;
 			animation-fill-mode: both;
@@ -2676,20 +2842,6 @@
 				calc(100% - 2rem + min(var(--scroll-edge-clear-bottom) * 999, 1.5rem)) 100%;
 		}
 		.glass
-			:where(
-				:has(> [data-scroll-edge='top'][data-show='scroll']:not([data-holds], [data-more='false']))
-			) {
-			--above: scroll-edge-above;
-		}
-		.glass
-			:where(
-				:has(
-					> [data-scroll-edge='bottom'][data-show='scroll']:not([data-holds], [data-more='false'])
-				)
-			) {
-			--below: scroll-edge-below;
-		}
-		.glass
 			:is(
 				[data-scroll-edge='top'],
 				[data-scroll-edge='bottom']
@@ -2697,14 +2849,44 @@
 			> [data-scroll-edge-effect] {
 			display: none;
 		}
-		/* No scroll-driven animations: the component says what is past each edge. */
-		@supports not (animation-timeline: scroll()) {
-			.glass :where(:has(> [data-scroll-edge='top'][data-more='true']:not([data-holds]))) {
-				--scroll-edge-above: 1;
-			}
-			.glass :where(:has(> [data-scroll-edge='bottom'][data-more='true']:not([data-holds]))) {
-				--scroll-edge-below: 1;
-			}
+	}
+	/* Beside its scroller, as a drawer's, a blur loses its soft end under a squircle clip (Chrome
+	   drops its mask): the mask there too. */
+	@container style(--squircle: 1) and style(--glass: 0) {
+		:where([data-scroll-under][data-edges='beside']) {
+			mask-image: var(--scroll-edge-mask);
+			animation-timing-function: linear;
+			animation-fill-mode: both;
+			animation-name: var(--above, none), var(--below, none);
+			animation-timeline: scroll(self y), scroll(self y);
+			/* 2rem of scroll; 0.5rem under something that floats, so a row is gone before it gets
+		   there. */
+			animation-range:
+				0 calc(2rem - min(var(--scroll-edge-clear-top) * 999, 1.5rem)),
+				calc(100% - 2rem + min(var(--scroll-edge-clear-bottom) * 999, 1.5rem)) 100%;
+		}
+		[data-scroll-edge][data-beside] > [data-scroll-edge-effect] {
+			display: none;
+		}
+	}
+	/* No scroll-driven animations: what is past each end is said. */
+	@supports not (animation-timeline: scroll()) {
+		.glass
+			:where(:has(> [data-scroll-edge='top'][data-more='true']:not([data-holds], [data-beside]))) {
+			--scroll-edge-above: 1;
+		}
+		.glass
+			:where(
+				:has(> [data-scroll-edge='bottom'][data-more='true']:not([data-holds], [data-beside]))
+			) {
+			--scroll-edge-below: 1;
+		}
+		/* A scroller under a float says so itself, or its Scroll Area does. */
+		:where([data-scroll-under~='top']):where([data-past~='top'], [data-more-start]) {
+			--scroll-edge-above: 1;
+		}
+		:where([data-scroll-under~='bottom']):where([data-past~='bottom'], [data-more-end]) {
+			--scroll-edge-below: 1;
 		}
 	}
 	/* Forced colours drop a gradient: the flat colour they keep, cut by a mask. */

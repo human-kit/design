@@ -11,6 +11,8 @@
 	import { presentationLatch, type Presentation } from '@registry/lib/presentation';
 	import { useLabels } from '@registry/lib/labels';
 	import * as Drawer from '@registry/ui/drawer';
+	import * as ScrollEdge from '@registry/ui/scroll-edge';
+	import { underOverlay, type Under } from '@registry/lib/scroll-under';
 	import { setSelectSheetContext } from './select-sheet-context';
 
 	type ListProps = ComponentProps<typeof SelectPrimitive.List<T>>;
@@ -143,6 +145,10 @@
 	});
 
 	const listClasses = 'flex flex-col gap-0.5 overflow-y-auto outline-hidden';
+
+	// The sheet's rows pass under its bar and its footer, as a drawer's body does. Not a
+	// virtualized list, whose rows are placed by a scroll that room would shift.
+	let under = $state<Under>();
 </script>
 
 {#if mode === 'sheet'}
@@ -188,12 +194,14 @@
 					'px-[calc(var(--overlay-px,0.75rem)-var(--row-px,0.375rem))] pt-1 pb-3',
 					listClass
 				)}
+				{@attach !virtualizer && underOverlay((next) => (under = next))}
 				{items}
 				{virtualizer}
 				{getItemKey}
 				{getItemText}
 				{children}
 			/>
+			{#if under}<ScrollEdge.Beside {under} />{/if}
 			{@render parts.footer?.()}
 		</Drawer.Content>
 	</DrawerPrimitive.Root>
