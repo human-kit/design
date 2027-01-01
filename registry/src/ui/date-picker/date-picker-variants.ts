@@ -15,8 +15,7 @@ export const datePickerVariants = tv({
 			// A draft that spells no date, or a `Field` with an error, which the parts group shows in `data-invalid`.
 			'data-invalid:shadow-invalid data-invalid:data-focus-within:shadow-invalid-focus',
 			'has-[[role=group][data-invalid]]:shadow-invalid has-[[role=group][data-invalid]]:data-focus-within:shadow-invalid-focus',
-			'data-disabled:cursor-not-allowed data-disabled:opacity-45',
-			'data-readonly:bg-ink/3'
+			'data-disabled:cursor-not-allowed data-disabled:opacity-45'
 		],
 		input: 'flex h-full min-w-0 flex-1 items-center tabular-nums outline-hidden',
 		segment: field.segment,
