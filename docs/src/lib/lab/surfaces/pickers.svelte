@@ -9,8 +9,13 @@
 	import * as Select from '@registry/ui/select';
 	import * as TimePicker from '@registry/ui/time-picker';
 	import { fieldVariants } from '@registry/lib/field-recipe';
+	import AutocompleteWays from '$lib/demos/autocomplete/ways.svelte';
+	import ColorWays from '$lib/demos/color-picker/ways.svelte';
 	import ComboboxWays from '$lib/demos/combobox/ways.svelte';
 	import CommandPaletteDemo from '$lib/demos/command-palette/basic.svelte';
+	import DateWays from '$lib/demos/date-picker/ways.svelte';
+	import RangeWays from '$lib/demos/date-range-picker/ways.svelte';
+	import TimeWays from '$lib/demos/time-picker/ways.svelte';
 	import SelectWays from '$lib/demos/select/ways.svelte';
 	import TransferDemo from '$lib/demos/transfer-list/basic.svelte';
 	import FieldLooks from './field-looks.svelte';
@@ -131,6 +136,11 @@
 <Piece id="picker-forms" title="Ways to open">
 	<SelectWays />
 	<ComboboxWays />
+	<AutocompleteWays />
+	<DateWays />
+	<RangeWays />
+	<TimeWays />
+	<ColorWays />
 </Piece>
 
 <Piece id="autocomplete" title="Autocomplete">

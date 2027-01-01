@@ -19,6 +19,12 @@
 			options: ['hex', 'rgb', 'hsl', 'hsb'],
 			default: 'hex'
 		},
+		{
+			type: 'choice',
+			name: 'presentation',
+			options: ['auto', 'popover', 'sheet', 'dialog'],
+			default: 'auto'
+		},
 		{ type: 'text', name: 'label', default: 'Calendar colour' },
 		{ type: 'boolean', name: 'swatches', default: true },
 		{ type: 'boolean', name: 'alpha', default: false },
@@ -68,6 +74,7 @@ ${tag}`;
 		<!-- No key: a new format or alpha makes the picker write the same colour in it again. -->
 		<ColorPicker.Root
 			bind:value={colour}
+			presentation={values.presentation as 'auto' | 'popover' | 'sheet' | 'dialog'}
 			label={values.label as string}
 			format={values.format as 'hex' | 'rgb' | 'hsl' | 'hsb'}
 			variant={values.variant as ColorPickerVariant}
