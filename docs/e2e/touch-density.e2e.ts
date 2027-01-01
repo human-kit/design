@@ -150,13 +150,13 @@ async function proportions(page: Page) {
 }
 
 const compactProportions = {
-	button: '12px 8px 8px',
+	button: '12px 8px 9px',
 	buttonSm: '12px 6px',
 	buttonIcon: '16px',
 	iconButton: '16px',
 	tab: '13px',
 	segment: '12px',
-	option: '13px 6px 8px',
+	option: '13px 6px 9px',
 	check: '14px',
 	tree: '13px',
 	treeIcon: '14px',
@@ -171,13 +171,13 @@ const compactProportions = {
 };
 
 const touchProportions = {
-	button: '15px 16px 9px',
+	button: '15px 16px 10px',
 	buttonSm: '14px 12px',
 	buttonIcon: '18px',
 	iconButton: '18px',
 	tab: '14px',
 	segment: '15px',
-	option: '16px 12px 9px',
+	option: '16px 12px 10px',
 	check: '18px',
 	tree: '16px',
 	treeIcon: '18px',

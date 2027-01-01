@@ -1,8 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
 
-// On touch a field keeps the look its `variant` asks for: the default one is white with an edge, as
-// under a mouse, and the filled one is grey. Until 0.8.4 the touch density painted every field
-// filled, whatever its variant. The lab page lays out each look of an Input, a Select's field and a
+// On touch a field keeps the look its `variant` asks for: the outline one is white with an edge, as
+// under a mouse, and the filled one, which a field that names none takes, is flat grey. Until 0.8.4
+// the touch density painted every field filled, whatever its variant. The lab page lays out each look of an Input, a Select's field and a
 // Time Picker, each box marked with `data-look`.
 
 const phone = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true };
@@ -17,7 +17,7 @@ const parts = {
 
 type Find = (typeof parts)[keyof typeof parts];
 
-const looks = ['default', 'filled', 'ghost', 'underline'] as const;
+const looks = ['outline', 'filled', 'ghost', 'underline'] as const;
 
 type Face = {
 	background: string;
@@ -65,14 +65,14 @@ test.describe('every look of a field on touch', () => {
 				await Promise.all(looks.map(async (look) => [look, await face(page, find, look)] as const))
 			) as Record<(typeof looks)[number], Face>;
 
-			// The default: an edge around a white box, not the filled grey.
-			expect(hasRing(faces.default.shadow)).toBe(true);
-			expect(faces.default.background).not.toBe(transparent);
-			expect(faces.default.background).not.toBe(faces.filled.background);
+			// The outline: an edge around a white box, not the filled grey.
+			expect(hasRing(faces.outline.shadow)).toBe(true);
+			expect(faces.outline.background).not.toBe(transparent);
+			expect(faces.outline.background).not.toBe(faces.filled.background);
 
-			// The filled: the grey, with its 1px edge in its own grey.
+			// The filled: the grey, with no edge.
 			expect(faces.filled.background).not.toBe(transparent);
-			expect(hasRing(faces.filled.shadow)).toBe(true);
+			expect(hasRing(faces.filled.shadow)).toBe(false);
 
 			// The ghost: no box at rest.
 			expect(faces.ghost.background).toBe(transparent);
@@ -89,18 +89,17 @@ test.describe('every look of a field on touch', () => {
 		});
 	}
 
-	test('the default field matches its look under a mouse', async ({ browser }) => {
+	test('a field matches its look under a mouse', async ({ browser }) => {
 		const mouse = await browser.newContext({ viewport: { width: 390, height: 844 } });
 		const touch = await browser.newContext(phone);
 		const [onMouse, onTouch] = await Promise.all([mouse.newPage(), touch.newPage()]);
 		await Promise.all([load(onMouse), load(onTouch)]);
 		for (const find of Object.values(parts)) {
-			const [a, b] = await Promise.all([
-				face(onMouse, find, 'default'),
-				face(onTouch, find, 'default')
-			]);
-			expect(b.background).toBe(a.background);
-			expect(hasRing(b.shadow)).toBe(true);
+			for (const look of ['outline', 'filled'] as const) {
+				const [a, b] = await Promise.all([face(onMouse, find, look), face(onTouch, find, look)]);
+				expect(b.background).toBe(a.background);
+				expect(hasRing(b.shadow)).toBe(look === 'outline');
+			}
 		}
 		await Promise.all([mouse.close(), touch.close()]);
 	});

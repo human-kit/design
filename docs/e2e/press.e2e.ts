@@ -40,7 +40,7 @@ test('a pressed button shrinks, and is back at rest once let go', async ({ page 
 			width: node.getBoundingClientRect().width / node.offsetWidth
 		}))
 	);
-	expect(pressed.scale).toBe('0.97');
+	expect(pressed.scale).toBe('0.955');
 	// `scale`, not `transform`: the layout box is untouched, only the paint shrinks.
 	expect(pressed.transform).toBe('none');
 	expect(pressed.width).toBeLessThan(0.985);
@@ -53,8 +53,8 @@ test('the press goes deeper on a small box than on a large one', async ({ page }
 	await load(page, '/docs/components/button');
 	const button = saveButton(page);
 	for (const [size, scale] of [
-		['Small', '0.96'],
-		['Large', '0.98']
+		['Small', '0.945'],
+		['Large', '0.965']
 	]) {
 		await page.getByRole('combobox', { name: 'size' }).click();
 		await page.getByRole('option', { name: size, exact: true }).click();
@@ -63,7 +63,7 @@ test('the press goes deeper on a small box than on a large one', async ({ page }
 
 	await load(page, '/docs/components/toggle-group');
 	const item = page.getByRole('button', { name: 'Mine' }).first();
-	expect(await holding(page, item, () => scaleOf(item))).toBe('0.97');
+	expect(await holding(page, item, () => scaleOf(item))).toBe('0.955');
 });
 
 test('a toggle joined into an outline group does not move, one on a rail does', async ({
@@ -78,7 +78,7 @@ test('a toggle joined into an outline group does not move, one on a rail does', 
 
 	await page.getByRole('combobox').filter({ hasText: 'Outline' }).click();
 	await page.getByRole('option', { name: 'Segment' }).click();
-	expect(await holding(page, item(), () => scaleOf(item()))).toBe('0.97');
+	expect(await holding(page, item(), () => scaleOf(item()))).toBe('0.955');
 });
 
 test('a segmented tab gives a little, a line tab does not move', async ({ page }) => {
@@ -89,7 +89,7 @@ test('a segmented tab gives a little, a line tab does not move', async ({ page }
 	await page.getByRole('combobox').filter({ hasText: 'Line' }).click();
 	await page.getByRole('option', { name: 'Segment' }).click();
 	const tab = page.locator('main [role=tablist]').first().getByRole('tab').nth(2);
-	expect(await holding(page, tab, () => scaleOf(tab))).toBe('0.97');
+	expect(await holding(page, tab, () => scaleOf(tab))).toBe('0.955');
 });
 
 test('with reduced motion a pressed button does not move', async ({ page }) => {
@@ -124,7 +124,7 @@ test.describe('on a touch device', () => {
 		const cdp = await page.context().newCDPSession(page);
 		await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] });
 		await page.waitForTimeout(250);
-		expect(await scaleOf(button)).toBe('0.97');
+		expect(await scaleOf(button)).toBe('0.955');
 		await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
 		await expect.poll(() => scaleOf(button)).toBe('none');
 	});
@@ -172,12 +172,12 @@ test('a button-look trigger gives under the press and is back at its size once o
 }) => {
 	await loadFixture(page);
 	const select = sheetForm(page).locator('[aria-label="Provincia (botón)"]');
-	expect(await pressAndOpen(page, select)).toEqual({ held: '0.96', open: 'none' });
+	expect(await pressAndOpen(page, select)).toEqual({ held: '0.945', open: 'none' });
 	// The primitive keeps it marked pressed while open: the fill holds, the size does not.
 	const menu = page.getByRole('button', { name: 'Disponibles primero' });
 	await menu.scrollIntoViewIfNeeded();
 	const held = await holding(page, menu, () => scaleOf(menu));
-	expect(held).toBe('0.96');
+	expect(held).toBe('0.945');
 	await expect(menu).toHaveAttribute('data-pressed', 'true');
 	await page.waitForTimeout(400);
 	expect(await scaleOf(menu)).toBe('none');
@@ -185,7 +185,7 @@ test('a button-look trigger gives under the press and is back at its size once o
 
 	await load(page, '/docs/components/popover');
 	const popover = page.locator('main button[aria-haspopup=dialog]').first();
-	expect(await pressAndOpen(page, popover)).toEqual({ held: '0.97', open: 'none' });
+	expect(await pressAndOpen(page, popover)).toEqual({ held: '0.955', open: 'none' });
 });
 
 test('a full-width button sinks its fill but keeps its width', async ({ page }) => {
@@ -242,7 +242,7 @@ test.describe('a trigger with its sheet open on a phone', () => {
 		}
 
 		const small = form.locator('[aria-label="Provincia (botón)"]');
-		expect(await tap(page, small)).toBe('0.96');
+		expect(await tap(page, small)).toBe('0.945');
 		await expect(small).toHaveAttribute('aria-expanded', 'true');
 		await page.waitForTimeout(400);
 		expect(await scaleOf(small)).toBe('none');

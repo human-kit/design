@@ -72,7 +72,7 @@ const textStarts = (page: Page, size: string, variant: string) =>
 
 async function expectAlignedText(page: Page) {
 	for (const size of ['sm', 'default', 'lg'])
-		for (const variant of ['default', 'filled', 'ghost', 'underline']) {
+		for (const variant of ['outline', 'filled', 'ghost', 'underline']) {
 			const [input, empty] = await textStarts(page, size, variant);
 			expect(empty, `${size} ${variant}`).toBeCloseTo(input, 1);
 		}

@@ -105,8 +105,8 @@
 	{@render section('fields', fields)}
 
 	<!--
-		Every look of a field on touch: each keeps the one its variant asks for, the default one
-		white with an edge, as under a mouse. The tests read each box by its `data-look`, and a time
+		Every look of a field on touch: each keeps the one its variant asks for, the filled one
+		grey, as under a mouse. The tests read each box by its `data-look`, and a time
 		picker's by the `data-time-look` around it.
 	-->
 	{#snippet variants()}
