@@ -17,6 +17,7 @@
 			name: 'current',
 			options: ['0', '1', '2', '3', '4'],
 			default: '2',
+			own: true,
 			arrows: true,
 			labels: { '0': 'First', '1': 'Second', '2': 'Third', '3': 'Fourth', '4': 'All done' }
 		}

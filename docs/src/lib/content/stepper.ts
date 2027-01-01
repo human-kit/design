@@ -24,6 +24,7 @@ export const doc: ComponentDoc = {
 		'Keep to the steps that matter, about three to six, each named in a word or two. A longer history is a timeline.',
 		'Use `outline` on a plain page, where the edge holds the steps ahead together. Use `filled` inside a card or a panel that already draws edges of its own.',
 		'Use `horizontal` at the head of a page, and `vertical` in a side column or where the steps carry a `description`.',
+		'A horizontal stepper in less than 32rem, as on a phone, shows the marks alone and names the current step under them. A screen reader hears every step as before.',
 		'Set `current` past the last step when the process is over: every step then shows done.'
 	],
 	accessibility: [
