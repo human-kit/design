@@ -141,7 +141,7 @@
 		grow,
 		rise,
 		// A held card is carried by the finger, on a layer of its own so that nothing is repainted.
-		kit?.peek && 'touch-none select-none will-change-[translate,transform,scale]',
+		kit?.peek && 'touch-none will-change-[translate,transform,scale] select-none',
 		floatingPanel,
 		className
 	)}

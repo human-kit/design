@@ -60,7 +60,12 @@
 		const back = horizontal && getComputedStyle(root).direction === 'rtl';
 		const extent = horizontal ? box.width : box.height;
 		if (!extent) return;
-		drag = { id: event.pointerId, from: along(event), size, perPixel: (back ? -100 : 100) / extent };
+		drag = {
+			id: event.pointerId,
+			from: along(event),
+			size,
+			perPixel: (back ? -100 : 100) / extent
+		};
 		dragging = true;
 	}
 

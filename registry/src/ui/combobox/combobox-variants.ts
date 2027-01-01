@@ -28,7 +28,13 @@ export const comboboxVariants = tv({
 			'[&_svg]:pointer-events-none'
 		],
 		// Gone while there is nothing to clear; its room stays, so the text does not move.
-		clear: 'data-disabled:invisible',
+		// The clear and the toggle stand as one pair: their squares overlap in the empty room around
+		// the glyphs. Each one's target reaches out on its own side, to 24px for a mouse and 40 for a
+		// finger, and the clear keeps room for its reach, so a press beside a chip never clears.
+		clear:
+			'data-disabled:invisible relative ms-2 after:absolute after:-inset-y-0.5 after:-start-2 after:end-0 touch:ms-4 touch:after:-start-4',
+		toggle:
+			'relative -ms-2 after:absolute after:-inset-y-0.5 after:start-0 after:-end-0.5 touch:-ms-3.5 touch:after:-end-1',
 		chevron: 'transition-transform duration-150 motion-reduce:transition-none',
 		// The panel grows from the edge that faces the box, on the kit's overlay motion.
 		popover: [
@@ -38,6 +44,8 @@ export const comboboxVariants = tv({
 		],
 		list: [
 			'flex max-h-60 flex-col gap-0.5 overflow-y-auto p-[var(--panel-pad,0.25rem)] outline-hidden',
+			// The rows thin out at an edge the list goes on past; a row brought into view lands clear.
+			'scroll-fade-y scroll-py-6',
 			// What shows when the text matches nothing: a quiet line where the rows would be.
 			'[&_[data-empty-placeholder]]:flex [&_[data-empty-placeholder]]:h-(--row-height,1.5rem) [&_[data-empty-placeholder]]:items-center',
 			'[&_[data-empty-placeholder]]:px-[var(--row-px,0.375rem)] [&_[data-empty-placeholder]]:text-ink-subtle',

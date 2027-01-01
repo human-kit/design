@@ -151,7 +151,7 @@
 	<!-- Read-only, it opens nothing: no chevron, and its room stays so the text does not move. -->
 	<ComboboxPrimitive.Trigger
 		aria-label={toggleLabel ?? labels.showOptions}
-		class={styles.button({ class: restProps.readonly && 'invisible' })}
+		class={styles.button({ class: [styles.toggle(), restProps.readonly && 'invisible'] })}
 	>
 		<ChevronDown aria-hidden="true" class={cn(styles.chevron(), open && 'rotate-180')} />
 	</ComboboxPrimitive.Trigger>
@@ -160,7 +160,9 @@
 		<ComboboxList
 			aria-label={listLabel ?? labels.options}
 			emptyPlaceholder={emptyText ?? labels.noResults}
-			class={styles.list()}
+			class={styles.list({
+				class: virtualizer && 'has-[[role=option][data-focus-visible]]:mask-none'
+			})}
 			{virtualizer}
 			{children}
 		/>
