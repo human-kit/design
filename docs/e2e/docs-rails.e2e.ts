@@ -133,8 +133,13 @@ test.describe('on a phone', () => {
 				await expect.poll(() => drawn(dialog)).toEqual([]);
 				await expect(body).not.toHaveCSS('mask-image', 'none');
 
-				// With the rows out of sight the panel is the pane alone, with or without the edges.
-				await page.addStyleTag({ content: '[role=dialog] nav { visibility: hidden }' });
+				// With the rows and every word out of sight the panel is the pane alone, with or without
+				// the edges. The words of the title and the foot would differ too: what is layered under
+				// them changes how their edges are smoothed, by a shade, and that is no paint on the pane.
+				await page.addStyleTag({
+					content:
+						'[role=dialog] :is(nav, [data-floats] > *, [data-drawer-close] > *) { visibility: hidden }'
+				});
 				const edged = await dialog.screenshot();
 				await dialog.evaluate((node) =>
 					node.querySelectorAll(':scope > [data-scroll-edge]').forEach((edge) => edge.remove())
