@@ -1,4 +1,5 @@
 import { tv, type VariantProps } from '@registry/lib/utils';
+import { surface } from '@registry/lib/surface';
 
 /**
  * Nested rows that open and close: a folder list, a chart of accounts. The tree is one tab
@@ -21,10 +22,9 @@ export const treeVariants = tv({
 			// tree scrolls, so it cuts what reaches past its edge.
 			ghost: 'rounded-lg p-[var(--panel-pad,0.25rem)]',
 			// A card of its own around the rows.
-			outline:
-				'rounded-[var(--panel-radius,0.75rem)] bg-surface p-[var(--panel-pad,0.25rem)] shadow-sm',
+			outline: [surface.outline, 'p-[var(--panel-pad,0.25rem)]'],
 			// On a soft grey with no edge, as a filled field: lighter than a card.
-			filled: 'rounded-[var(--panel-radius,0.75rem)] bg-ink/4 p-[var(--panel-pad,0.25rem)]'
+			filled: [surface.filled, 'p-[var(--panel-pad,0.25rem)]']
 		}
 	},
 	defaultVariants: { variant: 'outline' }
