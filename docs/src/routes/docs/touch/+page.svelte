@@ -18,6 +18,16 @@
 	import selectWaysSource from '$lib/demos/select/ways.svelte?raw';
 	import ComboboxWays from '$lib/demos/combobox/ways.svelte';
 	import comboboxWaysSource from '$lib/demos/combobox/ways.svelte?raw';
+	import AutocompleteWays from '$lib/demos/autocomplete/ways.svelte';
+	import autocompleteWaysSource from '$lib/demos/autocomplete/ways.svelte?raw';
+	import DateWays from '$lib/demos/date-picker/ways.svelte';
+	import dateWaysSource from '$lib/demos/date-picker/ways.svelte?raw';
+	import RangeWays from '$lib/demos/date-range-picker/ways.svelte';
+	import rangeWaysSource from '$lib/demos/date-range-picker/ways.svelte?raw';
+	import TimeWays from '$lib/demos/time-picker/ways.svelte';
+	import timeWaysSource from '$lib/demos/time-picker/ways.svelte?raw';
+	import ColorWays from '$lib/demos/color-picker/ways.svelte';
+	import colorWaysSource from '$lib/demos/color-picker/ways.svelte?raw';
 	import NativeSelect from '$lib/demos/select/native.svelte';
 	import nativeSelectSource from '$lib/demos/select/native.svelte?raw';
 
@@ -102,10 +112,11 @@
 		['Dialog', 'centred', "a sheet, the footer's buttons within reach of the thumb"],
 		['Dialog with role="alertdialog"', 'centred', 'centred: a confirmation waits for an answer'],
 		[
-			'Combobox, Date Picker, Time Picker',
+			'Combobox, Date Picker, Date Range Picker, Time Picker',
 			'a popover under the field',
 			'the same popover: the field stays in view'
 		],
+		['Autocomplete.Content', 'a popover under its button', 'a sheet with its search box'],
 		['Tooltip', 'on hover or focus', 'on a long press, never a sheet']
 	];
 
@@ -232,7 +243,7 @@
 			on a phone, for a menu in a dense toolbar or a select in a filter, beside what it changes.
 			<code>presentation="sheet"</code> opens the sheet everywhere. The select's older
 			<code>sheet</code> prop still works: <code>always</code> is <code>presentation="sheet"</code>.
-			A select and a combobox also open as a <a href="#ways-to-open">dialog</a>.
+			Every picker also opens as a <a href="#ways-to-open">dialog</a>.
 		</p>
 		<CodeBlock code={adaptive} label="presentation" lang="svelte" />
 		<p>
@@ -257,8 +268,9 @@
 	<section>
 		<Heading id="ways-to-open" text="Ways to open a picker" />
 		<p>
-			<code>presentation</code> on <code>Select.Content</code> and on
-			<code>Combobox.Root</code> has one vocabulary, for any screen:
+			<code>presentation</code> has one vocabulary, for any screen, on
+			<code>Select.Content</code>, <code>Autocomplete.Content</code> and the <code>Root</code> of the
+			combobox, the date, date range, time and colour pickers:
 		</p>
 		<ul>
 			<li>
@@ -276,16 +288,22 @@
 			</li>
 		</ul>
 		<p>
-			<code>auto</code>, the default, keeps what each part does on its own: a select is a sheet on a
-			phone and a popover elsewhere, a combobox a popover on both. A sheet and a dialog are modal:
-			the page behind does not scroll and is out of a screen reader's reach, their name is the
-			field's, and Escape, a press outside and the back gesture of Android close them. One choice
-			closes them; several wait for Done. A combobox takes its search box into them, at the top,
-			above the on-screen keyboard.
+			<code>auto</code>, the default, keeps what each part does on its own: a select and an
+			<code>Autocomplete.Content</code> are a sheet on a phone and a popover elsewhere; a combobox and
+			the date and time pickers are a popover on both; a colour picker is drawn on the page. A sheet and
+			a dialog are modal: the page behind does not scroll and is out of a screen reader's reach, their
+			name is the field's, and Escape, a press outside and the back gesture of Android close them. One
+			choice closes them; several, a time and a colour wait for Done. A search box goes with them, at
+			the top, above the on-screen keyboard.
 		</p>
 		<div class="mt-4 flex flex-col gap-4">
 			<Demo component={SelectWays} source={selectWaysSource} />
 			<Demo component={ComboboxWays} source={comboboxWaysSource} />
+			<Demo component={AutocompleteWays} source={autocompleteWaysSource} />
+			<Demo component={DateWays} source={dateWaysSource} />
+			<Demo component={RangeWays} source={rangeWaysSource} />
+			<Demo component={TimeWays} source={timeWaysSource} />
+			<Demo component={ColorWays} source={colorWaysSource} />
 		</div>
 	</section>
 
