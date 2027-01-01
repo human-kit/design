@@ -133,7 +133,7 @@
 	</FieldLooks>
 </Piece>
 
-<Piece id="picker-forms" title="Ways to open">
+<Piece id="ways-to-open" title="Ways to open">
 	<SelectWays />
 	<ComboboxWays />
 	<AutocompleteWays />
