@@ -118,9 +118,6 @@
 			<div data-pane="1"></div>
 			<div data-pane="2"></div>
 			<div data-pane="3"></div>
-			<div data-pane="4"></div>
-			<div data-pane="5"></div>
-			<div data-pane="6"></div>
 		{/if}
 		<div data-wash></div>
 	</div>

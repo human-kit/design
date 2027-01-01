@@ -2385,7 +2385,9 @@
 	}
 
 	/* The panes: `--rest` is what each leaves clear of the reach, `--over` how far it runs on under
-	   its clip. The blurs add up as squares, to `--scroll-edge-blur` at the edge. */
+	   its clip. The blurs add up as squares, to `--scroll-edge-blur` at the edge. A browser draws
+	   each again on every frame of a scroll, so there are only as many as it takes to show no step:
+	   three, each over a long fade. */
 	[data-scroll-edge-effect] > [data-pane] {
 		/* 0, or past any percentage where something floats over the edge: its `--rest` then falls to
 		   the floor of its `max`, that of an edge that holds. */
@@ -2396,10 +2398,10 @@
 		backdrop-filter: blur(var(--pane-blur));
 		mask-image: linear-gradient(
 			var(--scroll-edge-to),
-			black calc(70% - var(--over)),
-			rgb(0 0 0 / 0.84) calc(77.5% - var(--over)),
-			rgb(0 0 0 / 0.5) calc(85% - var(--over)),
-			rgb(0 0 0 / 0.16) calc(92.5% - var(--over)),
+			black calc(62.5% - var(--over)),
+			rgb(0 0 0 / 0.84) calc(71.875% - var(--over)),
+			rgb(0 0 0 / 0.5) calc(81.25% - var(--over)),
+			rgb(0 0 0 / 0.16) calc(90.625% - var(--over)),
 			transparent calc(100% - var(--over))
 		);
 	}
@@ -2420,91 +2422,28 @@
 		clip-path: inset(0 0 0 var(--over));
 	}
 	[data-scroll-edge-effect] > [data-pane='1'] {
-		--rest: max(2%, 8% - var(--under));
-		--pane-blur: calc(var(--scroll-edge-blur, 8px) * 0.06);
+		--rest: max(1%, 6% - var(--under));
+		--pane-blur: calc(var(--scroll-edge-blur, 8px) * 0.12);
 	}
 	[data-scroll-edge-effect] > [data-pane='2'] {
-		--rest: max(7%, 18% - var(--under));
-		--pane-blur: calc(var(--scroll-edge-blur, 8px) * 0.115);
+		--rest: max(6%, 22% - var(--under));
+		--pane-blur: calc(var(--scroll-edge-blur, 8px) * 0.335);
 	}
 	[data-scroll-edge-effect] > [data-pane='3'] {
-		--rest: max(12%, 28% - var(--under));
-		--pane-blur: calc(var(--scroll-edge-blur, 8px) * 0.202);
-	}
-	[data-scroll-edge-effect] > [data-pane='4'] {
-		--rest: max(19%, 39% - var(--under));
-		--pane-blur: calc(var(--scroll-edge-blur, 8px) * 0.345);
-	}
-	[data-scroll-edge-effect] > [data-pane='5'] {
-		--rest: max(29%, 51% - var(--under));
-		--pane-blur: calc(var(--scroll-edge-blur, 8px) * 0.535);
-	}
-	[data-scroll-edge-effect] > [data-pane='6'] {
-		--rest: max(41%, 63% - var(--under));
-		--pane-blur: calc(var(--scroll-edge-blur, 8px) * 0.733);
+		--rest: max(23%, 48% - var(--under));
+		--pane-blur: calc(var(--scroll-edge-blur, 8px) * 0.934);
 	}
 
 	/* Holding something, the blur reaches further in: a title stands as far as some 70% of the way,
 	   and what passes under it must not be read through it. */
 	[data-scroll-edge][data-holds] > [data-scroll-edge-effect] > [data-pane='1'] {
-		--rest: 2%;
+		--rest: 1%;
 	}
 	[data-scroll-edge][data-holds] > [data-scroll-edge-effect] > [data-pane='2'] {
-		--rest: 7%;
+		--rest: 6%;
 	}
 	[data-scroll-edge][data-holds] > [data-scroll-edge-effect] > [data-pane='3'] {
-		--rest: 12%;
-	}
-	[data-scroll-edge][data-holds] > [data-scroll-edge-effect] > [data-pane='4'] {
-		--rest: 19%;
-	}
-	[data-scroll-edge][data-holds] > [data-scroll-edge-effect] > [data-pane='5'] {
-		--rest: 29%;
-	}
-	[data-scroll-edge][data-holds] > [data-scroll-edge-effect] > [data-pane='6'] {
-		--rest: 41%;
-	}
-
-	/*
-	 * A phone draws each blurred pane again on every frame of a scroll, and six at each edge leave
-	 * it late with the content that comes in. Three do it there, each over a longer fade, fitted
-	 * to look as the six do. Their squares still add up to the blur at the edge.
-	 */
-	@media (pointer: coarse) {
-		[data-scroll-edge-effect] > [data-pane]:is([data-pane='1'], [data-pane='3'], [data-pane='5']) {
-			display: none;
-		}
-		[data-scroll-edge-effect] > [data-pane] {
-			mask-image: linear-gradient(
-				var(--scroll-edge-to),
-				black calc(62.5% - var(--over)),
-				rgb(0 0 0 / 0.84) calc(71.875% - var(--over)),
-				rgb(0 0 0 / 0.5) calc(81.25% - var(--over)),
-				rgb(0 0 0 / 0.16) calc(90.625% - var(--over)),
-				transparent calc(100% - var(--over))
-			);
-		}
-		[data-scroll-edge-effect] > [data-pane='2'] {
-			--rest: max(1%, 6% - var(--under));
-			--pane-blur: calc(var(--scroll-edge-blur, 8px) * 0.12);
-		}
-		[data-scroll-edge-effect] > [data-pane='4'] {
-			--rest: max(6%, 22% - var(--under));
-			--pane-blur: calc(var(--scroll-edge-blur, 8px) * 0.335);
-		}
-		[data-scroll-edge-effect] > [data-pane='6'] {
-			--rest: max(23%, 48% - var(--under));
-			--pane-blur: calc(var(--scroll-edge-blur, 8px) * 0.934);
-		}
-		[data-scroll-edge][data-holds] > [data-scroll-edge-effect] > [data-pane='2'] {
-			--rest: 1%;
-		}
-		[data-scroll-edge][data-holds] > [data-scroll-edge-effect] > [data-pane='4'] {
-			--rest: 6%;
-		}
-		[data-scroll-edge][data-holds] > [data-scroll-edge-effect] > [data-pane='6'] {
-			--rest: 23%;
-		}
+		--rest: 23%;
 	}
 
 	/* `--scroll-edge-wash` thins the wash, for content whose colour should reach the edge. */

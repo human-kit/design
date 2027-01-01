@@ -44,7 +44,7 @@ export const doc: ComponentDoc = {
 		'In a rounded box, a wrapper between the box and the edge passes the radius on with `rounded-[inherit]`, or the blur shows past the corners.',
 		'Keep it a direct part of what scrolls. A box between the two with `overflow`, `opacity`, `filter` or a mask (`fade` included) cuts the edge off from the content.',
 		'Use `variant="fade"` for a plain fade with no blur: over text alone, on a long list, or where the page already has blurred surfaces. It takes the same `size` and `wash`.',
-		'The blur is drawn on the GPU over the whole area of the edge, on each frame of a scroll: six passes under a mouse, three on touch. Keep the edges short, and use one at a time on each side.',
+		'The blur is drawn on the GPU over the whole area of the edge, on each frame of a scroll: in three passes. Keep the edges short, and use one at a time on each side.',
 		'With `position="fixed"` on a phone, set `viewport-fit=cover` on the viewport: the effect runs under the notch and the home bar, and what it holds keeps clear of them.'
 	],
 	accessibility: [

@@ -11,6 +11,8 @@ Content now passes under what floats over it, and the kit does it by itself.
 
 A `ScrollEdge.Root` now writes what it asks of its parent on it, as `data-edge-holder`, and `theme.css` selects that in place of `:has()`, which made a long Dialog or Drawer open slower. The blur of a panel comes once the panel has arrived.
 
+The blur of a `ScrollEdge` is drawn in three passes under a mouse too, as it was on touch: half the work on each frame of a scroll, and the same look.
+
 On glass (`data-material="glass"`) a bare edge no longer draws a band of flat colour over the pane. The content itself fades there, with a mask on what scrolls.
 
 In a rounded box the wash no longer rounds the corners at its inner end, which showed as a curve across the content.
