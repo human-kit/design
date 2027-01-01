@@ -19,7 +19,7 @@
 		<SettingsList.Row label="Name">
 			<SettingsList.Value>Clínica Palermo</SettingsList.Value>
 		</SettingsList.Row>
-		<SettingsList.Row label="Opening hours" href="/docs/components/time-field">
+		<SettingsList.Row label="Opening hours" href="/docs/components/time-picker">
 			<SettingsList.Value>8:00 to 18:00</SettingsList.Value>
 		</SettingsList.Row>
 		<SettingsList.Row label="Currency">
