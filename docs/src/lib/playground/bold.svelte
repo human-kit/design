@@ -501,7 +501,7 @@
 			<CopyButton text={source} class="absolute top-2 right-2" />
 			{@render preview(values)}
 			<div
-				class="bg-surface absolute bottom-4 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-full p-1 ps-2 whitespace-nowrap shadow-[0_0_0_1px_var(--line),0_1px_2px_oklch(0_0_0/0.04)]"
+				class="bg-surface absolute bottom-4 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-full p-1 ps-2 whitespace-nowrap shadow-sm"
 			>
 				{#each choices as c (c.name)}
 					{@render choiceSelect(c, 'ghost')}

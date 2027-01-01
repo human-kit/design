@@ -82,30 +82,30 @@ const filled = {
 } as const;
 
 /**
- * `outline`: the button's outline made into a place to type, a white box that stands off the page
- * with its hairline and soft fall. Read-only it lies flat: the line alone, no fill and no fall. In
- * the dark, where the box is empty at rest too, a faint fill tells the two apart.
+ * `outline`: a white box of its own to type in, a step under the outline button: its hairline and
+ * next to no fall. Read-only it lies flat: the line alone, no fill. In the dark the box is empty
+ * at rest, so a faint fill tells read-only apart.
  */
 const outline = {
 	self: lines(
-		'bg-control shadow-control data-readonly:bg-transparent dark:data-readonly:bg-ink/4',
+		'bg-control shadow-field-outline dark:bg-transparent data-readonly:bg-transparent dark:data-readonly:bg-ink/4',
 		'data-readonly:not-data-focused:not-data-invalid:shadow-readonly',
-		'hovered:not-data-focused:not-data-invalid:not-data-readonly:not-data-disabled:shadow-control-hover'
+		'hovered:not-data-focused:not-data-invalid:not-data-readonly:not-data-disabled:shadow-field-outline-hover'
 	),
 	within: lines(
-		'bg-control shadow-control data-readonly:bg-transparent dark:data-readonly:bg-ink/4',
+		'bg-control shadow-field-outline dark:bg-transparent data-readonly:bg-transparent dark:data-readonly:bg-ink/4',
 		'data-readonly:not-focus-within:not-data-invalid:shadow-readonly',
-		'hover:not-focus-within:not-has-[input[data-disabled]]:not-data-invalid:not-data-readonly:shadow-control-hover'
+		'hover:not-focus-within:not-has-[input[data-disabled]]:not-data-invalid:not-data-readonly:shadow-field-outline-hover'
 	),
 	segments: lines(
-		'bg-control shadow-control data-readonly:bg-transparent dark:data-readonly:bg-ink/4',
+		'bg-control shadow-field-outline dark:bg-transparent data-readonly:bg-transparent dark:data-readonly:bg-ink/4',
 		'data-readonly:not-data-focus-within:not-data-invalid:shadow-readonly',
-		'hover:not-data-focus-within:not-has-[>[role=group][data-disabled]]:not-data-readonly:shadow-control-hover'
+		'hover:not-data-focus-within:not-has-[>[role=group][data-disabled]]:not-data-readonly:shadow-field-outline-hover'
 	),
 	group: lines(
-		'bg-control shadow-control has-[>[role=group][data-readonly]]:bg-transparent dark:has-[>[role=group][data-readonly]]:bg-ink/4',
+		'bg-control shadow-field-outline dark:bg-transparent has-[>[role=group][data-readonly]]:bg-transparent dark:has-[>[role=group][data-readonly]]:bg-ink/4',
 		'has-[>[role=group][data-readonly]]:not-has-[>[role=group][data-focus-within]]:shadow-readonly',
-		'hover:not-has-[>[role=group][data-focus-within]]:not-has-[>[role=group][data-readonly]]:shadow-control-hover'
+		'hover:not-has-[>[role=group][data-focus-within]]:not-has-[>[role=group][data-readonly]]:shadow-field-outline-hover'
 	)
 } as const;
 
