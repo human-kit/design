@@ -4,8 +4,10 @@
  * So a part with the theme's `press` is marked `data-sunk` as it is pressed, the mark stays until
  * the sink is done, and the theme's spring then brings it back.
  *
- * While the mark has a popup's trigger smaller, it answers `getBoundingClientRect` with its box at
- * rest: its panel is placed from that box, and would be moved on every frame of the way back.
+ * A popup's trigger answers `getBoundingClientRect` with its box at rest from its first press on:
+ * its panel is placed from that box, and would be moved on every frame of the way back. It keeps
+ * the answer for good, which at rest is the browser's own: a finger lifts before the primitive
+ * lets go of `data-pressed`, so no moment of the release says that the way back is over.
  *
  * Imported for what it does, by every part that writes `press`: one set of listeners for the page.
  */
@@ -25,25 +27,21 @@ function restingBox(this: Element) {
 	const scale = parseFloat(getComputedStyle(this).scale) || 1;
 	const width = box.width / scale;
 	const height = box.height / scale;
+	// To the layout's unit, 1/64px: the division leaves a hair over or under, which flips the
+	// rounding of a panel that lands on half a device pixel.
+	const snap = (value: number) => Math.round(value * 64) / 64;
 	return new DOMRect(
-		box.x - (width - box.width) / 2,
-		box.y - (height - box.height) / 2,
-		width,
-		height
+		snap(box.x - (width - box.width) / 2),
+		snap(box.y - (height - box.height) / 2),
+		snap(width),
+		snap(height)
 	);
 }
 
-/** Takes the mark off, and gives the part its own box back once it is at rest. */
+/** Takes the mark off, and the theme's spring brings the part back. */
 function lift(node: HTMLElement) {
 	// Pressed again while the sink ran out: that press ends it.
-	if (held === node) return;
-	delete node.dataset.sunk;
-	const back = () => {
-		if (!node.hasAttribute('data-sunk')) Reflect.deleteProperty(node, 'getBoundingClientRect');
-	};
-	const way = sinking(node);
-	if (way) way.finished.then(back, back);
-	else back();
+	if (held !== node) delete node.dataset.sunk;
 }
 
 function press(target: EventTarget | null) {
