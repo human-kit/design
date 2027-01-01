@@ -10,8 +10,9 @@ export const radioVariants = tv({
 			// The ring eases under the pointer; the fill does not. The ring of a ticked box cannot be
 			// eased into from an empty one's, so it swaps at once, and a fill that eased behind it
 			// showed a white box in a coloured ring for a few frames.
-			// Only the scale moves: the tick's colour and edge are the answer, and they come at once.
-			'transition-[scale] duration-75 motion-reduce:transition-none',
+			// Quick, since it is the answer to a touch. The line of an error takes its time to come.
+			'transition-[box-shadow,scale] duration-75 motion-reduce:transition-none',
+			'group-data-invalid/radio-group:[transition-duration:150ms,75ms]',
 			// It gives under a press, as a button does. Not marked while read-only or off.
 			'motion-safe:data-pressed:scale-90',
 			// Empty, it is a field: the ring of an input, darker under the pointer. Chosen, it is
