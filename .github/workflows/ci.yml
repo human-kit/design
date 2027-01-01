@@ -74,9 +74,14 @@ jobs:
       - run: pnpm run test
 
   e2e:
-    name: End-to-end
+    name: End-to-end (${{ matrix.shard }} of 4)
     # Playwright 1.60 has no browser build for ubuntu-latest (26.04) yet.
     runs-on: ubuntu-24.04
+    # Each machine runs a part of the files: whole, they take more than 20 minutes.
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -93,14 +98,18 @@ jobs:
 
       - run: pnpm --filter docs exec playwright install --with-deps chromium
 
-      - run: pnpm run test:e2e
+      - run: pnpm run test:e2e --shard=${{ matrix.shard }}/4
 
   # The same site as it ships: built, served by `vite preview`, every page loaded on a desktop
   # and on a phone. The dev server serves one file per module, so a fault of the build (chunks
   # that import each other, 0.8.1) breaks the live site and passes the job above.
   e2e-production:
-    name: End-to-end (production build)
+    name: End-to-end (production build, ${{ matrix.shard }} of 3)
     runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -117,7 +126,7 @@ jobs:
 
       - run: pnpm --filter docs exec playwright install --with-deps chromium
 
-      - run: pnpm run test:e2e:prod
+      - run: pnpm run test:e2e:prod --shard=${{ matrix.shard }}/3
 
   build:
     name: Build
