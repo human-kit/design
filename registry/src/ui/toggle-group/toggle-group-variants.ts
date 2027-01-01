@@ -67,6 +67,8 @@ export const toggleGroupVariants = tv({
 					'z-10',
 					segment.chip,
 					segment.picked,
+					// The chip is dragged from the picked toggle; from any other a long row scrolls.
+					'data-selected:touch-pan-y',
 					// On the rail the hover grey would not show: the label's ink is the hover.
 					'hovered:not-data-pressed:not-data-selected:bg-transparent data-pressed:bg-transparent',
 					// Held, another option dims: with no box of its own, its shrink barely shows.
@@ -108,7 +110,7 @@ export const toggleGroupVariants = tv({
 				rail: 'touch:w-full',
 				root: [
 					'overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
-					'scroll-fade-x data-fits:overflow-visible data-fits:mask-none'
+					'scroll-fade-x data-fits:overflow-visible data-fits:mask-none data-fits:touch-pan-y'
 				],
 				item: 'shrink-0 touch:min-w-max touch:flex-1'
 			}

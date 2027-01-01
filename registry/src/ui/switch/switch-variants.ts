@@ -4,12 +4,15 @@ import { tv, type VariantProps } from '@registry/lib/utils';
  * No border: a translucent rail and a white thumb that floats on it. Pressed, the thumb
  * stretches towards where it is going: off it grows to the right from its place, on it steps
  * back by as much as it grows so its right edge stays. It lands on a curve that settles
- * rather than stops.
+ * rather than stops. It can be dragged and thrown too (`lib/thumb-drag`).
  */
 export const switchVariants = tv({
 	slots: {
 		root: [
 			'hit-area relative inline-flex shrink-0 cursor-pointer items-center rounded-full ps-[calc(0.125rem*var(--choice-scale,1))] outline-hidden select-none',
+			// The thumb is dragged across; a finger that goes down the page still scrolls it. Over the
+			// label's area, which covers the row on touch and would take the finger instead.
+			'touch-pan-y touch:z-1',
 			// The thumb travels towards the end of the line, which right to left is the left.
 			'rtl:[--thumb-travel:-1]',
 			'bg-track-strong inset-shadow-2xs transition-[background-color,box-shadow,opacity] duration-200 ease-out',

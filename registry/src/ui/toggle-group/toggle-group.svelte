@@ -3,6 +3,7 @@
 	import { setContext } from 'svelte';
 	import type { ToggleSize } from '@registry/ui/toggle';
 	import { keepInView } from '@registry/ui/tabs/keep-in-view';
+	import { draggableChip } from '@registry/lib/thumb-drag';
 	import { ToggleGroup as ToggleGroupPrimitive } from '@human-kit/ui/toggle-group';
 	import type { ComponentProps } from 'svelte';
 
@@ -32,6 +33,13 @@
 	let chip = $state<{ left: number; top: number; width: number; height: number } | null>(null);
 
 	$effect(() => (variant === 'segment' && element ? keepInView(element) : undefined));
+
+	// The chip can be dragged from the picked toggle to another.
+	$effect(() =>
+		sliding && element
+			? draggableChip(element, '[data-chip]', ':scope > :not([data-chip])')
+			: undefined
+	);
 
 	$effect(() => {
 		const root = element;

@@ -33,7 +33,8 @@ export const doc: ComponentDoc = {
 		'The group is a `role="group"`. Name it with `aria-label` or `aria-labelledby`.',
 		'The group is one tab stop. The arrow keys move between its toggles, `Home` and `End` go to the first and the last.',
 		'Each toggle is a native button with `aria-pressed`; `Enter` and `Space` press it.',
-		'A toggle with an icon alone needs an `aria-label`, the same in and out.'
+		'A toggle with an icon alone needs an `aria-label`, the same in and out.',
+		'In `segment` with one to pick, the chip can be dragged from the picked toggle to another; the value changes when it is let go.'
 	],
 	api: [
 		{
