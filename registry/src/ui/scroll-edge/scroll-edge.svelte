@@ -66,20 +66,19 @@
 	// Whether the content goes on past the edge (theme.css). Where CSS reads the scroll, only whether
 	// there is anything to scroll. Unset on the server, where the look is that of a page at its start.
 	let watched = $state<boolean>();
-	// How tall what scrolls is: a short box gets a short edge.
+	// How long what scrolls is, along the edge's axis: a small box gets a short edge.
 	let room = $state<number>();
 
 	$effect(() => {
 		if (!element || show === 'always' || told !== undefined) return;
 		const follow = !CSS.supports('animation-timeline: scroll()');
-		const vertical = side === 'top' || side === 'bottom';
 		return watchScrollEdge(
 			element,
 			side,
 			position,
 			(next, length) => {
 				watched = next;
-				if (vertical) room = length;
+				room = length;
 			},
 			follow
 		);

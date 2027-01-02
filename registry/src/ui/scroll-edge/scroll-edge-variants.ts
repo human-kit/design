@@ -58,7 +58,8 @@ export const scrollEdgeVariants = tv({
 			holds: false,
 			class: {
 				root: 'w-0',
-				effect: 'w-[calc(var(--scroll-edge-size,2.5rem)+var(--scroll-edge-safe,0px))]'
+				effect:
+					'w-[calc(var(--scroll-edge-size,clamp(1.25rem,var(--scroll-edge-room,100vw)*0.1,2.5rem))+var(--scroll-edge-safe,0px))]'
 			}
 		},
 		{
