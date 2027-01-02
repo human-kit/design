@@ -18,7 +18,7 @@
 					>
 						{#snippet media()}
 							<span
-								class="mb-auto block h-20 rounded-[calc(var(--control-radius,0.5rem)-2px)] bg-[linear-gradient(135deg,var(--tone-violet-soft),var(--tone-pink-soft)_55%,var(--tone-amber-soft))]"
+								class="corner-control mb-auto block h-20 rounded-[calc(var(--control-radius,0.5rem)-2px)] bg-[linear-gradient(135deg,var(--tone-violet-soft),var(--tone-pink-soft)_55%,var(--tone-amber-soft))]"
 							></span>
 						{/snippet}
 						First visit

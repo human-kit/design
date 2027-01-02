@@ -89,7 +89,7 @@ export const toastVariants = tv({
 			'focus-visible:shadow-focus'
 		],
 		close: [
-			'hit-area relative -my-0.5 -me-0.5 grid size-[calc(var(--icon-size-sm,0.875rem)+10px)] shrink-0 cursor-pointer place-items-center rounded-[var(--control-radius,0.5rem)] text-ink-subtle outline-hidden',
+			'hit-area relative -my-0.5 -me-0.5 grid size-[calc(var(--icon-size-sm,0.875rem)+10px)] shrink-0 cursor-pointer place-items-center rounded-[var(--control-radius,0.5rem)] corner-control text-ink-subtle outline-hidden',
 			// An icon button: pressed it gives a little, as the kit's buttons do.
 			'press [--press:var(--press-scale-icon)] hover:bg-hover hover:text-ink focus-visible:shadow-focus',
 			density.icons.sm

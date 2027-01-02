@@ -56,7 +56,7 @@
 					</div>
 				</div>
 				<dl
-					class="bg-ink/4 grid grid-cols-3 rounded-[var(--control-radius,0.5rem)] py-2 text-center"
+					class="bg-ink/4 corner-control grid grid-cols-3 rounded-[var(--control-radius,0.5rem)] py-2 text-center"
 				>
 					{#each [['Patients', payload.patients], ['Years', payload.years], ['Rating', payload.rating]] as [term, value] (term)}
 						<div class="flex flex-col-reverse">

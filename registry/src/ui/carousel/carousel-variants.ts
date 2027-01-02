@@ -110,7 +110,7 @@ export const carouselVariants = tv({
 			// current picture draws its own.
 			"data-ring-ready:after:pointer-events-none data-ring-ready:after:absolute data-ring-ready:after:content-['']",
 			'data-ring-ready:after:top-(--ring-y) data-ring-ready:after:left-(--ring-x) data-ring-ready:after:h-(--ring-height) data-ring-ready:after:w-(--ring-width)',
-			'data-ring-ready:after:rounded-[var(--control-radius,0.5rem)] data-ring-ready:after:shadow-[0_0_0_2px_var(--color-ink)]',
+			'data-ring-ready:after:rounded-[var(--control-radius,0.5rem)] corner-control data-ring-ready:after:shadow-[0_0_0_2px_var(--color-ink)]',
 			// On a loop, the way from the last to the first is not travelled: the ring waits at the end.
 			// Between two pictures it stretches a little along its way.
 			'data-ring-ready:after:[--at:min(var(--carousel-progress,0),var(--ring-steps))] data-ring-ready:after:will-change-[translate,scale]',
@@ -121,7 +121,7 @@ export const carouselVariants = tv({
 			'data-ring-ready:*:data-current:shadow-none'
 		],
 		thumbnail: [
-			'relative shrink-0 cursor-pointer overflow-hidden rounded-[var(--control-radius,0.5rem)] outline-hidden',
+			'relative shrink-0 cursor-pointer overflow-hidden rounded-[var(--control-radius,0.5rem)] corner-control outline-hidden',
 			// It comes up to full with its slide, under the finger.
 			'press opacity-[calc(0.55+var(--carousel-current,0)*0.45)] hovered:opacity-100',
 			'data-current:[--carousel-current:1] data-current:shadow-[0_0_0_2px_var(--color-ink)] data-focus-visible:shadow-focus data-focus-visible:opacity-100'

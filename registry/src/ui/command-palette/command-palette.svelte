@@ -191,7 +191,7 @@
 
 	const rowClass = cn(
 		'flex shrink-0 cursor-default items-center gap-2.5 outline-hidden select-none',
-		'rounded-[var(--row-radius,0.5rem)] text-body text-ink transition-ink',
+		'rounded-[var(--row-radius,0.5rem)] corner-control text-body text-ink transition-ink',
 		'h-9 px-2.5 touch:h-11 touch:text-emphasis',
 		'data-disabled:pointer-events-none data-disabled:opacity-45',
 		'[&>svg]:text-ink-muted [&>svg]:size-4 [&>svg]:shrink-0 touch:[&>svg]:size-5'

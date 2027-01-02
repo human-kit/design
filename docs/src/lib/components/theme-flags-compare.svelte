@@ -50,7 +50,7 @@
 				>
 					{#each rows as row, index (row)}
 						<div
-							class="flex h-[var(--row-height,1.5rem)] items-center rounded-[var(--row-radius,0.5rem)] px-[var(--row-px,0.375rem)] {index ===
+							class="corner-control flex h-[var(--row-height,1.5rem)] items-center rounded-[var(--row-radius,0.5rem)] px-[var(--row-px,0.375rem)] {index ===
 							0
 								? 'bg-hover'
 								: ''}"

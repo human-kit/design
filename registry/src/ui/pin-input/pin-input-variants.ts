@@ -9,7 +9,7 @@ export const pinInputVariants = tv({
 	slots: {
 		root: 'flex w-fit items-center gap-1.5',
 		cell: [
-			'rounded-[var(--control-radius,0.5rem)] text-center text-ink tabular-nums caret-transparent outline-hidden placeholder:text-ink-subtle',
+			'rounded-[var(--control-radius,0.5rem)] corner-control text-center text-ink tabular-nums caret-transparent outline-hidden placeholder:text-ink-subtle',
 			field.box.within,
 			'data-invalid:shadow-invalid data-invalid:focus-within:shadow-invalid-focus data-readonly:cursor-default'
 		],

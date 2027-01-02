@@ -23,7 +23,7 @@ export const alertVariants = tv({
 		description: '',
 		actions: 'flex shrink-0 flex-wrap gap-1.5',
 		close: [
-			'grid shrink-0 cursor-pointer place-items-center rounded-[var(--control-radius,0.5rem)] outline-hidden',
+			'grid shrink-0 cursor-pointer place-items-center rounded-[var(--control-radius,0.5rem)] corner-control outline-hidden',
 			// An icon button: pressed it gives a little, as the kit's buttons do.
 			'press [--press:var(--press-scale-icon)] hover:bg-hover focus-visible:shadow-focus'
 		],

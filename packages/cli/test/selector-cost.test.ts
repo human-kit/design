@@ -16,8 +16,6 @@ const registry = join(dirname(fileURLToPath(import.meta.url)), '../../../registr
 const ALLOWED = [
 	// Tailwind's preflight and properties, and the theme's own line colour and corner shape.
 	/^(\*|::?before|::?after|::backdrop)$/,
-	// A project's own control-radius part takes the theme's corner: no bucket for a part of a class.
-	/^:where\(\[class\*=/,
 	// A stack of choice rows under a finger: its parent is the app's element, any tag, any class.
 	/^:where\(:not\(.*:has\(\s*>\s*\[data-choice-row\]/,
 	// The room a bare Scroll Edge keeps under a float, on the app's element, any tag: it has to

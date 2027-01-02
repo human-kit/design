@@ -32,7 +32,7 @@ export const collapsibleVariants = tv({
 				trigger: [
 					density.control.default,
 					density.px.default,
-					'-mx-[var(--control-px,0.5rem)] rounded-[var(--row-radius,0.5rem)] hovered:bg-hover'
+					'-mx-[var(--control-px,0.5rem)] rounded-[var(--row-radius,0.5rem)] corner-control hovered:bg-hover'
 				],
 				content: 'pt-1'
 			},
