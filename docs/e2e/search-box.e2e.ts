@@ -38,7 +38,7 @@ for (const form of ['sheet', 'dialog']) {
 	test(`the search of an autocomplete's ${form} is filled`, async ({ page }) => {
 		await load(page, '/lab/picker-forms');
 		await page.getByRole('button', { name: `Add a test ${form}` }).tap();
-		await filled(page.getByRole('dialog').getByRole('combobox'));
+		await filled(page.getByRole('dialog').getByRole('searchbox'));
 	});
 }
 
