@@ -33,6 +33,7 @@
 	import * as Spinner from '@registry/ui/spinner';
 	import Search from '@lucide/svelte/icons/search';
 	import SearchX from '@lucide/svelte/icons/search-x';
+	import { markFits } from '@registry/lib/mark-fits';
 
 	type Props = {
 		open?: boolean;
@@ -215,6 +216,7 @@
 
 {#snippet rows()}
 	<CommandPrimitive.List
+		{@attach markFits}
 		aria-label={label}
 		virtualized={virtualized ? true : undefined}
 		class={listClass}

@@ -11,6 +11,7 @@
 	import { useLabels } from '@registry/lib/labels';
 	import * as PickerPanel from '@registry/ui/picker-panel';
 	import { setSelectSheetContext } from './select-sheet-context';
+	import { markFits } from '@registry/lib/mark-fits';
 
 	type ListProps = ComponentProps<typeof SelectPrimitive.List<T>>;
 
@@ -202,6 +203,7 @@
 		{...restProps}
 	>
 		<SelectPrimitive.List
+			{@attach markFits}
 			class={cn(listClasses, 'max-h-60 p-[var(--panel-pad,0.25rem)]', listClass)}
 			{items}
 			{virtualizer}
@@ -231,6 +233,7 @@
 		sheetProps={{ 'data-select-sheet': '' }}
 	>
 		<SelectPrimitive.List
+			{@attach markFits}
 			class={cn(
 				listClasses,
 				'min-h-0 flex-1',

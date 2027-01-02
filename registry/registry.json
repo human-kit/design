@@ -474,6 +474,11 @@
 			"title": "Tree",
 			"description": "Nested rows that open and close, to pick one or several."
 		},
+		"mark-fits": {
+			"type": "registry:lib",
+			"title": "Mark Fits",
+			"description": "Says of a box that scrolls when it holds all it has, so its ends are not faded then. Shared by the pickers' lists, Composer and Scroll Area."
+		},
 		"keep-in-view": {
 			"type": "registry:lib",
 			"title": "Keep In View",

@@ -86,3 +86,21 @@ test('blurs the ends of its list only while there is more past them', async ({ p
 	await panel.getByRole('combobox').fill('');
 	await expect.poll(async () => (await panes())[1]).toBe(true);
 });
+
+test('on glass a list filtered until it fits keeps no fade', async ({ page }) => {
+	await page.addInitScript(() => localStorage.setItem('theme-flags', '{"material":"glass"}'));
+	await page.setViewportSize({ width: 1000, height: 420 });
+	const { panel } = await open(page);
+	const list = panel.getByRole('listbox');
+	const fades = () =>
+		list.evaluate((node) =>
+			['--scroll-fade-start', '--scroll-fade-end'].map(
+				(name) => getComputedStyle(node).getPropertyValue(name) !== '0px'
+			)
+		);
+	await list.evaluate((node) => (node.scrollTop = 60));
+	await expect.poll(fades).toEqual([true, true]);
+	await panel.getByRole('combobox').fill('appoint');
+	await expect(list).toHaveAttribute('data-fits');
+	await expect.poll(fades).toEqual([false, false]);
+});

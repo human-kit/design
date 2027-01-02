@@ -736,3 +736,33 @@ test.describe('the blur at the ends of a list', () => {
 		});
 	}
 });
+
+// On glass the same lists fade, and a list must not keep the fade it had before it was filtered.
+test.describe('the fade at the ends of a list, on glass', () => {
+	for (const form of forms) {
+		test(`goes as a filter makes a ${form} fit`, async ({ page }) => {
+			await page.addInitScript(() => localStorage.setItem('theme-flags', '{"material":"glass"}'));
+			await load(page);
+			const field = combobox(page, `City ${form}`);
+			await field.click();
+			const open = await settled(page, form);
+			const list = open.getByRole('listbox');
+			const fades = () =>
+				list.evaluate((node) =>
+					['--scroll-fade-start', '--scroll-fade-end'].map(
+						(name) => getComputedStyle(node).getPropertyValue(name) !== '0px'
+					)
+				);
+			await list.evaluate((node) => (node.scrollTop = 100));
+			await expect.poll(fades).toEqual([true, true]);
+			const typed = form === 'popover' ? field : search(open);
+			await typed.fill('chu');
+			await expect(page.getByRole('option')).toHaveText(['Chubut']);
+			await expect(list).toHaveAttribute('data-fits');
+			await expect.poll(fades).toEqual([false, false]);
+			await typed.fill('');
+			await expect(list).not.toHaveAttribute('data-fits');
+			await expect.poll(async () => (await fades())[1]).toBe(true);
+		});
+	}
+});
