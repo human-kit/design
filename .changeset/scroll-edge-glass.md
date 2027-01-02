@@ -10,7 +10,7 @@ Content now passes under what floats over it, and the kit does it by itself.
 - **Scroll Area.** New `header` and `footer` snippets float over the ends of the area. The rows at both ends stand clear of them, a focused row scrolls into the clear, and the scroll bar ends where they do. For something outside the area, use `insetTop` and `insetBottom`. `wash` names the surface the area stands on.
 - **Any other scroller.** Set `--scroll-edge-clear-top` or `--scroll-edge-clear-bottom` on it, and place an empty `ScrollEdge.Root` first or last in it. The room it keeps needs no script; add `data-scroll-clear` to it if an address with an anchor must land clear before one runs.
 
-A `ScrollEdge.Root` now writes what it asks of its parent on it, as `data-edge-holder`, and `theme.css` selects that in place of `:has()`, which made a long Dialog or Drawer open slower. The blur of a panel comes once the panel has arrived.
+A `ScrollEdge.Root` now writes what it asks of its parent on it, as `data-edge-holder`, and `theme.css` selects that in place of `:has()`, which made a long Dialog or Drawer open slower. The blur of a panel comes once the panel has arrived. While a drawer is dragged it stands down, leaving the wash, and eases back once the drawer has landed.
 
 The blur of a `ScrollEdge` is drawn in three passes under a mouse too, as it was on touch: half the work on each frame of a scroll, and the same look.
 

@@ -2469,6 +2469,13 @@
 	}
 }
 
+@keyframes scroll-edge-held {
+	from,
+	to {
+		--scroll-panes: none;
+	}
+}
+
 @layer components {
 	[data-scroll-edge='top'] {
 		--scroll-edge-to: to bottom;
@@ -2828,6 +2835,30 @@
 	   Not drawn rather than see-through, so that they appear with nothing to ease. */
 	[data-entering] [data-scroll-edge][data-beside] > [data-scroll-edge-effect] > [data-pane] {
 		display: none;
+	}
+
+	/* A panel dragged draws its blur again on each frame: the panes stand down, the wash stays.
+	   Let go, they wait for the landing and their blur eases in, where the lift would pop them. A
+	   pane leaving `display: none` is drawn at once, so the wait is an animation on the box around
+	   them, and `--scroll-panes` what it holds. */
+	:where([data-scroll-edge-effect] > [data-pane]) {
+		display: var(--scroll-panes, block);
+	}
+	[data-drawer-content][data-swiping] [data-scroll-edge-effect] {
+		--scroll-panes: none;
+	}
+	[data-drawer-content][data-swiped]:not([data-swiping]) [data-scroll-edge-effect] {
+		animation: scroll-edge-held 260ms;
+	}
+	:where([data-drawer-content][data-swiped]) [data-scroll-edge-effect] > [data-pane] {
+		transition:
+			backdrop-filter 150ms linear,
+			-webkit-backdrop-filter 150ms linear;
+
+		@starting-style {
+			-webkit-backdrop-filter: blur(0px);
+			backdrop-filter: blur(0px);
+		}
 	}
 
 	/* The wash alone, held further in, where there is no blur to keep the controls readable. */

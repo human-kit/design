@@ -203,6 +203,43 @@ test.describe('a dialog, by itself', () => {
 	});
 });
 
+test.describe('a drawer under a finger', () => {
+	test.use({ viewport: { width: 390, height: 740 }, hasTouch: true, isMobile: true });
+
+	test('its panes stand down while it is dragged, and ease back once it has landed', async ({
+		page
+	}) => {
+		await visit(page, '/docs/components/scroll-edge');
+		await page.getByRole('button', { name: 'Open the navigation' }).click();
+		const dialog = page.getByRole('dialog');
+		const body = dialog.locator('[data-overlay-part]').filter({ has: page.locator('nav') });
+		await expect(body).toHaveAttribute('data-scroll-under');
+		await body.evaluate((node) => (node.scrollTop = 190));
+		const pane = dialog.locator('[data-scroll-edge="top"] [data-pane="3"]');
+		await expect(pane).toHaveCSS('backdrop-filter', /^blur\([1-9]/);
+		const cdp = await page.context().newCDPSession(page);
+		const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', x?: number) =>
+			cdp.send('Input.dispatchTouchEvent', {
+				type,
+				touchPoints: x === undefined ? [] : [{ x, y: 370 }]
+			});
+		await touch('touchStart', 240);
+		for (const x of [225, 205, 190]) await touch('touchMove', x);
+		await expect(dialog).toHaveAttribute('data-swiping');
+		await expect(pane).toHaveCSS('display', 'none');
+		await expect(dialog.locator('[data-scroll-edge="top"] [data-wash]')).toHaveCSS(
+			'display',
+			'block'
+		);
+		for (const x of [210, 240]) await touch('touchMove', x);
+		await touch('touchEnd');
+		// Still out at the lift, while the panel lands.
+		expect(await pane.evaluate((node) => getComputedStyle(node).display)).toBe('none');
+		await expect(pane).toHaveCSS('display', 'block');
+		await expect(pane).toHaveCSS('backdrop-filter', /^blur\([1-9]/);
+	});
+});
+
 test.describe('a Scroll Area with a header and a footer', () => {
 	async function open(page: Page, flags?: string) {
 		await visit(page, '/docs/components/scroll-area', flags);

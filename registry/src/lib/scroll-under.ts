@@ -247,9 +247,17 @@ export function scrollUnder(scroller: HTMLElement, { parts, drag, report }: Opti
 	const listeners = new AbortController();
 	scroller.addEventListener('scroll', () => past(), { passive: true, signal: listeners.signal });
 
+	// A panel that has been dragged says so: its blur comes back after it lands (theme.css).
+	const panel = scroller.closest<HTMLElement>('[data-drawer-content]');
+	const drags = new MutationObserver(() => {
+		if (panel?.hasAttribute('data-swiping')) panel.dataset.swiped = '';
+	});
+	if (panel) drags.observe(panel, { attributeFilter: ['data-swiping'] });
+
 	return () => {
 		cancelAnimationFrame(waiting);
 		listeners.abort();
+		drags.disconnect();
 		mutation.disconnect();
 		resize.disconnect();
 		reset();
