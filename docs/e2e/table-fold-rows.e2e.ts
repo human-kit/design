@@ -11,7 +11,7 @@ type Frame = { height: number; next: number };
 async function toggle(page: Page) {
 	const button = page.getByRole('button', { name: 'Embryos of IVF-318' });
 	await button.evaluate((node) => {
-		const frame = node.closest('table')!.parentElement!;
+		const frame = node.closest<HTMLElement>('[data-table-frame]')!;
 		const frames: Frame[] = [];
 		(window as unknown as { foldFrames: Frame[] }).foldFrames = frames;
 		const start = performance.now();
@@ -85,7 +85,7 @@ test('a wide table stays where it was scrolled while its rows fold', async ({ pa
 	await open(page);
 	const button = page.getByRole('button', { name: 'Embryos of IVF-318' });
 	const places = await button.evaluate(async (node) => {
-		const frame = node.closest('table')!.parentElement!;
+		const frame = node.closest<HTMLElement>('[data-table-frame]')!;
 		frame.scrollLeft = 30;
 		const seen: number[] = [];
 		const start = performance.now();

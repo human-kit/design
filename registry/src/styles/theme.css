@@ -2225,6 +2225,195 @@
 	}
 }
 
+/*
+ * A table drawn as cards, one per row, as a list on a phone (Table's `stack`). The row's name is the
+ * title of its card, with its checkbox before it and its buttons after it; under them each value
+ * stands after its column's name (`data-label`, written by the table). The header keeps what can be
+ * pressed, the sortable names and the box that chooses all; the rest of it is left to a screen
+ * reader. Everything here overrides what the table sets on its parts inline, thus `!important`.
+ */
+@utility table-stack {
+	display: block !important;
+	width: 100% !important;
+	min-width: 0 !important;
+	padding: 0.5rem;
+
+	& colgroup {
+		display: none;
+	}
+
+	& :is(thead, tbody, tfoot, caption) {
+		display: block;
+	}
+
+	& tr:not([data-virtual-spacer]) {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		column-gap: 0.625rem;
+	}
+
+	/* A cell of a hidden column stays hidden. */
+	& :is(th, td):not([aria-hidden]) {
+		display: flex !important;
+		position: static !important;
+		width: auto !important;
+		min-width: 0 !important;
+		max-width: none !important;
+		height: auto !important;
+		padding: 0;
+		border: 0;
+		background: none !important;
+		box-shadow: none !important;
+		white-space: normal !important;
+		text-align: start;
+	}
+
+	& tbody tr > * {
+		order: 1;
+		flex: 1 0 100%;
+		justify-content: space-between;
+		align-items: baseline;
+		gap: 0.75rem;
+		min-height: 1.5rem;
+	}
+
+	& tbody tr > :not([data-table-lead], .table-check, .table-actions)::before {
+		content: attr(data-label);
+		content: attr(data-label) / '';
+		flex: none;
+		color: var(--color-ink-muted);
+	}
+
+	& tbody tr > :empty {
+		display: none !important;
+	}
+
+	/* The title line: the box, the name, the buttons. */
+	& tbody tr > [data-table-lead] {
+		order: -1;
+		flex: 1 1 0%;
+		justify-content: flex-start;
+		align-items: center;
+		min-height: 2rem;
+		font-weight: 500;
+		font-size: 1.0625em;
+	}
+
+	& tbody tr > .table-check {
+		order: -2;
+		flex: none;
+		align-items: center;
+	}
+
+	& tbody tr > .table-actions {
+		order: 0;
+		flex: none;
+		align-items: center;
+		margin-block: -0.25rem;
+		margin-inline-end: -0.25rem;
+	}
+
+	& .table-check > [data-table-checkbox] {
+		margin: 0;
+	}
+
+	& tbody tr:not([data-empty]) {
+		padding: 0.625rem 0.75rem;
+		margin-bottom: 0.5rem;
+		row-gap: 0.125rem;
+		border-radius: calc(max(0px, var(--panel-round, 0.75rem) - 0.5rem) * var(--corner-scale, 1));
+		background:
+			linear-gradient(var(--row-fill), var(--row-fill)),
+			color-mix(in oklch, var(--color-ink) 4%, transparent);
+	}
+
+	& tbody tr:last-child {
+		margin-bottom: 0;
+	}
+
+	/* A section's name and the empty message stand on no card. */
+	& tbody tr[data-table-section] {
+		background: none;
+		padding-block: 0.25rem;
+	}
+
+	& tbody tr[data-table-section] > * {
+		justify-content: flex-start;
+	}
+
+	& tbody tr[data-table-section] > *::before {
+		content: none;
+	}
+
+	& tbody tr[data-table-section] > * > * {
+		width: 100%;
+	}
+
+	& tbody tr[data-empty] > td {
+		justify-content: center;
+		min-height: 6rem;
+		text-align: center;
+
+		& > * {
+			width: 100%;
+		}
+
+		&::before {
+			content: none;
+		}
+	}
+
+	/* The footer's values on one line, the first at the start and the last at the end. */
+	& tfoot tr {
+		justify-content: space-between;
+		padding: 0.5rem 0.75rem 0.25rem;
+	}
+
+	/* The names that sort, as a row of chips that scrolls when they do not fit. */
+	& thead tr:not([data-virtual-spacer]) {
+		flex-wrap: nowrap;
+		column-gap: 0.25rem;
+		overflow-x: auto;
+		scrollbar-width: none;
+	}
+
+	/* Out of sight, not out of the tree: a name that cannot be pressed. */
+	& thead th:not([data-sortable], .table-check):not([aria-hidden]) {
+		position: absolute !important;
+		width: 1px !important;
+		height: 1px !important;
+		overflow: hidden !important;
+		clip-path: inset(50%);
+	}
+
+	& thead th:is([data-sortable], .table-check) {
+		flex: none;
+		align-items: center;
+		min-height: 2.75rem;
+	}
+
+	& thead th[data-sortable] > button {
+		margin: 0;
+		padding-inline: 0.5rem;
+		height: 1.75rem;
+		flex-direction: row;
+		background-color: color-mix(in oklch, var(--color-ink) 5%, transparent);
+
+		& svg {
+			opacity: 1;
+		}
+	}
+
+	& thead .table-check {
+		padding-inline: 0.75rem 0.375rem;
+	}
+
+	& thead th[data-sortable] [data-table-column-resizer] {
+		display: none;
+	}
+}
+
 @utility scroll-fade-y {
 	--scroll-fade-size: 1.5rem;
 	mask-image: linear-gradient(

@@ -28,7 +28,10 @@
 
 <!-- The column's metadata and its header cell in one part. -->
 <TablePrimitive.Column {...columnProps}>
-	<TablePrimitive.ColumnHeaderCell class={styles.head({ class: className })}>
+	<TablePrimitive.ColumnHeaderCell
+		data-row-header={columnProps.rowHeader ? '' : undefined}
+		class={styles.head({ class: className })}
+	>
 		{#if sortable}
 			<TablePrimitive.SortTrigger class={styles.sort()}>
 				{#snippet children({ sortDirection })}

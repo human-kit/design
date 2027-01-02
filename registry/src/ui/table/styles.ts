@@ -31,7 +31,9 @@ const focusRing = [
 const touchRows = [
 	'touch:[&_tbody_tr[data-actionable]>*]:h-(--row-height)',
 	'touch:[&[data-selection-mode=single]_tbody_tr>*]:h-(--row-height)',
-	'touch:[&[data-selection-mode=multiple]_tbody_tr>*]:h-(--row-height)'
+	'touch:[&[data-selection-mode=multiple]_tbody_tr>*]:h-(--row-height)',
+	// A name that sorts is a button: its line takes the 44px of a thumb.
+	'touch:[&_thead_th[data-sortable]]:h-11'
 ];
 
 const rowFill = [
@@ -85,6 +87,28 @@ const ruleInset = [
 ];
 
 /**
+ * On a frame under 30rem, as a phone's, pins would leave no room to scroll in: the column at the
+ * end goes back into its place, and so does a pinned checkbox, whose neighbour takes the start.
+ */
+const narrowPins = [
+	'@max-[30rem]/table:[&_[data-pinned=right]]:static! @max-[30rem]/table:[&_[data-pinned=right]]:shadow-none!',
+	'@max-[30rem]/table:[&_.table-check[data-pinned=left]]:static!',
+	'@max-[30rem]/table:[&_.table-check[data-pinned=left]+[data-pinned=left]]:start-0!'
+];
+
+/**
+ * The column that names the row stays at the start while the others scroll (scroll-cue.ts marks
+ * its cells). It paints the surface only while there is something to pass under it, and casts a
+ * soft shadow once something has.
+ */
+const lead = [
+	'[&_[data-table-lead]]:sticky! [&_[data-table-lead]]:start-0 [&_tbody_[data-table-lead]]:z-1 [&_thead_[data-table-lead]]:z-3',
+	'group-data-[overflow-x]/table-frame:[&_[data-table-lead]]:[background:linear-gradient(var(--row-fill),var(--row-fill)),var(--table-surface)]',
+	'group-data-[more-start]/table-frame:[&_[data-table-lead]]:shadow-[inset_-1px_0_0_var(--color-line),6px_0_8px_-6px_oklch(0_0_0/0.2)]',
+	'rtl:group-data-[more-start]/table-frame:[&_[data-table-lead]]:shadow-[inset_1px_0_0_var(--color-line),-6px_0_8px_-6px_oklch(0_0_0/0.2)]'
+];
+
+/**
  * Rows of data in columns. Rows are 32px, a hairline between them; the header is a line of
  * muted names over a rule, and it stays at the top while the rows scroll under it. The grey of
  * the kit marks the row under the pointer, when a row can be pressed, and the chosen ones; a
@@ -94,13 +118,24 @@ const ruleInset = [
 export const tableVariants = tv({
 	slots: {
 		// A container, so the empty row can be as wide as the frame rather than the table.
-		frame: '@container/table relative w-full overflow-auto',
+		frame: 'group/table-frame @container/table relative w-full overflow-auto',
+		// As wide as the table, and no narrower than the frame.
+		track: 'grid w-fit min-w-full [&>*]:[grid-area:1/1]',
+		// Says there is more to the end: what is there fades into the surface, against a faint shade
+		// that shows also where the cut falls between two columns. It stays at the edge of the frame.
+		more: [
+			'pointer-events-none sticky start-[calc(100cqw-2rem)] z-4 w-8 justify-self-start opacity-0 transition-opacity duration-150',
+			'bg-[linear-gradient(to_left,color-mix(in_oklch,var(--color-ink)_9%,transparent),transparent_0.75rem),linear-gradient(to_right,transparent,var(--table-surface))]',
+			'rtl:-scale-x-100 group-data-[more-end]/table-frame:opacity-100'
+		],
 		table: [
 			'w-full border-separate border-spacing-0 text-ink',
 			density.text.label,
 			rowFill,
 			touchRows,
 			pinned,
+			narrowPins,
+			lead,
 			cells,
 			ruleInset,
 			focusRing
@@ -145,11 +180,13 @@ export const tableVariants = tv({
 		check: 'table-check w-10 px-0 [&>[data-table-checkbox]]:mx-auto [&>[data-table-checkbox]]:flex',
 		// A cell of buttons, as a row's menu: a 24px button with 8px at its sides, so its icon
 		// sits where the text of a cell starts.
-		actions: 'w-10 px-2 [&>*]:mx-auto [&>*]:flex',
+		actions: 'table-actions w-10 px-2 [&>*]:mx-auto [&>*]:flex',
 		// The message stays in view on a table wider than its frame: as wide as the frame and
 		// held at its start while the columns scroll.
 		empty: '[&>td]:h-24 [&>td]:p-0 [&>td]:text-ink-subtle',
 		emptyContent: 'sticky start-0 flex w-[100cqw] items-center justify-center px-3 text-center',
+		// Held at the start of the frame while the columns scroll, and as wide as it.
+		sectionContent: 'sticky start-3 z-5 w-[calc(100cqw-1.5rem)]',
 		section: [
 			'relative outline-hidden [&>td]:h-8 [&>td]:border-b [&>td]:border-line [&>td]:bg-ink/2 [&>td]:px-3',
 			'[&>td]:text-[length:var(--caption-text,0.6875rem)]/[var(--caption-leading,1rem)] [&>td]:font-medium [&>td]:text-ink-muted'
@@ -173,15 +210,21 @@ export const tableVariants = tv({
 			// nothing; with something under them they paint `--table-surface`, the card's white:
 			// set it to the ground when that is another.
 			ghost: {
-				frame: 'group/table-frame [--table-surface:var(--color-surface)]',
+				frame: '[--table-surface:var(--color-surface)]',
 				table: [
 					'group-[:not([data-stuck])]/table-frame:[&_thead_th:not([data-pinned])]:bg-transparent',
 					'group-[:not([data-stuck]):not([data-overflow-x])]/table-frame:[&_[data-pinned]]:[background:linear-gradient(var(--row-fill),var(--row-fill))]'
 				]
 			}
+		},
+		// theme.css draws it (`table-stack`).
+		stack: {
+			never: {},
+			narrow: { table: '@max-[30rem]/table:table-stack' },
+			always: { table: 'table-stack' }
 		}
 	},
-	defaultVariants: { variant: 'outline' }
+	defaultVariants: { variant: 'outline', stack: 'never' }
 });
 
 export const tableStyles = tableVariants();
