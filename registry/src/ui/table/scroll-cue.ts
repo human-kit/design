@@ -7,8 +7,9 @@
  *   (`data-table-lead-column`). A table with pinned columns of its own is left as its author set it;
  * - how much of each side the columns that stay take (`--table-pin-left`, `--table-pin-right`),
  *   so each edge starts where they end;
- * - in a table that has to scroll anyway, that a column takes the width of its words
- *   (`data-table-natural`), where one that fits wraps them instead.
+ * - on a narrow frame, which cells are long enough to go to two lines (`data-table-wraps`), and
+ *   whether the table has to scroll anyway, each column then as wide as its words
+ *   (`data-table-natural`).
  *
  * It measures when a width changes, and once more after the heights settle, as new rows can wrap
  * without changing one. Never as the table scrolls.
@@ -18,6 +19,9 @@ const MOST = 0.6;
 // A line of a cell, and a little: rows this much taller wrapped than not go over two lines.
 const LINE = 24;
 const SETTLE = 200;
+// In rem: the frame's container query (styles.ts), and the words a cell keeps on one line.
+const NARROW = 30;
+const SHORT = 8;
 
 export function scrollCue(frame: HTMLElement, report: (overflows: boolean) => void) {
 	if (typeof ResizeObserver === 'undefined') return;
@@ -65,12 +69,36 @@ export function scrollCue(frame: HTMLElement, report: (overflows: boolean) => vo
 				.map((row) => row.offsetHeight)
 		);
 
-	// Wrapped into its frame if that fits on two lines a cell, and as wide as its words if not.
+	// Read off the text alone, not off the layout: a cell's box is as wide as its column.
+	const pen = document.createElement('canvas').getContext('2d');
+	const mark = (node: HTMLTableElement, narrow: boolean, rem: number) => {
+		const cells = [
+			...node.querySelectorAll<HTMLElement>(
+				':scope > tbody > tr:not([data-empty], [data-table-section]) > :is(td, th)'
+			)
+		];
+		const long = new Set(
+			cells.filter((cell) => {
+				if (!narrow || !pen) return false;
+				const { fontWeight, fontSize, fontFamily } = getComputedStyle(cell);
+				pen.font = `${fontWeight} ${fontSize} ${fontFamily}`;
+				return pen.measureText(cell.textContent?.trim() ?? '').width > SHORT * rem;
+			})
+		);
+		for (const cell of cells) cell.toggleAttribute('data-table-wraps', long.has(cell));
+	};
+
+	// On a narrow frame: wrapped into it if that fits on two lines a cell, and as wide as its words
+	// if not. A wide one is left alone.
 	const size = (node: HTMLTableElement, overflows: () => boolean) => {
 		node.removeAttribute('data-table-natural');
+		const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
 		const style = getComputedStyle(node);
 		// A fixed layout has no width of its words: its widest is as wide as the browser goes.
-		if (style.tableLayout !== 'auto' || style.display === 'block') return;
+		const narrow =
+			frame.clientWidth < NARROW * rem && style.tableLayout === 'auto' && style.display !== 'block';
+		mark(node, narrow, rem);
+		if (!narrow) return;
 		const fits = !overflows();
 		const wrapped = tallest(node);
 		node.setAttribute('data-table-natural', '');
@@ -83,7 +111,6 @@ export function scrollCue(frame: HTMLElement, report: (overflows: boolean) => vo
 		// Measuring narrows the table for a moment, which would lose the place scrolled to.
 		const at = frame.scrollLeft;
 		const overflows = () => frame.scrollWidth - frame.clientWidth > 1;
-		// As it would lay out in its frame first; only if that does not fit, as wide as its words.
 		size(node, overflows);
 		frame.scrollLeft = at;
 		const over = overflows();

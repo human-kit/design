@@ -73,7 +73,7 @@ export const doc: ComponentDoc = {
 		resizing: {
 			title: 'Column widths',
 			description:
-				'`width` fixes a column, `defaultWidth` starts it, and `resizable` adds a grip at its end, by pointer or by keyboard, within `minWidth` and `maxWidth`. A column takes the width of its words, up to 16rem, and they wrap past that; a cell with `truncate` ends its text in an ellipsis instead, so put the whole text in its `title`.'
+				'`width` fixes a column, `defaultWidth` starts it, and `resizable` adds a grip at its end, by pointer or by keyboard, within `minWidth` and `maxWidth`. A cell keeps to one line; `whitespace-normal` on it wraps it. A cell with `truncate` ends its text in an ellipsis; put the whole text in its `title`. While the frame is under 30rem, columns without grips, pins or `fr` widths take the width of their words instead, and long ones go to two lines.'
 		},
 		pinned: {
 			title: 'Pinned columns',

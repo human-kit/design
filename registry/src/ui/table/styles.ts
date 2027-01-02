@@ -98,18 +98,17 @@ const narrowPins = [
 ];
 
 /**
- * A column takes the width of its words, up to 16rem: nothing is cut unless the app asks
- * (`truncate`). A table that fits its frame by wrapping to two lines does, and one that has to
- * scroll takes those widths whole (scroll-cue.ts). Columns with grips, pins or `fr` widths, and a
- * virtualized body, keep the widths they are told, as does a table that truncates; a virtualized
- * one keeps its one-line rows.
+ * On a narrow frame, as a phone's, nobody can hover to read a cut word: columns take the width of
+ * their words, and a cell of long ones (`data-table-wraps`, scroll-cue.ts) goes to two lines where
+ * that makes the table fit, up to 16rem. Columns with grips, pins or `fr` widths and a virtualized
+ * body keep the widths they are told. A wide frame keeps one line a cell and its widths:
+ * `whitespace-normal` on a cell wraps it there.
  */
 const words = [
-	'[&:not(:has([data-table-column-resizer],[data-pinned],[data-virtual-spacer],[data-table-column-fill],.truncate))]:table-auto!',
-	'data-[table-natural]:w-max!',
-	'[&:has([data-table-column-resizer],[data-virtual-spacer])_tbody_:is(td,th)]:whitespace-nowrap',
-	// A number or a code is not broken: `tabular-nums` and cells aligned to the end keep one line.
-	'[&_tbody_:is(.tabular-nums,.text-end)]:whitespace-nowrap'
+	'@max-[30rem]/table:[&:not(:has([data-table-column-resizer],[data-pinned],[data-virtual-spacer],[data-table-column-fill]))]:table-auto!',
+	'@max-[30rem]/table:data-[table-natural]:w-max!',
+	'@max-[30rem]/table:[&_[data-table-wraps]]:max-w-64 @max-[30rem]/table:[&_[data-table-wraps]]:py-1',
+	'@max-[30rem]/table:[&_[data-table-wraps]]:whitespace-normal'
 ];
 
 /**
@@ -149,8 +148,8 @@ export const tableVariants = tv({
 		body: '',
 		footer: '',
 		row: 'group/row relative bg-(--row-fill) transition-ink outline-hidden data-disabled:text-ink-subtle',
-		// A word longer than its column ends in an ellipsis rather than running under the next one.
-		cell: 'relative h-8 max-w-64 overflow-hidden border-b border-line px-3 py-1 text-start align-middle font-normal text-ellipsis outline-hidden',
+		// A text longer than its column ends in an ellipsis rather than running under the next one.
+		cell: 'relative h-8 overflow-hidden border-b border-line px-3 text-start align-middle font-normal text-ellipsis whitespace-nowrap outline-hidden',
 		// Sticky over the rows, on the frame's surface. The primitive sets `position: relative`
 		// on the head for its grip, thus `sticky!`; a pinned head stays sticky on both axes.
 		head: [
@@ -183,7 +182,7 @@ export const tableVariants = tv({
 		// The 16px box in a 40px column: 12px at its sides, the inset of every other cell, and 8px
 		// over and under it.
 		check:
-			'table-check w-10 px-0 [&>[data-table-checkbox]]:mx-auto [&>[data-table-checkbox]]:flex touch:z-1 touch:overflow-visible touch:ps-1',
+			'table-check w-10 px-0 [&>[data-table-checkbox]]:mx-auto [&>[data-table-checkbox]]:flex touch:z-1 touch:overflow-visible @max-[30rem]/table:touch:w-11!',
 		// A cell of buttons, as a row's menu: a 24px button with 8px at its sides, so its icon
 		// sits where the text of a cell starts.
 		actions: 'table-actions w-10 px-2 [&>*]:mx-auto [&>*]:flex',

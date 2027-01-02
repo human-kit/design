@@ -43,8 +43,8 @@ test('no word is cut unless the app asks, and no column is squeezed to do it', a
 				.filter((cell) => {
 					const css = getComputedStyle(cell);
 					return (
-						// A stacked table keeps its names that do not sort in a 1px box, unseen.
-						cell.clientWidth > 1 &&
+						// A stacked table keeps its names that do not sort in a clipped box, unseen.
+						css.clipPath === 'none' &&
 						!cell.matches('.truncate, :has(.truncate)') &&
 						css.overflowX !== 'visible' &&
 						cell.scrollWidth > cell.clientWidth + 1
@@ -53,6 +53,30 @@ test('no word is cut unless the app asks, and no column is squeezed to do it', a
 				.map((cell) => cell.textContent?.trim())
 		);
 	await expect.poll(cut).toEqual([]);
+});
+
+test('short words keep to one line, and only long ones take two', async ({ page }) => {
+	await open(page);
+	const table = grid(page, 'Patients').filter({ hasText: 'Valentina Castro' }).first();
+	await table.scrollIntoViewIfNeeded();
+	await expect
+		.poll(() =>
+			page.locator('[data-table-frame] tbody tr > :is(td, th)').evaluateAll((cells) => {
+				const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+				const pen = document.createElement('canvas').getContext('2d')!;
+				return cells
+					.filter((cell) => {
+						const css = getComputedStyle(cell);
+						if (css.display !== 'table-cell' || cell.closest('[data-empty], [data-table-section]'))
+							return false;
+						pen.font = `${css.fontWeight} ${css.fontSize} ${css.fontFamily}`;
+						const words = cell.textContent?.trim() ?? '';
+						return words && pen.measureText(words).width <= 8 * rem && css.whiteSpace !== 'nowrap';
+					})
+					.map((cell) => cell.textContent?.trim());
+			})
+		)
+		.toEqual([]);
 });
 
 test('a row a thumb presses is 44px, and so is what its checkbox takes', async ({ page }) => {
@@ -67,14 +91,15 @@ test('a row a thumb presses is 44px, and so is what its checkbox takes', async (
 	const missed = await box.evaluate((node) => {
 		const { x, y, width, height } = node.getBoundingClientRect();
 		const [cx, cy] = [x + width / 2, y + height / 2];
+		// The rows are 44px apart, so their targets meet: short of the meeting by the pixel it snaps to.
 		return [
-			[-21, 0],
-			[21, 0],
-			[0, -21],
-			[0, 21]
-		].filter(([dx, dy]) => !node.contains(document.elementFromPoint(cx + dx, cy + dy))).length;
+			[-20, 0],
+			[20, 0],
+			[0, -20],
+			[0, 20]
+		].filter(([dx, dy]) => !node.contains(document.elementFromPoint(cx + dx, cy + dy)));
 	});
-	expect(missed).toBe(0);
+	expect(missed).toEqual([]);
 });
 
 test('a pinned checkbox and a column pinned at the end give way on a phone', async ({ page }) => {
@@ -142,6 +167,31 @@ test('a stacked table draws one list, and is still read as a table', async ({ pa
 
 test.describe('wide', () => {
 	test.use({ viewport: { width: 1280, height: 800 }, hasTouch: false, isMobile: false });
+
+	test('a wide frame lays its tables out as one without the phone rules', async ({ page }) => {
+		await open(page);
+		await expect(page.locator('[data-table-wraps], [data-table-natural]')).toHaveCount(0);
+		// One line a cell, and the widths the table had: forcing both on changes no box.
+		const moved = await page.locator('[data-table-frame] > div > table').evaluateAll((tables) =>
+			tables.flatMap((table) => {
+				const boxes = () =>
+					[...table.querySelectorAll('tr > *')]
+						.map((cell) => {
+							const { width, height } = cell.getBoundingClientRect();
+							return `${Math.round(width)}x${Math.round(height)}`;
+						})
+						.join();
+				const before = boxes();
+				for (const cell of table.querySelectorAll<HTMLElement>('td, tbody th')) {
+					cell.style.setProperty('white-space', 'nowrap', 'important');
+					cell.style.setProperty('max-width', 'none', 'important');
+					cell.style.setProperty('padding-block', '0', 'important');
+				}
+				return boxes() === before ? [] : [table.getAttribute('aria-label')];
+			})
+		);
+		expect(moved).toEqual([]);
+	});
 
 	test('a narrow-stacked table keeps its columns where there is room', async ({ page }) => {
 		await open(page);
