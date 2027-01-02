@@ -1,7 +1,8 @@
 # @human-kit/design performance bench
 
-A reproducible comparison of **@human-kit/design** (Svelte 5, copied in with its CLI over
-@human-kit/ui) against three libraries people pick for the same job:
+The benchmark of **@human-kit/design** (Svelte 5, copied in with its CLI over @human-kit/ui). It
+answers two questions: did a component get heavier or slower than in another version of the kit,
+and how does it compare with the libraries people pick for the same job:
 
 | library | framework | how it was installed |
 | --- | --- | --- |
@@ -16,27 +17,110 @@ the docs build or the repo's lint and format runs.
 ## Running it
 
 ```sh
+pnpm install                                           # at the repo root
 cd bench
 pnpm install
 pnpm exec playwright install chromium-headless-shell
-node run.mjs --build --label my-run   # regenerate the pages, build the four apps, measure
-node lib/report.mjs results/my-run.json > results/my-run.md
-node lib/html-report.mjs results/my-run.json   # colored HTML tables, see below
+
+node run.mjs fast                                      # weight, DOM, SSR bytes: latest vs worktree
+node run.mjs full                                      # plus CPU, memory, SSR time, stress
+node run.mjs compare --label my-run                    # hk design against the other libraries
+node run.mjs verify                                    # every page renders, mounts and responds
+node run.mjs diff results/fast/base.json results/fast/head.json
 ```
 
-The options are documented at the top of `run.mjs`: `--phases`, `--apps`, `--runs`,
-`--throttle`, `--headed`. A full run (5 runs, every phase) takes about three hours.
+| command | what | builds | about how long |
+| --- | --- | --- | --- |
+| `fast` | weight, DOM and SSR bytes of every component; deterministic | hk, two versions | 12 min on one laptop, half of it building; CI runs 4 shards (`--shard i/4`) |
+| `full` | `fast` plus CPU, RAM, SSR time and the scenarios; timings | hk, two versions | hours: narrow it with `--components` or `--phases` |
+| `compare` | hk design against the other three, every phase | four apps | hours |
+| `verify` | one pass over every page, console errors included | one app | 5 min |
 
-One manual step remains in the hk app: `@human-kit/design add` installs `tw-animate-css` as a
-runtime dependency, which breaks the SvelteKit production build. The app here has it in
-`devDependencies`, as shadcn-svelte does (fix 3 below).
+All the options are at the top of `run.mjs`. Servers listen on `127.0.0.1` on a free port and are
+stopped by PID. Do not trust timings from a machine that is doing something else.
 
-Servers listen on `127.0.0.1` on a free port and are stopped by PID.
+### Versions of hk design
+
+`--base`, `--head` (in `fast` and `full`) and `--hk` (in `compare` and `verify`) take:
+
+| value | components | CLI |
+| --- | --- | --- |
+| `latest`, `x.y.z` | rebuilt from the git tag `@human-kit/design@x.y.z` | the published package, from npm |
+| `git:<ref>` | the registry at that commit | that commit's |
+| `worktree` | the registry of the working tree, uncommitted edits included | the working tree's |
+
+The CLI does not carry the components: it downloads them from design.human-kit.com, which only
+serves the newest ones. That is why a release is rebuilt from its tag, and why the clone needs its
+tags. The npm packages are pinned to the exact versions of that source's `pnpm-lock.yaml`,
+@human-kit/ui among them (1.9.5 for 0.1.0, 1.23.1 for 0.11.0). Svelte, SvelteKit, Vite and
+Tailwind are the bench's, the same for every version. So a version is reproduced as far as its
+components and its runtime packages go, not the toolchain its users had on release day.
+`0.0.0-stage` has no tag and cannot be rebuilt.
+
+The app of each side is written to `apps/hk-design/.versions/<side>/`, which is not committed;
+the packages are cached there too. A component that a version does not have is listed in
+`meta.missing` and skipped, and the kitchen sink holds the components both sides have.
+
+### Results files
+
+`fast` writes `results/fast/base.json` and `head.json`, `full` the same under `results/full`:
+
+```json
+{ "meta": { "mode": "fast", "version": {}, "metrics": {}, "errors": [] },
+  "rows": { "button": { "weight.js.gzip": { "value": 1234 } } } }
+```
+
+A row is a component, `_baseline` (the page with no component, absolute values),
+`_kitchen-sink`, `_calibration` or `stress/<scenario>`. The other values of a component are
+marginal: its page minus the baseline page. `value` is the best sample, and `samples` keeps all
+of them. `meta.metrics` gives every metric's unit and whether the same build always gives the
+same number. Nothing here judges a difference: that is for whatever reads the files.
+
+`_calibration` is a workload with no library in it, run in every run. Divide a timing by it to
+compare runs of different machines.
+
+`compare` writes `results/<label>.json` in the format `lib/report.mjs` and `lib/html-report.mjs`
+read, and one file of rows per library under `results/<label>/`.
+
+## Every component brings its benchmark
+
+`specs/<component>.mjs` declares the component's page and its main interaction, for hk design and
+for the other libraries:
+
+```js
+export default {
+	copies: 50, // how many the CPU and memory phases mount
+	interaction: { type: 'click', target: { role: 'button', name: 'Open' }, result: { visible: '[role="dialog"]' } },
+	hk: { imports: [ns('Dialog', 'dialog')], script: '', markup: '<Dialog.Root>…' },
+	'shadcn-svelte': { imports: [], markup: '…' },
+	'shadcn-react': { imports: [], hooks: '', markup: '…' },
+	mui: { na: 'MUI ships no such component.' }
+};
+```
+
+- `markup` may use `{tick}` (a number every copy reads, changed to time an update), `{index}` and
+  `{uid}` (a unique id).
+- The interaction types are in `lib/interact.mjs`, the result probes in `lib/browser.mjs`. A
+  component that only shows declares `{ type: 'none', reason }`. A library block may carry its
+  own `interaction`.
+- A library that does not ship the piece says `{ na: 'why' }`. Nothing is built by hand for it,
+  and a piece only counts when it is comparable in features, accessibility and ease of use.
+
+`scripts/check-coverage.mjs` fails when a folder of `registry/src/ui` has neither a spec nor a
+waiver with its reason in `specs/waivers.json`. It is part of `pnpm run lint`, so a new component
+cannot be merged without its benchmark. After adding one:
+
+```sh
+node scripts/check-coverage.mjs
+node run.mjs verify --components <name>
+```
 
 ## Method
 
 It follows the hk ui `BENCHMARKS.md` method.
 
+- **A/B alternates.** With two versions every sample is taken on one and then on the other, in an
+  order that flips each run.
 - **Production builds only.** SvelteKit with `adapter-node`. React with a Vite client build plus
   an SSR build behind a small Node server (`server.mjs`) that streams nothing. It renders with
   `renderToString` and injects the manifest's modulepreloads and stylesheets, the same as the
@@ -44,8 +128,8 @@ It follows the hk ui `BENCHMARKS.md` method.
 - **One machine, one browser, one session.** The four servers run side by side and are measured
   in turn, in a headless Chromium 160 from Playwright 1.66.
 - **CPU throttled 4x** with CDP (`Emulation.setCPUThrottlingRate`) for load, interactions and
-  stress. Server render time is not throttled.
-- **5 runs per measurement.** The headline is the best run, because a busy machine only ever
+  stress. Server render time and memory are not throttled.
+- **5 runs per timing** (`--runs`). The headline is the best run, because a busy machine only ever
   makes a run slower. Beside it sits the spread, `(worst - best) / best`. When hk and another
   library differ by less than the larger of the two spreads (and never less than 5%), the
   comparison reads **inconclusive**, not a win. Byte sizes have no noise; within 3% they tie.
@@ -61,42 +145,81 @@ It follows the hk ui `BENCHMARKS.md` method.
 | load | FCP, LCP, hydration, TBT, long tasks, JS heap, DOM size | `PerformanceObserver` for paint, LCP and longtask. Hydration runs from a mark before the framework starts to a mark in the root's mount (`onMount` in SvelteKit, `useLayoutEffect` in React). TBT counts the part of each long task over 50 ms after FCP. The heap is read after a forced GC. |
 | interact | INP-style latency at 4x | Event Timing (`durationThreshold: 16`) gives input to next paint. A per-frame probe gives input to the first frame that shows the result (list open, tab panel switched, count updated). Input is raw CDP mouse and keyboard at the target's centre, found before the clock starts. |
 | stress | 500 Buttons, 200 Inputs, 200 Checkboxes, a 100-row Table, Select and Combobox with 1,000 and 5,000 options | Load metrics on every page. The lists are opened (input to visible), then scrolled 40 px a frame for 90 frames to read frame times. Remount is unmount then mount of the stress content in place, timed to the next paint. |
-| axe | axe-core 4.14 violations with default rules | The kitchen sink and the 21 single-component pages. |
+| axe | axe-core 4.14 violations with default rules | The kitchen sink and every component page. |
+| ssr | render time of each component page | Best of `--runs` medians of 20 requests, after 20 warm-up requests. |
+| cpu | mount N copies, update them, the main interaction | Input to paint, and the script, layout and style time from CDP. |
+| ram | heap, DOM nodes and listeners | After mounting N copies, and what is left after mounting and unmounting them ten times more. |
 | profile | where the main thread went | CDP `Profiler` at 100 µs sampling on the heavy loads and interactions. Every app builds with hidden source maps; `lib/profile.mjs` maps each sample to its original file and buckets it by package: Svelte, SvelteKit, @human-kit/ui, the copied registry components, bits-ui, react-dom, Radix, cmdk, MUI, Emotion, floating-ui and so on. |
 
 ## Content and mapping
 
-`scripts/generate.mjs` writes the same pages into every app from `scripts/specs/<library>.mjs`.
-Same text, same items (`shared/data.ts`), same page wrapper. Each component is the closest
-equivalent the library ships, written the way its docs show it, with its default styling.
+`scripts/generate.mjs` writes the same pages into every app: the component pages from `specs/`,
+the stress scenarios from `scripts/specs/<library>.mjs`. Same text, same items
+(`shared/data.ts`), same page wrapper. Each component is the closest equivalent the library ships,
+written the way its docs show it, with its default styling. A component without a row here has
+none: color-picker, composer, description-list, dropzone, kanban, listbox, mention, meter, morph,
+number-field, overflow-row, reasoning, scroll-edge, settings-list, shimmer, sortable, toolbar and
+transfer-list.
 
-| component | hk design | shadcn-svelte | shadcn/ui | MUI |
-| --- | --- | --- | --- | --- |
-| button | `Button.Root` | `Button` | `Button` | `Button` |
-| input | `Input.Root` | `Label` + `Input` | `Label` + `Input` | `TextField` |
-| textarea | `Textarea.Root` | `Label` + `Textarea` | `Label` + `Textarea` | `TextField multiline` |
-| checkbox | `Checkbox.Root` | `Checkbox` + `Label` | `Checkbox` + `Label` | `FormControlLabel` + `Checkbox` |
-| radio-group | `Field` + `RadioGroup` | `RadioGroup` + `Label` | `RadioGroup` + `Label` | `RadioGroup` + `Radio` |
-| switch | `Switch.Root` | `Switch` + `Label` | `Switch` + `Label` | `FormControlLabel` + `Switch` |
-| slider | `Slider.Root` | `Slider` | `Slider` | `Slider` |
-| select | `Select` | `Select` | `Select` | `FormControl` + `Select` + `MenuItem` |
-| combobox | `Combobox` | `Popover` + `Command` (the docs' combobox) | `Popover` + `Command` (the docs' combobox) | `Autocomplete` |
-| menu | `Menu` | `DropdownMenu` | `DropdownMenu` | `Menu` + `MenuItem` |
-| dialog | `Dialog` | `Dialog` | `Dialog` | `Dialog` |
-| popover | `Popover` | `Popover` | `Popover` | `Popover` |
-| tooltip | `Tooltip` | `Tooltip` | `Tooltip` | `Tooltip` |
-| tabs | `Tabs` | `Tabs` | `Tabs` | `Tabs` + `Tab` (panels by hand, as the docs do) |
-| accordion | `Accordion` | `Accordion` | `Accordion` | `Accordion` |
-| table | `Table` | `Table` | `Table` | `TableContainer` + `Table` |
-| badge | `Badge` | `Badge` | `Badge` | `Chip` |
-| avatar | `Avatar` | `Avatar` | `Avatar` | `Avatar` |
-| alert | `Alert` | `Alert` | `Alert` | `Alert` |
-| progress | `Progress` | `Progress` | `Progress` | `LinearProgress` |
-| separator | `Separator` | `Separator` | `Separator` | `Divider` |
+| component | shadcn-svelte | shadcn/ui | MUI (X marks MUI X) |
+| --- | --- | --- | --- |
+| accordion | accordion | accordion | Accordion |
+| alert | alert | alert | Alert |
+| autocomplete | command | command | n/a |
+| avatar, badge | avatar, badge | avatar, badge | Avatar, Chip |
+| breadcrumbs | breadcrumb | breadcrumb | Breadcrumbs |
+| button | button | button | Button |
+| calendar | calendar | calendar | DateCalendar (X) |
+| carousel | carousel | carousel | n/a |
+| checkbox, checkbox-group | checkbox, field | checkbox, field | Checkbox, FormGroup |
+| clock | n/a | n/a | TimeClock (X) |
+| collapsible | collapsible | collapsible | Accordion |
+| combobox | command + popover (the docs' combobox) | command + popover | Autocomplete |
+| command-palette | command dialog | command dialog | n/a |
+| date-picker | popover + calendar | popover + calendar | DatePicker (X) |
+| date-range-picker | popover + range-calendar | popover + calendar | n/a (MUI X Pro, paid) |
+| dialog, popover, tooltip | same names | same names | same names |
+| drawer | sheet | sheet | Drawer |
+| empty-state | empty | empty | n/a |
+| field, input, textarea | field, input, textarea | field, input, textarea | TextField |
+| kbd | kbd | kbd | n/a |
+| link | n/a | n/a | Link |
+| menu | dropdown-menu | dropdown-menu | Menu |
+| menubar, navigation-menu | same names | same names | n/a |
+| message-list | message-scroller + bubble | message-scroller + bubble | n/a |
+| nav-list | n/a | n/a | List |
+| pagination | pagination | pagination | Pagination |
+| pin-input | input-otp | input-otp | n/a |
+| preview-card | hover-card | hover-card | n/a |
+| progress | progress | progress | LinearProgress |
+| radio-group, select, slider, switch, separator | same names | same names | RadioGroup, Select, Slider, Switch, Divider |
+| rating | n/a | n/a | Rating |
+| resizable, scroll-area, sidebar | same names | same names | n/a |
+| search-field | input-group | input-group | TextField |
+| spinner | spinner | spinner | CircularProgress |
+| stepper | n/a | n/a | Stepper |
+| table | table | table | Table + TableSortLabel |
+| tabs | tabs | tabs | Tabs (panels by hand, as the docs do) |
+| tags-input | n/a | n/a | Autocomplete `multiple freeSolo` |
+| time-picker | n/a | n/a | TimePicker (X) |
+| timeline | n/a | n/a | Timeline (MUI Lab) |
+| toast | sonner | sonner | Snackbar |
+| toggle, toggle-group | same names | same names | ToggleButton, ToggleButtonGroup |
+| tree | n/a | n/a | SimpleTreeView (X) |
 
-No component was missing, so nothing is marked n/a. The **20-field form submit and validate**
-scenario is **skipped**: shadcn wraps a third-party form library and MUI ships no validation at
-all, so there is nothing native to compare.
+The shadcn table is static markup, so only hk and MUI sort on it. The **20-field form submit and
+validate** scenario is **skipped**: shadcn wraps a third-party form library and MUI ships no
+validation at all, so there is nothing native to compare.
+
+## Known limits
+
+- One spec, one page: a component is measured in one typical configuration, not in every variant.
+- The weight of a component is its page minus the baseline, so it includes what it pulls in
+  (a Button inside a Dialog trigger counts). The CSS of a page is compiled apart from the files
+  it imports (`lib/tailwind-css.mjs`).
+- `ssr.html.gzip` and the byte counts are stable between two builds of the same source; timings,
+  memory and listener counts are not.
+- `load`, `stress` and `axe` of an A/B are not split into shards: shard 1 runs them.
 
 ### Where the libraries really differ
 
@@ -124,7 +247,10 @@ several results.
 - **The shadcn/ui Vite template's `ThemeProvider`** (a dark-mode toggle) was dropped so the
   React root holds the same as the others.
 
-## Results
+## Results of 2026-12-11
+
+Measured with the first version of this bench: 21 components, @human-kit/design CLI 0.4.2. Kept
+as the record of that run; `run.mjs compare` produces the current ones.
 
 Run of 2026-12-11 on an AMD Ryzen 5 2600 (6 cores, 12 threads), Windows 11, Node 25.2,
 Chromium 160 headless, 5 runs, 4x CPU throttle. Full tables, with the per-component marginal
@@ -310,7 +436,7 @@ Attribution is self time by package, from source-mapped CPU profiles at 4x.
 None of the losses traces back to Svelte being slow: shadcn-svelte runs on the same Svelte and
 is fast where hk is slow (the table), and slow where hk is fast (cmdk-style filtering).
 
-## Fix list
+## Fix list (2026-12-11)
 
 Not applied here: this bench only measures. Ordered by impact.
 
