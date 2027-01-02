@@ -11,8 +11,13 @@ and how does it compare with the libraries people pick for the same job:
 | **shadcn/ui** | Vite + React 19, SSR | `npx shadcn init -t vite` (Radix base, default preset) and `add` |
 | **MUI** | Vite + React 19, SSR | `npm create vite` (react-ts), then `@mui/material` with Emotion SSR as its docs show |
 
+Each component has a benchmark, each published version has a stored result, and a change that
+makes a component worse stops before it reaches users or npm. The comparison with the other
+libraries is apart from that: it informs, and it never blocks.
+
 Everything lives in `bench/`, its own pnpm workspace. It is not part of the published package,
-the docs build or the repo's lint and format runs.
+the docs build or the repo's format and lint runs. Of the repo's scripts, `lint` runs the coverage
+check and `test` runs the tests of the gate (`core/core.test.mjs`, `lib.test.mjs`).
 
 ## Running it
 
@@ -27,21 +32,30 @@ node run.mjs full                                      # plus CPU, memory, SSR t
 node run.mjs compare --label my-run                    # hk design against the other libraries
 node run.mjs verify                                    # every page renders, mounts and responds
 node run.mjs diff results/fast/base.json results/fast/head.json
+
+node run.mjs gate --metrics weight,dom                 # judge the working tree against npm latest
+node run.mjs backfill --versions all                   # add versions on npm to history/
+node history.mjs report                                # out/report.html and report.md
+node history.mjs budgets --from 0.11.0                 # the budgets that a version would give
+node check-release.mjs <version>                       # would this version be published?
+node --test core/core.test.mjs lib.test.mjs
 ```
 
 | command | what | builds | about how long |
 | --- | --- | --- | --- |
-| `fast` | weight, DOM and SSR bytes of every component; deterministic | hk, two versions | 12 min on one laptop, half of it building; CI runs 4 shards (`--shard i/4`) |
+| `fast` | weight, DOM and SSR bytes of every component; deterministic | hk, two versions | 12 min on one laptop, half of it building; `--shard i/n` splits it |
 | `full` | `fast` plus CPU, RAM, SSR time and the scenarios; timings | hk, two versions | hours: narrow it with `--components` or `--phases` |
 | `compare` | hk design against the other three, every phase | four apps | hours |
 | `verify` | one pass over every page, console errors included | one app | 5 min |
+| `gate` | two versions, judged (see [The gate](#the-gate)) | hk, two versions | weight and DOM: as `fast`; every group: CI runs 8 shards |
+| `backfill` | weight and DOM of published versions | hk, one per version | about 5 min a version on one laptop |
 
 All the options are at the top of `run.mjs`. Servers listen on `127.0.0.1` on a free port and are
 stopped by PID. Do not trust timings from a machine that is doing something else.
 
 ### Versions of hk design
 
-`--base`, `--head` (in `fast` and `full`) and `--hk` (in `compare` and `verify`) take:
+`--base`, `--head` (in `fast`, `full` and `gate`) and `--hk` (in `compare` and `verify`) take:
 
 | value | components | CLI |
 | --- | --- | --- |
@@ -81,6 +95,105 @@ compare runs of different machines.
 
 `compare` writes `results/<label>.json` in the format `lib/report.mjs` and `lib/html-report.mjs`
 read, and one file of rows per library under `results/<label>/`.
+
+## The gate
+
+`run.mjs gate --base <v> --head <v>` measures both versions in one session and judges each
+component. `metrics.mjs` gives the kind of each metric, and `core/gate.mjs` the rule of each kind:
+
+| values | a component fails when |
+| --- | --- |
+| weight: JS and CSS, gzip and brotli | more than 2 % and more than 100 B heavier |
+| DOM elements, listeners of the mounted copies | any increase |
+| heap of the mounted copies | more than 5 % and 64 kB more |
+| leak: heap, nodes and listeners left after unmount | any growth above the noise of the measurement |
+| server HTML bytes | more than 5 % more |
+| timings: server render, mount, update, interaction, load, stress | the median is more than 10 % and an absolute floor worse, p < 0.01 |
+| budget | the net gzip JS weight is over its number in `budgets.json` |
+
+A component that cannot be measured on the new version, and could on the published one, fails
+too. A timing or a memory value that looks worse is measured again before it can fail. With fewer
+than 7 runs, no timing can fail.
+
+Both versions are built with the same pages, those of the components that both have: a page that
+only one side had would move the shared chunks, and with them the weight of the others. A new
+component is then measured in a second build with all the pages, which is also what the history of
+the version keeps.
+
+A change in @human-kit/ui moves the numbers of design. Each side uses the version that it
+pins, the verdict says when the two differ, and each history file stores it (`ui`).
+
+### Budgets
+
+`budgets.json` holds the largest net gzip JS weight of a component, in bytes:
+`{ "button": 33000 }`. `node history.mjs budgets --from <version>` prints what a version would
+give (2 % of slack, `--slack`), and writes only with `--write`. It raises a budget only with
+`--raise`.
+
+### Accepted regressions
+
+`accepted.json` is how the owner accepts a loss. An entry covers one component, one metric or the
+whole weight, one version and one amount:
+
+```json
+{
+	"component": "button",
+	"metric": "weight",
+	"version": "0.12.0",
+	"upTo": "8%",
+	"reason": "The button got a loading state.",
+	"approvedBy": "<owner>"
+}
+```
+
+`metric` is the id of one metric, such as `weight.js.gzip`, or `weight` for the JS and the CSS,
+gzip and brotli. `upTo` is a growth in the unit of the metric or a percent; a timing takes a
+percent. `version` is the number that the change will be published as: the pending changesets
+say it, and a change without one counts as the next patch.
+
+**Only the owner of the project adds entries to `accepted.json` or writes `budgets.json`.** An
+agent reports the regression and its size, and the owner decides. Both start empty.
+
+## History and releases
+
+`history/<version>.json` has one line for each component: its values, or why the version does not
+have it, plus the verdict against the version before. Every stable version on npm is there with
+its weight and DOM, measured with the @human-kit/ui that it pinned. A file of a backfill has
+`fromHistory: true` in its verdict: it informs, and cannot allow a release.
+`node history.mjs report` draws them all, with the distance of the latest version from the best
+one so far (growth that is under 2 % in each release never fails the gate).
+
+A component reaches users in two ways, and each has its check:
+
+1. **A merge to `main`** deploys the site, and the CLI of every user downloads the components from
+   it. The `Bench` job of each pull request compares the weight, CSS and DOM with the last version
+   on npm. Make it a required check for it to block a merge.
+2. **A release** of the CLI. While changesets wait on `main`, `release.yml` measures every group in
+   8 shards and puts `history/<version>.json` in the release commit. `Release benchmark` is red on
+   the release pull request while a regression is not accepted, and the publish refuses a version
+   with no complete history file, with a registry, CLI or pinned package that changed after the
+   benchmark, or with a regression that is not accepted.
+
+To publish against the benchmark, run the Release workflow by hand with `bench_override_reason`.
+The reason stays in the summary of the run. The jobs that push or publish install nothing.
+
+The `Bench` workflow also runs by hand: `compare` for any two versions, and `backfill` for a range
+of versions, whose files a person commits.
+
+### A new major of the toolchain
+
+A new major of Vite, Svelte or Tailwind moves the numbers with no change in a component, so
+nothing stored is compared across it: the report draws a break there and starts "best so far"
+again, and budgets of the old one fail the release until the owner sets them again
+(`budgets.json` records the toolchain in `$toolchain`). The gate is not affected: it builds both
+versions in one run, with one toolchain. A history file does not hold two toolchains, so to fill
+in groups of a version measured with the old one, measure all its groups again (`--force`).
+
+## The shared core
+
+`core/` is the statistics, the gate, the history and the report, and it is the same folder as in
+human-kit/ui: copied from its commit `d42a381a9`, with no change. It imports nothing from outside
+but Node. Do not edit it here: change it in ui and copy it again.
 
 ## Every component brings its benchmark
 
@@ -220,6 +333,10 @@ validation at all, so there is nothing native to compare.
 - `ssr.html.gzip` and the byte counts are stable between two builds of the same source; timings,
   memory and listener counts are not.
 - `load`, `stress` and `axe` of an A/B are not split into shards: shard 1 runs them.
+- The bundler shares code between the pages of an app, and keeps of a shared module what any page
+  uses. So the weight of a component can move a little when another component starts to use more
+  of a module that both import. The gate builds both sides with the same pages; two history files
+  of versions with different components are not built alike.
 
 ### Where the libraries really differ
 
