@@ -9,6 +9,8 @@
  * own markup and takes `handOn` from here.
  */
 
+import { renderedChildren } from '@registry/lib/rendered-children';
+
 export type Under = {
 	/**
 	 * How much of each end of the scroller is under something, in px: 0 for an end that only fades,
@@ -236,7 +238,7 @@ export function scrollUnder(scroller: HTMLElement, { parts, drag, report }: Opti
 		for (const node of [found?.frame, found?.header, found?.footer])
 			if (node) resize.observe(node, { box: 'border-box' });
 		resize.observe(scroller);
-		for (const child of scroller.children) resize.observe(child);
+		for (const child of renderedChildren(scroller)) resize.observe(child);
 	};
 	// The edges this asked for come and go in the same box: they are no news.
 	const news = (record: MutationRecord) =>
