@@ -1,16 +1,24 @@
 <script lang="ts">
 	import { useCalendarContext } from '@human-kit/ui/calendar';
+	import { endsCanMove, rangeEnds } from './calendar-ends';
 	import { monthSwipe } from './calendar-swipe';
 
 	/**
-	 * How a month moves. A finger draws it across the days and it follows. Turned by an arrow or a
-	 * key, the days slide in from the side the month came from, so the step reads as one through
-	 * time and not
+	 * How a month moves. A finger draws it across the days and it follows, and a finger or the mouse
+	 * drags the ends of a chosen range. Turned by an arrow or a key, the days slide in from the
+	 * side the month came from, so the step reads as one through time and not
 	 * as a grid that blinks, and the month's height eases when it gains or loses a week, so what
 	 * sits under it does not jump. Drawn inside the month's root, by the calendar and by the
 	 * pickers' popovers alike; it finds the days from a hidden mark.
 	 */
 	let mark = $state<HTMLElement | null>(null);
+
+	type Props = {
+		/** Told the end of the range that holds while the other is dragged, and `null` after. */
+		onadjust?: (anchor: string | null) => void;
+	};
+
+	let { onadjust }: Props = $props();
 
 	const calendar = useCalendarContext();
 	const start = $derived(calendar.months[0]?.monthStart.getTime() ?? 0);
@@ -31,6 +39,7 @@
 		if (!root) return;
 		// Up and down still scroll the page, and two fingers still zoom it.
 		root.style.touchAction = 'pan-y pinch-zoom';
+		const grab = rangeEnds(root, calendar, (anchor) => onadjust?.(anchor));
 		const swipe = monthSwipe(root, calendar, (turn) => {
 			swiped = true;
 			turn();
@@ -39,11 +48,19 @@
 		const down = (event: PointerEvent) => {
 			if (!event.isPrimary || event.button !== 0) return;
 			if (!(event.target as Element).closest('[data-calendar-grid]')) return;
-			// The mouse has the arrows, and does not draw a month about.
+			// An end taken hold of is the end's; anything else is the month's. The mouse has the
+			// arrows for that, and does not draw a month about.
+			if (grab(event)) return;
 			if (event.pointerType !== 'mouse' && !calendar.isDisabled) swipe(event);
 		};
 		root.addEventListener('pointerdown', down);
 		return () => root.removeEventListener('pointerdown', down);
+	});
+
+	// Marks the calendar whose ends can be taken, for their cursor and so that a finger on one
+	// does not scroll the page.
+	$effect(() => {
+		mark?.parentElement?.toggleAttribute('data-ends', endsCanMove(calendar));
 	});
 
 	$effect(() => {

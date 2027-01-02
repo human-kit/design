@@ -59,7 +59,11 @@ export const calendarVariants = tv({
 			// can still be taken, so it keeps a text grey (4.5:1); the one that cannot goes paler.
 			// Both only off the selection, which keeps the ink of its fill.
 			'not-data-selected:data-outside-month:text-ink-muted',
-			'data-disabled:cursor-not-allowed not-data-selected:data-disabled:text-ink-subtle data-disabled:opacity-45'
+			'data-disabled:cursor-not-allowed not-data-selected:data-disabled:text-ink-subtle data-disabled:opacity-45',
+			// An end of a range can be dragged: a finger on it moves it and does not scroll.
+			'in-data-ends:data-range-start:touch-none in-data-ends:data-range-end:touch-none',
+			'in-data-ends:data-range-start:cursor-grab in-data-ends:data-range-end:cursor-grab',
+			'in-data-dragging:cursor-grabbing'
 		]
 	},
 	variants: {

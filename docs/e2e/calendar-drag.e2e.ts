@@ -1,7 +1,8 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
-// A month under a finger: it follows, with its neighbour beside it. Nothing moved before the
-// finger lifted, and the month turned at the release.
+// Months and ranges under a pointer. A finger draws the month about with its neighbour beside it,
+// and the ends of a chosen range are dragged, by a finger or the mouse. Neither moved anything
+// before the finger lifted: the month turned at the release, and a range could only be picked over.
 
 const phone = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true };
 
@@ -178,5 +179,150 @@ test.describe('a month under a finger', () => {
 		await hand.lift();
 		await expect(grid(calendar)).toHaveAccessibleName('April 2027');
 		await expect(copies(calendar)).toHaveCount(0);
+	});
+});
+
+const chosen = async (scope: Locator) => {
+	const date = (end: string) =>
+		scope
+			.locator(`[role="button"][data-range-${end}]:not([data-outside-month])`)
+			.getAttribute('data-date');
+	return [await date('start'), await date('end')];
+};
+const range = (name: string, start: string, end: string) =>
+	`${name}:${JSON.stringify({ start: `2027-03-${start}`, end: `2027-03-${end}` })}`;
+
+test.describe('the ends of a range under a finger', () => {
+	test.use(phone);
+
+	async function drag(page: Page, scope: Locator, from: string, to: string) {
+		const start = await center(day(scope, `2027-03-${from}`));
+		const end = await center(day(scope, `2027-03-${to}`));
+		const hand = await finger(page, start);
+		await hand.to(end);
+		await hand.lift();
+	}
+
+	test('go day by day, past one another, and report once', async ({ page }) => {
+		await load(page);
+		const calendar = page.getByTestId('range');
+
+		const from = await center(day(calendar, '2027-03-12'));
+		const hand = await finger(page, from);
+		await hand.to(await center(day(calendar, '2027-03-16')));
+		// Under the finger the range is already there, and nothing is reported yet.
+		await expect.poll(() => chosen(calendar)).toEqual(['2027-03-09', '2027-03-16']);
+		expect(await reported(page)).toEqual([]);
+		// The 18th cannot be had, and a range goes no further than the day before it.
+		await hand.to(await center(day(calendar, '2027-03-24')));
+		await hand.lift();
+		await expect.poll(() => reported(page)).toEqual([range('range', '09', '17')]);
+
+		await drag(page, calendar, '17', '02');
+		await expect.poll(() => chosen(calendar)).toEqual(['2027-03-02', '2027-03-09']);
+		expect(await reported(page)).toHaveLength(2);
+		await expect(grid(calendar)).toHaveAccessibleName('March 2027');
+	});
+
+	test('report nothing when they come back to their day', async ({ page }) => {
+		await load(page);
+		const calendar = page.getByTestId('range');
+		const from = await center(day(calendar, '2027-03-12'));
+		const hand = await finger(page, from);
+		await hand.to(await center(day(calendar, '2027-03-16')));
+		await hand.to(from);
+		await hand.lift();
+		await expect.poll(() => chosen(calendar)).toEqual(['2027-03-09', '2027-03-12']);
+		expect(await reported(page)).toEqual([]);
+	});
+
+	test('leave the other days to the month', async ({ page }) => {
+		await load(page);
+		const calendar = page.getByTestId('range');
+		await swipe(page, await center(day(calendar, '2027-03-24')), -200);
+		await expect(grid(calendar)).toHaveAccessibleName('April 2027');
+		expect(await reported(page)).toEqual([]);
+	});
+
+	for (const form of ['popover', 'sheet', 'dialog']) {
+		test(`are dragged in a ${form}, which stays until Done`, async ({ page }) => {
+			await load(page);
+			await page
+				.getByRole('group', { name: `Stay ${form}` })
+				.getByRole('button', { name: 'Choose dates' })
+				.tap();
+			const panel = page.getByRole('dialog').last();
+			await expect(grid(panel)).toBeVisible();
+			await page.waitForTimeout(700);
+			const before = (await panel.boundingBox())!;
+
+			// Down two weeks: in a sheet, not a pull on the sheet.
+			await drag(page, panel, '12', '25');
+			await expect.poll(() => reported(page)).toEqual([range(form, '09', '25')]);
+			expect((await panel.boundingBox())!.y).toBeCloseTo(before.y, 0);
+
+			await day(panel, '2027-03-03').tap();
+			await day(panel, '2027-03-05').tap();
+			await expect.poll(() => reported(page)).toHaveLength(2);
+			await expect(panel).toBeVisible();
+			await panel.getByRole('button', { name: 'Done' }).tap();
+			await expect(page.getByRole('dialog')).toHaveCount(0);
+		});
+	}
+});
+
+test.describe('the ends of a range under a mouse', () => {
+	async function drag(page: Page, scope: Locator, from: string, to: string) {
+		const start = await center(day(scope, `2027-03-${from}`));
+		const end = await center(day(scope, `2027-03-${to}`));
+		await page.mouse.move(start.x, start.y);
+		await page.mouse.down();
+		await page.mouse.move(end.x, end.y, { steps: 8 });
+		await page.mouse.up();
+	}
+
+	test('are dragged, and the other days are not', async ({ page }) => {
+		await load(page);
+		const calendar = page.getByTestId('range');
+		await expect(day(calendar, '2027-03-12')).toHaveCSS('cursor', 'grab');
+		await drag(page, calendar, '09', '02');
+		await expect.poll(() => reported(page)).toEqual([range('range', '02', '12')]);
+		await expect(calendar.locator('[data-pressed]')).toHaveCount(0);
+
+		await drag(page, calendar, '23', '26');
+		expect(await reported(page)).toHaveLength(1);
+		await expect(grid(calendar)).toHaveAccessibleName('March 2027');
+	});
+
+	test('keep a popover open while dragged; its last day picked closes it', async ({ page }) => {
+		await load(page);
+		await page
+			.getByRole('group', { name: 'Stay popover' })
+			.getByRole('button', { name: 'Choose dates' })
+			.click();
+		const panel = page.getByRole('dialog');
+		await expect(grid(panel).first()).toBeVisible();
+		await page.waitForTimeout(500);
+		await drag(page, panel, '12', '25');
+		await expect.poll(() => reported(page)).toEqual([range('popover', '09', '25')]);
+		await expect(panel).toBeVisible();
+		await expect(panel.locator('[data-picker-done]')).toHaveCount(0);
+
+		await day(panel, '2027-03-03').click();
+		await day(panel, '2027-03-05').click();
+		await expect(panel).toHaveCount(0);
+		expect(await reported(page)).toHaveLength(2);
+	});
+
+	test('are left as they were by the keyboard, which picks as before', async ({ page }) => {
+		await load(page);
+		const calendar = page.getByTestId('range');
+		await day(calendar, '2027-03-09').focus();
+		await page.keyboard.press('ArrowRight');
+		await page.keyboard.press('Enter');
+		await page.keyboard.press('ArrowRight');
+		await page.keyboard.press('ArrowRight');
+		await page.keyboard.press('Enter');
+		await expect.poll(() => reported(page)).toEqual([range('range', '10', '12')]);
 	});
 });

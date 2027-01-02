@@ -432,7 +432,7 @@ for (const device of ['mouse', 'finger'] as const) {
 				await gone(page);
 			});
 
-			test(`a range in a ${form} shows its two ends and closes at the second`, async ({ page }) => {
+			test(`a range in a ${form} shows its two ends and stays until Done`, async ({ page }) => {
 				await load(page);
 				const button = page
 					.getByRole('button', { name: 'Choose dates' })
@@ -446,6 +446,10 @@ for (const device of ['mouse', 'finger'] as const) {
 				await expect(ends.nth(0)).toContainText(/Jan 5, 2027|5 Jan 2027/);
 				await expect(ends.nth(1)).toHaveAttribute('data-active');
 				await press(day(open, '2027-01-08'));
+				// Open still, for its ends to be dragged or its days picked over.
+				await expect(ends.nth(1)).toContainText(/Jan 8, 2027|8 Jan 2027/);
+				await expect(open).toBeVisible();
+				await press(open.getByRole('button', { name: 'Done' }));
 				await gone(page);
 				await expect(button).toBeFocused();
 				expect((await values(page))[`range-${form}`]).toEqual({
