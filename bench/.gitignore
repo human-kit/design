@@ -4,3 +4,9 @@ dist
 .svelte-kit
 # Scratch scripts
 *-tmp.mjs
+.versions
+
+# Runs of the A/B modes
+results/fast
+results/full
+results/shards
