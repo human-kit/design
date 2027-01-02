@@ -2536,6 +2536,9 @@
 				mask-image: linear-gradient(var(--to), black 45%, transparent);
 				animation: scroll-edge-in linear both;
 				animation-timeline: scroll(nearest y);
+				/* A list that fits has no timeline to hide the panes: they are off by themselves. */
+				opacity: 0;
+				visibility: hidden;
 			}
 			&::before {
 				--to: to bottom;
