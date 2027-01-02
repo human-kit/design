@@ -9,6 +9,7 @@
 	import { chipFieldVariants } from '@registry/lib/chip-field';
 	import { chipMotion } from '@registry/lib/chip-motion';
 	import ComboboxContent from './combobox-content.svelte';
+	import type { FieldVariant } from '@registry/lib/field-recipe';
 	import type { PickerPresentation } from '@registry/lib/presentation';
 
 	type Props = Omit<ComponentProps<typeof ComboboxPrimitive.Root>, 'children'> & {
@@ -45,6 +46,8 @@
 		dialogClass?: string;
 		/** The words of the button that closes the sheet, or a dialog of several values. */
 		doneLabel?: string;
+		/** The look of the search box of the sheet and the dialog. Filled, as every search. */
+		searchVariant?: FieldVariant;
 		/** The names of the two buttons and of the list, read aloud. */
 		toggleLabel?: string;
 		clearLabel?: string;
@@ -73,6 +76,7 @@
 		sheetClass,
 		dialogClass,
 		doneLabel,
+		searchVariant,
 		items,
 		virtualizer,
 		class: className,
@@ -190,6 +194,7 @@
 		{sheetClass}
 		{dialogClass}
 		{doneLabel}
+		{searchVariant}
 		{placeholder}
 		{emptyText}
 		{listLabel}

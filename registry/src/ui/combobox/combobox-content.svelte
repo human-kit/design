@@ -9,6 +9,7 @@
 	import { untrack, type ComponentProps } from 'svelte';
 	import * as PickerPanel from '@registry/ui/picker-panel';
 	import { presentationLatch, type PickerPresentation } from '@registry/lib/presentation';
+	import type { FieldVariant } from '@registry/lib/field-recipe';
 	import { searchHead } from '@registry/lib/search-head';
 	import { useLabels } from '@registry/lib/labels';
 	import { cn } from '@registry/lib/utils';
@@ -21,6 +22,7 @@
 		sheetClass?: string;
 		dialogClass?: string;
 		doneLabel?: string;
+		searchVariant?: FieldVariant;
 		placeholder?: string;
 		emptyText?: string;
 		listLabel?: string;
@@ -36,6 +38,7 @@
 		sheetClass,
 		dialogClass,
 		doneLabel,
+		searchVariant,
 		placeholder,
 		emptyText,
 		listLabel,
@@ -48,6 +51,7 @@
 	const ctx = useComboBoxContext();
 	const labels = useLabels();
 	const styles = comboboxVariants();
+	const head = $derived(searchHead(searchVariant));
 
 	const latch = presentationLatch<'popover' | 'dialog'>('popover');
 	// A combobox is typed in, so `auto` keeps its popover on a phone too: the field stays in view.
@@ -148,10 +152,10 @@
 
 {#snippet search()}
 	<!-- In a sheet the head keeps to the sheet's side room, as its rows do. -->
-	<label class={cn(searchHead.row, mode === 'sheet' && 'px-(--overlay-px,0.75rem)')}>
-		<Search class={searchHead.icon} aria-hidden="true" />
+	<label class={cn(head.box, mode === 'sheet' && 'mx-(--overlay-px,0.75rem)')}>
+		<Search class={head.icon} aria-hidden="true" />
 		<input
-			class={searchHead.input}
+			class={head.input}
 			type="text"
 			role="combobox"
 			aria-expanded="true"

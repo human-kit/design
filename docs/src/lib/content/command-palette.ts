@@ -127,6 +127,12 @@ export const doc: ComponentDoc = {
 						'Draws only the rows near the viewport. A list of more than 100 rows does it by itself.'
 				},
 				{
+					name: 'searchVariant',
+					type: "'filled' | 'outline' | 'ghost' | 'underline'",
+					default: "'filled'",
+					description: 'The look of the search box.'
+				},
+				{
 					name: 'hints',
 					type: 'boolean',
 					default: 'true',

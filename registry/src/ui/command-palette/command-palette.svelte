@@ -25,6 +25,7 @@
 	import { Command as CommandPrimitive } from '@human-kit/ui/command';
 	import { overlayMotion } from '@registry/lib/overlay-motion';
 	import { isPhone, presentationLatch, type Presentation } from '@registry/lib/presentation';
+	import type { FieldVariant } from '@registry/lib/field-recipe';
 	import { searchHead } from '@registry/lib/search-head';
 	import { cn } from '@registry/lib/utils';
 	import { trackVisualViewport, viewportFit } from '@registry/lib/visual-viewport';
@@ -68,6 +69,8 @@
 		 * patient, every record. The search and the keys still cover all of them.
 		 */
 		virtualized?: boolean;
+		/** The look of the search box. Filled, as every search. */
+		searchVariant?: FieldVariant;
 		class?: string;
 	};
 
@@ -87,10 +90,12 @@
 		hints = true,
 		hintLabels,
 		virtualized = false,
+		searchVariant,
 		class: className
 	}: Props = $props();
 
 	const labels = useLabels();
+	const head = $derived(searchHead(searchVariant));
 	const label = $derived(labelProp ?? labels.commandPalette);
 	const placeholder = $derived(placeholderProp ?? labels.commandPlaceholder);
 	const emptyText = $derived(emptyTextProp ?? labels.nothingMatches);
@@ -243,11 +248,11 @@
 
 {#snippet searchBox()}
 	{#if loading}
-		<Spinner.Root class={searchHead.icon} aria-hidden="true" />
+		<Spinner.Root class={head.icon} aria-hidden="true" />
 	{:else}
-		<Search class={searchHead.icon} aria-hidden="true" />
+		<Search class={head.icon} aria-hidden="true" />
 	{/if}
-	<CommandPrimitive.Input aria-label={label} {placeholder} class={searchHead.input} />
+	<CommandPrimitive.Input aria-label={label} {placeholder} class={head.input} />
 {/snippet}
 
 <svelte:window onkeydown={onKeydown} />
@@ -269,6 +274,7 @@
 				title={label}
 				class={className}
 				{searchBox}
+				searchClass={head.box}
 			>
 				{@render rows()}
 			</Sheet>
@@ -292,7 +298,7 @@
 						className
 					)}
 				>
-					<label class={searchHead.row}>{@render searchBox()}</label>
+					<label class={head.box}>{@render searchBox()}</label>
 					{@render rows()}
 					{#if hints}
 						<div

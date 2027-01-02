@@ -142,6 +142,12 @@ export const doc: ComponentDoc = {
 					description: 'The words of the button that closes the sheet, and a dialog of several.'
 				},
 				{
+					name: 'searchVariant',
+					type: "'filled' | 'outline' | 'ghost' | 'underline'",
+					default: "'filled'",
+					description: 'The look of the search box, in the popover, the sheet and the dialog.'
+				},
+				{
 					name: 'class',
 					type: 'string',
 					description: 'The class of the popover, as a width of its own.'
