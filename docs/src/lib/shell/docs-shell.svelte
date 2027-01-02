@@ -75,14 +75,12 @@
 				id="main-scroll"
 				class="pane-scrollbar bg-pane h-full overflow-y-auto [--scroll-edge-clear-bottom:var(--docs-gap)] [--scroll-edge-clear-top:var(--rail-top)]"
 			>
-				<!-- A fade and not a blur: on a column this wide, over demos, the blur halves the
-				     frames drawn without a GPU. -->
-				<ScrollEdge.Root variant="fade" class={wash} />
+				<ScrollEdge.Root class={wash} />
 				<!-- Isolated, so what a demo draws with a `z-index` blurs under the header with the rest. -->
 				<div class="isolate px-4 py-6 sm:px-6 sm:py-9 lg:ps-26 lg:pe-12">
 					{@render children()}
 				</div>
-				<ScrollEdge.Root variant="fade" side="bottom" class={wash} />
+				<ScrollEdge.Root side="bottom" class={wash} />
 			</div>
 		</main>
 

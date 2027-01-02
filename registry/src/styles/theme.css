@@ -2282,7 +2282,7 @@
  * Scroll edge (`ScrollEdge`): content that passes under floating controls blurs more the closer
  * it gets to the edge, under a wash of the surface it stands on.
  *
- * The blur is six panes stacked, each blurring what the ones before it drew and reaching less far
+ * The blur is three panes stacked, each blurring what the ones before it drew and reaching less far
  * than the last, so the sum grows from nothing. A mask eases the end of each, and a clip path ends
  * it at the same place: Chrome on some Android phones ignores the mask of a backdrop blur, and
  * without the clip the whole reach blurs at full strength up to a hard line. Past its clip a pane
