@@ -60,7 +60,7 @@ const motion = lines(
  * and its text a control's side room in. The content starts where the trigger's text does.
  */
 const inset = lines(
-	'm-[var(--panel-pad,0.25rem)] rounded-[var(--row-radius,0.5rem)]',
+	'm-[var(--panel-pad,0.25rem)] rounded-[var(--row-radius,0.5rem)] corner-control',
 	density.px.default
 );
 const contentInset = 'px-[calc(var(--control-px,0.5rem)+var(--panel-pad,0.25rem))]';

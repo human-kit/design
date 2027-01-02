@@ -2033,6 +2033,26 @@
 	}
 }
 
+/*
+ * The corner of a control or a row. It goes on every element that spells their radius, as in
+ * `rounded-[var(--control-radius,…)]` or `rounded-[var(--row-radius,…)]`, under any variant.
+ * A class, not a selector over what the class names spell: `[class*=]` is tried on every element
+ * with each change of its style, on every frame of a drag.
+ */
+@property --own-corner {
+	syntax: '*';
+	inherits: false;
+}
+
+@utility corner-control {
+	--own-corner: var(--control-corner-k, 1);
+}
+
+/* Back to the theme's corner: beside a radius that replaces a control's, as in a variant. */
+@utility corner-theme {
+	--own-corner: initial;
+}
+
 @utility transition-ink {
 	transition-property: color, fill, stroke;
 	transition-duration: 150ms;
@@ -2289,6 +2309,81 @@
 	}
 }
 
+/*
+ * `scroll-fade-y` as a blur, for the rows of a picker: one pane at each end, drawn while the
+ * scroll goes on past it. The list takes its surface's colour (`--scroll-edge-color`), as a blur
+ * with no ground under it lies over the sharp rows. On glass, and where CSS cannot drive it from
+ * the scroll, it stays the fade.
+ */
+@utility scroll-blur-y {
+	@apply scroll-fade-y;
+
+	@supports (animation-timeline: scroll()) and
+		((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+		@container style(--glass: 0) {
+			mask-image: none;
+			animation: none;
+			background-color: var(--scroll-edge-color, var(--overlay));
+			will-change: opacity;
+
+			/* Past the list's own padding; the margins give back the room and the flex gap. */
+			&::before,
+			&::after {
+				--ground: var(--scroll-edge-color, var(--overlay));
+				content: '';
+				display: block;
+				flex: none;
+				position: sticky;
+				z-index: 1;
+				height: calc(var(--scroll-fade-size) + 0.5rem);
+				pointer-events: none;
+				-webkit-backdrop-filter: blur(3px);
+				backdrop-filter: blur(3px);
+				background-image: linear-gradient(
+					var(--to),
+					color-mix(in srgb, var(--ground) 70%, transparent),
+					transparent
+				);
+				mask-image: linear-gradient(var(--to), black 45%, transparent);
+				animation: scroll-edge-in linear both;
+				animation-timeline: scroll(nearest y);
+			}
+			&::before {
+				--to: to bottom;
+				top: -0.5rem;
+				margin-bottom: calc(
+					-1 * (var(--scroll-fade-size) + 0.5rem + var(--scroll-fade-gap, 0.125rem))
+				);
+				animation-range: 0 var(--scroll-fade-size);
+			}
+			&::after {
+				--to: to top;
+				bottom: -0.5rem;
+				margin-top: calc(
+					-1 * (var(--scroll-fade-size) + 0.5rem + var(--scroll-fade-gap, 0.125rem))
+				);
+				animation-direction: reverse;
+				animation-range: calc(100% - var(--scroll-fade-size)) 100%;
+			}
+		}
+	}
+
+	/* The wash alone while the panel comes or goes, which would draw a blur again on each frame. */
+	:where([data-entering], [data-exiting]) &::before,
+	:where([data-entering], [data-exiting]) &::after {
+		-webkit-backdrop-filter: none;
+		backdrop-filter: none;
+	}
+
+	@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+		&::before,
+		&::after {
+			-webkit-backdrop-filter: none;
+			backdrop-filter: none;
+		}
+	}
+}
+
 @utility scroll-fade-x {
 	--scroll-fade-size: 0.75rem;
 	mask-image: linear-gradient(
@@ -2325,7 +2420,7 @@
  * Scroll edge (`ScrollEdge`): content that passes under floating controls blurs more the closer
  * it gets to the edge, under a wash of the surface it stands on.
  *
- * The blur is six panes stacked, each blurring what the ones before it drew and reaching less far
+ * The blur is three panes stacked, each blurring what the ones before it drew and reaching less far
  * than the last, so the sum grows from nothing. A mask eases the end of each, and a clip path ends
  * it at the same place: Chrome on some Android phones ignores the mask of a backdrop blur, and
  * without the clip the whole reach blurs at full strength up to a hard line. Past its clip a pane
@@ -2484,10 +2579,10 @@
 	}
 
 	/* The room kept under a float: 0 where nothing floats, and any class of the scroller's wins.
-	   One selector for both ends, as the holder of a bare edge is the app's element, any tag.
-	   The one `:has()` of the edges: the rest asks `data-edge-holder`, which a script writes, and
-	   an address with an anchor is scrolled to before any runs. */
-	:where(:has(> [data-scroll-edge]:not([data-holds], [data-beside]))),
+	   An address with an anchor is scrolled to before a script runs: `data-scroll-clear`, in the
+	   markup, keeps that one clear too. */
+	:where([data-edge-holder~='mask']),
+	:where([data-scroll-clear]),
 	:where([data-scroll-under]) {
 		scroll-padding-top: calc(
 			var(--scroll-edge-clear-top) +
@@ -2558,7 +2653,9 @@
 	}
 
 	/* The panes: `--rest` is what each leaves clear of the reach, `--over` how far it runs on under
-	   its clip. The blurs add up as squares, to `--scroll-edge-blur` at the edge. */
+	   its clip. The blurs add up as squares, to `--scroll-edge-blur` at the edge. A browser draws
+	   each again on every frame of a scroll, so there are only as many as it takes to show no step:
+	   three, each over a long fade. */
 	[data-scroll-edge-effect] > [data-pane] {
 		/* 0, or past any percentage where something floats over the edge: its `--rest` then falls to
 		   the floor of its `max`, that of an edge that holds. */
@@ -2569,10 +2666,10 @@
 		backdrop-filter: blur(var(--pane-blur));
 		mask-image: linear-gradient(
 			var(--scroll-edge-to),
-			black calc(70% - var(--over)),
-			rgb(0 0 0 / 0.84) calc(77.5% - var(--over)),
-			rgb(0 0 0 / 0.5) calc(85% - var(--over)),
-			rgb(0 0 0 / 0.16) calc(92.5% - var(--over)),
+			black calc(62.5% - var(--over)),
+			rgb(0 0 0 / 0.84) calc(71.875% - var(--over)),
+			rgb(0 0 0 / 0.5) calc(81.25% - var(--over)),
+			rgb(0 0 0 / 0.16) calc(90.625% - var(--over)),
 			transparent calc(100% - var(--over))
 		);
 	}
@@ -2593,91 +2690,28 @@
 		clip-path: inset(0 0 0 var(--over));
 	}
 	[data-scroll-edge-effect] > [data-pane='1'] {
-		--rest: max(2%, 8% - var(--under));
-		--pane-blur: calc(var(--scroll-edge-blur, 8px) * 0.06);
+		--rest: max(1%, 6% - var(--under));
+		--pane-blur: calc(var(--scroll-edge-blur, 8px) * 0.12);
 	}
 	[data-scroll-edge-effect] > [data-pane='2'] {
-		--rest: max(7%, 18% - var(--under));
-		--pane-blur: calc(var(--scroll-edge-blur, 8px) * 0.115);
+		--rest: max(6%, 22% - var(--under));
+		--pane-blur: calc(var(--scroll-edge-blur, 8px) * 0.335);
 	}
 	[data-scroll-edge-effect] > [data-pane='3'] {
-		--rest: max(12%, 28% - var(--under));
-		--pane-blur: calc(var(--scroll-edge-blur, 8px) * 0.202);
-	}
-	[data-scroll-edge-effect] > [data-pane='4'] {
-		--rest: max(19%, 39% - var(--under));
-		--pane-blur: calc(var(--scroll-edge-blur, 8px) * 0.345);
-	}
-	[data-scroll-edge-effect] > [data-pane='5'] {
-		--rest: max(29%, 51% - var(--under));
-		--pane-blur: calc(var(--scroll-edge-blur, 8px) * 0.535);
-	}
-	[data-scroll-edge-effect] > [data-pane='6'] {
-		--rest: max(41%, 63% - var(--under));
-		--pane-blur: calc(var(--scroll-edge-blur, 8px) * 0.733);
+		--rest: max(23%, 48% - var(--under));
+		--pane-blur: calc(var(--scroll-edge-blur, 8px) * 0.934);
 	}
 
 	/* Holding something, the blur reaches further in: a title stands as far as some 70% of the way,
 	   and what passes under it must not be read through it. */
 	[data-scroll-edge][data-holds] > [data-scroll-edge-effect] > [data-pane='1'] {
-		--rest: 2%;
+		--rest: 1%;
 	}
 	[data-scroll-edge][data-holds] > [data-scroll-edge-effect] > [data-pane='2'] {
-		--rest: 7%;
+		--rest: 6%;
 	}
 	[data-scroll-edge][data-holds] > [data-scroll-edge-effect] > [data-pane='3'] {
-		--rest: 12%;
-	}
-	[data-scroll-edge][data-holds] > [data-scroll-edge-effect] > [data-pane='4'] {
-		--rest: 19%;
-	}
-	[data-scroll-edge][data-holds] > [data-scroll-edge-effect] > [data-pane='5'] {
-		--rest: 29%;
-	}
-	[data-scroll-edge][data-holds] > [data-scroll-edge-effect] > [data-pane='6'] {
-		--rest: 41%;
-	}
-
-	/*
-	 * A phone draws each blurred pane again on every frame of a scroll, and six at each edge leave
-	 * it late with the content that comes in. Three do it there, each over a longer fade, fitted
-	 * to look as the six do. Their squares still add up to the blur at the edge.
-	 */
-	@media (pointer: coarse) {
-		[data-scroll-edge-effect] > [data-pane]:is([data-pane='1'], [data-pane='3'], [data-pane='5']) {
-			display: none;
-		}
-		[data-scroll-edge-effect] > [data-pane] {
-			mask-image: linear-gradient(
-				var(--scroll-edge-to),
-				black calc(62.5% - var(--over)),
-				rgb(0 0 0 / 0.84) calc(71.875% - var(--over)),
-				rgb(0 0 0 / 0.5) calc(81.25% - var(--over)),
-				rgb(0 0 0 / 0.16) calc(90.625% - var(--over)),
-				transparent calc(100% - var(--over))
-			);
-		}
-		[data-scroll-edge-effect] > [data-pane='2'] {
-			--rest: max(1%, 6% - var(--under));
-			--pane-blur: calc(var(--scroll-edge-blur, 8px) * 0.12);
-		}
-		[data-scroll-edge-effect] > [data-pane='4'] {
-			--rest: max(6%, 22% - var(--under));
-			--pane-blur: calc(var(--scroll-edge-blur, 8px) * 0.335);
-		}
-		[data-scroll-edge-effect] > [data-pane='6'] {
-			--rest: max(23%, 48% - var(--under));
-			--pane-blur: calc(var(--scroll-edge-blur, 8px) * 0.934);
-		}
-		[data-scroll-edge][data-holds] > [data-scroll-edge-effect] > [data-pane='2'] {
-			--rest: 1%;
-		}
-		[data-scroll-edge][data-holds] > [data-scroll-edge-effect] > [data-pane='4'] {
-			--rest: 6%;
-		}
-		[data-scroll-edge][data-holds] > [data-scroll-edge-effect] > [data-pane='6'] {
-			--rest: 23%;
-		}
+		--rest: 23%;
 	}
 
 	/* `--scroll-edge-wash` thins the wash, for content whose colour should reach the edge. */
@@ -2931,7 +2965,7 @@
 	/* On glass a wash is a band of flat colour over what shows through: the mask instead. */
 	@container style(--glass: 1) {
 		.glass :where([data-edge-holder~='mask']),
-		.glass :where([data-scroll-under]) {
+		:is(.glass, .glass-behind) :where([data-scroll-under]) {
 			mask-image: var(--scroll-edge-mask);
 			/* In full: a minifier drops a shorthand with no name, and its fill with it. */
 			animation-timing-function: linear;
@@ -2949,27 +2983,28 @@
 				[data-scroll-edge='top'],
 				[data-scroll-edge='bottom']
 			)[data-show='scroll'][data-position='sticky']:not([data-holds])
-			> [data-scroll-edge-effect] {
+			> [data-scroll-edge-effect],
+		/* The card of a menu's sheet has its glass behind its rows, not around them. */
+		.glass-behind [data-scroll-edge][data-beside] > [data-scroll-edge-effect] {
 			display: none;
 		}
 	}
-	/* Beside its scroller, as a drawer's, a blur loses its soft end under a squircle clip (Chrome
-	   drops its mask): the mask there too. */
+	/* Under a squircle clip Chrome drops the mask of a backdrop blur. Beside its scroller, as in a
+	   drawer, the box around the two (`data-scroll-frame`) stops clipping and the scroller cuts its
+	   own corners. The rows of a menu's sheet are clipped further out, for its pages: there the box
+	   around them is made the backdrop root, with its card's colour. */
 	@container style(--squircle: 1) and style(--glass: 0) {
-		:where([data-scroll-under][data-edges='beside']) {
-			mask-image: var(--scroll-edge-mask);
-			animation-timing-function: linear;
-			animation-fill-mode: both;
-			animation-name: var(--above, none), var(--below, none);
-			animation-timeline: scroll(self y), scroll(self y);
-			/* 2rem of scroll; 0.5rem under something that floats, so a row is gone before it gets
-		   there. */
-			animation-range:
-				0 calc(2rem - min(var(--scroll-edge-clear-top) * 999, 1.5rem)),
-				calc(100% - 2rem + min(var(--scroll-edge-clear-bottom) * 999, 1.5rem)) 100%;
+		:where([data-scroll-frame]) {
+			overflow: visible !important;
 		}
-		[data-scroll-edge][data-beside] > [data-scroll-edge-effect] {
-			display: none;
+		:where([data-scroll-under][data-edges='beside']) {
+			border-radius: inherit;
+			corner-shape: inherit;
+		}
+		/* Over the `will-change` of its class, which alone makes no root. */
+		[data-menu-body][data-scroll-frame] {
+			will-change: translate, opacity !important;
+			background-color: var(--overlay);
 		}
 	}
 	/* No scroll-driven animations: what is past each end is said. */
@@ -3157,7 +3192,12 @@
 	::before,
 	::after {
 		border-color: var(--color-line);
-		corner-shape: superellipse(var(--corner-k, 1));
+		corner-shape: superellipse(var(--own-corner, var(--corner-k, 1)));
+	}
+	/* A box's pseudo elements take the corner of their box. */
+	::before,
+	::after {
+		--own-corner: inherit;
 	}
 	::backdrop,
 	::file-selector-button {
@@ -3174,73 +3214,11 @@
 	}
 
 	/*
-	 * What keeps a corner of its own under the squircle flag. A pill stays round (a superellipse at
-	 * half the height draws a lozenge): a `rounded-full` part, and a control or a row, whose corner
-	 * is a pill under the pill flag. Read from the radius it is drawn with, so a project's own
-	 * `rounded-full` or control-radius part follows too. A browser with no `corner-shape` drops
-	 * these lines.
+	 * A pill stays round under the squircle flag: a superellipse at half the height draws a
+	 * lozenge. A control or a row, whose corner is a pill under the pill flag, says so with the
+	 * `corner-control` utility. A browser with no `corner-shape` drops these lines.
 	 */
 	@supports (corner-shape: superellipse(2)) {
-		/*
-		 * The boxes drawn with a control's or a row's radius, found by how a class reads that
-		 * variable as a radius: `rounded-[var(…)]`, inside `max()` or `calc()`, `rounded-(…)` or
-		 * `[border-radius:var(…)]`. A class that only copies it into another variable
-		 * (`[--x:var(…)]`) is not one. No bucket for a part of a class name: these three are tried
-		 * on every element with one, thus the first `:where()` asks for the common part alone.
-		 */
-		:where([class*='-radius']):where(
-			[class*='[var(--control-radius'],
-			[class*='(var(--control-radius'],
-			[class*=',var(--control-radius'],
-			[class*='-(--control-radius'],
-			[class*='border-radius:var(--control-radius'],
-			[class*='[var(--row-radius'],
-			[class*='(var(--row-radius'],
-			[class*=',var(--row-radius'],
-			[class*='-(--row-radius'],
-			[class*='border-radius:var(--row-radius'],
-			[class*='[var(--pill-radius'],
-			[class*='(var(--pill-radius'],
-			[class*=',var(--pill-radius'],
-			[class*='-(--pill-radius'],
-			[class*='border-radius:var(--pill-radius']
-		),
-		:where([class*='-radius']):where(
-				[class*='[var(--control-radius'],
-				[class*='(var(--control-radius'],
-				[class*=',var(--control-radius'],
-				[class*='-(--control-radius'],
-				[class*='border-radius:var(--control-radius'],
-				[class*='[var(--row-radius'],
-				[class*='(var(--row-radius'],
-				[class*=',var(--row-radius'],
-				[class*='-(--row-radius'],
-				[class*='border-radius:var(--row-radius'],
-				[class*='[var(--pill-radius'],
-				[class*='(var(--pill-radius'],
-				[class*=',var(--pill-radius'],
-				[class*='-(--pill-radius'],
-				[class*='border-radius:var(--pill-radius']
-			)::before,
-		:where([class*='-radius']):where(
-				[class*='[var(--control-radius'],
-				[class*='(var(--control-radius'],
-				[class*=',var(--control-radius'],
-				[class*='-(--control-radius'],
-				[class*='border-radius:var(--control-radius'],
-				[class*='[var(--row-radius'],
-				[class*='(var(--row-radius'],
-				[class*=',var(--row-radius'],
-				[class*='-(--row-radius'],
-				[class*='border-radius:var(--row-radius'],
-				[class*='[var(--pill-radius'],
-				[class*='(var(--pill-radius'],
-				[class*=',var(--pill-radius'],
-				[class*='-(--pill-radius'],
-				[class*='border-radius:var(--pill-radius']
-			)::after {
-			corner-shape: superellipse(var(--control-corner-k, 1));
-		}
 		:where(.rounded-full),
 		:where(.before\:rounded-full)::before,
 		:where(.after\:rounded-full)::after {

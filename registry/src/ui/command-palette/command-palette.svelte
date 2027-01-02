@@ -25,6 +25,7 @@
 	import { Command as CommandPrimitive } from '@human-kit/ui/command';
 	import { overlayMotion, type Backdrop } from '@registry/lib/overlay-motion';
 	import { isPhone, presentationLatch, type Presentation } from '@registry/lib/presentation';
+	import type { FieldVariant } from '@registry/lib/field-recipe';
 	import { searchHead } from '@registry/lib/search-head';
 	import { cn } from '@registry/lib/utils';
 	import { trackVisualViewport, viewportFit } from '@registry/lib/visual-viewport';
@@ -70,6 +71,8 @@
 		virtualized?: boolean;
 		/** What is behind: the theme's flag (`data-backdrop`) unless said here. */
 		backdrop?: Backdrop;
+		/** The look of the search box. Filled, as every search. */
+		searchVariant?: FieldVariant;
 		class?: string;
 	};
 
@@ -90,10 +93,12 @@
 		hintLabels,
 		virtualized = false,
 		backdrop,
+		searchVariant,
 		class: className
 	}: Props = $props();
 
 	const labels = useLabels();
+	const head = $derived(searchHead(searchVariant));
 	const label = $derived(labelProp ?? labels.commandPalette);
 	const placeholder = $derived(placeholderProp ?? labels.commandPlaceholder);
 	const emptyText = $derived(emptyTextProp ?? labels.nothingMatches);
@@ -198,14 +203,14 @@
 
 	const rowClass = cn(
 		'flex shrink-0 cursor-default items-center gap-2.5 outline-hidden select-none',
-		'rounded-[var(--row-radius,0.5rem)] text-body text-ink transition-ink',
+		'rounded-[var(--row-radius,0.5rem)] corner-control text-body text-ink transition-ink',
 		'h-9 px-2.5 touch:h-11 touch:text-emphasis',
 		'data-disabled:pointer-events-none data-disabled:opacity-45',
 		'[&>svg]:text-ink-muted [&>svg]:size-4 [&>svg]:shrink-0 touch:[&>svg]:size-5'
 	);
 	// The rows fade at an edge they go on past, and a row brought into view lands clear of the fade.
 	const listClass =
-		'flex min-h-0 flex-1 flex-col gap-px overflow-y-auto overscroll-contain px-1.5 pb-1.5 scroll-fade-y scroll-py-6 outline-hidden data-empty:hidden';
+		'flex min-h-0 flex-1 flex-col gap-px overflow-y-auto overscroll-contain px-1.5 pb-1.5 scroll-blur-y [--scroll-fade-gap:1px] scroll-py-6 outline-hidden data-empty:hidden';
 </script>
 
 {#snippet rows()}
@@ -246,11 +251,11 @@
 
 {#snippet searchBox()}
 	{#if loading}
-		<Spinner.Root class={searchHead.icon} aria-hidden="true" />
+		<Spinner.Root class={head.icon} aria-hidden="true" />
 	{:else}
-		<Search class={searchHead.icon} aria-hidden="true" />
+		<Search class={head.icon} aria-hidden="true" />
 	{/if}
-	<CommandPrimitive.Input aria-label={label} {placeholder} class={searchHead.input} />
+	<CommandPrimitive.Input aria-label={label} {placeholder} class={head.input} />
 {/snippet}
 
 <svelte:window onkeydown={onKeydown} />
@@ -273,6 +278,7 @@
 				{backdrop}
 				class={className}
 				{searchBox}
+				searchClass={head.box}
 			>
 				{@render rows()}
 			</Sheet>
@@ -294,7 +300,7 @@
 						className
 					)}
 				>
-					<label class={searchHead.row}>{@render searchBox()}</label>
+					<label class={head.box}>{@render searchBox()}</label>
 					{@render rows()}
 					{#if hints}
 						<div

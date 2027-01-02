@@ -44,7 +44,7 @@ export const accordionVariants = tv({
 				trigger: [
 					density.sectionInset,
 					density.px.default,
-					'm-0.5 rounded-[var(--row-radius,0.5rem)] hovered:bg-hover'
+					'm-0.5 rounded-[var(--row-radius,0.5rem)] corner-control hovered:bg-hover'
 				],
 				content: 'px-[calc(var(--control-px,0.5rem)+2px)] pb-2.5'
 			}

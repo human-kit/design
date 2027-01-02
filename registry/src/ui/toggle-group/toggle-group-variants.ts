@@ -121,7 +121,7 @@ export const toggleGroupVariants = tv({
 			orientation: 'vertical',
 			class: {
 				rail: 'rounded-[var(--stack-radius,0.5rem)]',
-				root: 'rounded-[var(--stack-radius,0.5rem)]',
+				root: 'corner-theme rounded-[var(--stack-radius,0.5rem)]',
 				item: 'rounded-[calc(var(--stack-radius,0.5rem)-2px*var(--corner-scale,1))]',
 				indicator: 'rounded-[calc(var(--stack-radius,0.5rem)-2px*var(--corner-scale,1))]'
 			}

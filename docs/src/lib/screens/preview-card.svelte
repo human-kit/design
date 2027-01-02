@@ -56,7 +56,9 @@
 				<p class="text-small text-ink-muted">{person.place}</p>
 			</div>
 		</div>
-		<dl class="bg-ink/4 grid grid-cols-3 rounded-[var(--control-radius,0.5rem)] py-2 text-center">
+		<dl
+			class="bg-ink/4 corner-control grid grid-cols-3 rounded-[var(--control-radius,0.5rem)] py-2 text-center"
+		>
 			{#each [['Patients', person.patients], ['Years', person.years], ['Rating', person.rating]] as [term, value] (term)}
 				<div class="flex flex-col-reverse">
 					<dt class="text-small text-ink-muted">{term}</dt>

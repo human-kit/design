@@ -125,7 +125,7 @@ export const settingsListVariants = tv({
 		{
 			variant: ['separated', 'ghost'],
 			link: true,
-			class: { row: '-mx-2 rounded-[var(--row-radius,0.5rem)] px-2' }
+			class: { row: '-mx-2 rounded-[var(--row-radius,0.5rem)] corner-control px-2' }
 		}
 	],
 	defaultVariants: { variant: 'outline', leading: false, link: false }

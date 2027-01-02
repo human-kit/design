@@ -4,6 +4,7 @@
 	Several: it stays until `Done`.
 -->
 <script lang="ts">
+	import type { FieldVariant } from '@registry/lib/field-recipe';
 	import { useAutocompleteContext } from '@human-kit/ui/autocomplete';
 	import type { Snippet } from 'svelte';
 	import { createAttachmentKey } from 'svelte/attachments';
@@ -36,6 +37,8 @@
 		sheetClass?: string;
 		dialogClass?: string;
 		doneLabel?: string;
+		/** The look of the search box, in every form. Filled, as every search. */
+		searchVariant?: FieldVariant;
 		/** The list, and what stands with it. */
 		children: Snippet;
 	};
@@ -50,6 +53,7 @@
 		sheetClass,
 		dialogClass,
 		doneLabel,
+		searchVariant,
 		children
 	}: Props = $props();
 
@@ -115,6 +119,7 @@
 {#if Panels}
 	<Panels
 		{mode}
+		{searchVariant}
 		{open}
 		onOpenChange={(next: boolean) => (open = next)}
 		trigger={button}

@@ -7,6 +7,7 @@
 	import type { Attachment } from 'svelte/attachments';
 	import * as PickerPanel from '@registry/ui/picker-panel';
 	import * as Popover from '@registry/ui/popover';
+	import type { FieldVariant } from '@registry/lib/field-recipe';
 	import { searchHead } from '@registry/lib/search-head';
 	import { cn } from '@registry/lib/utils';
 	import Input from './autocomplete-input.svelte';
@@ -19,6 +20,7 @@
 		title: string;
 		placeholder?: string;
 		done?: string;
+		searchVariant?: FieldVariant;
 		class?: string;
 		sheetClass?: string;
 		dialogClass?: string;
@@ -35,19 +37,22 @@
 		title,
 		placeholder,
 		done,
+		searchVariant,
 		class: className,
 		sheetClass,
 		dialogClass,
 		takes,
 		children
 	}: Props = $props();
+
+	const head = $derived(searchHead(searchVariant));
 </script>
 
 {#if mode === 'popover'}
 	<PopoverPrimitive.Root {open} triggerRef={trigger ?? undefined} {onOpenChange}>
 		<Popover.Content presentation="popover" flush class={cn('w-64', className)} aria-label={title}>
 			<div class="flex min-h-0 flex-col" {@attach takes}>
-				<Input aria-label={title} {placeholder} />
+				<Input variant={searchVariant} aria-label={title} {placeholder} />
 				{@render children()}
 			</div>
 		</Popover.Content>
@@ -64,12 +69,9 @@
 		{sheetClass}
 	>
 		{#snippet search()}
-			<label
-				class={cn(searchHead.row, mode === 'sheet' && 'px-(--overlay-px,0.75rem)')}
-				{@attach takes}
-			>
-				<Search class={searchHead.icon} aria-hidden="true" />
-				<AutocompletePrimitive.Input class={searchHead.input} aria-label={title} {placeholder} />
+			<label class={cn(head.box, mode === 'sheet' && 'mx-(--overlay-px,0.75rem)')} {@attach takes}>
+				<Search class={head.icon} aria-hidden="true" />
+				<AutocompletePrimitive.Input class={head.input} aria-label={title} {placeholder} />
 			</label>
 		{/snippet}
 		<div
