@@ -278,8 +278,11 @@ test('the playground offers a plain fade, which draws no blur', async ({ page })
 		visits
 			.locator(`[data-scroll-edge="${side}"] > [data-scroll-edge-effect]`)
 			.evaluate((node) => (node as HTMLElement).offsetHeight);
-	expect(await reach('top')).toBe(40);
-	expect(await reach('bottom')).toBe(40);
+	// About a tenth of what scrolls, between 20 and 40px: the box here is a short one.
+	const short = await reach('top');
+	expect(short).toBeGreaterThanOrEqual(20);
+	expect(short).toBeLessThan(40);
+	expect(await reach('bottom')).toBe(short);
 	const settings = page.locator('[data-settings-list]').first();
 	const amount = settings.getByRole('combobox', { name: 'Blur amount' });
 	await expect(amount).toBeVisible();
@@ -290,8 +293,8 @@ test('the playground offers a plain fade, which draws no blur', async ({ page })
 	// The amount belongs to the blur alone.
 	await expect(amount).toHaveCount(0);
 
-	expect(await reach('top')).toBe(40);
-	expect(await reach('bottom')).toBe(40);
+	expect(await reach('top')).toBe(short);
+	expect(await reach('bottom')).toBe(short);
 
 	// It follows the scroll as the blur does.
 	await expect.poll(() => shown(visits.locator('[data-scroll-edge="top"]'))).toBe(0);
