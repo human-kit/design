@@ -98,22 +98,17 @@
 	(`aria-label="Text style"`). With `selectionMode="single"` it picks one, as a radio would; for
 	views of the same thing a segmented set of tabs reads better.
 -->
-<!-- A segmented group has a box round it for the rail. The others have none: a parent that
-	measures its children, as a toolbar does, must find the group itself. -->
-{#snippet group(groupClass: string)}
+<!-- A segmented group has a box round it for the rail. The others have that box too, with no
+	box of its own: the group must not mount again when the variant changes, for the same reason
+	as its toggles. -->
+<div class={variant === 'segment' ? styles.rail({ class: className }) : 'contents'}>
 	<ToggleGroupPrimitive.Root
 		bind:element
 		bind:value
 		{orientation}
-		class={groupClass}
+		class={variant === 'segment' ? styles.root() : styles.root({ class: className })}
 		data-indicator-ready={(sliding && chip !== null) || undefined}
 		{...restProps}
 		children={content}
 	/>
-{/snippet}
-
-{#if variant === 'segment'}
-	<div class={styles.rail({ class: className })}>{@render group(styles.root())}</div>
-{:else}
-	{@render group(styles.root({ class: className }))}
-{/if}
+</div>

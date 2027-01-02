@@ -33,6 +33,15 @@ async function open(page: Page, path: string) {
 test.describe('on a phone', () => {
 	test.use(phone);
 
+	test('joins the arrows of a page in one box, as high as the header buttons', async ({ page }) => {
+		await open(page, '/docs/components/button');
+		const pages = page.getByRole('toolbar', { name: 'Pages' });
+		await expect(pages.getByRole('link')).toHaveCount(2);
+		const search = page.getByRole('button', { name: 'Search documentation' });
+		const [box, neighbour] = [await pages.boundingBox(), await search.boundingBox()];
+		expect(box!.height).toBeCloseTo(neighbour!.height, 0);
+	});
+
 	// The select page's demo sits in a deferred block, the case where a fixed child would be placed
 	// in it; the settings list's playground sets a width on the popover, which the sheet must not take.
 	for (const [path, find, inDeferredBlock] of [

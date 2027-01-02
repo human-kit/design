@@ -51,6 +51,19 @@ export const doc: ComponentDoc = {
 					description: 'The commands, in the order they are listed. Required.'
 				},
 				{
+					name: 'query',
+					type: 'string',
+					default: "''",
+					description: 'What is typed in the search. Bindable. Empty each time it opens.'
+				},
+				{
+					name: 'filter',
+					type: 'boolean',
+					default: 'true',
+					description:
+						'`false` lists `items` as they are, for results that a server or a search index has already found and put in order.'
+				},
+				{
 					name: 'open',
 					type: 'boolean',
 					default: 'false',
