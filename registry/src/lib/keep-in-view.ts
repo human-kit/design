@@ -4,7 +4,7 @@
  * with `data-fits` while it has nothing to scroll, so its styles stop clipping focus halos then.
  * Returns the cleanup.
  */
-export function keepInView(row: HTMLElement) {
+export function keepInView(row: HTMLElement, report?: (fits: boolean) => void) {
 	const calm = matchMedia('(prefers-reduced-motion: reduce)');
 	// Where scroll-driven animations are missing, the two fade lengths are set from here.
 	const drivesFade = !CSS.supports('animation-timeline: scroll()');
@@ -23,6 +23,7 @@ export function keepInView(row: HTMLElement) {
 		frame = 0;
 		const fits = row.scrollWidth - row.clientWidth <= 1;
 		row.toggleAttribute('data-fits', fits);
+		report?.(fits);
 		fade();
 
 		const chosen = row.querySelector('[aria-selected="true"], [data-selected]');

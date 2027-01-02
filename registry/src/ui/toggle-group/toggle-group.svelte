@@ -3,6 +3,7 @@
 	import { setContext } from 'svelte';
 	import type { ToggleSize } from '@registry/ui/toggle';
 	import { keepInView } from '@registry/lib/keep-in-view';
+	import * as ScrollEdge from '@registry/ui/scroll-edge';
 	import { draggableChip } from '@registry/lib/thumb-drag';
 	import { ToggleGroup as ToggleGroupPrimitive } from '@human-kit/ui/toggle-group';
 	import type { ComponentProps } from 'svelte';
@@ -32,7 +33,15 @@
 	const sliding = $derived(variant === 'segment' && restProps.selectionMode !== 'multiple');
 	let chip = $state<{ left: number; top: number; width: number; height: number } | null>(null);
 
-	$effect(() => (variant === 'segment' && element ? keepInView(element) : undefined));
+	// A row too long for its place scrolls, as a segmented rail and an outline box in a line do.
+	const scrolls = $derived(
+		variant === 'segment' || (variant === 'outline' && orientation === 'horizontal')
+	);
+	let fits = $state(true);
+	$effect(() => (scrolls && element ? keepInView(element, (next) => (fits = next)) : undefined));
+
+	// The box has no fade of its own to scroll behind: a Scroll Edge stands at each side of it.
+	const edged = $derived(variant === 'outline' && orientation === 'horizontal' && !fits);
 
 	// The chip can be dragged from the picked toggle to another.
 	$effect(() =>
@@ -78,6 +87,9 @@
 <!-- The toggles are always rendered by this one snippet, the chip coming and going before them:
 	swapped for another, they would mount again while the old ones are still registered. -->
 {#snippet content()}
+	{#if edged}
+		<ScrollEdge.Root side="left" wash="surface" class={styles.edgeLeft()} />
+	{/if}
 	{#if sliding}
 		<span
 			data-chip
@@ -91,6 +103,9 @@
 		></span>
 	{/if}
 	{@render restProps.children?.()}
+	{#if edged}
+		<ScrollEdge.Root side="right" wash="surface" class={styles.edgeRight()} />
+	{/if}
 {/snippet}
 
 <!--

@@ -41,7 +41,13 @@ export const toggleGroupVariants = tv({
 		rail: '',
 		root: ['flex w-fit items-center', density.radius],
 		item: 'data-focus-visible:z-10',
-		indicator: 'hidden'
+		indicator: 'hidden',
+		// The two Scroll Edges of an outline box that scrolls: over its 2px padding, and taking
+		// none of its gap.
+		edgeLeft:
+			'-left-0.5 -my-0.5 -me-0.5 [--scroll-edge-color:var(--surface-fill,var(--control))] [--scroll-edge-size:1.5rem] rtl:order-last',
+		edgeRight:
+			'-right-0.5 -my-0.5 -ms-0.5 [--scroll-edge-color:var(--surface-fill,var(--control))] [--scroll-edge-size:1.5rem] rtl:order-first'
 	},
 	variants: {
 		variant: {
@@ -113,6 +119,15 @@ export const toggleGroupVariants = tv({
 					'scroll-fade-x data-fits:overflow-visible data-fits:mask-none data-fits:touch-pan-y'
 				],
 				item: 'shrink-0 touch:min-w-max touch:flex-1'
+			}
+		},
+		// A box too long for its place scrolls in it, and stays inside.
+		{
+			variant: 'outline',
+			orientation: 'horizontal',
+			class: {
+				root: 'max-w-full min-w-0 overflow-x-auto overscroll-x-contain [scrollbar-width:none] data-fits:overflow-visible data-fits:touch-pan-y [&::-webkit-scrollbar]:hidden',
+				item: 'shrink-0'
 			}
 		},
 		// A box that stacks is not a pill, and its chips run parallel to its ends.

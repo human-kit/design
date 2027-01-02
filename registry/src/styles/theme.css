@@ -2295,11 +2295,52 @@
  * pressed, the sortable names and the box that chooses all; the rest of it is left to a screen
  * reader. Everything here overrides what the table sets on its parts inline, thus `!important`.
  */
+/*
+ * The column of a table that stays at the start while the others scroll: the one its
+ * `data-table-lead-column` says (scroll-cue.ts, only while it overflows), one of the first four.
+ * It paints the surface, for what passes under it, and draws its rule once something has.
+ */
+@utility table-lead {
+	& thead {
+		--table-lead-z: 3;
+	}
+
+	[data-table-frame][data-more-start] & {
+		--table-lead-rule: inset -1px 0 0 var(--color-line);
+	}
+
+	[dir='rtl'] [data-table-frame][data-more-start] & {
+		--table-lead-rule: inset 1px 0 0 var(--color-line);
+	}
+
+	&[data-table-lead-column='0'] [data-column-index='0'],
+	&[data-table-lead-column='1'] [data-column-index='1'],
+	&[data-table-lead-column='2'] [data-column-index='2'],
+	&[data-table-lead-column='3'] [data-column-index='3'] {
+		position: sticky !important;
+		inset-inline-start: 0;
+		z-index: var(--table-lead-z, 1);
+		background: linear-gradient(var(--row-fill), var(--row-fill)), var(--table-surface) !important;
+		box-shadow: var(--table-lead-rule, 0 0 transparent);
+	}
+}
+
+/*
+ * A table drawn as one list, as iOS lists: each row a block with its name as title, then each
+ * value after its column's name (`data-label`, written by its cell), and an inset line between
+ * rows that starts where their text does. The names that sort stay above, as chips. It is still a
+ * table to a screen reader: the names before the values are drawn and not read.
+ */
 @utility table-stack {
+	--stack-start: 1rem;
 	display: block !important;
 	width: 100% !important;
 	min-width: 0 !important;
-	padding: 0.5rem;
+
+	/* The text and the lines start past the box. */
+	&:has(> tbody > tr > .table-check) {
+		--stack-start: 2.75rem;
+	}
 
 	& colgroup {
 		display: none;
@@ -2341,7 +2382,7 @@
 		min-height: 1.5rem;
 	}
 
-	& tbody tr > :not([data-table-lead], .table-check, .table-actions)::before {
+	& tbody tr > :not([role='rowheader'], .table-check, .table-actions)::before {
 		content: attr(data-label);
 		content: attr(data-label) / '';
 		flex: none;
@@ -2352,8 +2393,8 @@
 		display: none !important;
 	}
 
-	/* The title line: the box, the name, the buttons. */
-	& tbody tr > [data-table-lead] {
+	/* The title line: the name, and the buttons at its end. */
+	& tbody tr > [role='rowheader'] {
 		order: -1;
 		flex: 1 1 0%;
 		justify-content: flex-start;
@@ -2363,42 +2404,53 @@
 		font-size: 1.0625em;
 	}
 
-	& tbody tr > .table-check {
-		order: -2;
-		flex: none;
-		align-items: center;
-	}
-
 	& tbody tr > .table-actions {
 		order: 0;
 		flex: none;
 		align-items: center;
 		margin-block: -0.25rem;
-		margin-inline-end: -0.25rem;
+		margin-inline-end: -0.5rem;
+	}
+
+	/* The box stands before the title, in the room left of the text. */
+	& tbody tr > .table-check:not([aria-hidden]) {
+		position: absolute !important;
+		inset-inline-start: 1rem;
+		top: 0.625rem;
+		min-height: 2rem;
+		align-items: center;
+		overflow: visible;
 	}
 
 	& .table-check > [data-table-checkbox] {
 		margin: 0;
 	}
 
-	& tbody tr:not([data-empty]) {
-		padding: 0.625rem 0.75rem;
-		margin-bottom: 0.5rem;
+	& tbody tr:not([data-empty], [data-table-section]) {
+		position: relative;
 		row-gap: 0.125rem;
-		border-radius: calc(max(0px, var(--panel-round, 0.75rem) - 0.5rem) * var(--corner-scale, 1));
+		padding: 0.625rem 1rem;
+		padding-inline-start: var(--stack-start);
 		background:
-			linear-gradient(var(--row-fill), var(--row-fill)),
-			color-mix(in oklch, var(--color-ink) 4%, transparent);
+			linear-gradient(var(--stack-line, var(--color-line)), var(--stack-line, var(--color-line)))
+				bottom right / calc(100% - var(--stack-start)) 1px no-repeat,
+			linear-gradient(var(--row-fill), var(--row-fill));
+	}
+
+	[dir='rtl'] & tbody tr:not([data-empty], [data-table-section]) {
+		background-position:
+			bottom left,
+			0 0;
 	}
 
 	& tbody tr:last-child {
-		margin-bottom: 0;
+		--stack-line: transparent;
 	}
 
-	/* A section's name and the empty message stand on no card. */
+	/* A section's name, as the header of a group of a list. */
 	& tbody tr[data-table-section] {
-		background: none;
-		padding-block: 0.25rem;
+		padding: 0.25rem 1rem;
+		background: color-mix(in oklch, var(--color-ink) 3%, transparent);
 	}
 
 	& tbody tr[data-table-section] > * {
@@ -2430,15 +2482,25 @@
 	/* The footer's values on one line, the first at the start and the last at the end. */
 	& tfoot tr {
 		justify-content: space-between;
-		padding: 0.5rem 0.75rem 0.25rem;
+		padding: 0.625rem 1rem;
+		background: linear-gradient(var(--color-line), var(--color-line)) top / calc(100% - 2rem) 1px
+			no-repeat;
 	}
 
-	/* The names that sort, as a row of chips that scrolls when they do not fit. */
-	& thead tr:not([data-virtual-spacer]) {
-		flex-wrap: nowrap;
+	/* The names that sort, as chips after "Sort by" that wrap: none is ever out of sight. */
+	& thead tr[role='row']:has(> :is([data-sortable], .table-check)) {
 		column-gap: 0.25rem;
-		overflow-x: auto;
-		scrollbar-width: none;
+		padding: 0.25rem 1rem;
+		background: linear-gradient(var(--color-line), var(--color-line)) bottom / calc(100% - 2rem) 1px
+			no-repeat;
+	}
+
+	& thead tr[role='row']:has(> [data-sortable])::before {
+		content: var(--table-sort-label);
+		order: -1;
+		margin-inline-end: 0.25rem;
+		color: var(--color-ink-muted);
+		font-size: var(--meta-text, 0.75rem);
 	}
 
 	/* Out of sight, not out of the tree: a name that cannot be pressed. */
@@ -2456,9 +2518,22 @@
 		min-height: 2.75rem;
 	}
 
+	/* The box of all, over those of the rows: the names start where the rows' text does. */
+	& thead tr[role='row']:has(> .table-check) {
+		position: relative;
+		padding-inline-start: var(--stack-start);
+	}
+
+	& thead .table-check:not([aria-hidden]) {
+		position: absolute !important;
+		inset-inline-start: 1rem;
+		top: 0.25rem;
+		overflow: visible;
+	}
+
 	& thead th[data-sortable] > button {
 		margin: 0;
-		padding-inline: 0.5rem;
+		padding-inline: 0.625rem;
 		height: 1.75rem;
 		flex-direction: row;
 		background-color: color-mix(in oklch, var(--color-ink) 5%, transparent);
@@ -2466,10 +2541,6 @@
 		& svg {
 			opacity: 1;
 		}
-	}
-
-	& thead .table-check {
-		padding-inline: 0.75rem 0.375rem;
 	}
 
 	& thead th[data-sortable] [data-table-column-resizer] {

@@ -24,14 +24,15 @@ const focusRing = [
  * fill is a variable, so a pinned cell can lay it over its own opaque surface.
  */
 /**
- * On a touch device a row that a press chooses or opens takes the height of a row of a list, 36px:
- * the row itself is the target, as in a list, its neighbours no closer than a list's. A row that
- * only shows its data keeps its 32px.
+ * On a touch device a row that a press chooses or opens, and one with a chevron, takes the 44px of
+ * a thumb: the row is the target. A row that only shows its data keeps its 32px.
  */
 const touchRows = [
-	'touch:[&_tbody_tr[data-actionable]>*]:h-(--row-height)',
-	'touch:[&[data-selection-mode=single]_tbody_tr>*]:h-(--row-height)',
-	'touch:[&[data-selection-mode=multiple]_tbody_tr>*]:h-(--row-height)',
+	'touch:[&_tbody_tr[data-actionable]>*]:h-11',
+	'touch:[&[data-selection-mode=single]_tbody_tr>*]:h-11',
+	'touch:[&[data-selection-mode=multiple]_tbody_tr>*]:h-11',
+	'touch:[&_tbody_tr[role=row]:has([aria-expanded])>*]:h-11',
+	'touch:[&_tbody_tr[data-table-section]:has([aria-expanded])>*]:h-11',
 	// A name that sorts is a button: its line takes the 44px of a thumb.
 	'touch:[&_thead_th[data-sortable]]:h-11'
 ];
@@ -97,15 +98,17 @@ const narrowPins = [
 ];
 
 /**
- * The column that names the row stays at the start while the others scroll (scroll-cue.ts marks
- * its cells). It paints the surface only while there is something to pass under it, and casts a
- * soft shadow once something has.
+ * On a narrow frame, as a phone's, nobody can hover to read a cut word: columns take the width of
+ * their words, and a cell of long ones (`data-table-wraps`, scroll-cue.ts) goes to two lines where
+ * that makes the table fit, up to 16rem. Columns with grips, pins or `fr` widths and a virtualized
+ * body keep the widths they are told. A wide frame keeps one line a cell and its widths:
+ * `whitespace-normal` on a cell wraps it there.
  */
-const lead = [
-	'[&_[data-table-lead]]:sticky! [&_[data-table-lead]]:start-0 [&_tbody_[data-table-lead]]:z-1 [&_thead_[data-table-lead]]:z-3',
-	'group-data-[overflow-x]/table-frame:[&_[data-table-lead]]:[background:linear-gradient(var(--row-fill),var(--row-fill)),var(--table-surface)]',
-	'group-data-[more-start]/table-frame:[&_[data-table-lead]]:shadow-[inset_-1px_0_0_var(--color-line),6px_0_8px_-6px_oklch(0_0_0/0.2)]',
-	'rtl:group-data-[more-start]/table-frame:[&_[data-table-lead]]:shadow-[inset_1px_0_0_var(--color-line),-6px_0_8px_-6px_oklch(0_0_0/0.2)]'
+const words = [
+	'@max-[30rem]/table:[&:not(:has([data-table-column-resizer],[data-pinned],[data-virtual-spacer],[data-table-column-fill]))]:table-auto!',
+	'@max-[30rem]/table:data-[table-natural]:w-max!',
+	'@max-[30rem]/table:[&_[data-table-wraps]]:max-w-64 @max-[30rem]/table:[&_[data-table-wraps]]:py-1',
+	'@max-[30rem]/table:[&_[data-table-wraps]]:whitespace-normal'
 ];
 
 /**
@@ -118,16 +121,15 @@ const lead = [
 export const tableVariants = tv({
 	slots: {
 		// A container, so the empty row can be as wide as the frame rather than the table.
-		frame: 'group/table-frame @container/table relative w-full overflow-auto',
+		frame: 'group/table-frame @container/table relative flex w-full items-start overflow-auto',
 		// As wide as the table, and no narrower than the frame.
-		track: 'grid w-fit min-w-full [&>*]:[grid-area:1/1]',
-		// Says there is more to the end: what is there fades into the surface, against a faint shade
-		// that shows also where the cut falls between two columns. It stays at the edge of the frame.
-		more: [
-			'pointer-events-none sticky start-[calc(100cqw-2rem)] z-4 w-8 justify-self-start opacity-0 transition-opacity duration-150',
-			'bg-[linear-gradient(to_left,color-mix(in_oklch,var(--color-ink)_9%,transparent),transparent_0.75rem),linear-gradient(to_right,transparent,var(--table-surface))]',
-			'rtl:-scale-x-100 group-data-[more-end]/table-frame:opacity-100'
-		],
+		track: 'w-fit min-w-full shrink-0',
+		// What passes under a side blurs into the surface. Each stands where the columns that stay
+		// end, and is as tall as what shows.
+		edgeLeft:
+			'top-0 left-(--table-pin-left) [--scroll-edge-color:var(--table-surface)] [--scroll-edge-size:2rem] rtl:order-last',
+		edgeRight:
+			'top-0 right-(--table-pin-right) [--scroll-edge-color:var(--table-surface)] [--scroll-edge-size:2rem] rtl:order-first',
 		table: [
 			'w-full border-separate border-spacing-0 text-ink',
 			density.text.label,
@@ -135,7 +137,9 @@ export const tableVariants = tv({
 			touchRows,
 			pinned,
 			narrowPins,
-			lead,
+			// theme.css draws it.
+			'table-lead',
+			words,
 			cells,
 			ruleInset,
 			focusRing
@@ -177,7 +181,8 @@ export const tableVariants = tv({
 		],
 		// The 16px box in a 40px column: 12px at its sides, the inset of every other cell, and 8px
 		// over and under it.
-		check: 'table-check w-10 px-0 [&>[data-table-checkbox]]:mx-auto [&>[data-table-checkbox]]:flex',
+		check:
+			'table-check w-10 px-0 [&>[data-table-checkbox]]:mx-auto [&>[data-table-checkbox]]:flex touch:z-1 touch:overflow-visible @max-[30rem]/table:touch:w-11!',
 		// A cell of buttons, as a row's menu: a 24px button with 8px at its sides, so its icon
 		// sits where the text of a cell starts.
 		actions: 'table-actions w-10 px-2 [&>*]:mx-auto [&>*]:flex',
@@ -186,7 +191,7 @@ export const tableVariants = tv({
 		empty: '[&>td]:h-24 [&>td]:p-0 [&>td]:text-ink-subtle',
 		emptyContent: 'sticky start-0 flex w-[100cqw] items-center justify-center px-3 text-center',
 		// Held at the start of the frame while the columns scroll, and as wide as it.
-		sectionContent: 'sticky start-3 z-5 w-[calc(100cqw-1.5rem)]',
+		sectionContent: 'sticky start-3 z-11 w-[calc(100cqw-1.5rem)]',
 		section: [
 			'relative outline-hidden [&>td]:h-8 [&>td]:border-b [&>td]:border-line [&>td]:bg-ink/2 [&>td]:px-3',
 			'[&>td]:text-[length:var(--caption-text,0.6875rem)]/[var(--caption-leading,1rem)] [&>td]:font-medium [&>td]:text-ink-muted'

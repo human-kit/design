@@ -5,6 +5,7 @@
 	import ArrowUp from '@lucide/svelte/icons/arrow-up';
 	import ChevronsUpDown from '@lucide/svelte/icons/chevrons-up-down';
 	import type { Snippet } from 'svelte';
+	import { getColumnNames } from './column-names';
 	import { tableStyles as styles } from './styles';
 
 	type Props = Omit<TableColumnProps, 'children'> & {
@@ -24,6 +25,18 @@
 		class: className,
 		...columnProps
 	}: Props = $props();
+
+	const columns = getColumnNames();
+
+	// A stacked table's cells draw the column's name before their value.
+	function say(cell: HTMLElement) {
+		const write = () =>
+			columns?.names.set(columnProps.id, columnProps.textValue ?? cell.textContent?.trim() ?? '');
+		write();
+		const changes = new MutationObserver(write);
+		changes.observe(cell, { childList: true, subtree: true, characterData: true });
+		return () => changes.disconnect();
+	}
 </script>
 
 <!-- The column's metadata and its header cell in one part. -->
@@ -31,6 +44,7 @@
 	<TablePrimitive.ColumnHeaderCell
 		data-row-header={columnProps.rowHeader ? '' : undefined}
 		class={styles.head({ class: className })}
+		{@attach columns?.stacked && say}
 	>
 		{#if sortable}
 			<TablePrimitive.SortTrigger class={styles.sort()}>

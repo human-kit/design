@@ -32,7 +32,7 @@
 	The chevron is a button in an interactive cell: it says whether the cycle is open, and its
 	embryos follow as rows of their own, in the same columns, a step in and a step smaller.
 -->
-<Table.Root aria-label="Cycles and their embryos" frameClass="max-w-xl" class="min-w-100">
+<Table.Root aria-label="Cycles and their embryos" frameClass="max-w-xl">
 	<Table.Header>
 		<Table.Row>
 			<Table.Head id="expand" width={40} textValue="Embryos">
