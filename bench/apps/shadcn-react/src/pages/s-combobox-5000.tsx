@@ -6,14 +6,14 @@ import { Button } from '@/components/ui/button';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { makeOptions } from '@/bench/data';
-import { useBenchMounted } from '../bench/harness';
+import { useBench } from '../bench/harness';
 
 const options = makeOptions(5000);
 
 export const title = 'Stress combobox-5000';
 
 export default function Page() {
-	const mounted = useBenchMounted();
+	const { mounted } = useBench();
 	const [chosenOpen, setChosenOpen] = useState(false);
 	const [chosen, setChosen] = useState('');
 	return (

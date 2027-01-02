@@ -7,14 +7,14 @@ import TableContainer from '@mui/material/TableContainer';
 import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
 import { makeRows } from '../bench/data';
-import { useBenchMounted } from '../bench/harness';
+import { useBench } from '../bench/harness';
 
 const tableRows100 = makeRows(100);
 
 export const title = 'Stress table-100';
 
 export default function Page() {
-	const mounted = useBenchMounted();
+	const { mounted } = useBench();
 	return (
 		<>
 			<h1 style={{ fontSize: 24, fontWeight: 600, lineHeight: '32px', margin: '0 0 16px' }}>Stress table-100</h1>
