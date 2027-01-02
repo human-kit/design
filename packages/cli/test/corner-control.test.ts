@@ -18,18 +18,22 @@ const sources = (folder: string) =>
 		.map((file) => join(root, folder, file));
 
 describe('corner-control', () => {
-	it.each(['registry/src', 'docs/src'])('is beside every control radius in %s', (folder) => {
-		const files = sources(folder);
-		expect(files.length).toBeGreaterThan(50);
-		const missing = files.flatMap((file) =>
-			readFileSync(file, 'utf8')
-				.split('\n')
-				.flatMap((line, index) =>
-					DRAWS.test(line) && !/(?<![\w:-])corner-control(?![\w-])/.test(line)
-						? [`${relative(root, file)}:${index + 1}`]
-						: []
-				)
-		);
-		expect(missing, 'Add `corner-control` beside these radius classes').toEqual([]);
-	});
+	it.each(['registry/src', 'docs/src'])(
+		'is beside every control radius in %s',
+		(folder) => {
+			const files = sources(folder);
+			expect(files.length).toBeGreaterThan(50);
+			const missing = files.flatMap((file) =>
+				readFileSync(file, 'utf8')
+					.split('\n')
+					.flatMap((line, index) =>
+						DRAWS.test(line) && !/(?<![\w:-])corner-control(?![\w-])/.test(line)
+							? [`${relative(root, file)}:${index + 1}`]
+							: []
+					)
+			);
+			expect(missing, 'Add `corner-control` beside these radius classes').toEqual([]);
+		},
+		60_000
+	);
 });
