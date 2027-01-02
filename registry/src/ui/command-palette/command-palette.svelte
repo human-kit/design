@@ -35,7 +35,11 @@
 
 	type Props = {
 		open?: boolean;
+		/** What is typed in the search. Bindable, to look the items up somewhere else. */
+		query?: string;
 		items: CommandPaletteItem[];
+		/** `false` lists `items` as they are, for results already found and put in order. */
+		filter?: boolean;
 		/** Opens it with Ctrl K, or ⌘ K on a Mac, from anywhere on the page. */
 		hotkey?: boolean;
 		/** The dialog's name and the search's, read aloud. */
@@ -69,7 +73,9 @@
 
 	let {
 		open = $bindable(false),
+		query = $bindable(''),
 		items,
+		filter = true,
 		hotkey = true,
 		label: labelProp,
 		placeholder: placeholderProp,
@@ -95,8 +101,6 @@
 
 	const form = presentationLatch('dialog');
 	const mode = $derived(form(open, presentation));
-
-	let query = $state('');
 
 	// The phone's form brings the drawer with it, fetched only where it may be drawn: as the
 	// palette mounts on a phone, so that it opens with no wait.
@@ -248,7 +252,14 @@
 
 <svelte:window onkeydown={onKeydown} />
 
-<CommandPrimitive.Root items={listed} {loading} bind:query bind:open escape="close">
+<CommandPrimitive.Root
+	items={listed}
+	filter={filter ? undefined : null}
+	{loading}
+	bind:query
+	bind:open
+	escape="close"
+>
 	{#if mode === 'sheet'}
 		{#if Sheet}
 			<Sheet
