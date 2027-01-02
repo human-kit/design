@@ -142,6 +142,75 @@ test.describe('a month under a finger', () => {
 		await expect(grid(calendar)).toHaveAccessibleName('April 2027');
 	});
 
+	test('goes a month further with each flick, the ones that catch it on its way too', async ({
+		page
+	}) => {
+		await load(page);
+		const calendar = page.getByTestId('range');
+		const from = await center(day(calendar, '2027-03-24'));
+		const session = await page.context().newCDPSession(page);
+		const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', x?: number) =>
+			session.send('Input.dispatchTouchEvent', {
+				type,
+				touchPoints: x === undefined ? [] : [{ x, y: from.y }]
+			});
+		// Sent without waiting for each answer: a round trip a move would make a flick a slow drag.
+		for (let flick = 0; flick < 3; flick++) {
+			const sent = [touch('touchStart', from.x + 30)];
+			for (const x of [10, -10, -30]) {
+				await page.waitForTimeout(8);
+				sent.push(touch('touchMove', from.x + x));
+			}
+			sent.push(touch('touchEnd'));
+			await Promise.all(sent);
+			await page.waitForTimeout(60);
+		}
+		await expect(grid(calendar)).toHaveAccessibleName('June 2027');
+		await expect(copies(calendar)).toHaveCount(0);
+		await expect.poll(() => offset(calendar)).toBe(0);
+	});
+
+	test('draws the whole of a month with a week more, and makes room for it', async ({ page }) => {
+		await load(page);
+		const calendar = page.getByTestId('range');
+		// April 2027 has five weeks from a Monday, May six.
+		await calendar.getByRole('button', { name: 'Next month' }).tap();
+		await expect(grid(calendar)).toHaveAccessibleName('April 2027');
+		const box = calendar.getByRole('group').first();
+		const height = async () => Math.round((await box.boundingBox())!.height);
+		// The height of April's five weeks, once the step from March has eased.
+		await page.waitForTimeout(500);
+		const before = await height();
+		const from = await center(day(calendar, '2027-04-14'));
+
+		const hand = await finger(page, from);
+		await hand.to({ x: from.x - 60, y: from.y });
+		await expect.poll(height).toBeGreaterThan(before + 20);
+		await expect(copies(calendar).getByText('31', { exact: true })).toBeVisible();
+		await page.waitForTimeout(150);
+		await hand.lift();
+		// Turned back: the box too.
+		await expect.poll(height).toBe(before);
+		await expect(grid(calendar)).toHaveAccessibleName('April 2027');
+	});
+
+	test('keeps the popover of a date picker where it is as it turns to six weeks', async ({
+		page
+	}) => {
+		await load(page);
+		await page.getByRole('button', { name: 'Choose a date' }).first().tap();
+		const panel = page.getByRole('dialog');
+		await expect(grid(panel)).toHaveAccessibleName('March 2027');
+		await panel.getByRole('button', { name: 'Next month' }).tap();
+		await expect(grid(panel)).toHaveAccessibleName('April 2027');
+		await page.waitForTimeout(700);
+		const before = await panel.boundingBox();
+		await swipe(page, await center(day(panel, '2027-04-14')), -200);
+		await expect(grid(panel)).toHaveAccessibleName('May 2027');
+		await page.waitForTimeout(400);
+		expect(await panel.boundingBox()).toEqual(before);
+	});
+
 	test('leaves a tap that wavers to be a tap', async ({ page }) => {
 		const { calendar, from } = await march(page);
 		const hand = await finger(page, from);

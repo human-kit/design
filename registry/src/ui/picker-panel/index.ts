@@ -43,5 +43,9 @@ export function fieldName(label?: string | null, labelledBy?: string | null) {
 export const panelCalendar = {
 	frame:
 		'flex min-h-0 flex-col items-center overflow-y-auto px-[calc(var(--panel-pad,0.25rem)+2px)] pb-[calc(var(--panel-pad,0.25rem)+2px)] touch:[--day-size:min(2.75rem,calc((100vw-3.75rem)/7))]',
-	grid: 'items-start min-h-[calc(var(--caption-leading,1rem)+0.5rem+6*min(var(--day-size,1.75rem),(100vw-44px)/7)+16px)]'
+	grid: 'items-start min-h-[calc(var(--caption-leading,1rem)+0.5rem+6*min(var(--day-size,1.75rem),(100vw-44px)/7)+16px)]',
+	// A popover under a finger keeps that room too, month by month: one over its field moved as a
+	// swipe turned to a month with a week more, and the days with it.
+	popover:
+		'touch:items-start touch:**:data-calendar-month:min-h-[calc(var(--caption-leading,1rem)+0.5rem+6*min(var(--day-size,1.75rem),(100vw-44px)/7)+16px)]'
 };
