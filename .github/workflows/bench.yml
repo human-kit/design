@@ -1,39 +1,92 @@
 name: Bench
+#
+# On a pull request: the JS and CSS weight and the DOM of each component against the last version
+# on npm. Both are the same on every machine, thus one run decides. Timings and memory are
+# measured at the release (see release.yml). See bench/README.md.
+#
+# The components reach users when `main` deploys the site, not when the CLI is published: the
+# `Bench` job of a pull request is what stops a heavier component. It runs on every pull request,
+# thus it can be a required check; a change that moves no number passes without measuring.
+#
+# By hand:
+#
+#   compare    two versions, all metrics by default. The artifact `bench-result` has
+#              `history.json` (of the head version) and `summary.md`.
+#   backfill   measures versions on npm and adds them to the history. The artifact
+#              `bench-history` is the new content of bench/history/: a person commits it.
+#
+# It reads only: nothing here can push or publish.
 
-# Measures the weight, DOM and SSR bytes of every component: the latest release against this
-# branch. It only measures; the JSON it uploads is what a gate reads. See bench/README.md.
 on:
   pull_request:
     branches: [main]
-    paths:
-      - 'registry/**'
-      - 'packages/cli/**'
-      - 'bench/**'
-      - '.github/workflows/bench.yml'
   workflow_dispatch:
     inputs:
+      mode:
+        description: What to run
+        type: choice
+        options: [compare, backfill]
+        default: compare
       base:
-        description: 'Base version: latest, x.y.z, git:<ref> or worktree'
+        description: 'compare: latest, x.y.z, git:<ref> or worktree'
+        type: string
         default: latest
       head:
-        description: 'Head version'
+        description: 'compare: the version to measure. worktree is this branch'
+        type: string
         default: worktree
+      versions:
+        description: 'backfill: all, a list (0.10.0,0.11.0) or a range (0.9.0..0.11.0)'
+        type: string
+        default: all
+      metrics:
+        description: 'weight,dom,ssr,ram,cpu,load. Empty: all to compare, weight,dom to backfill'
+        type: string
+        required: false
 
 concurrency:
   group: bench-${{ github.head_ref || github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
 
-env:
-  BASE: ${{ inputs.base || 'latest' }}
-  HEAD_VERSION: ${{ inputs.head || 'worktree' }}
-
 jobs:
-  fast:
-    name: Fast (${{ matrix.shard }}/4)
+  changes:
+    name: Changes
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    outputs:
+      measure: ${{ steps.diff.outputs.measure }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Look for a change that can move a number
+        id: diff
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          if git diff --quiet "origin/$BASE_REF...HEAD" -- \
+            registry packages/cli bench pnpm-lock.yaml .github/workflows/bench.yml; then
+            echo "measure=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "measure=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  gate:
+    name: Measure (${{ matrix.shard }}/4)
+    needs: changes
+    # The release pull request has its own job below: its benchmark ran already.
+    if: >-
+      needs.changes.outputs.measure == 'true' &&
+      (github.head_ref != 'changeset-release/main' ||
+      github.event.pull_request.head.repo.full_name != github.repository)
+    # Pinned for the browser.
     runs-on: ubuntu-24.04
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -51,56 +104,190 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
-          cache-dependency-path: |
-            pnpm-lock.yaml
-            bench/pnpm-lock.yaml
+          cache-dependency-path: bench/pnpm-lock.yaml
 
-      - run: pnpm install --frozen-lockfile
-
+      # The bench is a workspace of its own, and building a version needs nothing else.
       - run: pnpm install --frozen-lockfile
         working-directory: bench
 
-      - run: pnpm exec playwright install --with-deps chromium-headless-shell
+      - name: Install Playwright Chromium
+        timeout-minutes: 10
+        run: pnpm exec playwright install chromium-headless-shell --with-deps
         working-directory: bench
 
-      - run: node run.mjs fast --base "$BASE" --head "$HEAD_VERSION" --shard ${{ matrix.shard }}/4
-        working-directory: bench
+      - name: Compare with the last published version
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: >-
+          node bench/run.mjs gate --base latest --head worktree --metrics weight,dom
+          --shard "$SHARD/4" --out "$RUNNER_TEMP/bench" --no-gate
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: bench-shard-${{ matrix.shard }}
-          path: bench/results/fast/
+          name: bench-part-${{ matrix.shard }}
+          path: ${{ runner.temp }}/bench
+          if-no-files-found: error
+          retention-days: 7
 
-  merge:
-    name: Merge
-    needs: fast
-    runs-on: ubuntu-24.04
+  # Puts the shards together and decides. It installs nothing.
+  verdict:
+    name: Bench
+    needs: [changes, gate]
+    if: >-
+      always() && github.event_name == 'pull_request' &&
+      (github.head_ref != 'changeset-release/main' ||
+      github.event.pull_request.head.repo.full_name != github.repository)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require the list of changes
+        if: needs.changes.result != 'success'
+        run: exit 1
+
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        if: needs.changes.outputs.measure == 'true'
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        if: needs.changes.outputs.measure == 'true'
+        with:
+          node-version: 22
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        if: needs.changes.outputs.measure == 'true'
+        with:
+          pattern: bench-part-*
+          path: ${{ runner.temp }}/parts
+
+      # A shard that failed gave no part, and that fails here too.
+      - name: Judge
+        if: needs.changes.outputs.measure == 'true'
+        run: >-
+          node bench/history.mjs merge --in "$RUNNER_TEMP/parts"
+          --summary "$GITHUB_STEP_SUMMARY" --gate
+
+  # Red while the version of the release pull request has a regression that the owner did not
+  # accept, or no complete benchmark.
+  release-gate:
+    name: Release benchmark
+    if: >-
+      github.head_ref == 'changeset-release/main' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+
+      - name: Check the benchmark of the version
+        run: node bench/check-release.mjs "$(node -p "require('./packages/cli/package.json').version")"
+
+  manual:
+    name: Run (${{ matrix.shard }}/8)
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+          fetch-depth: 0
 
       - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
 
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
+          cache: pnpm
+          cache-dependency-path: bench/pnpm-lock.yaml
 
       - run: pnpm install --frozen-lockfile
         working-directory: bench
 
+      - name: Install Playwright Chromium
+        timeout-minutes: 10
+        run: pnpm exec playwright install chromium-headless-shell --with-deps
+        working-directory: bench
+
+      - name: Compare
+        if: inputs.mode == 'compare'
+        env:
+          BASE: ${{ inputs.base }}
+          HEAD_VERSION: ${{ inputs.head }}
+          METRICS: ${{ inputs.metrics }}
+          SHARD: ${{ matrix.shard }}
+        run: |
+          node bench/run.mjs gate --base "$BASE" --head "$HEAD_VERSION" \
+            ${METRICS:+--metrics "$METRICS"} --shard "$SHARD/8" \
+            --out "$RUNNER_TEMP/bench" --no-gate
+
+      # The step stops before the job does, so that what is measured is still uploaded. Each
+      # version is written when it is done, and a later run skips it.
+      - name: Backfill
+        if: inputs.mode == 'backfill'
+        timeout-minutes: 330
+        env:
+          VERSIONS: ${{ inputs.versions }}
+          METRICS: ${{ inputs.metrics }}
+          SHARD: ${{ matrix.shard }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/bench"
+          cp bench/history/*.json "$RUNNER_TEMP/bench/" 2> /dev/null || true
+          node bench/run.mjs backfill --versions "$VERSIONS" --metrics "${METRICS:-weight,dom}" \
+            --shard "$SHARD/8" --history "$RUNNER_TEMP/bench"
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: bench-run-${{ matrix.shard }}
+          path: ${{ runner.temp }}/bench
+          if-no-files-found: ignore
+          retention-days: 7
+
+  manual-result:
+    name: Result
+    needs: manual
+    if: "!cancelled() && github.event_name == 'workflow_dispatch'"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
-          pattern: bench-shard-*
-          path: bench/results/shards
+          pattern: bench-run-*
+          path: ${{ runner.temp }}/parts
 
-      - run: |
-          node run.mjs merge results/fast/base.json results/shards/*/base.json
-          node run.mjs merge results/fast/head.json results/shards/*/head.json
-          node run.mjs diff results/fast/base.json results/fast/head.json --deterministic
-        working-directory: bench
+      - name: Merge the shards of the comparison
+        if: inputs.mode == 'compare'
+        run: |
+          node bench/history.mjs merge --in "$RUNNER_TEMP/parts" \
+            --out "$RUNNER_TEMP/result/history.json" --summary "$RUNNER_TEMP/result/summary.md"
+          cat "$RUNNER_TEMP/result/summary.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Merge the shards of the backfill
+        if: inputs.mode == 'backfill'
+        run: |
+          node bench/history.mjs merge-backfill --in "$RUNNER_TEMP/parts"
+          mkdir -p "$RUNNER_TEMP/result"
+          cp bench/history/*.json "$RUNNER_TEMP/result/"
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: bench-fast
-          path: bench/results/fast/
+          name: ${{ inputs.mode == 'compare' && 'bench-result' || 'bench-history' }}
+          path: ${{ runner.temp }}/result
+          if-no-files-found: error
+          retention-days: 30
