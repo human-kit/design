@@ -660,25 +660,25 @@ export async function measureScenarios({ browser, servers, phases, runs, throttl
 					add(results, subject, 'load.hydration_ms', data.hydration);
 					add(results, subject, 'load.tbt_ms', data.tbt);
 					add(results, subject, 'load.heap_mb', data.heapMb);
-					for (const error of [...(data.errors ?? []), ...(data.failures ?? [])]) results.error(subject, error);
+					for (const error of [...(data.errors ?? []), ...(data.failures ?? [])]) results.error(subject, error, 'load');
 				}
 			} else if (phase === 'interact') {
 				for (const [id, data] of Object.entries((await phaseInteract(browser, [server], args, onStress))[name])) {
 					add(results, `stress/${id}`, 'cpu.interaction_ms', data.visible);
 					add(results, `stress/${id}`, 'cpu.interaction.inp_ms', data.inp);
-					for (const error of [...data.errors, ...data.failures]) results.error(`stress/${id}`, error);
+					for (const error of [...data.errors, ...data.failures]) results.error(`stress/${id}`, error, 'cpu');
 				}
 			} else if (phase === 'stress') {
 				const { lists, remount } = (await phaseStress(browser, [server], args))[name];
 				for (const [id, data] of Object.entries(lists)) {
 					add(results, `stress/${id}`, 'cpu.open_ms', data.openVisible);
 					add(results, `stress/${id}`, 'cpu.scroll_p95_ms', data.scrollP95);
-					for (const error of [...data.errors, ...data.failures]) results.error(`stress/${id}`, error);
+					for (const error of [...data.errors, ...data.failures]) results.error(`stress/${id}`, error, 'cpu');
 				}
 				for (const [id, data] of Object.entries(remount)) {
 					add(results, `stress/${id}`, 'cpu.remount_ms', data.mountSecond);
 					add(results, `stress/${id}`, 'cpu.unmount_ms', data.unmountSecond);
-					for (const error of data.errors) results.error(`stress/${id}`, error);
+					for (const error of data.errors) results.error(`stress/${id}`, error, 'cpu');
 				}
 			} else if (phase === 'axe') {
 				for (const [route, violations] of Object.entries((await phaseAxe(browser, [server]))[name])) {

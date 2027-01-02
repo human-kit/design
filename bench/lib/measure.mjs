@@ -43,7 +43,7 @@ async function weightPhase({ browser, servers, components, kitchenSink }) {
 		for (const [metric, value] of Object.entries(metrics)) {
 			server.results.add(subject, metric, value - (minus?.[metric] ?? 0));
 		}
-		for (const error of errors) server.results.error(subject, error);
+		for (const error of errors) server.results.error(subject, error, 'weight');
 	};
 	for (const server of servers) {
 		baseline.set(server.name, await read(server, '/'));
@@ -60,7 +60,7 @@ async function weightPhase({ browser, servers, components, kitchenSink }) {
 				try {
 					record(server, name, await read(server, `/c/${name}`), baseline.get(server.name));
 				} catch (error) {
-					server.results.error(name, error);
+					server.results.error(name, error, 'weight');
 				}
 			}
 			progress('.');
@@ -100,7 +100,7 @@ async function ssrPhase({ servers, components, runs }) {
 				}
 			}
 		} catch (error) {
-			for (const server of measured) server.results.error(name, error);
+			for (const server of measured) server.results.error(name, error, 'ssr');
 		}
 		progress('.');
 	}
@@ -144,7 +144,7 @@ async function cpuOnce(browser, server, name, spec, throttle) {
 		record(server.results, name, 'cpu.mount', await change(mounting.page, mounting.cdp, 'setCount', copies));
 		await mounting.page.waitForTimeout(200);
 		record(server.results, name, 'cpu.update', await change(mounting.page, mounting.cdp, 'setTick', 1));
-		for (const error of mounting.errors) server.results.error(name, error);
+		for (const error of mounting.errors) server.results.error(name, error, 'cpu');
 	} finally {
 		await mounting.context.close();
 	}
@@ -159,7 +159,7 @@ async function cpuOnce(browser, server, name, spec, throttle) {
 		for (const part of ['script', 'layout', 'style']) {
 			server.results.add(name, `cpu.interaction.${part}_ms`, result[part]);
 		}
-		for (const error of acting.errors) server.results.error(name, error);
+		for (const error of acting.errors) server.results.error(name, error, 'cpu');
 	} finally {
 		await acting.context.close();
 	}
@@ -208,7 +208,8 @@ async function ramOnce(browser, server, name, spec) {
 }
 
 /** CPU and memory, component by component, the targets taking turns inside each run. */
-async function browserPhase({ browser, servers, components, specs, runs, throttle }, phases) {
+async function browserPhase(options, phases) {
+	const { browser, servers, components, specs, runs, throttle, ramRuns = runs } = options;
 	progress(`› ${phases.join(' and ')} `);
 	const once = { cpu: cpuOnce, ram: ramOnce };
 	for (const [index, name] of components.entries()) {
@@ -216,14 +217,16 @@ async function browserPhase({ browser, servers, components, specs, runs, throttl
 		const measured = servers.filter((server) => server.components.has(name));
 		const failed = new Set();
 		for (const phase of phases) {
-			for (let run = 0; run < runs; run += 1) {
+			// Memory is read, not timed: it needs fewer runs than a timing.
+			const times = phase === 'ram' ? ramRuns : runs;
+			for (let run = 0; run < times; run += 1) {
 				for (const server of ordered(measured, run)) {
 					if (failed.has(server)) continue;
 					try {
 						await once[phase](browser, server, name, specs.get(name), throttle);
 					} catch (error) {
 						// A component a version cannot run fails the same way every time.
-						server.results.error(name, error);
+						server.results.error(name, error, phase);
 						failed.add(server);
 					}
 				}

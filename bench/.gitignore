@@ -10,3 +10,7 @@ dist
 results/fast
 results/full
 results/shards
+
+# The parts of a gate run, and the report of the history
+results/gate
+out

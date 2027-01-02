@@ -1,0 +1,14 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"title": "Weight budgets",
+	"description": "The largest net gzip JS weight of a component, in bytes. One plain number per component, named as its folder in registry/src/ui. A component without a number has no budget.",
+	"type": "object",
+	"properties": {
+		"$schema": { "type": "string" },
+		"$toolchain": {
+			"description": "The toolchain of the numbers, as the budgets command writes it. A new major makes them stale.",
+			"type": "string"
+		}
+	},
+	"additionalProperties": { "type": "number", "exclusiveMinimum": 0 }
+}

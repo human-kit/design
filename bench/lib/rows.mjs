@@ -64,11 +64,12 @@ export class Results {
 		samples.push(...values.filter((value) => Number.isFinite(value)).map(round));
 	}
 
-	error(subject, error) {
+	/** `group` is the first part of the ids of the metrics that the error stopped. */
+	error(subject, error, group) {
 		const message = String(error?.message ?? error).split('\n').slice(0, 3).join(' ');
-		if (!this.errors.some((entry) => entry.subject === subject && entry.message === message)) {
-			this.errors.push({ subject, message });
-		}
+		const known = (entry) =>
+			entry.subject === subject && entry.message === message && entry.group === group;
+		if (!this.errors.some(known)) this.errors.push({ subject, group, message });
 	}
 
 	/**
@@ -102,7 +103,9 @@ export function merge(reports) {
 				results.add(subject, metric, ...(samples ?? [value]));
 			}
 		}
-		for (const { subject, message } of report.meta.errors) results.error(subject, message);
+		for (const { subject, message, group } of report.meta.errors) {
+			results.error(subject, message, group);
+		}
 	}
 	const { metrics, errors, shard, ...meta } = reports[0].meta;
 	return results.toJSON({ ...meta, shards: reports.length });

@@ -4,6 +4,8 @@
  *
  *   node run.mjs fast      weight, DOM and SSR bytes of every component, hk only, two versions
  *   node run.mjs full      CPU, memory, SSR time and the stress scenarios, hk only, two versions
+ *   node run.mjs gate      compares two versions and judges the difference (see metrics.mjs)
+ *   node run.mjs backfill  adds versions on npm to history/
  *   node run.mjs compare   hk design against shadcn-svelte, shadcn/ui and MUI
  *   node run.mjs verify    every page renders, mounts without console errors and does its
  *                          interaction
@@ -26,35 +28,37 @@
  *   --label <name>           compare: results/<name>.json (default: run)
  *   --no-build               reuse the apps as they were last built
  *   --headed                 show the browser
+ *   --metrics <a,b>          gate, backfill: weight, dom, ssr, ram, cpu, load
+ *   --version <x.y.z>        gate: the number of the head (default: from the changesets)
+ *   --no-gate                gate: exit 0 even with a regression
+ *   --versions <list>        backfill: all (default), a list, or a range a..b
+ *   --history <dir>          backfill: where the history files are (default: history/)
+ *   --force                  backfill: measure again what is stored
  */
 
-import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
-import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { chromium } from 'playwright';
-import { generateComparison, generateSvelte, librarySpec } from './scripts/generate.mjs';
+import {
+	commit,
+	comparable,
+	machineOf,
+	prepareComparison,
+	prepareHk,
+	selected,
+	withServers
+} from './lib/apps.mjs';
 import { newPage, waitHydrated } from './lib/browser.mjs';
 import { interact } from './lib/interact.mjs';
 import { COMPONENT_PHASES, measureComponents } from './lib/measure.mjs';
 import { differences, merge, Results } from './lib/rows.mjs';
 import { measureScenarios, SCENARIO_PHASES } from './lib/scenarios.mjs';
-import {
-	BENCH,
-	build,
-	COMPARISON_APPS,
-	comparisonTarget,
-	hkTarget,
-	startServer,
-	stopServer
-} from './lib/servers.mjs';
-import { interactionOf, kitImports, loadSpecs, notAvailable } from './lib/specs.mjs';
-import { materialize, toolchain, VERSIONS } from './lib/versions.mjs';
-
-const require = createRequire(import.meta.url);
+import { BENCH, COMPARISON_APPS } from './lib/servers.mjs';
+import { runBackfill, runGate } from './lib/session.mjs';
+import { interactionOf, loadSpecs } from './lib/specs.mjs';
+import { toolchain } from './lib/versions.mjs';
 
 // ---------------------------------------------------------------------------------------------
 // Arguments
@@ -71,7 +75,13 @@ function parseArgs(argv) {
 		components: null,
 		shard: null,
 		phases: null,
-		runs: 5,
+		metrics: null,
+		version: null,
+		versions: null,
+		history: null,
+		force: false,
+		gate: true,
+		runs: null,
 		throttle: 4,
 		apps: null,
 		label: 'run',
@@ -87,14 +97,19 @@ function parseArgs(argv) {
 			return value;
 		};
 		const option = rest[index];
-		if (['--base', '--head', '--hk', '--out', '--label'].includes(option)) args[option.slice(2)] = next();
-		else if (['--components', '--phases', '--apps'].includes(option)) args[option.slice(2)] = list(next());
+		const plain = ['--base', '--head', '--hk', '--out', '--label', '--version', '--versions', '--history'];
+		if (plain.includes(option)) args[option.slice(2)] = next();
+		else if (['--components', '--phases', '--apps', '--metrics'].includes(option)) {
+			args[option.slice(2)] = list(next());
+		}
 		else if (['--runs', '--throttle'].includes(option)) args[option.slice(2)] = Number(next());
 		else if (option === '--shard') {
 			const [part, of] = next().split('/').map(Number);
 			if (!(part >= 1 && part <= of)) throw new Error('--shard is i/n, from 1/n to n/n.');
 			args.shard = { part, of };
 		} else if (option === '--no-build') args.build = false;
+		else if (option === '--no-gate') args.gate = false;
+		else if (option === '--force') args.force = true;
 		else if (option === '--headed') args.headed = true;
 		else if (option === '--deterministic') args.deterministic = true;
 		else if (option.startsWith('--')) throw new Error(`Unknown option: ${option}`);
@@ -104,122 +119,7 @@ function parseArgs(argv) {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Apps
-
-/** The components of a version that have a spec it can run. */
-function componentsIn(specs, shipped) {
-	return [...specs.keys()].filter(
-		(name) =>
-			shipped.includes(name) &&
-			kitImports(specs.get(name).hk).every((needed) => shipped.includes(needed))
-	);
-}
-
-/** The state `prepare` leaves, kept beside the app so that `--no-build` can reuse it. */
-const recordOf = (side) => path.join(VERSIONS, side, 'version.json');
-
-/**
- * Writes and builds one hk design app per side. The kitchen sinks hold the components every side
- * has, so that they compare like with like.
- */
-async function prepareHk(sides, specs, { rebuild, kitchen }) {
-	const versions = [];
-	for (const { side, spec } of sides) {
-		if (rebuild) {
-			console.log(`› ${side}: ${spec}`);
-			versions.push(await materialize(spec, side));
-		} else {
-			if (!existsSync(recordOf(side))) throw new Error(`Nothing built for "${side}": drop --no-build.`);
-			versions.push(JSON.parse(await readFile(recordOf(side), 'utf8')));
-		}
-	}
-	const pages = versions.map((version) => componentsIn(specs, version.components));
-	const shared = pages[0].filter(
-		(name) => pages.every((own) => own.includes(name)) && (!kitchen || kitchen.includes(name))
-	);
-	const library = await librarySpec('hk-design');
-	const targets = [];
-	for (const [index, version] of versions.entries()) {
-		const target = hkTarget(version.side, version.dir);
-		target.version = version;
-		target.components = new Set(pages[index]);
-		target.library = 'hk-design';
-		if (rebuild) {
-			await generateSvelte(version.dir, {
-				library: { ...library, kit: version.components },
-				key: 'hk',
-				components: pages[index],
-				kitchen: shared,
-				specs
-			});
-			console.log(`› building ${version.side} (${version.version}, ${pages[index].length} components)`);
-			build(target);
-			await writeFile(recordOf(version.side), `${JSON.stringify(version, null, '\t')}\n`);
-		}
-		targets.push(target);
-	}
-	return targets;
-}
-
-/** What every comparison library has: the kitchen sink of `compare`, the same in all four apps. */
-const comparable = (specs) =>
-	[...specs.keys()].filter((component) =>
-		COMPARISON_APPS.every((library) => !notAvailable(specs.get(component), library))
-	);
-
-async function prepareComparison(name, specs, { rebuild }) {
-	const target = comparisonTarget(name);
-	target.library = name;
-	target.components = new Set([...specs.keys()].filter((component) => !notAvailable(specs.get(component), name)));
-	if (rebuild) {
-		await generateComparison(name, { kitchen: comparable(specs) });
-		console.log(`› building ${name} (${target.components.size} components)`);
-		build(target);
-	}
-	return target;
-}
-
-// ---------------------------------------------------------------------------------------------
 // Running
-
-function selected(args, specs) {
-	let names = [...specs.keys()].sort();
-	if (args.components) {
-		const unknown = args.components.filter((name) => !specs.has(name));
-		if (unknown.length) throw new Error(`No spec for: ${unknown.join(', ')}`);
-		names = args.components;
-	}
-	if (args.shard) names = names.filter((_, index) => index % args.shard.of === args.shard.part - 1);
-	return names;
-}
-
-const machine = (browser) => ({
-	platform: process.platform,
-	release: os.release(),
-	node: process.version,
-	cpus: os.cpus()[0]?.model,
-	cores: os.cpus().length,
-	browser: `chromium ${browser.version()}`
-});
-
-const commit = () =>
-	spawnSync('git', ['rev-parse', 'HEAD'], { cwd: BENCH, encoding: 'utf8' }).stdout.trim();
-
-async function withServers(args, targets, body) {
-	const servers = [];
-	const browser = await chromium.launch({
-		headless: !args.headed,
-		args: ['--force-device-scale-factor=1']
-	});
-	try {
-		for (const target of targets) servers.push(await startServer(target));
-		console.log(`› servers: ${servers.map((server) => `${server.name} ${server.baseUrl} (pid ${server.pid})`).join(', ')}`);
-		await body(browser, servers);
-	} finally {
-		await browser.close();
-		for (const server of servers) stopServer(server);
-	}
-}
 
 const writeJson = async (file, value) => {
 	await mkdir(path.dirname(file), { recursive: true });
@@ -237,6 +137,7 @@ const FULL_PHASES = ['weight', 'ssr', 'cpu', 'ram', 'load', 'server', 'interact'
 async function runVersions(args) {
 	const full = args.command === 'full';
 	const phases = args.phases ?? (full ? FULL_PHASES : FAST_PHASES);
+	const runs = args.runs ?? 5;
 	const unknown = phases.filter((phase) => !FULL_PHASES.includes(phase));
 	if (unknown.length) throw new Error(`Unknown phase: ${unknown.join(', ')}`);
 	const specs = await loadSpecs();
@@ -259,10 +160,10 @@ async function runVersions(args) {
 			mode: args.command,
 			createdAt: new Date().toISOString(),
 			commit: commit(),
-			machine: machine(browser),
+			machine: machineOf(browser),
 			toolchain: await toolchain(),
 			phases,
-			runs: full ? args.runs : 1,
+			runs: full ? runs : 1,
 			throttle: full ? args.throttle : 1,
 			statistic: 'min',
 			shard: args.shard
@@ -274,12 +175,12 @@ async function runVersions(args) {
 			components,
 			kitchenSink: first,
 			phases: phases.filter((phase) => COMPONENT_PHASES.includes(phase)),
-			runs: full ? args.runs : 1,
+			runs: full ? runs : 1,
 			throttle: full ? args.throttle : 1
 		});
 		const scenarios = phases.filter((phase) => !COMPONENT_PHASES.includes(phase));
 		if (first && scenarios.length && !args.components) {
-			await measureScenarios({ browser, servers, phases: scenarios, runs: args.runs, throttle: args.throttle });
+			await measureScenarios({ browser, servers, phases: scenarios, runs, throttle: args.throttle });
 		}
 		for (const server of servers) {
 			const { version } = server;
@@ -304,7 +205,8 @@ async function runVersions(args) {
 // ---------------------------------------------------------------------------------------------
 // compare
 
-async function runCompare(args) {
+async function runCompare(options) {
+	const args = { ...options, runs: options.runs ?? 5 };
 	const specs = await loadSpecs();
 	const apps = args.apps ?? COMPARISON_APPS;
 	const phases = args.phases ?? ['weight', 'server', 'load', 'interact', 'stress', 'axe', 'profile', 'cpu', 'ram'];
@@ -326,7 +228,7 @@ async function runCompare(args) {
 		const report = {
 			label: args.label,
 			createdAt: new Date().toISOString(),
-			machine: machine(browser),
+			machine: machineOf(browser),
 			runs: args.runs,
 			throttle: args.throttle,
 			versions: await versions(servers)
@@ -507,6 +409,8 @@ async function runDiff(args) {
 const COMMANDS = {
 	fast: runVersions,
 	full: runVersions,
+	gate: runGate,
+	backfill: runBackfill,
 	compare: runCompare,
 	verify: runVerify,
 	merge: runMerge,
