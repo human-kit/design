@@ -8,7 +8,7 @@ import { field, type FieldVariant } from '@registry/lib/field-recipe';
 export const searchHead = (variant: FieldVariant = 'filled') => ({
 	box: [
 		'mx-3 my-2 flex h-10 shrink-0 cursor-text items-center gap-2.5 px-3 touch:h-11',
-		'rounded-[max(var(--control-radius,0.625rem),var(--pill-radius,0px))]',
+		'corner-control rounded-[max(var(--control-radius,0.625rem),var(--pill-radius,0px))]',
 		field.looks.within[variant]
 	].join(' '),
 	icon: 'text-ink-muted size-4 shrink-0',
