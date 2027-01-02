@@ -34,6 +34,7 @@
 
 	const styles = resizableVariants();
 	let root = $state<HTMLDivElement | null>(null);
+	let first = $state<HTMLDivElement | null>(null);
 	let dragging = $state(false);
 
 	function set(next: number) {
@@ -49,6 +50,22 @@
 	const along = (event: PointerEvent) =>
 		orientation === 'horizontal' ? event.clientX : event.clientY;
 
+	// The length the shares are of, which is not the container's box: its padding and border hold
+	// no panel. The first panel tells it; closed to nothing, the container's content box does.
+	function shareExtent(horizontal: boolean) {
+		const side = horizontal ? 'width' : 'height';
+		const length = first?.getBoundingClientRect()[side];
+		if (length && size) return (length * 100) / size;
+		const style = getComputedStyle(root!);
+		const edges = horizontal
+			? [style.paddingLeft, style.paddingRight, style.borderLeftWidth, style.borderRightWidth]
+			: [style.paddingTop, style.paddingBottom, style.borderTopWidth, style.borderBottomWidth];
+		return edges.reduce(
+			(left, edge) => left - parseFloat(edge),
+			root!.getBoundingClientRect()[side]
+		);
+	}
+
 	function onPointerDown(event: PointerEvent) {
 		if (event.button !== 0 || drag || !root) return;
 		event.preventDefault();
@@ -56,9 +73,8 @@
 		handle.setPointerCapture(event.pointerId);
 		handle.focus({ preventScroll: true });
 		const horizontal = orientation === 'horizontal';
-		const box = root.getBoundingClientRect();
 		const back = horizontal && getComputedStyle(root).direction === 'rtl';
-		const extent = horizontal ? box.width : box.height;
+		const extent = shareExtent(horizontal);
 		if (!extent) return;
 		drag = {
 			id: event.pointerId,
@@ -80,6 +96,16 @@
 		dragging = false;
 	}
 
+	// A drag the system took away was not let go of: the line goes back to where it was pressed.
+	function onPointerCancel(event: PointerEvent) {
+		if (event.pointerId !== drag?.id) return;
+		const pressed = drag.size;
+		onPointerEnd(event);
+		if (size === pressed) return;
+		size = pressed;
+		onSizeChange?.(pressed);
+	}
+
 	function onKeydown(event: KeyboardEvent) {
 		const step = event.shiftKey ? 10 : 2;
 		const horizontal = orientation === 'horizontal';
@@ -98,7 +124,7 @@
 </script>
 
 <div bind:this={root} data-orientation={orientation} class={styles.root({ class: className })}>
-	<div class={styles.panel()} style:flex="0 0 {size}%">
+	<div bind:this={first} class={styles.panel()} style:flex="0 0 {size}%">
 		{@render start()}
 	</div>
 	<!-- A window splitter: its value is the first panel's share. A focusable separator is a
@@ -118,7 +144,7 @@
 		onpointerdown={onPointerDown}
 		onpointermove={onPointerMove}
 		onpointerup={onPointerEnd}
-		onpointercancel={onPointerEnd}
+		onpointercancel={onPointerCancel}
 		onlostpointercapture={onPointerEnd}
 		onkeydown={onKeydown}
 	>
