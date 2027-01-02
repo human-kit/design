@@ -3,14 +3,14 @@ import { useState } from 'react';
 import Checkbox from '@mui/material/Checkbox';
 import FormControlLabel from '@mui/material/FormControlLabel';
 import { makeLabels } from '../bench/data';
-import { useBenchMounted } from '../bench/harness';
+import { useBench } from '../bench/harness';
 
 const checkLabels = makeLabels('Item', 200);
 
 export const title = 'Stress checkbox-200';
 
 export default function Page() {
-	const mounted = useBenchMounted();
+	const { mounted } = useBench();
 	const [checked, setChecked] = useState<boolean[]>(() => checkLabels.map(() => false));
 	const checkedCount = checked.filter(Boolean).length;
 	return (

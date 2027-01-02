@@ -3,14 +3,14 @@ import { useState } from 'react';
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Label } from '@/components/ui/label';
 import { makeOptions } from '@/bench/data';
-import { useBenchMounted } from '../bench/harness';
+import { useBench } from '../bench/harness';
 
 const options = makeOptions(5000);
 
 export const title = 'Stress select-5000';
 
 export default function Page() {
-	const mounted = useBenchMounted();
+	const { mounted } = useBench();
 	const [chosen, setChosen] = useState<string>();
 	return (
 		<>

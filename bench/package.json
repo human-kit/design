@@ -2,10 +2,12 @@
 	"name": "@human-kit/design-bench",
 	"private": true,
 	"type": "module",
-	"description": "Performance comparison of @human-kit/design against shadcn/ui, MUI and shadcn-svelte.",
+	"description": "Benchmark of @human-kit/design: between its own versions, and against shadcn/ui, MUI and shadcn-svelte.",
 	"scripts": {
-		"build": "pnpm -r --workspace-concurrency=1 run build",
-		"bench": "node run.mjs"
+		"fast": "node run.mjs fast",
+		"full": "node run.mjs full",
+		"compare": "node run.mjs compare",
+		"verify": "node run.mjs verify"
 	},
 	"devDependencies": {
 		"axe-core": "4.14.1",

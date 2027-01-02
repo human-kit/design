@@ -22,7 +22,8 @@ const NAMES = {
 	mui: 'MUI'
 };
 
-const kb = (bytes) => (bytes / 1024).toFixed(1);
+// A library without the component has no page for it.
+const kb = (bytes) => (bytes == null ? 'n/a' : (bytes / 1024).toFixed(1));
 const num = (value) => value.toFixed(value < 10 ? 1 : 0);
 // Best run, then the median, then the spread of the runs.
 const ms = (stat) => (stat ? `${num(stat.best)} · ${num(stat.median)} ±${Math.round(stat.spread * 100)}%` : 'n/a');
@@ -110,6 +111,7 @@ function weightSection(report) {
 	);
 	const marginal = (app, route, kind) => {
 		const pages = weight[app].pages;
+		if (!pages[route]) return null;
 		if (kind === 'js') return pages[route].js.brotli - pages['/'].js.brotli;
 		if (weight[app].tailwind) return weight[app].tailwind[route].brotli - weight[app].tailwind['/'].brotli;
 		return pages[route].inlineCss.brotli - pages['/'].inlineCss.brotli;
@@ -127,7 +129,7 @@ function weightSection(report) {
 		)
 	);
 
-	out.push('\n### Kitchen sink (all 21 components on one page)\n');
+	out.push('\n### Kitchen sink (the components every library has, on one page)\n');
 	out.push(
 		table(
 			['library', 'JS gzip', 'JS brotli', 'CSS brotli (network)', 'CSS brotli (this page only)', 'CSS in HTML (brotli)', 'HTML gzip', 'JS + CSS brotli'],
@@ -259,9 +261,9 @@ function axeSection(report) {
 			[
 				['kitchen sink', ...apps.map((app) => `${axe[app]['/kitchen-sink'].length} / ${count(axe[app]['/kitchen-sink'])}`)],
 				[
-					'sum of 21 component pages',
+					'sum of the component pages it has',
 					...apps.map((app) => {
-						const pages = COMPONENTS.map((name) => axe[app][`/c/${name}`]);
+						const pages = COMPONENTS.map((name) => axe[app][`/c/${name}`] ?? []);
 						return `${pages.reduce((sum, page) => sum + page.length, 0)} / ${pages.reduce((sum, page) => sum + count(page), 0)}`;
 					})
 				]

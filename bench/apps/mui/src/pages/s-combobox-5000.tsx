@@ -2,14 +2,14 @@
 import Autocomplete from '@mui/material/Autocomplete';
 import TextField from '@mui/material/TextField';
 import { makeOptions } from '../bench/data';
-import { useBenchMounted } from '../bench/harness';
+import { useBench } from '../bench/harness';
 
 const options = makeOptions(5000);
 
 export const title = 'Stress combobox-5000';
 
 export default function Page() {
-	const mounted = useBenchMounted();
+	const { mounted } = useBench();
 	return (
 		<>
 			<h1 style={{ fontSize: 24, fontWeight: 600, lineHeight: '32px', margin: '0 0 16px' }}>Stress combobox-5000</h1>
