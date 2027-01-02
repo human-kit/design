@@ -42,6 +42,22 @@ for (const form of ['sheet', 'dialog']) {
 	});
 }
 
+test('a search that leaves a list too short to scroll shows it sharp', async ({ page }) => {
+	await load(page, '/lab/picker-forms');
+	await page.getByRole('combobox', { name: 'City sheet' }).tap();
+	const sheet = page.getByRole('dialog');
+	const list = sheet.getByRole('listbox');
+	// The blur at each end of the list, which is a pane of its own.
+	const panes = () =>
+		list.evaluate((node) =>
+			['::before', '::after'].map((end) => getComputedStyle(node, end).opacity)
+		);
+	await expect.poll(panes).toEqual(['0', '1']);
+	await sheet.getByRole('combobox').fill('Salta');
+	await expect(sheet.getByRole('option')).toHaveCount(1);
+	await expect.poll(panes).toEqual(['0', '0']);
+});
+
 test("the search of the command palette is filled, and so is the documentation's", async ({
 	page
 }) => {

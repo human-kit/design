@@ -9,6 +9,7 @@
 	} from '@human-kit/ui/timepicker';
 	import * as PickerPanel from '@registry/ui/picker-panel';
 	import { closeFromOutside, fieldName, labelledByOf } from '@registry/ui/picker-panel';
+	import type { Backdrop } from '@registry/lib/overlay-motion';
 	import { presentationLatch, type PickerPresentation } from '@registry/lib/presentation';
 	import { useLabels } from '@registry/lib/labels';
 	import type { timePickerVariants } from './time-picker-variants';
@@ -18,6 +19,8 @@
 		sheetTitle?: string;
 		sheetClass?: string;
 		dialogClass?: string;
+		/** What is behind the sheet and the dialog: the theme's flag (`data-backdrop`) unless said here. */
+		backdrop?: Backdrop;
 		doneLabel?: string;
 		'aria-label'?: string;
 		'aria-labelledby'?: string;
@@ -32,6 +35,7 @@
 		sheetTitle,
 		sheetClass,
 		dialogClass,
+		backdrop,
 		doneLabel,
 		'aria-label': ariaLabel,
 		'aria-labelledby': labelledBy,
@@ -109,6 +113,7 @@
 		focus={firstWheel}
 		class={dialogClass}
 		{sheetClass}
+		{backdrop}
 		sheetProps={{ 'data-time-sheet': '' }}
 	>
 		<!-- A drag on a wheel turns it, and never pulls the sheet down. Rows and columns as large

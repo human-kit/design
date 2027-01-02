@@ -113,6 +113,12 @@ export const doc: ComponentDoc = {
 					description: 'The class of the dialog, as a width of its own.'
 				},
 				{
+					name: 'backdrop',
+					type: "'blur' | 'dim'",
+					description:
+						'What is behind the sheet and the dialog: the page dimmed, or frosted too. By default the theme’s `data-backdrop` flag says, on <html>.'
+				},
+				{
 					name: 'eyeDropper',
 					type: 'boolean',
 					default: 'true',

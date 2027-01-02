@@ -7,6 +7,7 @@
 	import type { Attachment } from 'svelte/attachments';
 	import * as PickerPanel from '@registry/ui/picker-panel';
 	import * as Popover from '@registry/ui/popover';
+	import type { Backdrop } from '@registry/lib/overlay-motion';
 	import type { FieldVariant } from '@registry/lib/field-recipe';
 	import { searchHead } from '@registry/lib/search-head';
 	import { cn } from '@registry/lib/utils';
@@ -24,6 +25,8 @@
 		class?: string;
 		sheetClass?: string;
 		dialogClass?: string;
+		/** What is behind the sheet and the dialog: the theme's flag (`data-backdrop`) unless said here. */
+		backdrop?: Backdrop;
 		/** Closes a choice of one as a row of it is taken. */
 		takes: Attachment<HTMLElement>;
 		children: Snippet;
@@ -41,6 +44,7 @@
 		class: className,
 		sheetClass,
 		dialogClass,
+		backdrop,
 		takes,
 		children
 	}: Props = $props();
@@ -67,6 +71,7 @@
 		{done}
 		class={dialogClass}
 		{sheetClass}
+		{backdrop}
 	>
 		{#snippet search()}
 			<label class={cn(head.box, mode === 'sheet' && 'mx-(--overlay-px,0.75rem)')} {@attach takes}>

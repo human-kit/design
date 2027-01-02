@@ -4,6 +4,7 @@
 		type ColorPickerVariant,
 		type ColorPickerFieldVariant
 	} from './color-picker-variants';
+	import type { Backdrop } from '@registry/lib/overlay-motion';
 	import { cn } from '@registry/lib/utils';
 	import { useLabels } from '@registry/lib/labels';
 	import { ColorPicker as ColorPickerPrimitive, parseColor } from '@human-kit/ui/color-picker';
@@ -36,6 +37,8 @@
 		/** The CSS class names of the sheet and of the dialog. */
 		sheetClass?: string;
 		dialogClass?: string;
+		/** What is behind the sheet and the dialog: the theme's flag (`data-backdrop`) unless said here. */
+		backdrop?: Backdrop;
 		/** The words of the button that closes the sheet and the dialog. */
 		doneLabel?: string;
 	};
@@ -56,6 +59,7 @@
 		sheetTitle,
 		sheetClass,
 		dialogClass,
+		backdrop,
 		doneLabel,
 		class: className,
 		...restProps
@@ -144,6 +148,7 @@
 			{sheetTitle}
 			{sheetClass}
 			{dialogClass}
+			{backdrop}
 			{doneLabel}
 			{label}
 			aria-label={restProps['aria-label']}

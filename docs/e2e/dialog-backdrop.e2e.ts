@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 
 // What takes the screen stands over one backdrop: a dim, frosted where the theme's flag
 // (`data-backdrop`) or the part's own `backdrop` prop says so.
@@ -48,6 +48,36 @@ for (const part of parts) {
 				'background-color',
 				'oklch(0 0 0 / 0.25)'
 			);
+			await close(page);
+		}
+	});
+}
+
+// What each picker is opened by, in the fixture.
+const fieldButton = (page: Page, field: string) =>
+	page.getByRole('group', { name: field }).first().locator('xpath=..').getByRole('button');
+const pickers: Record<string, (page: Page, form: string) => Locator> = {
+	Select: (page, form) => page.getByRole('combobox', { name: new RegExp(`^Select ${form}`) }),
+	Combobox: (page, form) => page.getByRole('combobox', { name: `Combobox ${form}`, exact: true }),
+	Autocomplete: (page, form) => page.getByRole('button', { name: `Autocomplete ${form}` }),
+	DatePicker: (page, form) => fieldButton(page, `Date ${form}`),
+	DateRangePicker: (page, form) =>
+		page.getByRole('button', { name: 'Choose dates' }).nth(form === 'sheet' ? 0 : 1),
+	TimePicker: (page, form) => fieldButton(page, `Time ${form}`),
+	ColorPicker: (page, form) => page.getByRole('button', { name: new RegExp(`^Colour ${form}`) })
+};
+
+for (const [picker, opener] of Object.entries(pickers)) {
+	test(`${picker}: its sheet and its dialog take the prop over the flag`, async ({ page }) => {
+		await load(page);
+		for (const [form, theme, filter] of [
+			['sheet', null, 'blur(6px)'],
+			['dialog', 'blur', 'none']
+		] as const) {
+			await flag(page, theme);
+			await opener(page, form).click();
+			await expect(page.locator('.overlay-backdrop')).toHaveCount(1);
+			expect(await filterOf(page), `${form}, flag ${theme}`).toBe(filter);
 			await close(page);
 		}
 	});

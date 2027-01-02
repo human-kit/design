@@ -4,6 +4,7 @@
 		type TimePickerVariant,
 		type TimePickerSize
 	} from './time-picker-variants';
+	import type { Backdrop } from '@registry/lib/overlay-motion';
 	import { useLabels } from '@registry/lib/labels';
 	import { TimePicker as TimePickerPrimitive } from '@human-kit/ui/timepicker';
 	import ClockIcon from '@lucide/svelte/icons/clock';
@@ -34,6 +35,8 @@
 		/** The CSS class names of the sheet and of the dialog. */
 		sheetClass?: string;
 		dialogClass?: string;
+		/** What is behind the sheet and the dialog: the theme's flag (`data-backdrop`) unless said here. */
+		backdrop?: Backdrop;
 		/** The words of the button that closes the sheet and the dialog. */
 		doneLabel?: string;
 	};
@@ -55,6 +58,7 @@
 		sheetTitle,
 		sheetClass,
 		dialogClass,
+		backdrop,
 		doneLabel,
 		class: className,
 		...restProps
@@ -105,6 +109,7 @@
 		{sheetTitle}
 		{sheetClass}
 		{dialogClass}
+		{backdrop}
 		{doneLabel}
 		aria-label={ariaLabel}
 		aria-labelledby={labelledBy}

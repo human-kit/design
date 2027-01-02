@@ -8,6 +8,7 @@
 	import ChevronsUpDown from '@lucide/svelte/icons/chevrons-up-down';
 	import type { Snippet } from 'svelte';
 	import { fieldName, preload } from '@registry/ui/picker-panel';
+	import type { Backdrop } from '@registry/lib/overlay-motion';
 	import { field, fieldSize } from '@registry/lib/field-recipe';
 	import { presentationLatch, type PickerPresentation } from '@registry/lib/presentation';
 	import { useLabels } from '@registry/lib/labels';
@@ -20,6 +21,8 @@
 		sheetTitle?: string;
 		sheetClass?: string;
 		dialogClass?: string;
+		/** What is behind the sheet and the dialog: the theme's flag (`data-backdrop`) unless said here. */
+		backdrop?: Backdrop;
 		doneLabel?: string;
 		label?: string;
 		'aria-label'?: string | null;
@@ -36,6 +39,7 @@
 		sheetTitle,
 		sheetClass,
 		dialogClass,
+		backdrop,
 		doneLabel,
 		label,
 		'aria-label': ariaLabel,
@@ -147,6 +151,7 @@
 		{title}
 		done={doneLabel ?? labels.done}
 		{dialogClass}
+		{backdrop}
 		{sheetClass}
 		body={panel}
 	/>
