@@ -2246,6 +2246,81 @@
 	}
 }
 
+/*
+ * `scroll-fade-y` as a blur, for the rows of a picker: one pane at each end, drawn while the
+ * scroll goes on past it. The list takes its surface's colour (`--scroll-edge-color`), as a blur
+ * with no ground under it lies over the sharp rows. On glass, and where CSS cannot drive it from
+ * the scroll, it stays the fade.
+ */
+@utility scroll-blur-y {
+	@apply scroll-fade-y;
+
+	@supports (animation-timeline: scroll()) and
+		((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+		@container style(--glass: 0) {
+			mask-image: none;
+			animation: none;
+			background-color: var(--scroll-edge-color, var(--overlay));
+			will-change: opacity;
+
+			/* Past the list's own padding; the margins give back the room and the flex gap. */
+			&::before,
+			&::after {
+				--ground: var(--scroll-edge-color, var(--overlay));
+				content: '';
+				display: block;
+				flex: none;
+				position: sticky;
+				z-index: 1;
+				height: calc(var(--scroll-fade-size) + 0.5rem);
+				pointer-events: none;
+				-webkit-backdrop-filter: blur(3px);
+				backdrop-filter: blur(3px);
+				background-image: linear-gradient(
+					var(--to),
+					color-mix(in srgb, var(--ground) 70%, transparent),
+					transparent
+				);
+				mask-image: linear-gradient(var(--to), black 45%, transparent);
+				animation: scroll-edge-in linear both;
+				animation-timeline: scroll(nearest y);
+			}
+			&::before {
+				--to: to bottom;
+				top: -0.5rem;
+				margin-bottom: calc(
+					-1 * (var(--scroll-fade-size) + 0.5rem + var(--scroll-fade-gap, 0.125rem))
+				);
+				animation-range: 0 var(--scroll-fade-size);
+			}
+			&::after {
+				--to: to top;
+				bottom: -0.5rem;
+				margin-top: calc(
+					-1 * (var(--scroll-fade-size) + 0.5rem + var(--scroll-fade-gap, 0.125rem))
+				);
+				animation-direction: reverse;
+				animation-range: calc(100% - var(--scroll-fade-size)) 100%;
+			}
+		}
+	}
+
+	/* The wash alone while the panel comes or goes, which would draw a blur again on each frame. */
+	:where([data-entering], [data-exiting]) &::before,
+	:where([data-entering], [data-exiting]) &::after {
+		-webkit-backdrop-filter: none;
+		backdrop-filter: none;
+	}
+
+	@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+		&::before,
+		&::after {
+			-webkit-backdrop-filter: none;
+			backdrop-filter: none;
+		}
+	}
+}
+
 @utility scroll-fade-x {
 	--scroll-fade-size: 0.75rem;
 	mask-image: linear-gradient(
@@ -2441,10 +2516,10 @@
 	}
 
 	/* The room kept under a float: 0 where nothing floats, and any class of the scroller's wins.
-	   One selector for both ends, as the holder of a bare edge is the app's element, any tag.
-	   The one `:has()` of the edges: the rest asks `data-edge-holder`, which a script writes, and
-	   an address with an anchor is scrolled to before any runs. */
-	:where(:has(> [data-scroll-edge]:not([data-holds], [data-beside]))),
+	   An address with an anchor is scrolled to before a script runs: `data-scroll-clear`, in the
+	   markup, keeps that one clear too. */
+	:where([data-edge-holder~='mask']),
+	:where([data-scroll-clear]),
 	:where([data-scroll-under]) {
 		scroll-padding-top: calc(
 			var(--scroll-edge-clear-top) +
@@ -2851,23 +2926,22 @@
 			display: none;
 		}
 	}
-	/* Beside its scroller, as a drawer's, a blur loses its soft end under a squircle clip (Chrome
-	   drops its mask): the mask there too. */
+	/* Under a squircle clip Chrome drops the mask of a backdrop blur. Beside its scroller, as in a
+	   drawer, the box around the two (`data-scroll-frame`) stops clipping and the scroller cuts its
+	   own corners. The rows of a menu's sheet are clipped further out, for its pages: there the box
+	   around them is made the backdrop root, with its card's colour. */
 	@container style(--squircle: 1) and style(--glass: 0) {
-		:where([data-scroll-under][data-edges='beside']) {
-			mask-image: var(--scroll-edge-mask);
-			animation-timing-function: linear;
-			animation-fill-mode: both;
-			animation-name: var(--above, none), var(--below, none);
-			animation-timeline: scroll(self y), scroll(self y);
-			/* 2rem of scroll; 0.5rem under something that floats, so a row is gone before it gets
-		   there. */
-			animation-range:
-				0 calc(2rem - min(var(--scroll-edge-clear-top) * 999, 1.5rem)),
-				calc(100% - 2rem + min(var(--scroll-edge-clear-bottom) * 999, 1.5rem)) 100%;
+		:where([data-scroll-frame]) {
+			overflow: visible !important;
 		}
-		[data-scroll-edge][data-beside] > [data-scroll-edge-effect] {
-			display: none;
+		:where([data-scroll-under][data-edges='beside']) {
+			border-radius: inherit;
+			corner-shape: inherit;
+		}
+		/* Over the `will-change` of its class, which alone makes no root. */
+		[data-menu-body][data-scroll-frame] {
+			will-change: translate, opacity !important;
+			background-color: var(--overlay);
 		}
 	}
 	/* No scroll-driven animations: what is past each end is said. */

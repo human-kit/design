@@ -198,7 +198,7 @@
 	);
 	// The rows fade at an edge they go on past, and a row brought into view lands clear of the fade.
 	const listClass =
-		'flex min-h-0 flex-1 flex-col gap-px overflow-y-auto overscroll-contain px-1.5 pb-1.5 scroll-fade-y scroll-py-6 outline-hidden data-empty:hidden';
+		'flex min-h-0 flex-1 flex-col gap-px overflow-y-auto overscroll-contain px-1.5 pb-1.5 scroll-blur-y [--scroll-fade-gap:1px] scroll-py-6 outline-hidden data-empty:hidden';
 </script>
 
 {#snippet rows()}

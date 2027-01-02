@@ -96,6 +96,7 @@ const ENDS = ['top', 'bottom'] as const;
 
 export function scrollUnder(scroller: HTMLElement, { parts, drag, report }: Options) {
 	let floats: { node: HTMLElement; release: () => void }[] = [];
+	let framed: HTMLElement | undefined;
 	// Nothing to say until something runs under: a panel that fits mounts no edge.
 	let told = Object.values(NONE).join();
 	let under = NONE;
@@ -119,6 +120,8 @@ export function scrollUnder(scroller: HTMLElement, { parts, drag, report }: Opti
 			delete node.dataset.pass;
 		}
 		floats = [];
+		if (framed) delete framed.dataset.scrollFrame;
+		framed = undefined;
 		room = { top: null, bottom: null };
 		applied = '';
 		delete scroller.dataset.scrollUnder;
@@ -174,6 +177,9 @@ export function scrollUnder(scroller: HTMLElement, { parts, drag, report }: Opti
 		}
 		scroller.dataset.scrollUnder = ends.join(' ');
 		scroller.dataset.edges = 'beside';
+		// The box around the scroller and its edges: theme.css asks it to keep their blur's mask.
+		framed = found.frame;
+		framed.dataset.scrollFrame = '';
 		room = next;
 		applied = key;
 	};

@@ -73,6 +73,7 @@
 			<div
 				bind:this={pane}
 				id="main-scroll"
+				data-scroll-clear
 				class="pane-scrollbar bg-pane h-full overflow-y-auto [--scroll-edge-clear-bottom:var(--docs-gap)] [--scroll-edge-clear-top:var(--rail-top)]"
 			>
 				<ScrollEdge.Root class={wash} />

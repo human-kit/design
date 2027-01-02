@@ -212,7 +212,7 @@ export const mentionPopupVariants = tv({
 			'has-[[role=option]]:[&>[data-mention-loading]:not([data-error])]:hidden',
 			'data-loading:[&>[data-mention-list]]:opacity-55 data-loading:[&>[data-mention-list]]:delay-150'
 		],
-		list: 'flex min-h-0 flex-col gap-0.5 overflow-y-auto overscroll-contain scroll-fade-y scroll-py-6 outline-hidden transition-opacity duration-150',
+		list: 'flex min-h-0 flex-col gap-0.5 overflow-y-auto overscroll-contain scroll-blur-y scroll-py-6 outline-hidden transition-opacity duration-150',
 		item: [
 			density.row,
 			density.text.row,

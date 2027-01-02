@@ -133,7 +133,11 @@
 	// A press on a row leaves the focus, and a phone's keyboard, with the search box.
 	const keepFocus = (event: MouseEvent) => event.preventDefault();
 
-	const virtualFocus = $derived(virtualizer && 'has-[[role=option][data-focus-visible]]:mask-none');
+	const listEnds = $derived(
+		virtualizer
+			? 'scroll-fade-y has-[[role=option][data-focus-visible]]:mask-none'
+			: 'scroll-blur-y'
+	);
 </script>
 
 {#snippet list(className: string)}
@@ -174,7 +178,7 @@
 
 {#if mode === 'popover'}
 	<ComboboxPrimitive.Popover offset={4} class={styles.popover()} data-presentation="popover">
-		{@render list(styles.list({ class: virtualFocus }))}
+		{@render list(styles.list({ class: listEnds }))}
 	</ComboboxPrimitive.Popover>
 {:else}
 	<PickerPanel.Root
@@ -201,7 +205,7 @@
 							'[--row-height:var(--control-height,1.625rem)] [&_[role=option]]:text-ink',
 							'px-[calc(var(--overlay-px,0.75rem)-var(--row-px,0.375rem))] pb-3'
 						],
-						virtualFocus
+						listEnds
 					]
 				})
 			)}
