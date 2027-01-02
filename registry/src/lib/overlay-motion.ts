@@ -32,6 +32,12 @@ const dialog = [
 	rise
 ].join(' ');
 
+/** Whether the page behind is dimmed, or frosted too. Said on one overlay, over the theme's flag. */
+export type Backdrop = 'blur' | 'dim';
+
+/** The times of the backdrop, for a part that fades it from script. */
+export const backdropTime = { in: 200, out: 120 } as const;
+
 /**
  * How a floating surface comes and goes: a menu, a popover, a dialog, a tooltip.
  *
@@ -49,7 +55,13 @@ const dialog = [
  * Each value is written out whole: Tailwind finds a class only as it reads in the source.
  */
 export const overlayMotion = {
-	/** A backdrop: it only fades. */
+	/**
+	 * What is behind what takes the screen, dimmed or frosted (`overlay-backdrop` in the theme). It
+	 * only fades: a blur keeps one radius from the first frame to the last.
+	 */
+	backdrop:
+		'overlay-backdrop fixed inset-0 transition-opacity duration-200 ease-out data-entering:starting:opacity-0 data-exiting:opacity-0 data-exiting:duration-120',
+	/** A panel's shade or a strip: it only fades. */
 	fade: 'transition-opacity duration-100 ease-out data-entering:starting:opacity-0 data-exiting:opacity-0',
 	/** A tooltip: it fades, and leaves a little faster than it came. */
 	tooltip:

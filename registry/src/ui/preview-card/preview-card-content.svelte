@@ -2,7 +2,7 @@
 	import { getPreviewCardKit } from './context';
 	import { dragAway } from './motion';
 	import { material, springBox } from '@registry/lib/material';
-	import { overlayMotion } from '@registry/lib/overlay-motion';
+	import { backdropTime, overlayMotion, type Backdrop } from '@registry/lib/overlay-motion';
 	import { floatingPanel } from '@registry/lib/floating';
 	import { reducedMotion, springOf, springTo } from '@registry/lib/motion';
 	import { cn } from '@registry/lib/utils';
@@ -14,6 +14,8 @@
 
 	type Props = Omit<ComponentProps<typeof PreviewCardPrimitive.Content>, 'class' | 'children'> & {
 		class?: string;
+		/** What is behind a held card: the theme's flag unless said here. */
+		backdrop?: Backdrop;
 		/** The card. The snippet gets the `payload` of the link that opened it. */
 		children?: Snippet<[{ payload: Payload }]>;
 	};
@@ -23,6 +25,7 @@
 		placement: placed,
 		offset = 8,
 		element = $bindable(null),
+		backdrop,
 		children: content,
 		...restProps
 	}: Props = $props();
@@ -109,16 +112,16 @@
 </script>
 
 {#if kit?.peek && kit.open}
-	<!-- Behind a peeked card the page steps back. A press on it lets the card go. It leaves with
-	     the card, and without its blur: a phone would draw the blur of the whole page again on every
-	     frame of the fade. -->
+	<!-- Behind a peeked card the page steps back, as behind a dialog. A press on it lets the card
+	     go. It leaves with the card. -->
 	<Portal>
 		<div
 			aria-hidden="true"
 			data-preview-card-curtain
-			class="fixed inset-0 z-40 bg-black/25 backdrop-blur-[6px] inert:backdrop-filter-none"
-			in:fade|global={{ duration: reducedMotion() ? 0 : 200 }}
-			out:fade|global={{ duration: reducedMotion() ? 0 : 120 }}
+			data-backdrop={backdrop}
+			class="overlay-backdrop fixed inset-0 z-40"
+			in:fade|global={{ duration: reducedMotion() ? 0 : backdropTime.in }}
+			out:fade|global={{ duration: reducedMotion() ? 0 : backdropTime.out }}
 			onpointerdown={() => (pressed = true)}
 			onclick={() => {
 				if (pressed) kit.open = false;

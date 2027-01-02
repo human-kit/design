@@ -23,7 +23,7 @@
 	import { isComposing } from '@registry/lib/composition';
 	import { useLabels } from '@registry/lib/labels';
 	import { Command as CommandPrimitive } from '@human-kit/ui/command';
-	import { overlayMotion } from '@registry/lib/overlay-motion';
+	import { overlayMotion, type Backdrop } from '@registry/lib/overlay-motion';
 	import { isPhone, presentationLatch, type Presentation } from '@registry/lib/presentation';
 	import { searchHead } from '@registry/lib/search-head';
 	import { cn } from '@registry/lib/utils';
@@ -68,6 +68,8 @@
 		 * patient, every record. The search and the keys still cover all of them.
 		 */
 		virtualized?: boolean;
+		/** What is behind: the theme's flag (`data-backdrop`) unless said here. */
+		backdrop?: Backdrop;
 		class?: string;
 	};
 
@@ -87,6 +89,7 @@
 		hints = true,
 		hintLabels,
 		virtualized = false,
+		backdrop,
 		class: className
 	}: Props = $props();
 
@@ -267,6 +270,7 @@
 				triggerRef={returnTo}
 				onClose={() => (open = false)}
 				title={label}
+				{backdrop}
 				class={className}
 				{searchBox}
 			>
@@ -276,9 +280,7 @@
 	{:else}
 		<CommandPrimitive.Dialog>
 			<CommandPrimitive.Portal>
-				<!-- Dimmed and not blurred, as the pickers' dialogs: a blur of the whole page is drawn
-				     again on each frame of the fade. -->
-				<CommandPrimitive.Overlay class={cn('fixed inset-0 bg-black/25', overlayMotion.fade)} />
+				<CommandPrimitive.Overlay data-backdrop={backdrop} class={overlayMotion.backdrop} />
 				<!-- High on the screen, not centred: the list grows down as it fills, and the search
 				     stays where the eye found it. -->
 				<CommandPrimitive.Content

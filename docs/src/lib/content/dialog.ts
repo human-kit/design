@@ -160,6 +160,12 @@ export const doc: ComponentDoc = {
 						'How the dialog shows: `auto` is a sheet from the bottom of the screen on a phone, which a swipe down closes, and a centred panel elsewhere. With `role="alertdialog"`, `auto` stays centred. `dialog` and `sheet` force one. Decided as it opens.'
 				},
 				{
+					name: 'backdrop',
+					type: "'blur' | 'dim'",
+					description:
+						'What is behind it: the page dimmed, or frosted too. By default the theme’s `data-backdrop` flag says, on <html>.'
+				},
+				{
 					name: 'sheetClass',
 					type: 'string',
 					description: "Classes for the sheet. `class` is the centred panel's."

@@ -134,6 +134,12 @@ export const doc: ComponentDoc = {
 						'The keys at the foot, with what each does. Never shown on touch, where there are no such keys.'
 				},
 				{
+					name: 'backdrop',
+					type: "'blur' | 'dim'",
+					description:
+						'What is behind it: the page dimmed, or frosted too. By default the theme’s `data-backdrop` flag says, on <html>.'
+				},
+				{
 					name: 'hintLabels',
 					type: '{ open: string; move: string; close: string }',
 					default: "{ open: 'Open', move: 'Move', close: 'Close' }",
