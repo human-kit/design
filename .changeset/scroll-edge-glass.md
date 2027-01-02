@@ -16,7 +16,7 @@ The blur of a `ScrollEdge` is drawn in three passes under a mouse too, as it was
 
 An edge with nothing in it now reaches a tenth of what scrolls, from `1.25rem` to `2.5rem`, so a small box gets a short one. A `MessageList` softens about a line at each end.
 
-With the squircle corners a `Drawer`, a `Dialog` and a menu's sheet blur again, where they faded their content.
+With the squircle corners a `Drawer`, a `Dialog` and a menu's sheet blur again, where they faded their content. A panel that scrolls no longer clips there: its body, header and footer each take its corner.
 
 On glass (`data-material="glass"`) a bare edge no longer draws a band of flat colour over the pane. The content itself fades there, with a mask on what scrolls.
 

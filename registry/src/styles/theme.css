@@ -2999,8 +2999,22 @@
 		:where([data-scroll-frame]) {
 			overflow: visible !important;
 		}
-		:where([data-scroll-under][data-edges='beside']) {
+		:where([data-scroll-under][data-edges='beside']),
+		:where([data-scroll-box]) {
 			border-radius: inherit;
+			corner-shape: inherit;
+		}
+		/* So do the title and the foot, each on its side: a picture across one would pass them. */
+		:where([data-scroll-frame]) :where([data-overlay-header]) {
+			overflow: clip;
+			border-top-left-radius: inherit;
+			border-top-right-radius: inherit;
+			corner-shape: inherit;
+		}
+		:where([data-scroll-frame]) :where([data-overlay-footer]) {
+			overflow: clip;
+			border-bottom-right-radius: inherit;
+			border-bottom-left-radius: inherit;
 			corner-shape: inherit;
 		}
 		/* Over the `will-change` of its class, which alone makes no root. */

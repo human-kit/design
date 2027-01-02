@@ -97,6 +97,8 @@ const ENDS = ['top', 'bottom'] as const;
 export function scrollUnder(scroller: HTMLElement, { parts, drag, report }: Options) {
 	let floats: { node: HTMLElement; release: () => void }[] = [];
 	let framed: HTMLElement | undefined;
+	// Wrappers between the frame and its parts, as a form around the three.
+	let boxes: HTMLElement[] = [];
 	// Nothing to say until something runs under: a panel that fits mounts no edge.
 	let told = Object.values(NONE).join();
 	let under = NONE;
@@ -122,6 +124,8 @@ export function scrollUnder(scroller: HTMLElement, { parts, drag, report }: Opti
 		floats = [];
 		if (framed) delete framed.dataset.scrollFrame;
 		framed = undefined;
+		for (const node of boxes) delete node.dataset.scrollBox;
+		boxes = [];
 		room = { top: null, bottom: null };
 		applied = '';
 		delete scroller.dataset.scrollUnder;
@@ -180,6 +184,13 @@ export function scrollUnder(scroller: HTMLElement, { parts, drag, report }: Opti
 		// The box around the scroller and its edges: theme.css asks it to keep their blur's mask.
 		framed = found.frame;
 		framed.dataset.scrollFrame = '';
+		// Marked for theme.css to hand the frame's corner through them.
+		for (const node of [scroller, found.header, found.footer]) {
+			for (let box = node?.parentElement; box && box !== framed; box = box.parentElement) {
+				box.dataset.scrollBox = '';
+				boxes.push(box);
+			}
+		}
 		room = next;
 		applied = key;
 	};
