@@ -7,7 +7,7 @@ const checker =
 
 /** A white pill on a strip: it has no colour of its own, so the strip shows on both sides. */
 const pill = [
-	'h-4 w-2 rounded-full bg-white shadow-[0_0_0_1px_rgb(0_0_0/0.15),0_1px_2px_rgb(0_0_0/0.3)]',
+	'h-4 w-2 rounded-full bg-white shadow-handle',
 	'transition-[scale,box-shadow] duration-150 ease-out motion-reduce:transition-none data-dragging:scale-110',
 	'data-focus-visible:shadow-focus'
 ];
@@ -34,7 +34,7 @@ export const colorPickerVariants = tv({
 		],
 		// A white ring around the colour it stands on, with a hairline so it shows on white too.
 		areaThumb: [
-			'size-3.5 rounded-full bg-(--color-picker-value) ring-2 ring-white shadow-[0_0_0_3px_rgb(0_0_0/0.12),0_1px_3px_rgb(0_0_0/0.3)]',
+			'size-3.5 rounded-full bg-(--color-picker-value) ring-2 ring-white shadow-handle-ring',
 			'transition-[scale,box-shadow] duration-150 ease-out motion-reduce:transition-none data-dragging:scale-110',
 			// The kit's focus, outside the white ring: 1px of the ring colour, then the halo.
 			'data-focus-visible:shadow-[0_0_0_3px_var(--ring),0_0_0_6px_color-mix(in_oklch,var(--ring)_18%,transparent)]'
@@ -71,7 +71,7 @@ export const colorPickerVariants = tv({
 			'in-data-invalid:shadow-invalid in-data-invalid:focus-within:shadow-invalid-focus'
 		],
 		preview: cn(
-			'relative size-4 shrink-0 overflow-hidden rounded-[calc(var(--control-radius-sm,0.375rem)-0.25rem*var(--corner-scale,1))] inset-ring inset-ring-ink/10',
+			'relative size-4 shrink-0 overflow-hidden rounded-[calc(var(--control-radius-sm,0.375rem)-0.25rem*var(--corner-scale,1))] corner-control inset-ring inset-ring-ink/10',
 			checker
 		),
 		previewFill:
@@ -86,7 +86,7 @@ export const colorPickerVariants = tv({
 			// The chosen one wears a ring, a gap of the card between.
 			'data-selected:shadow-[0_0_0_2px_var(--picker-ground,var(--color-surface)),0_0_0_3.5px_var(--color-ink)]',
 			'data-focus-visible:shadow-[0_0_0_2px_var(--picker-ground,var(--color-surface)),0_0_0_3px_var(--ring),0_0_0_6px_color-mix(in_oklch,var(--ring)_18%,transparent)]',
-			'data-disabled:cursor-not-allowed'
+			'data-disabled:cursor-not-allowed in-data-readonly:cursor-default'
 		]
 	},
 	variants: {
@@ -110,6 +110,7 @@ export const colorPickerVariants = tv({
 		fieldVariant: {
 			default: { field: fieldRecipe.looks.within.default },
 			filled: { field: fieldRecipe.looks.within.filled },
+			outline: { field: fieldRecipe.looks.within.outline },
 			ghost: { field: fieldRecipe.looks.within.ghost },
 			underline: {
 				field: [
@@ -119,7 +120,7 @@ export const colorPickerVariants = tv({
 			}
 		}
 	},
-	defaultVariants: { variant: 'outline', fieldVariant: 'default' }
+	defaultVariants: { variant: 'outline', fieldVariant: 'filled' }
 });
 
 export type ColorPickerVariant = NonNullable<VariantProps<typeof colorPickerVariants>['variant']>;

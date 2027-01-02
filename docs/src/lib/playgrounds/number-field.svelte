@@ -10,12 +10,12 @@
 			type: 'choice',
 			name: 'variant',
 			options: fieldVariants,
-			default: 'default'
+			default: 'filled'
 		},
 		{ type: 'choice', name: 'size', options: fieldSizes, default: 'default' },
 		{ type: 'choice', name: 'layout', options: ['start', 'split'], default: 'start' },
 		{ type: 'boolean', name: 'steppers', default: true },
-		{ type: 'boolean', name: 'invalid', default: false },
+		{ type: 'boolean', name: 'invalid', default: false, own: true },
 		{ type: 'boolean', name: 'readonly', default: false },
 		{ type: 'boolean', name: 'disabled', default: false }
 	];

@@ -6,7 +6,7 @@
 	export const covers = ['basic'];
 
 	const controls: Control[] = [
-		{ type: 'choice', name: 'variant', options: fieldVariants, default: 'default' },
+		{ type: 'choice', name: 'variant', options: fieldVariants, default: 'filled' },
 		{ type: 'choice', name: 'size', options: fieldSizes, default: 'default' },
 		{ type: 'boolean', name: 'clearable', default: false },
 		{ type: 'boolean', name: 'editable', default: false },

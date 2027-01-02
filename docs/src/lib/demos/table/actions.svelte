@@ -19,7 +19,7 @@
 
 <div class="flex w-full max-w-lg flex-col gap-2">
 	<!-- A press on the row opens it; the menu in its last cell holds the rest. -->
-	<Table.Root aria-label="Visits today" onRowAction={(id) => (opened = id)} class="min-w-90">
+	<Table.Root aria-label="Visits today" onRowAction={(id) => (opened = id)} stack="narrow">
 		<Table.Header>
 			<Table.Row>
 				<Table.Head id="time" width={72}>Time</Table.Head>

@@ -1,3 +1,4 @@
+import '@registry/lib/press';
 import { getContext, setContext } from 'svelte';
 import { tv, type VariantProps } from '@registry/lib/utils';
 import { density } from '@registry/lib/density';
@@ -100,7 +101,7 @@ export const reasoningVariants = tv({
 		// One tile in every look, the Timeline's: a white disc with the control's edge, which covers
 		// the rail and reads on the page, on the card and on the grey panel alike.
 		mark: [
-			'grid size-(--reasoning-mark) place-items-center rounded-full bg-surface text-ink-subtle shadow-control',
+			'grid size-(--reasoning-mark) place-items-center rounded-full bg-surface text-ink-subtle shadow-tag',
 			'[&_svg]:size-[calc(var(--reasoning-mark)*0.6)] [&_svg]:stroke-[2.25]'
 		],
 		// The step's label and its row of trailing marks; under them, on a failed step, what
@@ -110,7 +111,7 @@ export const reasoningVariants = tv({
 			// As tall as a row, and taller for a label of two lines, its first line level with the mark.
 			'group/reasoning-step row-start-1 flex min-h-(--reasoning-row) min-w-0 cursor-pointer items-center gap-2 text-start',
 			'py-[calc((var(--reasoning-row)-1lh)/2)]',
-			'-mx-[var(--row-px,0.375rem)] rounded-[var(--row-radius,0.5rem)] px-[var(--row-px,0.375rem)]',
+			'-mx-[var(--row-px,0.375rem)] rounded-[var(--row-radius,0.5rem)] corner-control px-[var(--row-px,0.375rem)]',
 			'text-ink-muted outline-hidden transition-[box-shadow] duration-150',
 			'hovered:bg-hover data-pressed:bg-hover data-focus-visible:shadow-focus',
 			'data-disabled:cursor-not-allowed data-disabled:opacity-45',
@@ -149,7 +150,7 @@ export const reasoningVariants = tv({
 		retryCell: 'col-span-1! col-start-2 justify-self-start',
 		retry: [
 			...quietButton,
-			'hit-area ms-2 gap-1 rounded-[var(--control-radius,0.5rem)] px-1.5',
+			'hit-area ms-2 gap-1 rounded-[var(--control-radius,0.5rem)] corner-control px-1.5',
 			'h-(--reasoning-row) [&_svg]:size-[0.9em]'
 		],
 		stepContent: [
@@ -203,7 +204,7 @@ export const reasoningVariants = tv({
 		domain: 'min-w-0 truncate',
 		sourcesList: 'flex flex-col pt-1',
 		source: [
-			'group/source -mx-[var(--row-px,0.375rem)] flex min-w-0 items-start gap-2 rounded-[var(--row-radius,0.5rem)] px-[var(--row-px,0.375rem)] py-1',
+			'group/source -mx-[var(--row-px,0.375rem)] flex min-w-0 items-start gap-2 rounded-[var(--row-radius,0.5rem)] corner-control px-[var(--row-px,0.375rem)] py-1',
 			'text-ink-muted outline-hidden hover:bg-hover focus-visible:shadow-focus'
 		],
 		sourceFavicon:
@@ -231,24 +232,25 @@ export const reasoningVariants = tv({
 			outline: {
 				root: disclosure.boxed.outline.box,
 				trigger: [
-					'm-[var(--panel-pad,0.25rem)] flex-1 rounded-[var(--row-radius,0.5rem)]',
+					'm-[var(--panel-pad,0.25rem)] flex-1 rounded-[var(--row-radius,0.5rem)] corner-control',
 					density.px.default,
 					'hovered:bg-hover data-pressed:bg-hover'
 				],
 				chevron: 'ms-auto',
-				body: 'mx-[calc(var(--control-px,0.5rem)+var(--panel-pad,0.25rem))] pb-3'
+				// The rail ends with the words, not at the box's edge.
+				body: 'mx-[calc(var(--control-px,0.5rem)+var(--panel-pad,0.25rem))] pb-3 before:bottom-3'
 			},
 			filled: {
 				root: disclosure.boxed.filled.box,
 				trigger: [
-					'm-[var(--panel-pad,0.25rem)] flex-1 rounded-[var(--row-radius,0.5rem)]',
+					'm-[var(--panel-pad,0.25rem)] flex-1 rounded-[var(--row-radius,0.5rem)] corner-control',
 					density.px.default,
 					'hovered:bg-ink/3 data-pressed:bg-ink/3'
 				],
 				chevron: 'ms-auto',
 				// On the grey panel the kit's line is nearly the panel's own grey: the rail is drawn in
 				// ink, as the Timeline's. The tile keeps the surface; the code frame a shade deeper.
-				body: 'mx-[calc(var(--control-px,0.5rem)+var(--panel-pad,0.25rem))] pb-3 before:bg-ink/10',
+				body: 'mx-[calc(var(--control-px,0.5rem)+var(--panel-pad,0.25rem))] pb-3 before:bottom-3 before:bg-ink/10',
 				io: 'bg-ink/5'
 			}
 		},

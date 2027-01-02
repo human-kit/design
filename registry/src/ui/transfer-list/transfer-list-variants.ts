@@ -48,14 +48,14 @@ export const transferListVariants = tv({
 			'transition-ink hover:bg-hover hover:text-ink',
 			fieldSize.addon.default
 		],
-		list: 'flex h-60 flex-col gap-0.5 overflow-y-auto rounded-b-[var(--panel-radius,0.75rem)] p-[var(--panel-pad,0.25rem)] outline-hidden',
+		list: 'flex h-60 flex-col gap-0.5 overflow-y-auto scroll-blur-y scroll-py-6 [--scroll-edge-color:var(--surface)] rounded-b-[var(--panel-radius,0.75rem)] p-[var(--panel-pad,0.25rem)] outline-hidden',
 		// The listbox's row: the check at its far end, grey under the pointer and on the focused
 		// row while the list holds the focus.
 		item: [
 			density.row,
 			density.text.row,
 			optionCheck.row,
-			'group/item relative shrink-0 cursor-default rounded-[var(--row-radius,0.5rem)]',
+			'group/item relative shrink-0 cursor-default rounded-[var(--row-radius,0.5rem)] corner-control',
 			'text-ink transition-ink outline-hidden select-none',
 			'hovered:bg-hover in-focus-within:data-focused:bg-hover',
 			'data-disabled:pointer-events-none data-disabled:opacity-45',

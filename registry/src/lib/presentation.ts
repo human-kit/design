@@ -1,7 +1,8 @@
 /**
  * How an overlay shows: in its desktop form (a popover against its trigger, a dialog in the
  * middle of the screen) or as a sheet from the bottom of a phone's screen. One source for the
- * family: Menu, Select, Popover and Dialog decide here, so they all switch at the same screen.
+ * family: Menu, Select, Combobox, Popover and Dialog decide here, so they all switch at the same
+ * screen. A picker, a select or a combobox, can also be forced into a dialog.
  *
  * `auto`, every part's default, takes the sheet on a phone and the desktop form elsewhere. A
  * phone is a coarse primary pointer on a small screen:
@@ -44,12 +45,19 @@ export const sheetFrame = {
 		'flex flex-col overflow-hidden rounded-[var(--panel-radius,0.75rem)] bg-overlay text-body text-ink shadow-xl outline-hidden',
 	/** From the `sm` width up a sheet stands centred, at most as wide as its size says. */
 	centred: 'sm:mx-auto sm:w-[calc(100%-1.5rem)]',
-	/** The curtain behind it: the shade of a shadow, lighter than a dialog's. */
-	curtain: 'bg-(--fall)'
+	/** The curtain behind it: the backdrop of everything that takes the screen. */
+	curtain: 'overlay-backdrop'
 } as const;
 
 /** The forms an overlay takes. The desktop form is named by each part: `popover`, `dialog`. */
 export type Presentation<Desktop extends string = 'popover'> = 'auto' | 'sheet' | Desktop;
+
+/**
+ * The forms of a picker, one vocabulary for all of them: `popover` under its field, `sheet` from
+ * the bottom of the screen, `dialog` in the middle of it. `auto` is the sheet on a phone and the
+ * popover elsewhere; `dialog` is only ever asked for.
+ */
+export type PickerPresentation = Presentation<'popover' | 'dialog'>;
 
 /** The media query of a phone. Written once, read by `isPhone()` and by the docs. */
 export const phoneQuery =
@@ -70,6 +78,9 @@ export function isPhone() {
  * const form = presentationLatch('popover');
  * const shown = $derived(form(ctx.isOpen, presentation));
  * ```
+ *
+ * The desktop form is what `auto` takes off a phone. A part with a third form names it in the
+ * type: `presentationLatch<'popover' | 'dialog'>('popover')`.
  */
 export function presentationLatch<Desktop extends string>(desktop: Desktop) {
 	let shown: Desktop | 'sheet' = desktop;

@@ -50,6 +50,8 @@ export type Labels = {
 	commandPalette: string;
 	commandPlaceholder: string;
 	nothingMatches: string;
+	/** The heading of the commands listed before anything is typed. */
+	suggestions: string;
 	hintOpen: string;
 	hintMove: string;
 	/** The colour picker's hex field, its eyedropper and its swatches. */
@@ -76,12 +78,13 @@ export type Labels = {
 	previousPage: string;
 	nextPage: string;
 	page: (page: number) => string;
-	/** The navigation landmark of a nav list. */
+	/** @deprecated For the copies of Sidebar and Nav List in an app: the kit has neither. */
 	mainNavigation: string;
 	/** The handle between two resizable panels. */
 	resizePanels: string;
-	/** The sidebar's toggle. */
+	/** @deprecated As above. */
 	collapseSidebar: string;
+	/** @deprecated As above. */
 	expandSidebar: string;
 	/** What a spinner says to a screen reader. */
 	loading: string;
@@ -163,6 +166,7 @@ export const defaultLabels: Labels = {
 	commandPalette: 'Command palette',
 	commandPlaceholder: 'Search for a page or an action…',
 	nothingMatches: 'Nothing matches',
+	suggestions: 'Suggestions',
 	hintOpen: 'Open',
 	hintMove: 'Move',
 	hex: 'Hex',

@@ -10,7 +10,12 @@
 
 	// The server cannot know the stored flags (app.html sets them before the first paint), thus
 	// the switches read them on mount. The header's are in a popover, closed until then.
-	let picked = $state<Record<string, FlagScope>>({ shape: 'off', corners: 'off', material: 'off' });
+	let picked = $state<Record<string, FlagScope>>({
+		shape: 'off',
+		corners: 'off',
+		material: 'off',
+		backdrop: 'off'
+	});
 
 	onMount(() => {
 		picked = Object.fromEntries(themeFlags.map((flag) => [flag.name, readScope(flag)]));

@@ -60,7 +60,10 @@
 		</Autocomplete.Root>
 	{/snippet}
 
-	<div class="bg-surface w-60 rounded-xl shadow-sm" data-testid="card-autocomplete">
+	<div
+		class="bg-surface w-60 rounded-[var(--panel-radius,0.75rem)] shadow-sm"
+		data-testid="card-autocomplete"
+	>
 		{@render tests_list('Card search')}
 	</div>
 

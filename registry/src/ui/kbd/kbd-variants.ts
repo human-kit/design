@@ -14,16 +14,15 @@ export const kbdVariants = tv({
 		// 16px, 18 with the outline's edges: 2px short of the 20px line of body text, so a key
 		// on one line never touches a key on the next.
 		key: [
-			'inline-grid h-4 min-w-4 place-items-center rounded-[max(calc(4px*var(--corner-scale,1)),var(--pill-radius,0px))] px-1',
+			'inline-grid h-4 min-w-4 place-items-center rounded-[max(calc(4px*var(--corner-scale,1)),var(--pill-radius,0px))] corner-control px-1',
 			'font-sans text-caption leading-none font-medium text-ink-muted'
 		]
 	},
 	variants: {
 		variant: {
 			// A chip with the control's edge, so it reads as something on the keyboard. 4px
-			// between the chips of a combination: their edges are rings outside them, and 2px
-			// read as one bar.
-			outline: { group: 'gap-1', key: 'bg-control shadow-control' },
+			// between the chips of a combination: 2px apart they read as one bar.
+			outline: { group: 'gap-1', key: 'bg-control shadow-tag' },
 			filled,
 			/**
 			 * @deprecated Renamed `filled`: it draws a grey chip, and a ghost in the kit has no box

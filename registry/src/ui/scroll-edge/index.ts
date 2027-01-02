@@ -1,4 +1,5 @@
 import Root from './scroll-edge.svelte';
+import Beside from './scroll-edge-beside.svelte';
 import {
 	scrollEdgeVariants,
 	type ScrollEdgePosition,
@@ -9,6 +10,7 @@ import {
 
 export {
 	Root,
+	Beside,
 	scrollEdgeVariants,
 	type ScrollEdgePosition,
 	type ScrollEdgeSide,

@@ -18,6 +18,7 @@
 	class={overlayFooterVariants({ orientation, class: cn(className) })}
 	data-orientation={orientation}
 	data-overlay-part
+	data-overlay-footer
 	{...restProps}
 >
 	{@render children?.()}

@@ -13,6 +13,11 @@ const usage = `<script lang="ts">
 export const doc: ComponentDoc = {
 	usage,
 	examples: {
+		ways: {
+			title: 'Ways to open',
+			description:
+				'`presentation` says where the months show. `popover`, under the field, is for a mouse. `sheet`, from the bottom of the screen, and `dialog`, in the middle of it, head the calendar with the start and the end, the one being picked ringed; a phone shows one month there, with the arrows or a swipe to the next. Left alone it is `auto`: the popover on every screen. The ends of the range are dragged to other days. A sheet, a dialog and a popover under a finger stay open at the second day and close by `Done`; a popover under a mouse closes there.'
+		},
 		locale: {
 			title: 'Locale',
 			description:
@@ -22,7 +27,7 @@ export const doc: ComponentDoc = {
 	guidelines: [
 		'Use the date range picker for a stretch with a start and an end: a treatment, a leave, the period of a report. For one day, use the date picker.',
 		'Keep two months side by side where there is room: a stretch that crosses the end of a month is then picked in one view. Show one with `visibleMonths={1}` in a narrow column.',
-		'Use the `default` variant in a form, `ghost` in a toolbar and `underline` in a form drawn with lines.',
+		'Use the `filled` variant in a form, `ghost` in a toolbar and `underline` in a form drawn with lines.',
 		'Rename `startLabel` and `endLabel` to what the dates mean, "Check-in" and "Check-out", when the general words read poorly.',
 		'In a form, give `startName` and `endName`: each date travels in a hidden input of its own.'
 	],
@@ -57,7 +62,7 @@ export const doc: ComponentDoc = {
 				{
 					name: 'variant',
 					type: fieldVariantType,
-					default: "'default'",
+					default: "'filled'",
 					description: 'The look of the box, as the input has.'
 				},
 				{
@@ -107,8 +112,8 @@ export const doc: ComponentDoc = {
 				{
 					name: 'closeOnSelect',
 					type: 'boolean',
-					default: 'true',
-					description: 'Closes the calendar once the range is complete.'
+					description:
+						'Closes the calendar once the range is complete. Left alone, only a popover under a mouse does: a sheet, a dialog and a popover under a finger stay open and show `Done`. Dragging an end never closes it.'
 				},
 				{
 					name: 'invalid',
@@ -159,6 +164,42 @@ export const doc: ComponentDoc = {
 					name: 'endName',
 					type: 'string',
 					description: 'The name of the hidden input that carries the second date.'
+				},
+				{
+					name: 'presentation',
+					type: "'auto' | 'popover' | 'sheet' | 'dialog'",
+					default: "'auto'",
+					description:
+						'Where the calendar shows: `auto` and `popover` are the popover under the field, on a phone too; `sheet` is a sheet from the bottom of the screen and `dialog` a panel in the middle of it. Decided as it opens.'
+				},
+				{
+					name: 'sheetTitle',
+					type: 'string',
+					description:
+						'The title of the sheet and of the dialog. The default is the name of the field.'
+				},
+				{
+					name: 'doneLabel',
+					type: 'string',
+					default: 'labels.done',
+					description:
+						'The words of the button that closes the sheet, the dialog and a popover that stays open.'
+				},
+				{
+					name: 'sheetClass',
+					type: 'string',
+					description: 'The class of the sheet.'
+				},
+				{
+					name: 'dialogClass',
+					type: 'string',
+					description: 'The class of the dialog, as a width of its own.'
+				},
+				{
+					name: 'backdrop',
+					type: "'blur' | 'dim'",
+					description:
+						'What is behind the sheet and the dialog: the page dimmed, or frosted too. By default the theme’s `data-backdrop` flag says, on <html>.'
 				},
 				{
 					name: 'triggerLabel',

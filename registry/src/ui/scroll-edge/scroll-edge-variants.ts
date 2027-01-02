@@ -34,13 +34,16 @@ export const scrollEdgeVariants = tv({
 	},
 	compoundVariants: [
 		// The reach is `size` from the edge, on top of the safe area. Unset, it is the box of what
-		// the edge holds, or 2.5rem with nothing in it.
+		// the edge holds; with nothing in it a tenth of what scrolls, from 1.25rem to 2.5rem
+		// (`--scroll-edge-room`), or past what floats over it from outside (`--scroll-edge-clear-*`). A bare edge is as tall as that float: the room it takes in
+		// the content keeps the first and the last row clear.
 		{
 			side: ['top', 'bottom'],
 			holds: false,
 			class: {
-				root: 'h-0',
-				effect: 'h-[calc(var(--scroll-edge-size,2.5rem)+var(--scroll-edge-safe,0px))]'
+				root: 'h-[var(--scroll-edge-clear,0px)] shrink-0 print:h-0',
+				effect:
+					'h-[calc(var(--scroll-edge-size,max(clamp(1.25rem,var(--scroll-edge-room,100vh)*0.1,2.5rem),var(--scroll-edge-clear,0px)*var(--scroll-edge-overshoot,1.4)))+var(--scroll-edge-safe,0px))]'
 			}
 		},
 		{
@@ -55,7 +58,8 @@ export const scrollEdgeVariants = tv({
 			holds: false,
 			class: {
 				root: 'w-0',
-				effect: 'w-[calc(var(--scroll-edge-size,2.5rem)+var(--scroll-edge-safe,0px))]'
+				effect:
+					'w-[calc(var(--scroll-edge-size,clamp(1.25rem,var(--scroll-edge-room,100vw)*0.1,2.5rem))+var(--scroll-edge-safe,0px))]'
 			}
 		},
 		{

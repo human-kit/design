@@ -9,8 +9,8 @@
  * out whole, with its states: Tailwind finds a class only as it reads in the source.
  */
 export const segment = {
-	rail: 'gap-0.5 rounded-[var(--control-radius,0.5rem)] bg-surface-sunken p-0.5',
-	chip: 'rounded-[calc(var(--control-radius,0.5rem)-2px*var(--corner-scale,1))]',
+	rail: 'gap-0.5 rounded-[var(--control-radius,0.5rem)] corner-control bg-surface-sunken p-0.5',
+	chip: 'rounded-[calc(var(--control-radius,0.5rem)-2px*var(--corner-scale,1))] corner-control',
 	/**
 	 * The picked option drawn as the chip itself, until the sliding chip is measured on the
 	 * client: the server's paint already looks as the page will. Its focus halo wins the shadow.
@@ -22,7 +22,10 @@ export const segment = {
 		'data-indicator-ready:[&>*]:data-selected:bg-transparent data-indicator-ready:[&>*]:data-selected:not-data-focus-visible:shadow-none',
 	/** The chip that slides under the picked option: a chip of its own, lifted. */
 	lifted: 'bg-surface-raised shadow-control-flat',
-	/** The slide: the pill travels on the kit's snappy spring, none when motion is reduced. */
+	/**
+	 * The slide: the pill travels in Morph's time and curve (200ms, out hard), most of the way in
+	 * the first frames; none when motion is reduced.
+	 */
 	slide:
-		'transition-[left,top,width,height,opacity] duration-(--duration-spring-snappy) ease-spring-snappy motion-reduce:transition-none'
+		'transition-[left,top,width,height,opacity] duration-200 ease-out-strong motion-reduce:transition-none'
 } as const;

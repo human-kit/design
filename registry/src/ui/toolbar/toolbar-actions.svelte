@@ -5,6 +5,7 @@
 <script lang="ts">
 	import { useLabels } from '@registry/lib/labels';
 	import { makeRoom } from '@registry/lib/motion';
+	import { renderedChildren } from '@registry/lib/rendered-children';
 	import * as Button from '@registry/ui/button';
 	import * as Menu from '@registry/ui/menu';
 	import Ellipsis from '@lucide/svelte/icons/ellipsis';
@@ -58,8 +59,8 @@
 				parseFloat(style.paddingRight) +
 				parseFloat(style.borderLeftWidth) +
 				parseFloat(style.borderRightWidth);
-			for (const child of bar.children) {
-				if (!(child instanceof HTMLElement) || child.contains(row)) continue;
+			for (const child of renderedChildren(bar)) {
+				if (child.contains(row)) continue;
 				if (child.hasAttribute('data-collapsed') || !child.offsetParent) continue;
 				const inside = child.hasAttribute('data-toolbar-collapsible')
 					? content(child.firstElementChild)
@@ -70,9 +71,8 @@
 		};
 		// A clipping row reports the width it is cut to, so add up what is in it.
 		const content = (line: Element | null) => {
-			const items = [...(line?.children ?? [])].filter(
-				(item): item is HTMLElement =>
-					item instanceof HTMLElement && getComputedStyle(item).position !== 'absolute'
+			const items = (line ? renderedChildren(line) : []).filter(
+				(item) => getComputedStyle(item).position !== 'absolute'
 			);
 			const between = line ? parseFloat(getComputedStyle(line).columnGap) || 0 : 0;
 			return items.reduce((sum, item) => sum + outer(item) + between, -between);

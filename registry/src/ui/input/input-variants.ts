@@ -18,7 +18,7 @@ export const inputVariants = tv({
 	// The text of a line starts where the line does.
 	compoundVariants: [{ variant: 'underline', class: 'px-0' }],
 	defaultVariants: {
-		variant: 'default',
+		variant: 'filled',
 		size: 'default'
 	}
 });

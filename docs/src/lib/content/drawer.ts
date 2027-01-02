@@ -46,6 +46,7 @@ export const doc: ComponentDoc = {
 		'For a panel that shares the screen with the page behind it, give the content `curtain={false}` and the root `modal={false}` and `shouldCloseOnInteractOutside={false}`: the page then takes presses and scrolls while the panel stays open.',
 		'The drag variables, such as `--drawer-swipe-movement-y`, are not inherited: a child of the panel that reads one needs `inherit` for it on itself and on each element in between.',
 		'Put what scrolls in `Drawer.Body`, and leave the grab bar and the header outside it: a drag there moves the panel, a drag in the body selects text.',
+		'A body with more than it holds scrolls under the `Drawer.Header` or `Drawer.Bar` and the `Drawer.Footer` by itself, and blurs away there. The `Drawer.Footer` then has no ledge. `scrollUnder={false}` on the body keeps them apart.',
 		'Always keep a way to close it with the keyboard, the close button or `Drawer.Close`: a swipe has no keyboard equivalent.',
 		'On a phone, a sheet with a short form reads best with `Drawer.Bar`: Cancel and Save at the top, where they stay in view over the keyboard, and no footer under the fields.'
 	],
@@ -216,6 +217,12 @@ export const doc: ComponentDoc = {
 						'No surface of its own: no fill, shadow, corners or glass. For content that draws its own cards, as the menu’s action sheet does.'
 				},
 				{
+					name: 'backdrop',
+					type: "'blur' | 'dim'",
+					description:
+						'What is behind it: the page dimmed, or frosted too. By default the theme’s `data-backdrop` flag says, on <html>.'
+				},
+				{
 					name: 'curtain',
 					type: 'boolean',
 					default: 'true',
@@ -238,7 +245,16 @@ export const doc: ComponentDoc = {
 		{
 			part: 'Drawer.Body',
 			note: 'Plus every attribute of a `<div>`. The only part that scrolls, and the panel is not dragged from it.',
-			props: [{ name: 'class', type: 'string', description: 'Classes merged onto the body.' }]
+			props: [
+				{
+					name: 'scrollUnder',
+					type: 'boolean',
+					default: 'true',
+					description:
+						'While it has more than it holds, the body runs under the header and the footer, and blurs away there; the footer drops its ledge. `false` keeps the three one after the other.'
+				},
+				{ name: 'class', type: 'string', description: 'Classes merged onto the body.' }
+			]
 		},
 		{
 			part: 'Drawer.Header',

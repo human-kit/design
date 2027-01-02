@@ -3,14 +3,17 @@ import { density } from '@registry/lib/density';
 import { surface } from '@registry/lib/surface';
 
 /**
- * The separators between the rows of a box: a hairline on the top edge of every row but the
- * first, so it runs from one side of the box to the other. A row one wrapper down (in a radio
- * group) counts too: its wrapper is not the first thing in the box, or it is not the wrapper's
- * first row.
+ * The separators between the rows of a box: a hairline over every row but the first, from where
+ * its text starts, past a leading checkbox or radio, to the end of the box. It is drawn on the
+ * row's body, which is the row without what leads it. A row one wrapper down (in a radio group)
+ * counts too: its wrapper is not the first thing in the box, or it is not the wrapper's first row.
  */
 const separators = [
-	'[&_[data-settings-row]:not(:first-child)]:border-t-[0.5px]',
-	'[&>:not(:first-child)_[data-settings-row]:first-child]:border-t-[0.5px]'
+	'[&_[data-settings-row]:not(:first-child)>[data-settings-row-body]]:border-t-[0.5px]',
+	'[&>:not(:first-child)_[data-settings-row]:first-child>[data-settings-row-body]]:border-t-[0.5px]',
+	// The rule's line comes out of the padding, so every row is as tall as the first.
+	'[&_[data-settings-row]:not(:first-child)>[data-settings-row-body]]:pt-[calc(var(--settings-py)-1px)]',
+	'[&>:not(:first-child)_[data-settings-row]:first-child>[data-settings-row-body]]:pt-[calc(var(--settings-py)-1px)]'
 ].join(' ');
 
 /**
@@ -20,13 +23,13 @@ const separators = [
  * the kit, 32 under a mouse and 40 on touch, with the type of a row of a list.
  *
  * Four looks, as the kit's other boxed parts:
- * - `outline`: each group a white card with the kit's edge and small shadow.
+ * - `outline`: each group a white card with the kit's small shadow.
  * - `separated`: no box, a hairline between the rows and one over and under each group.
  * - `filled`: each group a soft grey panel with no edge, its hairlines a step lighter.
  * - `ghost`: no box and no lines, the rows alone.
  *
- * The hairlines run edge to edge in every look; in a box, the text sits a step in from its edge,
- * and the title and the help line up with it.
+ * The hairlines start at the rows' text; in a box, the text sits a step in from its edge, and
+ * the title and the help line up with it.
  */
 export const settingsListVariants = tv({
 	slots: {
@@ -37,7 +40,15 @@ export const settingsListVariants = tv({
 		description: ['px-(--settings-px) pt-1.5 text-ink-muted', density.text.caption],
 		row: [
 			'relative flex min-h-[var(--section-height,2rem)] items-start gap-3 px-(--settings-px)',
-			'py-[calc((var(--section-height,2rem)-var(--row-leading,1.25rem))/2)]'
+			'[--settings-py:calc((var(--section-height,2rem)-var(--row-leading,1.25rem))/2)] py-(--settings-py)'
+		],
+		// The row's words and what ends it. Its margins give back the row's padding, so the rule on
+		// its top edge is the row's and reaches the row's end.
+		body: '-my-(--settings-py) -me-(--settings-px) flex min-w-0 flex-1 items-start gap-3 self-stretch py-(--settings-py) pe-(--settings-px)',
+		// A row that goes somewhere says so, as a phone's settings do.
+		chevron: [
+			'mt-[calc((var(--row-leading,1.25rem)-0.875rem)/2)] size-3.5 shrink-0 text-ink-subtle rtl:rotate-180',
+			'touch:mt-[calc((var(--row-leading,1.25rem)-1rem)/2)] touch:size-4'
 		],
 		// The slot of a control: as tall as the label's first line, so the control sits on it
 		// whether a description follows or not.
@@ -49,7 +60,8 @@ export const settingsListVariants = tv({
 			'relative z-1 flex h-[var(--row-leading,1.25rem)] max-w-[60%] min-w-0 shrink-0 items-center',
 			// What stands in the slot may be narrower than its words: a select's long value is cut
 			// short, where it would run over the label.
-			'[&>*]:min-w-0',
+			// Through a box with no box of its own too, as the one round a set of toggles.
+			'[&>*]:min-w-0 [&>.contents>*]:min-w-0',
 			density.text.row
 		],
 		text: 'flex min-w-0 flex-1 flex-col gap-0.5',
@@ -70,25 +82,54 @@ export const settingsListVariants = tv({
 					surface.outline,
 					'overflow-hidden',
 					separators,
-					'[&_[data-settings-row]]:border-ink/12'
+					'[&_[data-settings-row-body]]:border-ink/12'
 				]
 			},
 			separated: {
 				root: '[--settings-px:0px]',
-				box: ['border-y-[0.5px] border-ink/12', separators, '[&_[data-settings-row]]:border-ink/12']
+				box: [
+					'border-y-[0.5px] border-ink/12',
+					separators,
+					'[&_[data-settings-row-body]]:border-ink/12'
+				]
 			},
 			filled: {
 				root: '[--settings-px:0.75rem] touch:[--settings-px:1rem]',
-				box: [surface.filled, 'overflow-hidden', separators, '[&_[data-settings-row]]:border-ink/8']
+				box: [
+					surface.filled,
+					'overflow-hidden',
+					separators,
+					'[&_[data-settings-row-body]]:border-ink/8'
+				]
 			},
 			ghost: {
 				root: '[--settings-px:0px]'
 			}
 		},
 		/** Set by a row whose control leads it: a checkbox or a radio. */
-		leading: { true: { slot: 'max-w-none' }, false: { slot: 'justify-end' } }
+		leading: { true: { slot: 'max-w-none' }, false: { slot: 'justify-end' } },
+		/** Set by a row with an `href`: the whole row is the link, and greys as one. */
+		link: {
+			true: {
+				row: [
+					'outline-hidden has-[>[data-settings-row-body]_a:focus-visible]:shadow-focus-inset',
+					'[@media(hover:hover)]:has-[a:hover]:bg-hover has-[a:active]:bg-hover'
+				],
+				label: 'outline-hidden',
+				// A value drawn over the link's cover lets the press through to it.
+				slot: 'pointer-events-none'
+			}
+		}
 	},
-	defaultVariants: { variant: 'outline', leading: false }
+	compoundVariants: [
+		// With no box to grey, the link's fill stands out past the words, which stay in line.
+		{
+			variant: ['separated', 'ghost'],
+			link: true,
+			class: { row: '-mx-2 rounded-[var(--row-radius,0.5rem)] corner-control px-2' }
+		}
+	],
+	defaultVariants: { variant: 'outline', leading: false, link: false }
 });
 
 export type SettingsListVariant = NonNullable<VariantProps<typeof settingsListVariants>['variant']>;

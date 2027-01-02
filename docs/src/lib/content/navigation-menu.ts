@@ -34,7 +34,7 @@ export const doc: ComponentDoc = {
 		}
 	},
 	guidelines: [
-		'Use it for the pages of a site. For the commands of an app use a menu bar, and for the sections of a sidebar a nav list.',
+		'Use it for the pages of a site. For the commands of an app use a menu bar.',
 		'Keep a panel to links and short descriptions. It closes when the pointer leaves, so it is no place for a form.',
 		'A panel is 16rem wide: give its `Content` another width with `class`, or a grid for columns.',
 		'Set `active` on the link of the current page.',

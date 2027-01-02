@@ -24,14 +24,17 @@ const focusRing = [
  * fill is a variable, so a pinned cell can lay it over its own opaque surface.
  */
 /**
- * On a touch device a row that a press chooses or opens takes the height of a row of a list, 36px:
- * the row itself is the target, as in a list, its neighbours no closer than a list's. A row that
- * only shows its data keeps its 32px.
+ * On a touch device a row that a press chooses or opens, and one with a chevron, takes the 44px of
+ * a thumb: the row is the target. A row that only shows its data keeps its 32px.
  */
 const touchRows = [
-	'touch:[&_tbody_tr[data-actionable]>*]:h-(--row-height)',
-	'touch:[&[data-selection-mode=single]_tbody_tr>*]:h-(--row-height)',
-	'touch:[&[data-selection-mode=multiple]_tbody_tr>*]:h-(--row-height)'
+	'touch:[&_tbody_tr[data-actionable]>*]:h-11',
+	'touch:[&[data-selection-mode=single]_tbody_tr>*]:h-11',
+	'touch:[&[data-selection-mode=multiple]_tbody_tr>*]:h-11',
+	'touch:[&_tbody_tr[role=row]:has([aria-expanded])>*]:h-11',
+	'touch:[&_tbody_tr[data-table-section]:has([aria-expanded])>*]:h-11',
+	// A name that sorts is a button: its line takes the 44px of a thumb.
+	'touch:[&_thead_th[data-sortable]]:h-11'
 ];
 
 const rowFill = [
@@ -71,6 +74,44 @@ const cells = [
 ];
 
 /**
+ * The rules keep off the box's edges: the first and last cell of a row start and end them where
+ * their text does (`--table-rule-inset`, 0 runs them edge to edge). Drawn as the cell's border
+ * image, so the row keeps its height and a pinned cell keeps its own background.
+ */
+const ruleInset = [
+	'[&_:is(thead,tbody)_tr>*:first-child]:[border-image:linear-gradient(to_right,transparent_var(--table-rule-inset,0.75rem),var(--color-line)_0)_0_0_1]',
+	'[&_:is(thead,tbody)_tr>*:last-child]:[border-image:linear-gradient(to_left,transparent_var(--table-rule-inset,0.75rem),var(--color-line)_0)_0_0_1]',
+	'rtl:[&_:is(thead,tbody)_tr>*:first-child]:[border-image:linear-gradient(to_left,transparent_var(--table-rule-inset,0.75rem),var(--color-line)_0)_0_0_1]',
+	'rtl:[&_:is(thead,tbody)_tr>*:last-child]:[border-image:linear-gradient(to_right,transparent_var(--table-rule-inset,0.75rem),var(--color-line)_0)_0_0_1]',
+	// A row of one cell, as a section's name: off both edges.
+	'[&_:is(thead,tbody)_tr>*:only-child:only-child]:[border-image:linear-gradient(to_right,transparent_var(--table-rule-inset,0.75rem),var(--color-line)_0_calc(100%-var(--table-rule-inset,0.75rem)),transparent_0)_0_0_1]'
+];
+
+/**
+ * On a frame under 30rem, as a phone's, pins would leave no room to scroll in: the column at the
+ * end goes back into its place, and so does a pinned checkbox, whose neighbour takes the start.
+ */
+const narrowPins = [
+	'@max-[30rem]/table:[&_[data-pinned=right]]:static! @max-[30rem]/table:[&_[data-pinned=right]]:shadow-none!',
+	'@max-[30rem]/table:[&_.table-check[data-pinned=left]]:static!',
+	'@max-[30rem]/table:[&_.table-check[data-pinned=left]+[data-pinned=left]]:start-0!'
+];
+
+/**
+ * On a narrow frame, as a phone's, nobody can hover to read a cut word: columns take the width of
+ * their words, and a cell of long ones (`data-table-wraps`, scroll-cue.ts) goes to two lines where
+ * that makes the table fit, up to 16rem. Columns with grips, pins or `fr` widths and a virtualized
+ * body keep the widths they are told. A wide frame keeps one line a cell and its widths:
+ * `whitespace-normal` on a cell wraps it there.
+ */
+const words = [
+	'@max-[30rem]/table:[&:not(:has([data-table-column-resizer],[data-pinned],[data-virtual-spacer],[data-table-column-fill]))]:table-auto!',
+	'@max-[30rem]/table:data-[table-natural]:w-max!',
+	'@max-[30rem]/table:[&_[data-table-wraps]]:max-w-64 @max-[30rem]/table:[&_[data-table-wraps]]:py-1',
+	'@max-[30rem]/table:[&_[data-table-wraps]]:whitespace-normal'
+];
+
+/**
  * Rows of data in columns. Rows are 32px, a hairline between them; the header is a line of
  * muted names over a rule, and it stays at the top while the rows scroll under it. The grey of
  * the kit marks the row under the pointer, when a row can be pressed, and the chosen ones; a
@@ -80,14 +121,27 @@ const cells = [
 export const tableVariants = tv({
 	slots: {
 		// A container, so the empty row can be as wide as the frame rather than the table.
-		frame: '@container/table relative w-full overflow-auto',
+		frame: 'group/table-frame @container/table relative flex w-full items-start overflow-auto',
+		// As wide as the table, and no narrower than the frame.
+		track: 'w-fit min-w-full shrink-0',
+		// What passes under a side blurs into the surface. Each stands where the columns that stay
+		// end, and is as tall as what shows.
+		edgeLeft:
+			'top-0 left-(--table-pin-left) [--scroll-edge-color:var(--table-surface)] [--scroll-edge-size:2rem] rtl:order-last',
+		edgeRight:
+			'top-0 right-(--table-pin-right) [--scroll-edge-color:var(--table-surface)] [--scroll-edge-size:2rem] rtl:order-first',
 		table: [
 			'w-full border-separate border-spacing-0 text-ink',
 			density.text.label,
 			rowFill,
 			touchRows,
 			pinned,
+			narrowPins,
+			// theme.css draws it.
+			'table-lead',
+			words,
 			cells,
+			ruleInset,
 			focusRing
 		],
 		header: '',
@@ -109,7 +163,7 @@ export const tableVariants = tv({
 		// top: there its grey takes the corner of a row in a panel, set by the frame, so the two
 		// run parallel wherever the columns fall (6px stood inside a 13px corner on touch).
 		sort: [
-			'group/sort hit-area relative -mx-1 inline-flex h-6 cursor-pointer items-center gap-1 rounded-[max(var(--table-sort-radius,var(--radius-md)),var(--pill-radius,0px))] px-1 outline-hidden',
+			'group/sort hit-area relative -mx-1 inline-flex h-6 cursor-pointer items-center gap-1 rounded-[max(var(--table-sort-radius,var(--radius-md)),var(--pill-radius,0px))] corner-control px-1 outline-hidden',
 			'transition-ink hover:bg-hover hover:text-ink data-sorted:text-ink in-[.text-end]:flex-row-reverse',
 			'data-focus-visible:shadow-focus focus-visible:shadow-focus',
 			'[&_svg]:size-3.5 [&_svg]:shrink-0'
@@ -127,14 +181,17 @@ export const tableVariants = tv({
 		],
 		// The 16px box in a 40px column: 12px at its sides, the inset of every other cell, and 8px
 		// over and under it.
-		check: 'table-check w-10 px-0 [&>[data-table-checkbox]]:mx-auto [&>[data-table-checkbox]]:flex',
+		check:
+			'table-check w-10 px-0 [&>[data-table-checkbox]]:mx-auto [&>[data-table-checkbox]]:flex touch:z-1 touch:overflow-visible @max-[30rem]/table:touch:w-11!',
 		// A cell of buttons, as a row's menu: a 24px button with 8px at its sides, so its icon
 		// sits where the text of a cell starts.
-		actions: 'w-10 px-2 [&>*]:mx-auto [&>*]:flex',
+		actions: 'table-actions w-10 px-2 [&>*]:mx-auto [&>*]:flex',
 		// The message stays in view on a table wider than its frame: as wide as the frame and
 		// held at its start while the columns scroll.
 		empty: '[&>td]:h-24 [&>td]:p-0 [&>td]:text-ink-subtle',
 		emptyContent: 'sticky start-0 flex w-[100cqw] items-center justify-center px-3 text-center',
+		// Held at the start of the frame while the columns scroll, and as wide as it.
+		sectionContent: 'sticky start-3 z-11 w-[calc(100cqw-1.5rem)]',
 		section: [
 			'relative outline-hidden [&>td]:h-8 [&>td]:border-b [&>td]:border-line [&>td]:bg-ink/2 [&>td]:px-3',
 			'[&>td]:text-[length:var(--caption-text,0.6875rem)]/[var(--caption-leading,1rem)] [&>td]:font-medium [&>td]:text-ink-muted'
@@ -147,18 +204,32 @@ export const tableVariants = tv({
 				frame:
 					'rounded-[var(--panel-radius,0.75rem)] bg-surface shadow-sm [--table-surface:var(--color-surface)] [--table-sort-radius:var(--row-radius,0.5rem)]'
 			},
-			// On a soft grey with no edge, as a filled field: lighter than a card. The sticky header
-			// and the pinned columns paint the same grey, made opaque over the surface.
+			// On a soft grey with no edge, as a filled field. The sticky header and the pinned columns
+			// need it opaque, so it is mixed over the surface: a step under the canvas in light, well
+			// over it in dark.
 			filled: {
 				frame:
-					'rounded-[var(--panel-radius,0.75rem)] bg-(--table-surface) [--table-surface:color-mix(in_oklch,var(--color-ink)_4%,var(--color-surface))] [--table-sort-radius:var(--row-radius,0.5rem)]'
+					'rounded-[var(--panel-radius,0.75rem)] bg-(--table-surface) [--table-surface:color-mix(in_oklch,var(--color-ink)_9%,var(--color-surface))] dark:[--table-surface:color-mix(in_oklch,var(--color-ink)_7%,var(--color-surface))] [--table-sort-radius:var(--row-radius,0.5rem)]'
 			},
-			// Rows straight on the surface it sits on, for a table inside a card or a panel. Set
-			// `--table-surface` to that surface when it is not the kit's.
-			ghost: { frame: '[--table-surface:var(--color-surface)]' }
+			// Rows straight on the ground it sits on. At rest the header and the pinned columns paint
+			// nothing; with something under them they paint `--table-surface`, the card's white:
+			// set it to the ground when that is another.
+			ghost: {
+				frame: '[--table-surface:var(--color-surface)]',
+				table: [
+					'group-[:not([data-stuck])]/table-frame:[&_thead_th:not([data-pinned])]:bg-transparent',
+					'group-[:not([data-stuck]):not([data-overflow-x])]/table-frame:[&_[data-pinned]]:[background:linear-gradient(var(--row-fill),var(--row-fill))]'
+				]
+			}
+		},
+		// theme.css draws it (`table-stack`).
+		stack: {
+			never: {},
+			narrow: { table: '@max-[30rem]/table:table-stack' },
+			always: { table: 'table-stack' }
 		}
 	},
-	defaultVariants: { variant: 'outline' }
+	defaultVariants: { variant: 'outline', stack: 'never' }
 });
 
 export const tableStyles = tableVariants();

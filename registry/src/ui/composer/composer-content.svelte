@@ -4,6 +4,7 @@
 	import { isComposing } from '@registry/lib/composition';
 	import { getComposerStyle } from './composer-context';
 	import { composerVariants } from './composer-variants';
+	import { markFits } from '@registry/lib/mark-fits';
 
 	type Props = ComponentProps<typeof ComposerPrimitive.Content> & {
 		/** The lines it stands at while empty. A chat box keeps one, a comment box three. */
@@ -32,6 +33,7 @@
 	link editor when the toolbar has one.
 -->
 <ComposerPrimitive.Content
+	{@attach markFits}
 	bind:element
 	class={styles.content({ class: className })}
 	style="--composer-min-rows: {Math.max(1, minRows)}; --composer-max-rows: {Math.max(

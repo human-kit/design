@@ -128,7 +128,7 @@ export const doc: ComponentDoc = {
 				{
 					name: 'variant',
 					type: fieldVariantType,
-					default: "'default'",
+					default: "'filled'",
 					description: 'The look of the frame, as the input has.'
 				},
 				{

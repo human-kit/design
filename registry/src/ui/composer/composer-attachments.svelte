@@ -10,7 +10,7 @@
 	import * as Button from '@registry/ui/button';
 	import { formatSize } from '@registry/ui/dropzone/dropzone-files-variants';
 	import { useLabels } from '@registry/lib/labels';
-	import { middleTruncate, splitMiddle } from '@registry/lib/middle-truncate';
+	import { fitMiddle, middleTruncate, splitMiddle } from '@registry/lib/middle-truncate';
 	import { cn } from '@registry/lib/utils';
 	import { getComposerStyle } from './composer-context';
 	import { cutRow } from './composer-scroll';
@@ -104,7 +104,11 @@
 				<span class={styles.meta()}>
 					<span class={cn(middleTruncate.root, styles.name())} title={file.name}>
 						<span class="sr-only">{file.name}</span>
-						<span class={middleTruncate.visual} dir="auto" aria-hidden="true"
+						<span
+							class={middleTruncate.visual}
+							dir="auto"
+							aria-hidden="true"
+							{@attach fitMiddle(file.name)}
 							><span class={middleTruncate.head}>{head}</span><span class={middleTruncate.tail}
 								>{tail}</span
 							></span

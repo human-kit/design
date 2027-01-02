@@ -21,8 +21,9 @@ export const navigationMenuVariants = tv({
 			density.radius,
 			segment.slide,
 			'data-exiting:animate-out data-exiting:fade-out-0 data-exiting:animation-duration-[100ms] data-exiting:fill-mode-forwards',
-			// The name has its own fill back: the two would add up.
-			'in-[:has([data-navigation-menu-trigger]:is([data-hovered],[data-pressed]))]:data-exiting:animation-duration-[1ms]'
+			// The name has its own fill back: the two would add up. Said of the menu by name: a `:has()`
+			// on any element makes every press restyle the page.
+			'in-[[data-navigation-menu-root]:has([data-navigation-menu-trigger]:is([data-hovered],[data-pressed]))]:data-exiting:animation-duration-[1ms]'
 		],
 		// The panel's room is the box's: a row's corner plus that room is the box's corner. It grows
 		// from its name, and its place and size spring from one panel to the next (`springBox`).
@@ -59,7 +60,7 @@ export const navigationMenuVariants = tv({
 			'in-data-switching:starting:translate-y-0 in-data-switching:starting:opacity-100'
 		],
 		// The tile of a row's icon.
-		icon: 'grid size-8 shrink-0 place-items-center rounded-[calc(var(--control-radius,0.5rem)-2px)] bg-ink/6 text-ink [&_svg]:size-4',
+		icon: 'grid size-8 shrink-0 place-items-center rounded-[calc(var(--control-radius,0.5rem)-2px)] corner-control bg-ink/6 text-ink [&_svg]:size-4',
 		// A link drawn as a card of its own: the one thing of a panel to notice.
 		featured:
 			'h-full flex-col items-stretch justify-end gap-0.5 bg-ink/4 p-3 touch:p-3 hover:bg-ink/7 active:bg-ink/9 data-active:bg-ink/7',

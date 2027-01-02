@@ -161,7 +161,7 @@ test('nothing between a pane and what scrolls cuts its backdrop off', async ({ p
 	await page.goto('/docs/components/scroll-edge');
 	const inbox = page.getByRole('region', { name: 'Inbox' });
 	await inbox.scrollIntoViewIfNeeded();
-	const roots = await inbox.locator('[data-pane="6"]').evaluateAll((panes) =>
+	const roots = await inbox.locator('[data-pane="3"]').evaluateAll((panes) =>
 		panes.map((pane) => {
 			const found: string[] = [];
 			for (let box = pane.parentElement; box; box = box.parentElement) {
@@ -192,14 +192,14 @@ test('nothing between a pane and what scrolls cuts its backdrop off', async ({ p
 
 // Chrome on some Android phones ignores the mask of a backdrop blur: the whole reach then blurs at
 // full strength up to a hard line. Each pane has to end by its own shape, in small steps.
-for (const [pointer, device, count] of [
-	['touch', phone, 3],
-	['a mouse', { viewport: { width: 1280, height: 720 }, hasTouch: false, isMobile: false }, 6]
+for (const [pointer, device] of [
+	['touch', phone],
+	['a mouse', { viewport: { width: 1280, height: 720 }, hasTouch: false, isMobile: false }]
 ] as const) {
 	test.describe(`with ${pointer}`, () => {
 		test.use(device);
 
-		test(`the blur grows in ${count} steps, even where its masks are ignored`, async ({ page }) => {
+		test('the blur grows in 3 steps, even where its masks are ignored', async ({ page }) => {
 			await docs(page);
 			for (const [name, sides] of [
 				['Inbox', ['top', 'bottom']],
@@ -228,7 +228,7 @@ for (const [pointer, device, count] of [
 									};
 								})
 						);
-					expect(panes).toHaveLength(count);
+					expect(panes).toHaveLength(3);
 					for (const pane of panes) {
 						expect(pane.clip).toMatch(/^inset\(/);
 					}
@@ -238,7 +238,7 @@ for (const [pointer, device, count] of [
 						expect(pane.reach).toBeLessThan(last.reach);
 					}
 					// The blur starts softly, and adds up to `blur` at the edge.
-					expect(panes[0].blur).toBeLessThan(count === 6 ? 0.6 : 1);
+					expect(panes[0].blur).toBeLessThan(1);
 					expect(Math.hypot(...panes.map((pane) => pane.blur))).toBeCloseTo(8, 1);
 				}
 			}
@@ -272,14 +272,17 @@ test('the playground offers a plain fade, which draws no blur', async ({ page })
 	await docs(page);
 	const visits = page.getByRole('region', { name: 'Visits' });
 	const panes = visits.locator('[data-pane]');
-	await expect(panes).toHaveCount(12);
+	await expect(panes).toHaveCount(6);
 	// With nothing on it, an edge is short in both looks: no row is hidden for the sake of a title.
 	const reach = (side: string) =>
 		visits
 			.locator(`[data-scroll-edge="${side}"] > [data-scroll-edge-effect]`)
 			.evaluate((node) => (node as HTMLElement).offsetHeight);
-	expect(await reach('top')).toBe(40);
-	expect(await reach('bottom')).toBe(40);
+	// About a tenth of what scrolls, between 20 and 40px: the box here is a short one.
+	const short = await reach('top');
+	expect(short).toBeGreaterThanOrEqual(20);
+	expect(short).toBeLessThan(40);
+	expect(await reach('bottom')).toBe(short);
 	const settings = page.locator('[data-settings-list]').first();
 	const amount = settings.getByRole('combobox', { name: 'Blur amount' });
 	await expect(amount).toBeVisible();
@@ -290,8 +293,8 @@ test('the playground offers a plain fade, which draws no blur', async ({ page })
 	// The amount belongs to the blur alone.
 	await expect(amount).toHaveCount(0);
 
-	expect(await reach('top')).toBe(40);
-	expect(await reach('bottom')).toBe(40);
+	expect(await reach('top')).toBe(short);
+	expect(await reach('bottom')).toBe(short);
 
 	// It follows the scroll as the blur does.
 	await expect.poll(() => shown(visits.locator('[data-scroll-edge="top"]'))).toBe(0);
@@ -303,7 +306,7 @@ test('the playground offers a plain fade, which draws no blur', async ({ page })
 test('with reduced transparency or forced colours the wash stands alone', async ({ page }) => {
 	await lab(page);
 	const top = fixed(page, 'top');
-	const pane = top.locator('[data-pane="6"]');
+	const pane = top.locator('[data-pane="3"]');
 	const wash = top.locator('[data-wash]');
 	await expect(pane).toHaveCSS('display', 'block');
 

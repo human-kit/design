@@ -13,6 +13,7 @@
 <script lang="ts">
 	import { ComboBox as ComboboxPrimitive, useComboBoxContext } from '@human-kit/ui/combobox';
 	import type { ComponentProps } from 'svelte';
+	import { markFits } from '@registry/lib/mark-fits';
 
 	let props: ComponentProps<typeof ComboboxPrimitive.List> = $props();
 
@@ -29,4 +30,8 @@
 	});
 </script>
 
-<ComboboxPrimitive.List {...props} items={props.virtualizer ? undefined : items} />
+<ComboboxPrimitive.List
+	{@attach markFits}
+	{...props}
+	items={props.virtualizer ? undefined : items}
+/>

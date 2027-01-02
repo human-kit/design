@@ -38,6 +38,21 @@ const PAIRS: Pair[] = [
 	{ fg: 'on-danger', bg: 'danger', min: TEXT },
 	{ fg: 'on-danger', bg: 'danger-hover', min: TEXT },
 	{ fg: 'danger-ink', bg: 'hover', min: TEXT },
+	// The words on a field and on a filled button, which are tints over whatever they stand on.
+	...['field', 'field-hover', 'filled', 'filled-hover', 'filled-pressed'].map((bg) => ({
+		fg: 'ink',
+		bg,
+		min: TEXT
+	})),
+	{ fg: 'ink-muted', bg: 'field', min: TEXT },
+	// A destructive filled button keeps its grey: only its words are red.
+	{ fg: 'danger-ink', bg: 'filled', min: TEXT },
+	{ fg: 'danger-ink', bg: 'field', min: TEXT },
+	// A placeholder in a field, held to the bar of the other decorative ink.
+	{ fg: 'ink-subtle', bg: 'field', min: NON_TEXT },
+	// The top of the primary button, where its gradient is lightest.
+	{ fg: 'on-primary', bg: 'primary-sheen', min: TEXT },
+	{ fg: 'on-danger', bg: 'danger-sheen', min: TEXT },
 	// The +N count at the end of an avatar group.
 	{ fg: 'avatar-count-ink', bg: 'avatar-count', min: TEXT },
 	// The fill of a progress bar or ring carries the value, thus it is held to the non-text bar
@@ -130,6 +145,18 @@ function parseBlock(css: string, selector: string) {
 	return { opaque, tints };
 }
 
+/** The lightest stop of the primary button's gradient: its fill with 5% white, mixed in oklab. */
+function parseSheen(css: string, selector: string, name: string): Rgb | undefined {
+	const start = css.indexOf(`\n${selector} {`);
+	const body = css.slice(start, css.indexOf('\n}', start));
+	const match = body.match(
+		new RegExp(`--${name}:\\s*oklch\\(([\\d.]+)\\s+([\\d.]+)\\s+([\\d.]+)\\)`)
+	);
+	if (!match) return;
+	const [l, c, h] = match.slice(1).map(Number);
+	return rgb(l * 0.95 + 0.05, c * 0.95, h);
+}
+
 /** The aliases, such as `--danger-ink: var(--tone-red-ink)`, from the block both themes share. */
 function parseAliases(css: string) {
 	// The selector list may go on past `.dark` (the density scopes share the block).
@@ -150,6 +177,10 @@ for (const [mode, selector] of [
 	['dark', '.dark']
 ] as const) {
 	const { opaque, tints } = parseBlock(css, selector);
+	for (const name of ['primary', 'danger']) {
+		const sheen = parseSheen(css, selector, name);
+		if (sheen) opaque.set(`${name}-sheen`, sheen);
+	}
 	// A token is a list of colours: one for an opaque token, one per ground for a tint.
 	const tokens = new Map<string, Rgb[]>([...opaque].map(([name, color]) => [name, [color]]));
 	for (const [name, { color, alpha }] of tints) {

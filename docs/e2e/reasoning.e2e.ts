@@ -275,6 +275,13 @@ for (const device of devices) {
 				return before;
 			};
 
+			// The live demo above these streams and then folds, and the browser moves the page with it
+			// to hold the view. Only once it has folded is what moves the page the swipe.
+			const live = page.locator('[data-reasoning-root]').nth(1);
+			await expect(live).not.toHaveAttribute('data-streaming', { timeout: 30_000 });
+			// Hidden once the fold has run its course, not when it starts.
+			await expect(live.locator('[data-reasoning-content]')).toBeHidden();
+
 			const short = demo(page, 'pneumococcal').content;
 			await expect(short).toHaveAttribute('data-fits');
 			const start = await scrollOver(short);

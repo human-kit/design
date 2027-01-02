@@ -14,7 +14,10 @@
 	let { fold = false, class: className, ...restProps }: Props = $props();
 </script>
 
+<!-- The roles a table's parts have by themselves, written out: the stacked form draws them as
+	blocks, which some browsers then stop reading as a table. -->
 <TablePrimitive.Row
+	role="row"
 	data-fold-row={fold ? '' : undefined}
 	class={styles.row({ class: className })}
 	{...restProps}

@@ -6,8 +6,9 @@
  * Four decisions shape the whole file:
  * - Neutral greys, no tint: the only colour on screen is the primary's and the tones'.
  * - Tokens are named for what they are for (canvas, surface, ink, line), not for a shade.
- * - A control is drawn by a 1px shadow ring, not a border: the ring does not change the box,
- *   so a button, a pill and a field line up at the same height.
+ * - A control has no outline: its fill, a thin light on its edge and a wide soft fall draw it, as
+ *   on iOS. What line there is is a shadow, not a border: it does not change the box, so a button,
+ *   a pill and a field line up at the same height.
  * - Colour means something. Tones are a closed set with the same four roles (soft fill, line,
  *   ink, solid mark), and the states (danger, success, warning, info) are mapped onto them.
  *
@@ -97,33 +98,33 @@
 	 */
 
 	/*
-	 * The neutrals are few on purpose. Light: the ground at 0.985, every box and panel white on
-	 * it, and one tint of the ink for a shade, 4.5%, that falls on either. Dark: three steps 0.03
-	 * apart, 0.17 the ground, 0.2 a box, 0.23 a panel or a box under the pointer, and 0.27 for
-	 * the chip that stands on a sunk rail. A quieter box is the ground's tone.
+	 * The neutrals are few on purpose. Light: the ground a step of grey, 0.96, so a white box stands
+	 * out on it with no line around it, and every other shade is a tint of the ink, which falls on
+	 * either. Dark: the ground at 0.145, a box at 0.21, a panel at 0.27, each far enough apart to be
+	 * told with no line.
 	 */
-	--canvas: oklch(0.985 0 0);
+	--canvas: oklch(0.96 0 0);
 	--surface: oklch(1 0 0);
-	--surface-muted: oklch(0.985 0 0);
-	/* A control's box under the pointer and while pressed. In light, its shadow says it. */
+	--surface-muted: oklch(0.975 0 0);
+	/* An outline control's box under the pointer and while pressed. */
 	--surface-hover: oklch(1 0 0);
-	--surface-pressed: oklch(1 0 0);
+	--surface-pressed: oklch(0.955 0 0);
 	--overlay: oklch(1 0 0);
 	/* A track sunk under the ground (a segmented control's rail) and a box raised out of it. */
-	--surface-sunken: oklch(0 0 0 / 0.045);
+	--surface-sunken: oklch(0 0 0 / 0.07);
 	--surface-raised: oklch(1 0 0);
 	/* The shade under the pointer and on the current row. A tint of the ink, not a grey: it falls
 	   on the ground and on a white box alike. */
-	--hover: oklch(0 0 0 / 0.045);
+	--hover: oklch(0 0 0 / 0.06);
 
 	/* Ink: the text, in three weights of emphasis. Subtle is for placeholders and decoration. */
 	--ink: oklch(0.205 0 0);
-	--ink-muted: oklch(0.52 0 0);
-	--ink-subtle: oklch(0.64 0 0);
+	--ink-muted: oklch(0.49 0 0);
+	--ink-subtle: oklch(0.54 0 0);
 
-	/* Lines: dividers and the edge of a region. */
-	--line: oklch(0.93 0 0);
-	--line-strong: oklch(0.88 0 0);
+	/* Lines: dividers and the edge of a region. Tints, so they read on the ground as on a box. */
+	--line: oklch(0 0 0 / 0.08);
+	--line-strong: oklch(0 0 0 / 0.13);
 
 	--primary: oklch(0.55 0.2 277);
 	--primary-hover: oklch(0.5 0.2 277);
@@ -140,34 +141,65 @@
 	--danger-edge: oklch(0.45 0.19 22);
 	--on-danger: oklch(0.99 0 0);
 
-	/* The 1px ring that draws a control, at rest and under the pointer. */
+	/* The ring of what is drawn by one: an empty checkbox, radio or marker. */
 	--edge: oklch(0 0 0 / 0.1);
 	--edge-strong: oklch(0 0 0 / 0.14);
+	--mark-edge: var(--edge);
+	--mark-edge-strong: var(--edge-strong);
 	/* The soft fall under what stands off the page. */
 	--fall: oklch(0 0 0 / 0.08);
 	--fall-strong: oklch(0 0 0 / 0.14);
-	/* The elevation scale's edge and falls, one per height: higher boxes cast darker shadows. */
-	--elevation-edge: oklch(0 0 0 / 0.08);
-	--elevation-contact: oklch(0 0 0 / 0.05);
-	--elevation-near: oklch(0 0 0 / 0.12);
-	--elevation-panel: oklch(0 0 0 / 0.1);
-	--elevation-float: oklch(0 0 0 / 0.18);
-	--elevation-modal: oklch(0 0 0 / 0.3);
 	/*
-	 * The box of a control, a button's or a field's: its fill at rest, under the pointer and
-	 * pressed, and the ring and fall around it.
+	 * A hairline: 1px with little ink, or half of that with more of it where the screen can draw
+	 * it (some browsers drop a side of a half pixel at a low pixel ratio).
+	 */
+	--hairline: 1px;
+	--hairline-ink: 1;
+	/*
+	 * Height decides the shadow. Each is ambient light and not a drop: layers that about double in
+	 * offset and blur, none with ink enough to be seen alone, and no negative spread, which
+	 * gathers the shade under the lower edge. These are their inks, lowest first, and the hairline
+	 * that finds a white box on a white ground.
+	 */
+	--elevation-edge: oklch(0 0 0 / calc(0.04 * var(--hairline-ink)));
+	--elevation-light: transparent;
+	--elevation-contact: oklch(0 0 0 / 0.02);
+	--elevation-near: oklch(0 0 0 / 0.03);
+	--elevation-panel: oklch(0 0 0 / 0.035);
+	--elevation-float: oklch(0 0 0 / 0.04);
+	--elevation-modal: oklch(0 0 0 / 0.05);
+	/*
+	 * An outline control, a box that stands off the page: its fill at rest, under the pointer and
+	 * pressed, a hairline and a small soft fall. The hairline is drawn inside the box, so it
+	 * stands exactly as tall as a primary button or a field beside it, and `light` runs along its
+	 * top on a dark page, where no fall shows.
 	 */
 	--control: var(--surface);
 	--control-hover: var(--surface-hover);
 	--control-pressed: var(--surface-pressed);
-	/* The ring of a checkbox, a radio or a marker while it is empty. */
-	--mark-edge: var(--edge);
-	--mark-edge-strong: var(--edge-strong);
-	--control-edge: var(--edge);
-	--control-edge-strong: var(--edge-strong);
-	--control-fall: var(--fall);
-	--control-fall-strong: var(--fall-strong);
-	--primary-light: oklch(1 0 0 / 0.22);
+	--control-edge: oklch(0 0 0 / calc(0.065 * var(--hairline-ink)));
+	--control-edge-strong: oklch(0 0 0 / calc(0.095 * var(--hairline-ink)));
+	--control-light: transparent;
+	--control-contact: oklch(0 0 0 / 0.04);
+	--control-fall: oklch(0 0 0 / 0.035);
+	--control-fall-strong: oklch(0 0 0 / 0.045);
+	/* An outline field is a place to type: it lies lower than a button, on its line alone. */
+	--field-edge: oklch(0 0 0 / calc(0.08 * var(--hairline-ink)));
+	--field-edge-strong: oklch(0 0 0 / calc(0.12 * var(--hairline-ink)));
+	/* A field: an even tint of the ink with no edge, a shade deeper under the pointer. */
+	--field: oklch(0.205 0 0 / 0.05);
+	--field-hover: oklch(0.205 0 0 / 0.075);
+	/* A filled control: the same flat tint, clearly deeper than a field, so the two differ. */
+	--filled: oklch(0.205 0 0 / 0.07);
+	--filled-hover: oklch(0.205 0 0 / 0.1);
+	--filled-pressed: oklch(0.205 0 0 / 0.13);
+	/* The line that `prefers-contrast: more` gives back to what is drawn by its fill alone. */
+	--contrast-edge: transparent;
+	/* The thumb of a segmented control, as iOS casts it. */
+	--thumb-fall: oklch(0 0 0 / 0.12);
+	--thumb-contact: oklch(0 0 0 / 0.04);
+	/* The light along the top of the primary button. */
+	--primary-light: oklch(1 0 0 / 0.28);
 
 	--tone-gray-soft: oklch(0.97 0 0);
 	--tone-gray-line: oklch(0.87 0 0);
@@ -278,25 +310,24 @@
 .dark {
 	color-scheme: dark;
 
-	/* Surfaces. In dark, a shadow does not show: each level up is 0.03 lighter. */
-	--canvas: oklch(0.17 0 0);
-	--surface: oklch(0.2 0 0);
-	--surface-muted: oklch(0.17 0 0);
-	/* A shadow does not show on a dark page, thus the box itself rises and sinks. */
-	--surface-hover: oklch(0.23 0 0);
-	--surface-pressed: oklch(0.17 0 0);
-	--overlay: oklch(0.23 0 0);
-	/* Sunk under the ground, as in light: a white tint would lift it to the chip's level. */
-	--surface-sunken: oklch(0 0 0 / 0.25);
-	--surface-raised: oklch(0.27 0 0);
-	--hover: oklch(1 0 0 / 0.07);
+	/* Surfaces. In dark, a shadow barely shows: each level up is lighter. */
+	--canvas: oklch(0.145 0 0);
+	--surface: oklch(0.21 0 0);
+	--surface-muted: oklch(0.175 0 0);
+	--surface-hover: oklch(0.24 0 0);
+	--surface-pressed: oklch(0.175 0 0);
+	--overlay: oklch(0.27 0 0);
+	/* A light tint: the rail of a segmented control rises a step, its chip two. */
+	--surface-sunken: oklch(1 0 0 / 0.09);
+	--surface-raised: oklch(0.42 0 0);
+	--hover: oklch(1 0 0 / 0.08);
 
 	--ink: oklch(0.97 0 0);
 	--ink-muted: oklch(0.72 0 0);
 	--ink-subtle: oklch(0.62 0 0);
 
-	--line: oklch(0.27 0 0);
-	--line-strong: oklch(0.33 0 0);
+	--line: oklch(1 0 0 / 0.09);
+	--line-strong: oklch(1 0 0 / 0.15);
 
 	/* Less chroma than in light: a saturated fill on a dark page reads as a light source. */
 	--primary: oklch(0.5 0.15 277);
@@ -316,25 +347,40 @@
 	--edge-strong: oklch(1 0 0 / 0.16);
 	--fall: oklch(0 0 0 / 0.3);
 	--fall-strong: oklch(0 0 0 / 0.45);
-	/* On a dark page a shadow barely shows: the edge carries the box, the falls go deeper. */
-	--elevation-edge: oklch(1 0 0 / 0.06);
-	--elevation-contact: oklch(0 0 0 / 0.3);
-	--elevation-near: oklch(0 0 0 / 0.4);
-	--elevation-panel: oklch(0 0 0 / 0.4);
-	--elevation-float: oklch(0 0 0 / 0.5);
-	--elevation-modal: oklch(0 0 0 / 0.6);
-	/* A control is a thin tint of the ink inside one even line: the line says it is a box, which
-	   sets it apart from the filled look. No fall and no light along the top. */
-	--control: color-mix(in oklab, var(--ink) 4.5%, transparent);
-	--control-hover: color-mix(in oklab, var(--ink) 7.5%, transparent);
-	--control-pressed: color-mix(in oklab, var(--ink) 3%, transparent);
-	--control-edge: oklch(1 0 0 / 0.15);
-	--control-edge-strong: oklch(1 0 0 / 0.15);
+	/*
+	 * A shadow barely shows on a dark page: height is a lighter fill and a line of light along the
+	 * top, which the faint line around the box carries down its sides. The falls go deep and wide,
+	 * only to part a panel from what is under it.
+	 */
+	--elevation-edge: oklch(1 0 0 / calc(0.05 * var(--hairline-ink)));
+	--elevation-light: oklch(1 0 0 / 0.07);
+	--elevation-contact: oklch(0 0 0 / 0.16);
+	--elevation-near: oklch(0 0 0 / 0.22);
+	--elevation-panel: oklch(0 0 0 / 0.24);
+	--elevation-float: oklch(0 0 0 / 0.28);
+	--elevation-modal: oklch(0 0 0 / 0.34);
+	--control: color-mix(in oklab, var(--ink) 5%, transparent);
+	--control-hover: color-mix(in oklab, var(--ink) 8%, transparent);
+	--control-pressed: color-mix(in oklab, var(--ink) 11%, transparent);
+	--control-edge: oklch(1 0 0 / calc(0.06 * var(--hairline-ink)));
+	--control-edge-strong: oklch(1 0 0 / calc(0.09 * var(--hairline-ink)));
+	--control-light: oklch(1 0 0 / 0.1);
+	--control-contact: transparent;
 	--control-fall: transparent;
 	--control-fall-strong: transparent;
+	--field-edge: oklch(1 0 0 / calc(0.12 * var(--hairline-ink)));
+	--field-edge-strong: oklch(1 0 0 / calc(0.17 * var(--hairline-ink)));
+	--field: oklch(0.97 0 0 / 0.09);
+	--field-hover: oklch(0.97 0 0 / 0.13);
+	--filled: oklch(0.97 0 0 / 0.16);
+	--filled-hover: oklch(0.97 0 0 / 0.21);
+	--filled-pressed: oklch(0.97 0 0 / 0.26);
+	--contrast-edge: transparent;
+	--thumb-fall: oklch(0 0 0 / 0.3);
+	--thumb-contact: oklch(0 0 0 / 0.12);
 	--mark-edge: oklch(1 0 0 / 0.24);
 	--mark-edge-strong: oklch(1 0 0 / 0.36);
-	--primary-light: oklch(1 0 0 / 0.12);
+	--primary-light: oklch(1 0 0 / 0.22);
 	--primary-fall: transparent;
 
 	--tone-gray-soft: oklch(0.27 0 0);
@@ -442,9 +488,53 @@
 	--avatar-count-ink: oklch(0.8 0 0);
 }
 
+@media (min-resolution: 2dppx) {
+	:root {
+		--hairline: 0.5px;
+		--hairline-ink: 1.7;
+	}
+}
+
 /*
- * Glass (`data-material="glass"`): a system sheet, with a wide blur and vivid colour, so words
- * behind never show through. Any of these can be set again after this file:
+ * A system that asks for more contrast gets real lines back: around every control and field, the
+ * grey ones too, and around what stands off the page.
+ */
+@media (prefers-contrast: more) {
+	:root {
+		--hairline: 1px;
+		--line: oklch(0 0 0 / 0.4);
+		--line-strong: oklch(0 0 0 / 0.55);
+		--field-edge: oklch(0 0 0 / 0.55);
+		--field-edge-strong: oklch(0 0 0 / 0.75);
+		--control-edge: oklch(0 0 0 / 0.55);
+		--control-edge-strong: oklch(0 0 0 / 0.75);
+		--contrast-edge: oklch(0 0 0 / 0.55);
+		--edge: oklch(0 0 0 / 0.55);
+		--edge-strong: oklch(0 0 0 / 0.75);
+		--elevation-edge: oklch(0 0 0 / 0.45);
+	}
+
+	.dark {
+		--line: oklch(1 0 0 / 0.4);
+		--line-strong: oklch(1 0 0 / 0.55);
+		--field-edge: oklch(1 0 0 / 0.55);
+		--field-edge-strong: oklch(1 0 0 / 0.75);
+		--control-edge: oklch(1 0 0 / 0.55);
+		--control-edge-strong: oklch(1 0 0 / 0.75);
+		--contrast-edge: oklch(1 0 0 / 0.55);
+		--edge: oklch(1 0 0 / 0.55);
+		--edge-strong: oklch(1 0 0 / 0.75);
+		--mark-edge: oklch(1 0 0 / 0.55);
+		--mark-edge-strong: oklch(1 0 0 / 0.75);
+		--elevation-edge: oklch(1 0 0 / 0.45);
+	}
+}
+
+/*
+ * Glass (`data-material="glass"`): a clear pane. About half of its colour stays, so the page
+ * shows through as light and colour, and the blur is wide enough to melt its words. Dark, the page
+ * behind is also dimmed, so white words hold over a white one. Any of these can be set again after
+ * this file:
  *
  *   --glass-tint        the colour the pane keeps; unset, the surface's own (`--overlay`)
  *   --glass-opacity     how much of that colour stays
@@ -458,13 +548,12 @@
  * app's own hue pulled toward the ink. Declared after `.dark`, thus an app's own `:root` wins.
  */
 :root {
-	--glass-tint: color-mix(in oklab, var(--overlay) 96%, var(--ink));
-	--glass-opacity: 72%;
-	--glass-filter: blur(48px) saturate(260%);
-	--glass-rim: oklch(1 0 0 / 0.35);
+	--glass-opacity: 52%;
+	--glass-filter: blur(24px) saturate(200%);
+	--glass-rim: oklch(1 0 0 / 0.75);
 	--glass-edge: var(--elevation-edge);
-	--glass-ink-muted: oklch(0.34 0 0);
-	--glass-ink-subtle: oklch(0.42 0 0);
+	--glass-ink-muted: oklch(0.29 0 0);
+	--glass-ink-subtle: oklch(0.34 0 0);
 	--glass-ink-danger: color-mix(in oklab, var(--danger) 68%, var(--ink));
 	--glass-ink-primary: color-mix(in oklab, var(--primary) 68%, var(--ink));
 	/* The fill of a control on a pane: a button, a field. Part of it, so the pane shows through. */
@@ -474,10 +563,9 @@
 }
 
 .dark {
-	--glass-tint: initial;
-	--glass-opacity: 72%;
-	--glass-filter: blur(48px) saturate(240%) brightness(0.85);
-	--glass-rim: oklch(1 0 0 / 0.07);
+	--glass-opacity: 52%;
+	--glass-filter: blur(24px) saturate(200%) brightness(0.7);
+	--glass-rim: oklch(1 0 0 / 0.18);
 	--glass-edge: transparent;
 	--glass-ink-muted: oklch(0.87 0 0);
 	--glass-ink-subtle: oklch(0.83 0 0);
@@ -569,7 +657,7 @@
  *   --control-height      26        40      a button, a toggle, a tab, a field
  *   --control-height-lg   30        44      a large button, toggle or field
  *   --section-height      32        40      a row that opens, the accordion's; a settings row
- *   --nav-height          26        36      an item of a nav list or a sidebar
+ *   --nav-height          26        36      a page of a pagination, on touch
  *   --day-size            28        32      a day of a calendar
  *   --tap-target          0         44      the least a hit area grows to (`hit-area`)
  *
@@ -597,12 +685,12 @@
  *   --control-px          8         16      the side room of a control or a nav item
  *   --control-px-lg       12        18      the side room of a large control
  *   --control-gap         6         6       between a control's icon and its label
- *   --control-corner      8         9       the corner of a control or a field
- *   --control-corner-sm   6         9       the corner of a small field
+ *   --control-corner      9         10      the corner of a control or a field
+ *   --control-corner-sm   6         10      the corner of a small field
  *   --row-px              6         12      the side room of a row of a list
  *   --row-gap             8         12      between a row's icon or check and its text
  *   --panel-pad           4         4       the room between a panel and its rows
- *   --panel-corner        12        13      the corner of a panel: a menu, a list, a card
+ *   --panel-corner        13        14      the corner of a panel: a menu, a list, a card
  *   --overlay-px          12        20      the side room of a dialog's or a drawer's text
  *   --choice-scale        1         1.0625  a checkbox, a radio, a switch (16 -> 17)
  *
@@ -653,12 +741,12 @@
 	--control-px: 0.5rem;
 	--control-px-lg: 0.75rem;
 	--control-gap: 0.375rem;
-	--control-corner: 0.5rem;
+	--control-corner: 0.5625rem;
 	--control-corner-sm: 0.375rem;
 	--row-px: 0.375rem;
 	--row-gap: 0.5rem;
 	--panel-pad: 0.25rem;
-	--panel-corner: 0.75rem;
+	--panel-corner: 0.8125rem;
 	--overlay-px: 0.75rem;
 	--choice-scale: 1;
 }
@@ -703,12 +791,12 @@
 		--control-px: 1rem;
 		--control-px-lg: 1.125rem;
 		--control-gap: 0.375rem;
-		--control-corner: 0.5625rem;
-		--control-corner-sm: 0.5625rem;
+		--control-corner: 0.625rem;
+		--control-corner-sm: 0.625rem;
 		--row-px: 0.75rem;
 		--row-gap: 0.75rem;
 		--panel-pad: 0.25rem;
-		--panel-corner: 0.8125rem;
+		--panel-corner: 0.875rem;
 		--overlay-px: 1.25rem;
 		--choice-scale: 1.0625;
 	}
@@ -753,22 +841,24 @@
 	--control-px: 1rem;
 	--control-px-lg: 1.125rem;
 	--control-gap: 0.375rem;
-	--control-corner: 0.5625rem;
-	--control-corner-sm: 0.5625rem;
+	--control-corner: 0.625rem;
+	--control-corner-sm: 0.625rem;
 	--row-px: 0.75rem;
 	--row-gap: 0.75rem;
 	--panel-pad: 0.25rem;
-	--panel-corner: 0.8125rem;
+	--panel-corner: 0.875rem;
 	--overlay-px: 1.25rem;
 	--choice-scale: 1.0625;
 }
 
 /*
- * Theme flags: three opt-in switches the whole kit follows, with no script and nothing to render.
+ * Theme flags: four opt-in switches the whole kit follows, with no script and nothing to render.
  *
  *   data-shape="pill"         buttons, fields, toggles, groups, badges, kbd: fully round
  *   data-corners="squircle"   every rounded box takes a superellipse corner (`corner-shape`)
  *   data-material="glass"     the floating surfaces turn to glass (`backdrop-filter`)
+ *   data-backdrop="blur"      the page behind a dialog, a sheet or a held card is frosted, not
+ *                             only dimmed
  *
  * Each one goes on <html> or on any element, and holds for what that element holds: the nearest
  * one wins, thus `data-shape="default"` on a subtree takes it back out. Overlays are not held:
@@ -830,6 +920,47 @@
 [data-material='default'] {
 	--glass-on-touch: 0;
 	--glass-on-desktop: 0;
+}
+
+[data-backdrop='blur'] {
+	--frost-on-touch: 1;
+	--frost-on-desktop: 1;
+}
+[data-backdrop='touch:blur'] {
+	--frost-on-touch: 1;
+	--frost-on-desktop: 0;
+}
+[data-backdrop='desktop:blur'] {
+	--frost-on-touch: 0;
+	--frost-on-desktop: 1;
+}
+[data-backdrop='default'],
+[data-backdrop='dim'] {
+	--frost-on-touch: 0;
+	--frost-on-desktop: 0;
+}
+
+/* Registered, as `--glass` below, and on its own: only the backdrops read it. */
+@property --frost {
+	syntax: '<number>';
+	inherits: true;
+	initial-value: 0;
+}
+:root,
+[data-density],
+[data-backdrop] {
+	--frost: calc(
+		var(--frost-on-touch, 0) * var(--touch, 0) + var(--frost-on-desktop, 0) * (1 - var(--touch, 0))
+	);
+}
+
+/*
+ * What is behind what takes the screen: a dim, and with the backdrop flag frosted too. Either can
+ * be set again after this file.
+ */
+:root {
+	--backdrop: oklch(0 0 0 / 0.25);
+	--backdrop-filter: blur(6px);
 }
 
 /* Registered, so a style query can read it as the number it computes to. */
@@ -954,8 +1085,8 @@
 }
 
 /*
- * The light theme on touch: the greys of a phone, a step further apart (the ink a hair darker,
- * the quiet words and the placeholders a step lighter), and a primary a step deeper and calmer,
+ * The light theme on touch: the greys of a phone (the ink and the quiet words a hair darker), and
+ * a primary a step deeper and calmer,
  * which holds its words better on a small bright screen. Light only: the dark theme keeps its own.
  * Under a mouse nothing changes.
  *
@@ -967,15 +1098,15 @@
  */
 :root {
 	--hk-ink: oklch(0.205 0 0);
-	--hk-ink-muted: oklch(0.52 0 0);
-	--hk-ink-subtle: oklch(0.64 0 0);
+	--hk-ink-muted: oklch(0.49 0 0);
+	--hk-ink-subtle: oklch(0.54 0 0);
 	--hk-primary: oklch(0.55 0.2 277);
 	--hk-primary-hover: oklch(0.5 0.2 277);
 	--hk-primary-edge: oklch(0.45 0.2 277);
 	--hk-primary-ink: oklch(0.5 0.2 277);
 	--hk-ink-touch: oklch(0.2 0 0);
-	--hk-ink-muted-touch: oklch(0.5 0 0);
-	--hk-ink-subtle-touch: oklch(0.7 0 0);
+	--hk-ink-muted-touch: oklch(0.47 0 0);
+	--hk-ink-subtle-touch: oklch(0.54 0 0);
 	--hk-primary-touch: oklch(0.52 0.18 277);
 	--hk-primary-hover-touch: oklch(0.47 0.18 277);
 	--hk-primary-edge-touch: oklch(0.42 0.18 277);
@@ -1145,6 +1276,11 @@
 	--background-color-control: var(--surface-fill, var(--control));
 	--background-color-control-hover: var(--surface-fill-hover, var(--control-hover));
 	--background-color-control-pressed: var(--surface-fill-pressed, var(--control-pressed));
+	--color-field: var(--field);
+	--color-field-hover: var(--field-hover);
+	--color-filled: var(--filled);
+	--color-filled-hover: var(--filled-hover);
+	--color-filled-pressed: var(--filled-pressed);
 	--color-surface-muted: var(--surface-muted);
 	--color-surface-hover: var(--surface-hover);
 	--color-surface-pressed: var(--surface-pressed);
@@ -1311,9 +1447,9 @@
 	--radius-dialog: calc(0.75rem * var(--corner-scale, 1));
 
 	/*
-	 * Elevation: Tailwind's own scale, redrawn. A hairline edge holds each box and one soft fall
-	 * says how high it stands; the fall grows longer and darker with the height. Any shadow-lg
-	 * in a project gets this look. What each step is for:
+	 * Elevation: Tailwind's own scale, redrawn. A faint hairline holds each box and a soft fall says
+	 * how high it stands; the fall grows wider with the height. Any shadow-lg in a project
+	 * gets this look. What each step is for:
 	 *   2xs  an edge alone, a box on the page that does not stand off it
 	 *   xs   just set down: a sheet inside a frame
 	 *   sm   a card on the page
@@ -1322,90 +1458,134 @@
 	 *   xl   what covers the page: a dialog, a drawer, the command palette
 	 */
 	--shadow-*: initial;
-	--shadow-2xs: 0 0 0 1px var(--elevation-edge);
-	--shadow-xs: 0 0 0 1px var(--elevation-edge), 0 1px 2px var(--elevation-contact);
-	--shadow-sm: 0 0 0 1px var(--elevation-edge), 0 2px 6px -2px var(--elevation-near);
+	--shadow-2xs: 0 0 0 var(--hairline) var(--elevation-edge), inset 0 1px 0 var(--elevation-light);
+	--shadow-xs:
+		0 0 0 var(--hairline) var(--elevation-edge), inset 0 1px 0 var(--elevation-light),
+		0 1px 2px var(--elevation-contact);
+	--shadow-sm:
+		0 0 0 var(--hairline) var(--elevation-edge), inset 0 1px 0 var(--elevation-light),
+		0 1px 3px var(--elevation-contact), 0 3px 10px var(--elevation-contact);
 	--shadow-md:
-		0 0 0 1px var(--elevation-edge), 0 1px 2px var(--elevation-contact),
-		0 4px 12px -4px var(--elevation-panel);
-	--shadow-lg: 0 0 0 1px var(--elevation-edge), 0 12px 32px -8px var(--elevation-float);
-	--shadow-xl: 0 0 0 1px var(--elevation-edge), 0 24px 64px -16px var(--elevation-modal);
+		0 0 0 var(--hairline) var(--elevation-edge), inset 0 1px 0 var(--elevation-light),
+		0 2px 6px var(--elevation-near), 0 6px 18px var(--elevation-panel);
+	--shadow-lg:
+		0 0 0 var(--hairline) var(--elevation-edge), inset 0 1px 0 var(--elevation-light),
+		0 3px 10px var(--elevation-near), 0 8px 24px var(--elevation-float),
+		0 18px 56px var(--elevation-modal);
+	--shadow-xl:
+		0 0 0 var(--hairline) var(--elevation-edge), inset 0 1px 0 var(--elevation-light),
+		0 6px 18px var(--elevation-float), 0 14px 42px var(--elevation-modal),
+		0 32px 96px var(--elevation-modal);
 
 	/*
-	 * The relief of controls, named for what casts it. A control stands a little off the page and sinks
-	 * while pressed. Pressed keeps the layers of the lift, only clear: a shadow eased into `none`
-	 * shrinks its blur on the way, and for a few frames it draws a second edge half a pixel off.
+	 * The relief of controls, named for what casts it. An outline control stands off the page and
+	 * sinks while pressed. Its states keep the same layers, only lighter or clear: a shadow eased
+	 * into `none` shrinks its blur on the way, and for a few frames it draws a second edge half a
+	 * pixel off.
 	 */
 	--shadow-control:
-		0 0 0 1px var(--control-edge), 0 1px 2px var(--control-fall), 0 2px 5px -2px var(--control-fall);
+		inset 0 0 0 var(--hairline) var(--control-edge), inset 0 1px 0 var(--control-light),
+		0 1px 3px var(--control-contact), 0 3px 10px var(--control-fall);
 	--shadow-control-hover:
-		0 0 0 1px var(--control-edge-strong), 0 1px 2px var(--control-fall),
-		0 3px 8px -2px var(--control-fall-strong);
+		inset 0 0 0 var(--hairline) var(--control-edge-strong), inset 0 1px 0 var(--control-light),
+		0 2px 5px var(--control-fall-strong), 0 5px 14px var(--control-fall-strong);
 	--shadow-control-pressed:
-		0 0 0 1px var(--control-edge-strong), 0 1px 2px transparent, 0 2px 5px -2px transparent;
+		inset 0 0 0 var(--hairline) var(--control-edge-strong), inset 0 1px 0 var(--control-light),
+		0 0.5px 1.5px var(--control-contact),
+		0 1px 3px color-mix(in oklab, var(--control-contact) 50%, transparent);
+	/* A small box that sits in a line of text, a key or a badge: the hairline and the nearest
+	   fall alone, as the wider fall of a button would swallow it. */
+	--shadow-tag: inset 0 0 0 var(--hairline) var(--control-edge), 0 1px 2px var(--control-contact);
+	/* An outline field: its line and next to no fall, a step under the button beside it. The two
+	   clear layers stand where the focus and error rings go, so the box eases into them and back:
+	   between lists that are inset in different places the shadow jumps. */
+	--shadow-field-outline:
+		0 0 0 1px transparent, 0 0 0 4px transparent, inset 0 0 0 var(--hairline) var(--field-edge),
+		0 1px 3px var(--elevation-contact);
+	--shadow-field-outline-hover:
+		0 0 0 1px transparent, 0 0 0 4px transparent,
+		inset 0 0 0 var(--hairline) var(--field-edge-strong), 0 1px 3px var(--elevation-near);
 	/*
-	 * A field: the ring and the fall of a control, but no light along its top. A field is a
-	 * place to type in, not a key to press, so it does not rise or sink. Under the pointer its
-	 * ring darkens, as a button's edge does.
+	 * A field is a tint with no edge and no shadow: it is a place to type in, not a key to press.
+	 * These two are the room its focus ring fades into, and the line a contrast setting asks for.
 	 */
-	--shadow-field:
-		0 0 0 1px var(--control-edge), 0 1px 2px var(--control-fall), 0 2px 5px -2px var(--control-fall);
-	--shadow-field-hover:
-		0 0 0 1px var(--control-edge-strong), 0 1px 2px var(--control-fall),
-		0 2px 5px -2px var(--control-fall);
+	--shadow-field: 0 0 0 1px var(--contrast-edge), 0 0 0 4px transparent;
+	--shadow-field-hover: 0 0 0 1px var(--contrast-edge), 0 0 0 4px transparent;
 	/* A small mark that is empty until it is chosen, a checkbox or a radio, and a step's or a
 	   moment's marker on its line: it keeps its ring in dark, where a fill alone would read as on. */
-	--shadow-mark: 0 0 0 1px var(--mark-edge), 0 1px 2px var(--fall), 0 2px 5px -2px var(--fall);
+	--shadow-mark:
+		0 0 0 1px var(--mark-edge), inset 0 1px 0 transparent, 0 1px 2px var(--control-contact),
+		0 2px 4px var(--control-fall);
 	--shadow-mark-hover:
-		0 0 0 1px var(--mark-edge-strong), 0 1px 2px var(--fall), 0 2px 5px -2px var(--fall);
+		0 0 0 1px var(--mark-edge-strong), inset 0 1px 0 transparent, 0 1px 2px var(--control-contact),
+		0 2px 4px var(--control-fall);
+	/* A filled control has neither edge nor shadow: this is its line under a contrast setting. */
+	--shadow-filled: 0 0 0 1px var(--contrast-edge);
+	--shadow-filled-pressed: 0 0 0 1px var(--contrast-edge);
 	/*
-	 * A filled field or button on touch: a 1px edge in its own soft grey, the ring every boxed
-	 * control has, drawn in the fill. A filled part then measures what a primary or an outline one
-	 * does beside it, where without the edge it stood a pixel short on each side.
-	 */
-	--shadow-filled: 0 0 0 1px color-mix(in oklab, var(--ink) 4%, transparent);
-	--shadow-filled-pressed: 0 0 0 1px color-mix(in oklab, var(--ink) 9%, transparent);
-	/*
-	 * The primary action: an edge in its own fill, a light along its top, and a fall in its own
-	 * colour. The edge keeps the 1px every boxed control has, so a primary button stands as large
-	 * as an outline one beside it, but in the fill's colour: a darker line around it read as a
-	 * border. In dark a fall in colour is lighter than the ground and glows: `--primary-fall` takes
-	 * it away there, and `--primary-light` softens the light. Unset in light, the colour is read on
-	 * the button itself, thus a danger button falls in red and its edge is red.
+	 * The primary button: no edge, a light along its top and the same neutral fall as the outline
+	 * one, never darker, which grows under the pointer. `--primary-fall` recolours the fall.
 	 */
 	--shadow-primary:
-		0 0 0 1px var(--primary), inset 0 1px 0 var(--primary-light),
-		0 2px 6px -1px var(--primary-fall, color-mix(in oklch, var(--primary) 35%, transparent));
+		inset 0 1px 1px var(--primary-light), 0 2px 5px var(--primary-fall, var(--control-fall-strong)),
+		0 5px 14px var(--primary-fall, var(--control-fall-strong));
 	--shadow-primary-pressed:
-		0 0 0 1px var(--primary), inset 0 1px 0 transparent, 0 2px 6px -1px transparent;
-	/* The primary button at rest: flat, its edge and its fall. The light along its top comes with
-	   the pointer, so the button lifts toward it, and its fill never changes. */
+		inset 0 1px 1px transparent, 0 0.5px 1.5px transparent, 0 1px 3px transparent;
 	--shadow-primary-rest:
-		0 0 0 1px var(--primary), inset 0 1px 0 transparent,
-		0 2px 6px -1px var(--primary-fall, color-mix(in oklch, var(--primary) 35%, transparent));
-	/* A painted chip set on the surface: only the contact under it, no edge. */
-	--shadow-contact: 0 1px 2px var(--fall);
-	/* The chip of a segmented control: a control's edge and fall, without the light along the
-	   top. On a chip this short, in the dark, that line reads as a sheen over the edge. */
-	--shadow-control-flat: 0 0 0 1px var(--edge), 0 1px 2px var(--fall), 0 2px 5px -2px var(--fall);
-	/* A switch: its rail off only has an edge, so a translucent grey on grey still shows. */
-	--inset-shadow-2xs: inset 0 0 0 1px var(--edge);
+		inset 0 1px 1px var(--primary-light), 0 1px 3px var(--primary-fall, var(--control-contact)),
+		0 3px 10px var(--primary-fall, var(--control-fall));
+	/*
+	 * A ticked checkbox or a chosen radio: an edge in its own fill, as large as the ring of the empty
+	 * one, so it does not shrink when chosen. The light comes with the pointer.
+	 */
+	--shadow-mark-on:
+		0 0 0 1px var(--primary), inset 0 1px 0 transparent, 0 1px 2px var(--control-contact),
+		0 2px 4px var(--control-fall);
+	--shadow-mark-on-hover:
+		0 0 0 1px var(--primary), inset 0 1px 0 var(--primary-light), 0 1px 2px var(--control-contact),
+		0 2px 4px var(--control-fall);
+	/* A painted chip set on the surface: only the small fall under it, no edge. */
+	--shadow-contact: 0 1px 2px var(--control-contact), 0 2px 4px var(--control-fall);
+	/* The chip of a segmented control: no edge, the two falls of iOS. */
+	--shadow-control-flat:
+		0 0 0 1px var(--contrast-edge), 0 3px 8px var(--thumb-fall), 0 3px 1px var(--thumb-contact);
+	/* A switch's rail off is its tint alone; a contrast setting draws its edge. */
+	--inset-shadow-2xs: inset 0 0 0 1px var(--contrast-edge);
 	/* Its rail on: a light along the top, and an edge in its own fill. */
 	--shadow-primary-inset: inset 0 1px 1px oklch(1 0 0 / 0.25), inset 0 0 0 1px var(--primary);
-	/* Its thumb: a soft fall and a contact shadow, and a hairline to hold on white. */
+	/* Its thumb, as iOS casts a knob, and a hairline to hold it on white. */
 	--shadow-knob:
-		0 2px 6px oklch(0 0 0 / 0.15), 0 2px 1px oklch(0 0 0 / 0.06), 0 0 0 0.5px oklch(0 0 0 / 0.04);
-	/* The old names of the elevation steps, kept for projects that still write them. */
-	--shadow-card: 0 0 0 1px var(--elevation-edge), 0 2px 6px -2px var(--elevation-near);
-	--shadow-popover: 0 0 0 1px var(--elevation-edge), 0 12px 32px -8px var(--elevation-float);
-	--shadow-dialog: 0 0 0 1px var(--elevation-edge), 0 24px 64px -16px var(--elevation-modal);
-	--shadow-tooltip: inset 0 1px 0 oklch(1 0 0 / 0.14), 0 4px 10px -2px oklch(0 0 0 / 0.18);
-	--shadow-chip: 0 1px 2px var(--fall);
-	--shadow-segment-chip: 0 0 0 1px var(--edge), 0 1px 2px var(--fall), 0 2px 5px -2px var(--fall);
-	--shadow-switch-rail: inset 0 0 0 1px var(--edge);
+		0 0 0 var(--hairline) oklch(0 0 0 / 0.04), 0 3px 1px oklch(0 0 0 / 0.04),
+		0 3px 8px oklch(0 0 0 / 0.12);
+	/* A handle over a colour, ringed so that it shows on any of them; wider while it is the one. */
+	--shadow-handle:
+		0 0 0 1px oklch(0 0 0 / 0.15), 0 3px 1px oklch(0 0 0 / 0.04), 0 3px 8px oklch(0 0 0 / 0.12);
+	--shadow-handle-ring:
+		0 0 0 3px oklch(0 0 0 / 0.12), 0 3px 1px oklch(0 0 0 / 0.04), 0 3px 8px oklch(0 0 0 / 0.12);
+	/* The old names of the elevation steps, kept for projects that still write them. Each is
+	   written out: a `var()` of a step would be read at the root, past a theme set lower down. */
+	--shadow-card:
+		0 0 0 var(--hairline) var(--elevation-edge), inset 0 1px 0 var(--elevation-light),
+		0 1px 3px var(--elevation-contact), 0 3px 10px var(--elevation-contact);
+	--shadow-popover:
+		0 0 0 var(--hairline) var(--elevation-edge), inset 0 1px 0 var(--elevation-light),
+		0 3px 10px var(--elevation-near), 0 8px 24px var(--elevation-float),
+		0 18px 56px var(--elevation-modal);
+	--shadow-dialog:
+		0 0 0 var(--hairline) var(--elevation-edge), inset 0 1px 0 var(--elevation-light),
+		0 6px 18px var(--elevation-float), 0 14px 42px var(--elevation-modal),
+		0 32px 96px var(--elevation-modal);
+	--shadow-tooltip:
+		inset 0 1px 0 oklch(1 0 0 / 0.14), 0 2px 6px oklch(0 0 0 / 0.05), 0 6px 18px oklch(0 0 0 / 0.05);
+	--inset-shadow-tooltip: inset 0 1px 0 oklch(1 0 0 / 0.14);
+	--shadow-chip: 0 1px 2px var(--control-contact), 0 2px 4px var(--control-fall);
+	--shadow-segment-chip:
+		0 0 0 1px var(--contrast-edge), 0 3px 8px var(--thumb-fall), 0 3px 1px var(--thumb-contact);
+	--shadow-switch-rail: inset 0 0 0 1px var(--contrast-edge);
 	--shadow-switch-on: inset 0 1px 1px oklch(1 0 0 / 0.25), inset 0 0 0 1px var(--primary);
 	--shadow-switch-thumb:
-		0 2px 6px oklch(0 0 0 / 0.15), 0 2px 1px oklch(0 0 0 / 0.06), 0 0 0 0.5px oklch(0 0 0 / 0.04);
+		0 0 0 var(--hairline) oklch(0 0 0 / 0.04), 0 3px 1px oklch(0 0 0 / 0.04),
+		0 3px 8px oklch(0 0 0 / 0.12);
 	--shadow-focus:
 		0 0 0 1px var(--ring), 0 0 0 4px color-mix(in oklch, var(--ring) 18%, transparent);
 	/* The focus of a filled primary part: the halo alone says it, its edge stays in its fill. */
@@ -1428,8 +1608,7 @@
 	 * on every control: at rest it is a red ring only, and the halo comes with the focus, so a
 	 * field in error still shows when it has it (WCAG 2.4.7).
 	 */
-	--shadow-invalid:
-		0 0 0 1px var(--danger-solid), 0 1px 2px var(--fall), 0 2px 5px -2px var(--fall);
+	--shadow-invalid: 0 0 0 1px var(--danger-solid), 0 0 0 4px transparent;
 	--shadow-invalid-focus:
 		0 0 0 1px var(--danger-solid),
 		0 0 0 4px color-mix(in oklch, var(--danger-solid) 16%, transparent);
@@ -1444,6 +1623,27 @@
 	/* What arrives slows hard into place; what leaves goes quicker, on a softer curve. */
 	--ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
 	--ease-out-cubic: cubic-bezier(0.33, 1, 0.68, 1);
+	/* A list, a menu or a popover opening: a short spring. Nearly all of the way is done in the
+	   first 50ms, so it is never waited for; the rest of its time is the hair past and back. */
+	--ease-open: linear(
+		0,
+		0.071 3.3%,
+		0.226 6.7%,
+		0.402 10%,
+		0.566 13.3%,
+		0.704 16.7%,
+		0.81 20%,
+		0.903 24.2%,
+		0.955 28%,
+		0.986 32%,
+		1.003 36%,
+		1.01 40%,
+		1.011 45%,
+		1.008 50%,
+		1.004 58%,
+		1.001 67%,
+		1
+	);
 	/*
 	 * A curve sampled from a spring: it starts fast, runs a hair past its mark and settles back,
 	 * so a move reads as physical rather than as a curve. It settles in 600ms; most of the move
@@ -1668,42 +1868,18 @@
 	);
 
 	/*
-	 * The press of a button: it gives a little under the finger and springs back. In fast on the
-	 * strong ease-out, back slower on a spring that runs about half a step past its rest, so the
-	 * release reads as a key let go rather than as a curve played back. Each size moves about as
-	 * many pixels: a large button gives less of its width, a small one and an icon more.
+	 * The press of a button: it darkens at once, sinks under the finger and comes back on a short
+	 * spring. Each size moves about as many pixels: a large button gives less of its width, a small
+	 * one and an icon more.
 	 */
-	--press-scale: 0.97;
-	--press-scale-sm: 0.96;
-	--press-scale-lg: 0.98;
-	--press-scale-icon: 0.95;
-	--press-in-duration: 110ms;
-	--press-release-duration: 300ms;
+	--press-scale: 0.955;
+	--press-scale-sm: 0.945;
+	--press-scale-lg: 0.965;
+	--press-scale-icon: 0.935;
+	--press-in-duration: 70ms;
+	--press-release-duration: 220ms;
 	--ease-press-in: var(--ease-out-strong);
-	/* A damped spring (damping ratio 0.5): back at its rest by a quarter, 16% past it at 40%. */
-	--ease-press-release: linear(
-		0,
-		0.09 5%,
-		0.298 10%,
-		0.547 15%,
-		0.779 20%,
-		0.963 25%,
-		1.085 30%,
-		1.148 35%,
-		1.163 40%,
-		1.145 45%,
-		1.11 50%,
-		1.069 55%,
-		1.032 60%,
-		1.003 65%,
-		0.985 70%,
-		0.975 75%,
-		0.974 80%,
-		0.977 85%,
-		0.983 90%,
-		0.989 95%,
-		1
-	);
+	--ease-press-release: linear(0, 0.3 10%, 0.72 20%, 0.98 30%, 1.05 42%, 1.03 55%, 1);
 
 	/* A chip that was asked for twice says where it already is. */
 	--animate-chip-bump: chip-bump 250ms var(--ease-out-cubic);
@@ -1857,6 +2033,26 @@
 	}
 }
 
+/*
+ * The corner of a control or a row. It goes on every element that spells their radius, as in
+ * `rounded-[var(--control-radius,…)]` or `rounded-[var(--row-radius,…)]`, under any variant.
+ * A class, not a selector over what the class names spell: `[class*=]` is tried on every element
+ * with each change of its style, on every frame of a drag.
+ */
+@property --own-corner {
+	syntax: '*';
+	inherits: false;
+}
+
+@utility corner-control {
+	--own-corner: var(--control-corner-k, 1);
+}
+
+/* Back to the theme's corner: beside a radius that replaces a control's, as in a variant. */
+@utility corner-theme {
+	--own-corner: initial;
+}
+
 @utility transition-ink {
 	transition-property: color, fill, stroke;
 	transition-duration: 150ms;
@@ -1877,13 +2073,15 @@
  * drawn on the pixel grid again, crisp.
  *
  * `:active` alone answers without script; `data-pressed` is the primitive's, which a key press and
- * a touch on iOS (where `:active` needs a touch listener) set too. A disabled or pending part does
- * not move, and none does under reduced motion.
+ * a touch on iOS (where `:active` needs a touch listener) set too. `data-sunk` is `lib/press`'s:
+ * it holds the press until the sink can be seen, so a quick tap shows it, and so does a trigger
+ * whose panel opens under the finger. A disabled or pending part does not move, and none does under
+ * reduced motion.
  *
  * The primitive also holds `data-pressed` on a trigger for as long as its overlay is open (a
  * menu's, a popover's, a select's), so the open fill reads as pressed. The scale is the finger's
- * alone: an open trigger is back at its size, or it would sit shrunk beside its neighbours until
- * the overlay closes.
+ * alone: an open trigger comes back to its size, or it would sit shrunk beside its neighbours until
+ * the overlay closes. `lib/press` keeps the box a panel is placed from at rest meanwhile.
  *
  * A full-width button (`w-full`, `block`) does not shrink either: it shares the column's edges
  * with the fields above and below it, and 3% of a phone's width is 11px pulling away from them.
@@ -1891,7 +2089,8 @@
  * it is not, with `sm:[--press-full:initial]`.
  *
  * The part says how deep with `--press` (the control sizes set it) and how fast its fill follows
- * with `--press-fill-duration`: at once by default, as a row's hover fill is.
+ * the pointer with `--press-fill-duration`: at once by default, as a row's hover fill is. Pressed,
+ * it is at once for every part.
  */
 @utility press {
 	transition-property: color, background-color, box-shadow, opacity, scale;
@@ -1904,27 +2103,21 @@
 		--press-full: none;
 	}
 
-	/* A trigger whose popup is open takes its size back at once, with no spring: the popup is placed
-	   from the trigger's box, and would be moved on every frame the box still moved. */
-	&:where([aria-haspopup][aria-expanded='true']) {
-		transition-duration: 150ms, var(--press-fill-duration, 0s), 150ms, 150ms, 0s;
-	}
-
 	@media (prefers-reduced-motion: no-preference) {
-		&:where(:active, [data-pressed]):where(
-				:not(
-					:disabled,
-					[data-disabled],
-					[aria-disabled='true'],
-					[data-pending],
-					[aria-expanded='true'],
-					[data-state='open'],
-					[data-open]
-				)
-			) {
+		&:where(
+			[data-sunk],
+			:is(:active, [data-pressed]):not(
+				:disabled,
+				[data-disabled],
+				[aria-disabled='true'],
+				[data-pending],
+				[aria-expanded='true'],
+				[data-state='open'],
+				[data-open]
+			)
+		) {
 			scale: var(--press-full, var(--press, var(--press-scale)));
-			transition-duration:
-				150ms, var(--press-fill-duration, 0s), 150ms, 150ms, var(--press-in-duration);
+			transition-duration: 150ms, 0s, 80ms, 150ms, var(--press-in-duration);
 			transition-timing-function: ease-out, ease-out, ease-out, ease-out, var(--ease-press-in);
 		}
 	}
@@ -2095,6 +2288,266 @@
 	}
 }
 
+/*
+ * A table drawn as cards, one per row, as a list on a phone (Table's `stack`). The row's name is the
+ * title of its card, with its checkbox before it and its buttons after it; under them each value
+ * stands after its column's name (`data-label`, written by the table). The header keeps what can be
+ * pressed, the sortable names and the box that chooses all; the rest of it is left to a screen
+ * reader. Everything here overrides what the table sets on its parts inline, thus `!important`.
+ */
+/*
+ * The column of a table that stays at the start while the others scroll: the one its
+ * `data-table-lead-column` says (scroll-cue.ts, only while it overflows), one of the first four.
+ * It paints the surface, for what passes under it, and draws its rule once something has.
+ */
+@utility table-lead {
+	& thead {
+		--table-lead-z: 3;
+	}
+
+	[data-table-frame][data-more-start] & {
+		--table-lead-rule: inset -1px 0 0 var(--color-line);
+	}
+
+	[dir='rtl'] [data-table-frame][data-more-start] & {
+		--table-lead-rule: inset 1px 0 0 var(--color-line);
+	}
+
+	&[data-table-lead-column='0'] [data-column-index='0'],
+	&[data-table-lead-column='1'] [data-column-index='1'],
+	&[data-table-lead-column='2'] [data-column-index='2'],
+	&[data-table-lead-column='3'] [data-column-index='3'] {
+		position: sticky !important;
+		inset-inline-start: 0;
+		z-index: var(--table-lead-z, 1);
+		background: linear-gradient(var(--row-fill), var(--row-fill)), var(--table-surface) !important;
+		box-shadow: var(--table-lead-rule, 0 0 transparent);
+	}
+}
+
+/*
+ * A table drawn as one list, as iOS lists: each row a block with its name as title, then each
+ * value after its column's name (`data-label`, written by its cell), and an inset line between
+ * rows that starts where their text does. The names that sort stay above, as chips. It is still a
+ * table to a screen reader: the names before the values are drawn and not read.
+ */
+@utility table-stack {
+	--stack-start: 1rem;
+	display: block !important;
+	width: 100% !important;
+	min-width: 0 !important;
+
+	/* The text and the lines start past the box. */
+	&:has(> tbody > tr > .table-check) {
+		--stack-start: 2.75rem;
+	}
+
+	& colgroup {
+		display: none;
+	}
+
+	& :is(thead, tbody, tfoot, caption) {
+		display: block;
+	}
+
+	& tr:not([data-virtual-spacer]) {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		column-gap: 0.625rem;
+	}
+
+	/* A cell of a hidden column stays hidden. */
+	& :is(th, td):not([aria-hidden]) {
+		display: flex !important;
+		position: static !important;
+		width: auto !important;
+		min-width: 0 !important;
+		max-width: none !important;
+		height: auto !important;
+		padding: 0;
+		border: 0;
+		background: none !important;
+		box-shadow: none !important;
+		white-space: normal !important;
+		text-align: start;
+	}
+
+	& tbody tr > * {
+		order: 1;
+		flex: 1 0 100%;
+		justify-content: space-between;
+		align-items: baseline;
+		gap: 0.75rem;
+		min-height: 1.5rem;
+	}
+
+	& tbody tr > :not([role='rowheader'], .table-check, .table-actions)::before {
+		content: attr(data-label);
+		content: attr(data-label) / '';
+		flex: none;
+		color: var(--color-ink-muted);
+	}
+
+	& tbody tr > :empty {
+		display: none !important;
+	}
+
+	/* The title line: the name, and the buttons at its end. */
+	& tbody tr > [role='rowheader'] {
+		order: -1;
+		flex: 1 1 0%;
+		justify-content: flex-start;
+		align-items: center;
+		min-height: 2rem;
+		font-weight: 500;
+		font-size: 1.0625em;
+	}
+
+	& tbody tr > .table-actions {
+		order: 0;
+		flex: none;
+		align-items: center;
+		margin-block: -0.25rem;
+		margin-inline-end: -0.5rem;
+	}
+
+	/* The box stands before the title, in the room left of the text. */
+	& tbody tr > .table-check:not([aria-hidden]) {
+		position: absolute !important;
+		inset-inline-start: 1rem;
+		top: 0.625rem;
+		min-height: 2rem;
+		align-items: center;
+		overflow: visible;
+	}
+
+	& .table-check > [data-table-checkbox] {
+		margin: 0;
+	}
+
+	& tbody tr:not([data-empty], [data-table-section]) {
+		position: relative;
+		row-gap: 0.125rem;
+		padding: 0.625rem 1rem;
+		padding-inline-start: var(--stack-start);
+		background:
+			linear-gradient(var(--stack-line, var(--color-line)), var(--stack-line, var(--color-line)))
+				bottom right / calc(100% - var(--stack-start)) 1px no-repeat,
+			linear-gradient(var(--row-fill), var(--row-fill));
+	}
+
+	[dir='rtl'] & tbody tr:not([data-empty], [data-table-section]) {
+		background-position:
+			bottom left,
+			0 0;
+	}
+
+	& tbody tr:last-child {
+		--stack-line: transparent;
+	}
+
+	/* A section's name, as the header of a group of a list. */
+	& tbody tr[data-table-section] {
+		padding: 0.25rem 1rem;
+		background: color-mix(in oklch, var(--color-ink) 3%, transparent);
+	}
+
+	& tbody tr[data-table-section] > * {
+		justify-content: flex-start;
+	}
+
+	& tbody tr[data-table-section] > *::before {
+		content: none;
+	}
+
+	& tbody tr[data-table-section] > * > * {
+		width: 100%;
+	}
+
+	& tbody tr[data-empty] > td {
+		justify-content: center;
+		min-height: 6rem;
+		text-align: center;
+
+		& > * {
+			width: 100%;
+		}
+
+		&::before {
+			content: none;
+		}
+	}
+
+	/* The footer's values on one line, the first at the start and the last at the end. */
+	& tfoot tr {
+		justify-content: space-between;
+		padding: 0.625rem 1rem;
+		background: linear-gradient(var(--color-line), var(--color-line)) top / calc(100% - 2rem) 1px
+			no-repeat;
+	}
+
+	/* The names that sort, as chips after "Sort by" that wrap: none is ever out of sight. */
+	& thead tr[role='row']:has(> :is([data-sortable], .table-check)) {
+		column-gap: 0.25rem;
+		padding: 0.25rem 1rem;
+		background: linear-gradient(var(--color-line), var(--color-line)) bottom / calc(100% - 2rem) 1px
+			no-repeat;
+	}
+
+	& thead tr[role='row']:has(> [data-sortable])::before {
+		content: var(--table-sort-label);
+		order: -1;
+		margin-inline-end: 0.25rem;
+		color: var(--color-ink-muted);
+		font-size: var(--meta-text, 0.75rem);
+	}
+
+	/* Out of sight, not out of the tree: a name that cannot be pressed. */
+	& thead th:not([data-sortable], .table-check):not([aria-hidden]) {
+		position: absolute !important;
+		width: 1px !important;
+		height: 1px !important;
+		overflow: hidden !important;
+		clip-path: inset(50%);
+	}
+
+	& thead th:is([data-sortable], .table-check) {
+		flex: none;
+		align-items: center;
+		min-height: 2.75rem;
+	}
+
+	/* The box of all, over those of the rows: the names start where the rows' text does. */
+	& thead tr[role='row']:has(> .table-check) {
+		position: relative;
+		padding-inline-start: var(--stack-start);
+	}
+
+	& thead .table-check:not([aria-hidden]) {
+		position: absolute !important;
+		inset-inline-start: 1rem;
+		top: 0.25rem;
+		overflow: visible;
+	}
+
+	& thead th[data-sortable] > button {
+		margin: 0;
+		padding-inline: 0.625rem;
+		height: 1.75rem;
+		flex-direction: row;
+		background-color: color-mix(in oklch, var(--color-ink) 5%, transparent);
+
+		& svg {
+			opacity: 1;
+		}
+	}
+
+	& thead th[data-sortable] [data-table-column-resizer] {
+		display: none;
+	}
+}
+
 @utility scroll-fade-y {
 	--scroll-fade-size: 1.5rem;
 	mask-image: linear-gradient(
@@ -2113,6 +2566,96 @@
 		animation-range:
 			0 var(--scroll-fade-size),
 			calc(100% - var(--scroll-fade-size)) 100%;
+
+		/* `data-fits`: what stops overflowing would keep its fade (lib/mark-fits). */
+		&[data-fits] {
+			animation-name: none;
+		}
+	}
+}
+
+/*
+ * `scroll-fade-y` as a blur, for the rows of a picker: one pane at each end, drawn while the
+ * scroll goes on past it. The list takes its surface's colour (`--scroll-edge-color`), as a blur
+ * with no ground under it lies over the sharp rows. On glass, and where CSS cannot drive it from
+ * the scroll, it stays the fade.
+ */
+@utility scroll-blur-y {
+	@apply scroll-fade-y;
+
+	@supports (animation-timeline: scroll()) and
+		((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+		@container style(--glass: 0) {
+			mask-image: none;
+			animation: none;
+			background-color: var(--scroll-edge-color, var(--overlay));
+			will-change: opacity;
+			/* Past the list's own padding; the margins give back the room and the flex gap. */
+			&::before,
+			&::after {
+				--ground: var(--scroll-edge-color, var(--overlay));
+				content: '';
+				display: block;
+				flex: none;
+				position: sticky;
+				z-index: 1;
+				height: calc(var(--scroll-fade-size) + 0.5rem);
+				pointer-events: none;
+				-webkit-backdrop-filter: blur(3px);
+				backdrop-filter: blur(3px);
+				background-image: linear-gradient(
+					var(--to),
+					color-mix(in srgb, var(--ground) 70%, transparent),
+					transparent
+				);
+				mask-image: linear-gradient(var(--to), black 45%, transparent);
+				/* At rest: a list that fits has no timeline to say so. */
+				opacity: 0;
+				visibility: hidden;
+				animation: scroll-edge-in linear both;
+				animation-timeline: scroll(nearest y);
+			}
+			&::before {
+				--to: to bottom;
+				top: -0.5rem;
+				/* Raised in the flow too: in a list of one row it would stick out at the foot, and the
+				   list would scroll for the pane alone. */
+				margin-top: -0.5rem;
+				margin-bottom: calc(-1 * (var(--scroll-fade-size) + var(--scroll-fade-gap, 0.125rem)));
+				animation-range: 0 var(--scroll-fade-size);
+			}
+			&::after {
+				--to: to top;
+				bottom: -0.5rem;
+				margin-top: calc(
+					-1 * (var(--scroll-fade-size) + 0.5rem + var(--scroll-fade-gap, 0.125rem))
+				);
+				animation-direction: reverse;
+				animation-range: calc(100% - var(--scroll-fade-size)) 100%;
+			}
+
+			/* One that stops overflowing, as a list filtered down, keeps the last value of its
+			   timeline: the animation goes with the overflow (`data-fits`, lib/mark-fits). */
+			&[data-fits]::before,
+			&[data-fits]::after {
+				animation-name: none;
+			}
+		}
+	}
+
+	/* The wash alone while the panel comes or goes, which would draw a blur again on each frame. */
+	:where([data-entering], [data-exiting]) &::before,
+	:where([data-entering], [data-exiting]) &::after {
+		-webkit-backdrop-filter: none;
+		backdrop-filter: none;
+	}
+
+	@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+		&::before,
+		&::after {
+			-webkit-backdrop-filter: none;
+			backdrop-filter: none;
+		}
 	}
 }
 
@@ -2145,6 +2688,11 @@
 		animation-range:
 			0 var(--scroll-fade-size),
 			calc(100% - var(--scroll-fade-size)) 100%;
+
+		/* `data-fits`: what stops overflowing would keep its fade (lib/mark-fits). */
+		&[data-fits] {
+			animation-name: none;
+		}
 	}
 }
 
@@ -2152,7 +2700,7 @@
  * Scroll edge (`ScrollEdge`): content that passes under floating controls blurs more the closer
  * it gets to the edge, under a wash of the surface it stands on.
  *
- * The blur is six panes stacked, each blurring what the ones before it drew and reaching less far
+ * The blur is three panes stacked, each blurring what the ones before it drew and reaching less far
  * than the last, so the sum grows from nothing. A mask eases the end of each, and a clip path ends
  * it at the same place: Chrome on some Android phones ignores the mask of a backdrop blur, and
  * without the clip the whole reach blurs at full strength up to a hard line. Past its clip a pane
@@ -2164,6 +2712,75 @@
  * The panes fade in with the scroll, each on its own. An opacity, a mask or a filter on any box
  * around them would make that box the backdrop root, and they would blur nothing.
  */
+/* How far the content of a glass pane is past its top and bottom edge, from 0 to 1 (below). */
+@property --scroll-edge-above {
+	syntax: '<number>';
+	inherits: false;
+	initial-value: 0;
+}
+@property --scroll-edge-below {
+	syntax: '<number>';
+	inherits: false;
+	initial-value: 0;
+}
+@keyframes scroll-edge-above {
+	from {
+		--scroll-edge-above: 0;
+	}
+	to {
+		--scroll-edge-above: 1;
+	}
+}
+@keyframes scroll-edge-below {
+	from {
+		--scroll-edge-below: 1;
+	}
+	to {
+		--scroll-edge-below: 0;
+	}
+}
+
+/*
+ * How far from the top and the bottom of what scrolls something stands over it from outside, as a
+ * header over several columns. Set on the scroller, with a bare edge first in it (and one last):
+ * the edges take that much room in the content, so the first and last row stand clear, focus and
+ * anchors land clear (`scroll-padding`), the effect reaches past it, and on glass nothing of the
+ * content shows behind it. Drawers, dialogs and Scroll Area's `header` and `footer` measure it.
+ */
+:root {
+	/* The blur ends this far past what floats, as a share of its height: it thins to nothing there,
+	   and ending where the float does would show that end as a line. */
+	--scroll-edge-overshoot: 1.4;
+	/* What a focused or linked row stands past a float, clear of the fade. */
+	--scroll-edge-ramp: 1.5rem;
+}
+@property --scroll-edge-clear-top {
+	syntax: '<length>';
+	inherits: false;
+	initial-value: 0px;
+}
+@property --scroll-edge-clear-bottom {
+	syntax: '<length>';
+	inherits: false;
+	initial-value: 0px;
+}
+/* The glass mask and how far it fades, read by what is masked alone. Not inherited: a change of
+   them would restyle all it holds, as a long form in a drawer that opens. */
+@property --scroll-edge-mask {
+	syntax: '*';
+	inherits: false;
+}
+@property --scroll-edge-reach {
+	syntax: '*';
+	inherits: false;
+}
+/* The one of its side, handed by an edge to its panes. */
+@property --scroll-edge-clear {
+	syntax: '<length>';
+	inherits: true;
+	initial-value: 0px;
+}
+
 @keyframes scroll-edge-in {
 	from {
 		opacity: 0;
@@ -2175,12 +2792,23 @@
 	}
 }
 
+@keyframes scroll-edge-held {
+	from,
+	to {
+		--scroll-panes: none;
+	}
+}
+
 @layer components {
 	[data-scroll-edge='top'] {
 		--scroll-edge-to: to bottom;
+		--scroll-edge-clear-top: inherit;
+		--scroll-edge-clear: var(--scroll-edge-clear-top);
 	}
 	[data-scroll-edge='bottom'] {
 		--scroll-edge-to: to top;
+		--scroll-edge-clear-bottom: inherit;
+		--scroll-edge-clear: var(--scroll-edge-clear-bottom);
 	}
 	[data-scroll-edge='left'] {
 		--scroll-edge-to: to right;
@@ -2201,41 +2829,90 @@
 	}
 
 	/*
+	 * A Scroll Area with a header or a footer holds its edges in its content, thus the clip they
+	 * have to fill is the viewport's. A squircle one cuts a blur as it should: their layers take no
+	 * corner there, or their round ones would leave what scrolls sharp in each. A round one lets
+	 * the blur spill, and they keep theirs.
+	 */
+	@container not style(--squircle: 0) {
+		[data-scroll-area-viewport][data-scroll-under]
+			[data-scroll-edge]
+			> [data-scroll-edge-effect]
+			> * {
+			border-radius: 0;
+		}
+	}
+
+	/*
 	 * Under a squircle clip Chrome drops the mask of a backdrop blur, which then ends in a hard
 	 * line, unless a backdrop root with a background stands between the two. What holds a sticky
 	 * edge is made that root. Its own corners turn round, as its clip would be the squircle one.
 	 * Not over a canvas (`show='always'`): the background would hide it.
 	 */
 	@container not style(--squircle: 0) {
-		:where(
-			:has(
-				> [data-scroll-edge][data-variant='blur'][data-show='scroll']:not([data-position='fixed'])
-			)
-		) {
+		:where([data-edge-holder~='clip']) {
 			corner-shape: round;
 			/* Both: a root that is not positioned loses its blur under some clips. */
 			position: relative;
 			will-change: opacity;
 			background-color: var(--canvas);
 		}
-		:where(
-			:has(
-				> [data-scroll-edge][data-surface='surface'][data-variant='blur'][data-show='scroll']:not(
-						[data-position='fixed']
-					)
-			)
-		) {
+		:where([data-edge-holder~='clip-surface']) {
 			background-color: var(--surface);
 		}
-		:where(
-			:has(
-				> [data-scroll-edge][data-surface='overlay'][data-variant='blur'][data-show='scroll']:not(
-						[data-position='fixed']
-					)
-			)
-		) {
+		:where([data-edge-holder~='clip-overlay']) {
 			background-color: var(--overlay);
 		}
+	}
+
+	/* The room kept under a float: 0 where nothing floats, and any class of the scroller's wins.
+	   An address with an anchor is scrolled to before a script runs: `data-scroll-clear`, in the
+	   markup, keeps that one clear too. */
+	:where([data-edge-holder~='mask']),
+	:where([data-scroll-clear]),
+	:where([data-scroll-under]) {
+		scroll-padding-top: calc(
+			var(--scroll-edge-clear-top) +
+				min(var(--scroll-edge-clear-top) * 999, var(--scroll-edge-ramp))
+		);
+		scroll-padding-bottom: calc(
+			var(--scroll-edge-clear-bottom) +
+				min(var(--scroll-edge-clear-bottom) * 999, var(--scroll-edge-ramp))
+		);
+	}
+	/* A Scroll Area's edges stand in its content: what the scroller was told reaches them. */
+	[data-scroll-area-content] {
+		--scroll-edge-clear-top: inherit;
+		--scroll-edge-clear-bottom: inherit;
+	}
+	/* What the content draws with a `z-index` stays under the floats. */
+	[data-scroll-under] {
+		isolation: isolate;
+	}
+	/* Over the edges, which are at 10, and under a panel's close button. */
+	[data-floats] {
+		position: relative;
+		z-index: 11;
+	}
+	/* A wheel or a finger goes through to the scroller, and its momentum with it: only what is
+	   there to press takes them. Not in a sheet, which a drag on its title closes. */
+	[data-floats][data-pass] {
+		pointer-events: none;
+	}
+	[data-floats][data-pass]
+		:where(
+			a,
+			button,
+			input,
+			select,
+			textarea,
+			label,
+			summary,
+			[tabindex],
+			[role='button'],
+			[contenteditable]
+		) {
+		pointer-events: auto;
 	}
 
 	/* A scrolling box draws its focus ring just inside its edge: the effect stands clear of the line. */
@@ -2243,133 +2920,85 @@
 		margin: 1px;
 	}
 
+	/* The corners at the inner end of the panes and of the wash are square: only the outer ones meet
+	   the frame, and a rounded inner one is a curve drawn across the content. */
+	[data-scroll-edge='top'] > [data-scroll-edge-effect] > * {
+		border-bottom-left-radius: 0;
+		border-bottom-right-radius: 0;
+	}
+	[data-scroll-edge='bottom'] > [data-scroll-edge-effect] > * {
+		border-top-left-radius: 0;
+		border-top-right-radius: 0;
+	}
+	[data-scroll-edge='left'] > [data-scroll-edge-effect] > * {
+		border-top-right-radius: 0;
+		border-bottom-right-radius: 0;
+	}
+	[data-scroll-edge='right'] > [data-scroll-edge-effect] > * {
+		border-top-left-radius: 0;
+		border-bottom-left-radius: 0;
+	}
+
 	/* The panes: `--rest` is what each leaves clear of the reach, `--over` how far it runs on under
-	   its clip. The blurs add up as squares, to `--scroll-edge-blur` at the edge. The corners at the
-	   inner end are square: only the outer ones meet the frame. */
+	   its clip. The blurs add up as squares, to `--scroll-edge-blur` at the edge. A browser draws
+	   each again on every frame of a scroll, so there are only as many as it takes to show no step:
+	   three, each over a long fade. */
 	[data-scroll-edge-effect] > [data-pane] {
+		/* 0, or past any percentage where something floats over the edge: its `--rest` then falls to
+		   the floor of its `max`, that of an edge that holds. */
+		--under: calc(var(--scroll-edge-clear, 0px) * 999);
 		--over: calc(3 * var(--pane-blur));
 		--end: calc(var(--rest) - var(--over));
 		-webkit-backdrop-filter: blur(var(--pane-blur));
 		backdrop-filter: blur(var(--pane-blur));
 		mask-image: linear-gradient(
 			var(--scroll-edge-to),
-			black calc(70% - var(--over)),
-			rgb(0 0 0 / 0.84) calc(77.5% - var(--over)),
-			rgb(0 0 0 / 0.5) calc(85% - var(--over)),
-			rgb(0 0 0 / 0.16) calc(92.5% - var(--over)),
+			black calc(62.5% - var(--over)),
+			rgb(0 0 0 / 0.84) calc(71.875% - var(--over)),
+			rgb(0 0 0 / 0.5) calc(81.25% - var(--over)),
+			rgb(0 0 0 / 0.16) calc(90.625% - var(--over)),
 			transparent calc(100% - var(--over))
 		);
 	}
 	[data-scroll-edge='top'] > [data-scroll-edge-effect] > [data-pane] {
 		bottom: var(--end);
-		border-bottom-left-radius: 0;
-		border-bottom-right-radius: 0;
 		clip-path: inset(0 0 var(--over) 0);
 	}
 	[data-scroll-edge='bottom'] > [data-scroll-edge-effect] > [data-pane] {
 		top: var(--end);
-		border-top-left-radius: 0;
-		border-top-right-radius: 0;
 		clip-path: inset(var(--over) 0 0 0);
 	}
 	[data-scroll-edge='left'] > [data-scroll-edge-effect] > [data-pane] {
 		right: var(--end);
-		border-top-right-radius: 0;
-		border-bottom-right-radius: 0;
 		clip-path: inset(0 var(--over) 0 0);
 	}
 	[data-scroll-edge='right'] > [data-scroll-edge-effect] > [data-pane] {
 		left: var(--end);
-		border-top-left-radius: 0;
-		border-bottom-left-radius: 0;
 		clip-path: inset(0 0 0 var(--over));
 	}
 	[data-scroll-edge-effect] > [data-pane='1'] {
-		--rest: 8%;
-		--pane-blur: calc(var(--scroll-edge-blur, 8px) * 0.06);
+		--rest: max(1%, 6% - var(--under));
+		--pane-blur: calc(var(--scroll-edge-blur, 8px) * 0.12);
 	}
 	[data-scroll-edge-effect] > [data-pane='2'] {
-		--rest: 18%;
-		--pane-blur: calc(var(--scroll-edge-blur, 8px) * 0.115);
+		--rest: max(6%, 22% - var(--under));
+		--pane-blur: calc(var(--scroll-edge-blur, 8px) * 0.335);
 	}
 	[data-scroll-edge-effect] > [data-pane='3'] {
-		--rest: 28%;
-		--pane-blur: calc(var(--scroll-edge-blur, 8px) * 0.202);
-	}
-	[data-scroll-edge-effect] > [data-pane='4'] {
-		--rest: 39%;
-		--pane-blur: calc(var(--scroll-edge-blur, 8px) * 0.345);
-	}
-	[data-scroll-edge-effect] > [data-pane='5'] {
-		--rest: 51%;
-		--pane-blur: calc(var(--scroll-edge-blur, 8px) * 0.535);
-	}
-	[data-scroll-edge-effect] > [data-pane='6'] {
-		--rest: 63%;
-		--pane-blur: calc(var(--scroll-edge-blur, 8px) * 0.733);
+		--rest: max(23%, 48% - var(--under));
+		--pane-blur: calc(var(--scroll-edge-blur, 8px) * 0.934);
 	}
 
 	/* Holding something, the blur reaches further in: a title stands as far as some 70% of the way,
 	   and what passes under it must not be read through it. */
 	[data-scroll-edge][data-holds] > [data-scroll-edge-effect] > [data-pane='1'] {
-		--rest: 2%;
+		--rest: 1%;
 	}
 	[data-scroll-edge][data-holds] > [data-scroll-edge-effect] > [data-pane='2'] {
-		--rest: 7%;
+		--rest: 6%;
 	}
 	[data-scroll-edge][data-holds] > [data-scroll-edge-effect] > [data-pane='3'] {
-		--rest: 12%;
-	}
-	[data-scroll-edge][data-holds] > [data-scroll-edge-effect] > [data-pane='4'] {
-		--rest: 19%;
-	}
-	[data-scroll-edge][data-holds] > [data-scroll-edge-effect] > [data-pane='5'] {
-		--rest: 29%;
-	}
-	[data-scroll-edge][data-holds] > [data-scroll-edge-effect] > [data-pane='6'] {
-		--rest: 41%;
-	}
-
-	/*
-	 * A phone draws each blurred pane again on every frame of a scroll, and six at each edge leave
-	 * it late with the content that comes in. Three do it there, each over a longer fade, fitted
-	 * to look as the six do. Their squares still add up to the blur at the edge.
-	 */
-	@media (pointer: coarse) {
-		[data-scroll-edge-effect] > [data-pane]:is([data-pane='1'], [data-pane='3'], [data-pane='5']) {
-			display: none;
-		}
-		[data-scroll-edge-effect] > [data-pane] {
-			mask-image: linear-gradient(
-				var(--scroll-edge-to),
-				black calc(62.5% - var(--over)),
-				rgb(0 0 0 / 0.84) calc(71.875% - var(--over)),
-				rgb(0 0 0 / 0.5) calc(81.25% - var(--over)),
-				rgb(0 0 0 / 0.16) calc(90.625% - var(--over)),
-				transparent calc(100% - var(--over))
-			);
-		}
-		[data-scroll-edge-effect] > [data-pane='2'] {
-			--rest: 6%;
-			--pane-blur: calc(var(--scroll-edge-blur, 8px) * 0.12);
-		}
-		[data-scroll-edge-effect] > [data-pane='4'] {
-			--rest: 22%;
-			--pane-blur: calc(var(--scroll-edge-blur, 8px) * 0.335);
-		}
-		[data-scroll-edge-effect] > [data-pane='6'] {
-			--rest: 48%;
-			--pane-blur: calc(var(--scroll-edge-blur, 8px) * 0.934);
-		}
-		[data-scroll-edge][data-holds] > [data-scroll-edge-effect] > [data-pane='2'] {
-			--rest: 1%;
-		}
-		[data-scroll-edge][data-holds] > [data-scroll-edge-effect] > [data-pane='4'] {
-			--rest: 6%;
-		}
-		[data-scroll-edge][data-holds] > [data-scroll-edge-effect] > [data-pane='6'] {
-			--rest: 23%;
-		}
+		--rest: 23%;
 	}
 
 	/* `--scroll-edge-wash` thins the wash, for content whose colour should reach the edge. */
@@ -2397,17 +3026,19 @@
 	/*
 	 * The fade alone (`variant='fade'`). It thins from the very edge, so no row is hidden. Holding
 	 * something, it is solid as far as the middle, where a title stands: no blur softens what would
-	 * show through behind it.
+	 * show through behind it. So it is over most of a clear length, where a float stands.
 	 */
 	[data-scroll-edge][data-variant='fade'] > [data-scroll-edge-effect] > [data-wash] {
+		--held: calc(var(--scroll-edge-clear, 0px) * 0.6);
+		--thins: calc(100% - var(--held));
 		background-image: linear-gradient(
 			var(--scroll-edge-to),
-			var(--wash),
-			color-mix(in srgb, var(--wash) 95%, transparent) 12%,
-			color-mix(in srgb, var(--wash) 81%, transparent) 28%,
-			color-mix(in srgb, var(--wash) 50%, transparent) 50%,
-			color-mix(in srgb, var(--wash) 19%, transparent) 72%,
-			color-mix(in srgb, var(--wash) 5%, transparent) 88%,
+			var(--wash) var(--held),
+			color-mix(in srgb, var(--wash) 95%, transparent) calc(var(--held) + var(--thins) * 0.12),
+			color-mix(in srgb, var(--wash) 81%, transparent) calc(var(--held) + var(--thins) * 0.28),
+			color-mix(in srgb, var(--wash) 50%, transparent) calc(var(--held) + var(--thins) * 0.5),
+			color-mix(in srgb, var(--wash) 19%, transparent) calc(var(--held) + var(--thins) * 0.72),
+			color-mix(in srgb, var(--wash) 5%, transparent) calc(var(--held) + var(--thins) * 0.88),
 			transparent
 		);
 	}
@@ -2509,6 +3140,50 @@
 		visibility: visible;
 	}
 
+	/* A message list takes the corners of the box it fills, square on a side where something else
+	   stands in it: an edge must not round there. Of no weight, so a class of the app's wins. */
+	:where([data-message-list-root]) {
+		border-radius: inherit;
+	}
+	:where([data-message-list-root]:not(:first-child)) {
+		border-top-left-radius: 0;
+		border-top-right-radius: 0;
+	}
+	:where([data-message-list-root]:not(:last-child)) {
+		border-bottom-right-radius: 0;
+		border-bottom-left-radius: 0;
+	}
+
+	/* A panel on its way in draws its blur again on each frame: the panes come when it is there.
+	   Not drawn rather than see-through, so that they appear with nothing to ease. */
+	[data-entering] [data-scroll-edge][data-beside] > [data-scroll-edge-effect] > [data-pane] {
+		display: none;
+	}
+
+	/* A panel dragged draws its blur again on each frame: the panes stand down, the wash stays.
+	   Let go, they wait for the landing and their blur eases in, where the lift would pop them. A
+	   pane leaving `display: none` is drawn at once, so the wait is an animation on the box around
+	   them, and `--scroll-panes` what it holds. */
+	:where([data-scroll-edge-effect] > [data-pane]) {
+		display: var(--scroll-panes, block);
+	}
+	[data-drawer-content][data-swiping] [data-scroll-edge-effect] {
+		--scroll-panes: none;
+	}
+	[data-drawer-content][data-swiped]:not([data-swiping]) [data-scroll-edge-effect] {
+		animation: scroll-edge-held 260ms;
+	}
+	:where([data-drawer-content][data-swiped]) [data-scroll-edge-effect] > [data-pane] {
+		transition:
+			backdrop-filter 150ms linear,
+			-webkit-backdrop-filter 150ms linear;
+
+		@starting-style {
+			-webkit-backdrop-filter: blur(0px);
+			backdrop-filter: blur(0px);
+		}
+	}
+
 	/* The wash alone, held further in, where there is no blur to keep the controls readable. */
 	@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
 		[data-scroll-edge-effect] > [data-wash] {
@@ -2542,7 +3217,7 @@
 	 * and the edge is the wash alone.
 	 */
 	@container style(--squircle: 1) and style(--glass: 1) {
-		.glass :where(:has(> [data-scroll-edge][data-variant='blur'])) {
+		.glass :where([data-edge-holder~='blur']) {
 			background-color: transparent;
 			will-change: auto;
 		}
@@ -2558,6 +3233,133 @@
 				color-mix(in srgb, var(--wash) 16%, transparent) 86%,
 				transparent
 			);
+		}
+	}
+	/*
+	 * The mask for where a wash or a blur cannot be: the content itself fades at its ends, on what
+	 * scrolls. Its reach is `--scroll-edge-size` set on the scroller (the edges inherit it), and it
+	 * starts past `--scroll-edge-clear-top` or `-bottom`, where nothing shows. What scrolls is the
+	 * holder of a bare edge, a Scroll Area's viewport when the edge is in its content, or what was
+	 * pulled under a float. An edge that holds something keeps its wash: the mask would take what
+	 * it holds too.
+	 */
+	.glass :where([data-edge-holder~='mask']),
+	:where([data-scroll-under]) {
+		--scroll-edge-reach: var(
+			--scroll-edge-size,
+			calc(2.5rem - min(var(--scroll-edge-clear-top) * 999, 1rem))
+		);
+		--scroll-edge-mask: linear-gradient(
+			to bottom,
+			rgb(0 0 0 / calc(1 - var(--scroll-edge-above))),
+			rgb(0 0 0 / calc(1 - var(--scroll-edge-above))) var(--scroll-edge-clear-top),
+			rgb(0 0 0 / calc(1 - 0.96 * var(--scroll-edge-above)))
+				calc(var(--scroll-edge-clear-top) + var(--scroll-edge-reach) * 0.125),
+			rgb(0 0 0 / calc(1 - 0.84 * var(--scroll-edge-above)))
+				calc(var(--scroll-edge-clear-top) + var(--scroll-edge-reach) * 0.25),
+			rgb(0 0 0 / calc(1 - 0.5 * var(--scroll-edge-above)))
+				calc(var(--scroll-edge-clear-top) + var(--scroll-edge-reach) * 0.5),
+			rgb(0 0 0 / calc(1 - 0.16 * var(--scroll-edge-above)))
+				calc(var(--scroll-edge-clear-top) + var(--scroll-edge-reach) * 0.75),
+			rgb(0 0 0 / calc(1 - 0.04 * var(--scroll-edge-above)))
+				calc(var(--scroll-edge-clear-top) + var(--scroll-edge-reach) * 0.875),
+			black calc(var(--scroll-edge-clear-top) + var(--scroll-edge-reach)),
+			black calc(100% - var(--scroll-edge-clear-bottom) - var(--scroll-edge-reach)),
+			rgb(0 0 0 / calc(1 - 0.04 * var(--scroll-edge-below)))
+				calc(100% - var(--scroll-edge-clear-bottom) - var(--scroll-edge-reach) * 0.875),
+			rgb(0 0 0 / calc(1 - 0.16 * var(--scroll-edge-below)))
+				calc(100% - var(--scroll-edge-clear-bottom) - var(--scroll-edge-reach) * 0.75),
+			rgb(0 0 0 / calc(1 - 0.5 * var(--scroll-edge-below)))
+				calc(100% - var(--scroll-edge-clear-bottom) - var(--scroll-edge-reach) * 0.5),
+			rgb(0 0 0 / calc(1 - 0.84 * var(--scroll-edge-below)))
+				calc(100% - var(--scroll-edge-clear-bottom) - var(--scroll-edge-reach) * 0.25),
+			rgb(0 0 0 / calc(1 - 0.96 * var(--scroll-edge-below)))
+				calc(100% - var(--scroll-edge-clear-bottom) - var(--scroll-edge-reach) * 0.125),
+			rgb(0 0 0 / calc(1 - var(--scroll-edge-below))) calc(100% - var(--scroll-edge-clear-bottom)),
+			rgb(0 0 0 / calc(1 - var(--scroll-edge-below)))
+		);
+	}
+	.glass :where([data-edge-holder~='above']),
+	:where([data-scroll-under~='top']) {
+		--above: scroll-edge-above;
+	}
+	.glass :where([data-edge-holder~='below']),
+	:where([data-scroll-under~='bottom']) {
+		--below: scroll-edge-below;
+	}
+	/* On glass a wash is a band of flat colour over what shows through: the mask instead. */
+	@container style(--glass: 1) {
+		.glass :where([data-edge-holder~='mask']),
+		:is(.glass, .glass-behind) :where([data-scroll-under]) {
+			mask-image: var(--scroll-edge-mask);
+			/* In full: a minifier drops a shorthand with no name, and its fill with it. */
+			animation-timing-function: linear;
+			animation-fill-mode: both;
+			animation-name: var(--above, none), var(--below, none);
+			animation-timeline: scroll(self y), scroll(self y);
+			/* 2rem of scroll; 0.5rem under something that floats, so a row is gone before it gets
+			   there. */
+			animation-range:
+				0 calc(2rem - min(var(--scroll-edge-clear-top) * 999, 1.5rem)),
+				calc(100% - 2rem + min(var(--scroll-edge-clear-bottom) * 999, 1.5rem)) 100%;
+		}
+		.glass
+			:is(
+				[data-scroll-edge='top'],
+				[data-scroll-edge='bottom']
+			)[data-show='scroll'][data-position='sticky']:not([data-holds])
+			> [data-scroll-edge-effect],
+		/* The card of a menu's sheet has its glass behind its rows, not around them. */
+		.glass-behind [data-scroll-edge][data-beside] > [data-scroll-edge-effect] {
+			display: none;
+		}
+	}
+	/* Under a squircle clip Chrome drops the mask of a backdrop blur. Beside its scroller, as in a
+	   drawer, the box around the two (`data-scroll-frame`) stops clipping and the scroller cuts its
+	   own corners. The rows of a menu's sheet are clipped further out, for its pages: there the box
+	   around them is made the backdrop root, with its card's colour. */
+	@container style(--squircle: 1) and style(--glass: 0) {
+		:where([data-scroll-frame]) {
+			overflow: visible !important;
+		}
+		:where([data-scroll-under][data-edges='beside']),
+		:where([data-scroll-box]) {
+			border-radius: inherit;
+			corner-shape: inherit;
+		}
+		/* So do the title and the foot, each on its side: a picture across one would pass them. */
+		:where([data-scroll-frame]) :where([data-overlay-header]) {
+			overflow: clip;
+			border-top-left-radius: inherit;
+			border-top-right-radius: inherit;
+			corner-shape: inherit;
+		}
+		:where([data-scroll-frame]) :where([data-overlay-footer]) {
+			overflow: clip;
+			border-bottom-right-radius: inherit;
+			border-bottom-left-radius: inherit;
+			corner-shape: inherit;
+		}
+		/* Over the `will-change` of its class, which alone makes no root. */
+		[data-menu-body][data-scroll-frame] {
+			will-change: translate, opacity !important;
+			background-color: var(--overlay);
+		}
+	}
+	/* No scroll-driven animations: what is past each end is said. */
+	@supports not (animation-timeline: scroll()) {
+		.glass :where([data-edge-holder~='past-top']) {
+			--scroll-edge-above: 1;
+		}
+		.glass :where([data-edge-holder~='past-bottom']) {
+			--scroll-edge-below: 1;
+		}
+		/* A scroller under a float says so itself, or its Scroll Area does. */
+		:where([data-scroll-under~='top']):where([data-past~='top'], [data-more-start]) {
+			--scroll-edge-above: 1;
+		}
+		:where([data-scroll-under~='bottom']):where([data-past~='bottom'], [data-more-end]) {
+			--scroll-edge-below: 1;
 		}
 	}
 	/* Forced colours drop a gradient: the flat colour they keep, cut by a mask. */
@@ -2588,6 +3390,32 @@
 		content: '';
 		position: absolute;
 		inset: min(var(--hit-area-inset, 0px), 50% - var(--tap-target, 0px) / 2);
+	}
+}
+
+/*
+ * The box behind a dialog, a sheet, the command palette or a held card. Frosted where the backdrop
+ * flag is on, which is read where the box inherits it, or where the box says `data-backdrop`
+ * itself; off, it has no `backdrop-filter` at all. Its part fades the whole box, thus the radius
+ * stays the same on every frame. A browser with no `backdrop-filter` keeps the dim.
+ */
+@utility overlay-backdrop {
+	background-color: var(--backdrop);
+	@container style(--frost: 1) {
+		&:is(.overlay-backdrop):not([data-backdrop='dim']) {
+			-webkit-backdrop-filter: var(--backdrop-filter);
+			backdrop-filter: var(--backdrop-filter);
+		}
+	}
+	&:is([data-backdrop='blur']) {
+		-webkit-backdrop-filter: var(--backdrop-filter);
+		backdrop-filter: var(--backdrop-filter);
+	}
+	@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+		&:is(.overlay-backdrop.overlay-backdrop) {
+			-webkit-backdrop-filter: none;
+			backdrop-filter: none;
+		}
 	}
 }
 
@@ -2703,7 +3531,12 @@
 	::before,
 	::after {
 		border-color: var(--color-line);
-		corner-shape: superellipse(var(--corner-k, 1));
+		corner-shape: superellipse(var(--own-corner, var(--corner-k, 1)));
+	}
+	/* A box's pseudo elements take the corner of their box. */
+	::before,
+	::after {
+		--own-corner: inherit;
 	}
 	::backdrop,
 	::file-selector-button {
@@ -2720,73 +3553,11 @@
 	}
 
 	/*
-	 * What keeps a corner of its own under the squircle flag. A pill stays round (a superellipse at
-	 * half the height draws a lozenge): a `rounded-full` part, and a control or a row, whose corner
-	 * is a pill under the pill flag. Read from the radius it is drawn with, so a project's own
-	 * `rounded-full` or control-radius part follows too. A browser with no `corner-shape` drops
-	 * these lines.
+	 * A pill stays round under the squircle flag: a superellipse at half the height draws a
+	 * lozenge. A control or a row, whose corner is a pill under the pill flag, says so with the
+	 * `corner-control` utility. A browser with no `corner-shape` drops these lines.
 	 */
 	@supports (corner-shape: superellipse(2)) {
-		/*
-		 * The boxes drawn with a control's or a row's radius, found by how a class reads that
-		 * variable as a radius: `rounded-[var(…)]`, inside `max()` or `calc()`, `rounded-(…)` or
-		 * `[border-radius:var(…)]`. A class that only copies it into another variable
-		 * (`[--x:var(…)]`) is not one. No bucket for a part of a class name: these three are tried
-		 * on every element with one, thus the first `:where()` asks for the common part alone.
-		 */
-		:where([class*='-radius']):where(
-			[class*='[var(--control-radius'],
-			[class*='(var(--control-radius'],
-			[class*=',var(--control-radius'],
-			[class*='-(--control-radius'],
-			[class*='border-radius:var(--control-radius'],
-			[class*='[var(--row-radius'],
-			[class*='(var(--row-radius'],
-			[class*=',var(--row-radius'],
-			[class*='-(--row-radius'],
-			[class*='border-radius:var(--row-radius'],
-			[class*='[var(--pill-radius'],
-			[class*='(var(--pill-radius'],
-			[class*=',var(--pill-radius'],
-			[class*='-(--pill-radius'],
-			[class*='border-radius:var(--pill-radius']
-		),
-		:where([class*='-radius']):where(
-				[class*='[var(--control-radius'],
-				[class*='(var(--control-radius'],
-				[class*=',var(--control-radius'],
-				[class*='-(--control-radius'],
-				[class*='border-radius:var(--control-radius'],
-				[class*='[var(--row-radius'],
-				[class*='(var(--row-radius'],
-				[class*=',var(--row-radius'],
-				[class*='-(--row-radius'],
-				[class*='border-radius:var(--row-radius'],
-				[class*='[var(--pill-radius'],
-				[class*='(var(--pill-radius'],
-				[class*=',var(--pill-radius'],
-				[class*='-(--pill-radius'],
-				[class*='border-radius:var(--pill-radius']
-			)::before,
-		:where([class*='-radius']):where(
-				[class*='[var(--control-radius'],
-				[class*='(var(--control-radius'],
-				[class*=',var(--control-radius'],
-				[class*='-(--control-radius'],
-				[class*='border-radius:var(--control-radius'],
-				[class*='[var(--row-radius'],
-				[class*='(var(--row-radius'],
-				[class*=',var(--row-radius'],
-				[class*='-(--row-radius'],
-				[class*='border-radius:var(--row-radius'],
-				[class*='[var(--pill-radius'],
-				[class*='(var(--pill-radius'],
-				[class*=',var(--pill-radius'],
-				[class*='-(--pill-radius'],
-				[class*='border-radius:var(--pill-radius']
-			)::after {
-			corner-shape: superellipse(var(--control-corner-k, 1));
-		}
 		:where(.rounded-full),
 		:where(.before\:rounded-full)::before,
 		:where(.after\:rounded-full)::after {

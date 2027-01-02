@@ -33,16 +33,14 @@ export const timePickerVariants = tv({
 		popover: [
 			'z-50 overflow-hidden rounded-[var(--panel-radius,0.75rem)] bg-overlay glass text-body p-[var(--panel-pad,0.25rem)] text-ink shadow-lg outline-hidden',
 			overlayMotion.panel,
-			'data-[placement=bottom-start]:origin-top-left data-[placement=bottom-end]:origin-top-right',
-			'data-[placement=top-start]:origin-bottom-left data-[placement=top-end]:origin-bottom-right',
-			'data-[placement=bottom]:origin-top data-[placement=top]:origin-bottom'
+			'origin-(--transform-origin)'
 		],
 		wheels: 'relative',
 		// Behind the wheels and not inside them: the columns scroll, and a marker inside one
 		// would go away with the scroll.
 		band: [
 			density.row,
-			'pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 rounded-[var(--row-radius,0.5rem)] bg-hover'
+			'pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 rounded-[var(--row-radius,0.5rem)] corner-control bg-hover'
 		],
 		clock:
 			'relative flex items-center mask-[linear-gradient(to_bottom,transparent,black_30%,black_70%,transparent)]',
@@ -62,7 +60,7 @@ export const timePickerVariants = tv({
 			'hover:text-ink data-selected:font-medium data-selected:text-ink',
 			// The keyboard focus of a column: the kit's focus drawn inward on the chosen row, as one
 			// outside it would be cut by the scroll.
-			'rounded-[var(--row-radius,0.5rem)] in-data-focus-visible:data-selected:shadow-focus-inset',
+			'rounded-[var(--row-radius,0.5rem)] corner-control in-data-focus-visible:data-selected:shadow-focus-inset',
 			'data-disabled:cursor-not-allowed data-disabled:opacity-45'
 		]
 	},
@@ -70,6 +68,7 @@ export const timePickerVariants = tv({
 		variant: {
 			default: { root: field.looks.group.default },
 			filled: { root: field.looks.group.filled },
+			outline: { root: field.looks.group.outline },
 			ghost: { root: field.looks.group.ghost },
 			underline: {
 				root: [
@@ -92,7 +91,7 @@ export const timePickerVariants = tv({
 	},
 	// The date of a line starts where the line does.
 	compoundVariants: [{ variant: 'underline', class: { root: 'ps-0' } }],
-	defaultVariants: { variant: 'default', size: 'default' }
+	defaultVariants: { variant: 'filled', size: 'default' }
 });
 
 export type TimePickerVariant = NonNullable<VariantProps<typeof timePickerVariants>['variant']>;

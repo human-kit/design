@@ -14,7 +14,7 @@ export const doc: ComponentDoc = {
 	usage,
 	guidelines: [
 		'Use it to narrow what is already on the screen, or to start a search. For a value the user picks from a list, use a combobox.',
-		'Use the `default` variant in a form, and `ghost` where a box would crowd the row.',
+		'Use the `filled` variant in a form, and `ghost` where a box would crowd the row.',
 		'Use `ghost` at the head of a list or in a toolbar, where a box would weigh more than the list it filters.',
 		'Use `underline` among other underline fields, and nowhere else.',
 		'Keep the size of the fields and buttons beside it: `sm` beside small buttons, `default` beside the default ones.',
@@ -47,8 +47,9 @@ export const doc: ComponentDoc = {
 				{
 					name: 'variant',
 					type: fieldVariantType,
-					default: "'default'",
-					description: 'The box: white, none until used, or a line under the text.'
+					default: "'filled'",
+					description:
+						'The box: grey, white with a hairline, none until used, or a line under the text.'
 				},
 				{
 					name: 'size',

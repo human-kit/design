@@ -119,7 +119,7 @@ test.describe('on a phone', () => {
 			);
 			expect(height).toBe(40);
 		}
-		await expect(list.getByRole('combobox', { name: 'Variant' })).toHaveText(/Default/);
+		await expect(list.getByRole('combobox', { name: 'Variant' })).toHaveText(/Filled/);
 		await expect(list.getByRole('switch', { name: 'Disabled' })).not.toBeChecked();
 	});
 
@@ -136,14 +136,14 @@ test.describe('on a phone', () => {
 		await block.locator('[data-settings-list]').getByRole('combobox', { name: 'Variant' }).tap();
 		const sheet = page.locator('[data-select-sheet]');
 		await expect(sheet).toBeVisible();
-		await sheet.getByRole('option', { name: 'Filled' }).tap();
+		await sheet.getByRole('option', { name: 'Outline' }).tap();
 		await expect(sheet).toBeHidden();
 
 		await expect(
 			block.locator('[data-settings-list]').getByRole('combobox', { name: 'Variant' })
-		).toHaveText(/Filled/);
+		).toHaveText(/Outline/);
 		await expect(preview).not.toHaveAttribute('class', before ?? '');
-		await expect(await code(page, block)).toContainText('<Select.Trigger variant="filled" />');
+		await expect(await code(page, block)).toContainText('<Select.Trigger variant="outline" />');
 	});
 
 	test('a flag set with its switch changes the preview and the code', async ({ page }) => {

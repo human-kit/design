@@ -29,7 +29,7 @@
 
 	let {
 		value = $bindable(),
-		variant = 'default',
+		variant = 'filled',
 		size = 'default',
 		placeholder,
 		'aria-label': ariaLabel,

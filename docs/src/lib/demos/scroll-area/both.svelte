@@ -9,7 +9,7 @@
 	label="Bookings of the week"
 	orientation="both"
 	visibility="always"
-	class="bg-surface shadow-control h-56 w-72 rounded-xl"
+	class="bg-surface h-56 w-72 rounded-xl shadow-sm"
 >
 	<table class="text-body text-ink w-max">
 		<thead>

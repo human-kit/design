@@ -12,6 +12,9 @@
 		['canvas', 'The page.'],
 		['surface / surface-muted', 'The box of a control or a card, and a quieter one.'],
 		['overlay', 'What opens over the page: a popover, a menu, a dialog.'],
+		['control / control-hover / control-pressed', 'The box of an outline control.'],
+		['field / field-hover', 'The grey of a filled field.'],
+		['filled / filled-hover / filled-pressed', 'The grey of a filled button or toggle.'],
 		['hover / selected', 'An item under the pointer, and the selected item.'],
 		[
 			'ink / ink-muted / ink-subtle',
@@ -46,16 +49,20 @@
 		[
 			'data-material="glass"',
 			'Menus, popovers, select and combobox lists, dialogs, drawers, tooltips, toasts and the command palette turn to glass: they keep part of their fill, blur what is behind and catch light along the rim. Pages, cards, scrollers and rows never do.'
+		],
+		[
+			'data-backdrop="blur"',
+			'What is behind a dialog, a sheet, the command palette and a held preview card is frosted, not only dimmed. One of them says otherwise with its `backdrop` prop. `--backdrop` is the dim and `--backdrop-filter` the blur. A browser with no `backdrop-filter`, and a system that asks for less transparency, keep the dim.'
 		]
 	];
 
 	const pressTokens = [
-		['--press-scale', 'How far a button shrinks while pressed: 0.97.'],
+		['--press-scale', 'How far a button shrinks while pressed: 0.955.'],
 		[
 			'--press-scale-sm / -lg / -icon',
-			'The same for a small button, a large one and an icon alone: 0.96, 0.98 and 0.95, so each moves about as many pixels.'
+			'The same for a small button, a large one and an icon alone: 0.945, 0.965 and 0.935, so each moves about as many pixels.'
 		],
-		['--press-in-duration / --ease-press-in', 'The press: 110ms on a strong ease-out.'],
+		['--press-in-duration / --ease-press-in', 'The press: 90ms on a strong ease-out.'],
 		[
 			'--press-release-duration / --ease-press-release',
 			'The release: 300ms on a spring, a `linear()` curve.'
@@ -106,6 +113,32 @@
 	</section>
 
 	<section>
+		<Heading id="controls" text="Controls" />
+		<p>
+			A control has no outline: its fill, a thin light on its edge and a wide soft shadow draw it.
+			Buttons and fields speak the same words, and each one is told apart at a glance:
+		</p>
+		<ul>
+			<li>
+				An <code>outline</code> button or field stands off the page: a white box with a hairline and a
+				soft fall. In the dark it is empty, inside one line of light.
+			</li>
+			<li>
+				<code>filled</code> is a flat grey with no line and no shadow: a button deeper than a field. It
+				is the look of a field that says none.
+			</li>
+			<li><code>ghost</code> has no box until it is used.</li>
+			<li>A field also takes <code>underline</code>: one line under the value.</li>
+		</ul>
+		<p>
+			When the system asks for more contrast (<code>prefers-contrast: more</code>), each of them
+			gets a line round it (<code>--contrast-edge</code>), and in forced colours they are drawn in
+			the system's colours. A change of the canvas should keep it a step greyer than a card, as a
+			card has no line to stand out with.
+		</p>
+	</section>
+
+	<section>
 		<Heading id="change-a-token" text="Change a token" />
 		<p>
 			Write the new value in your CSS file, after the import of <code>human-kit-theme.css</code>.
@@ -129,12 +162,14 @@
 	<section>
 		<Heading id="theme-flags" text="Theme flags" />
 		<p>
-			Three switches change the whole kit at once: the shape of the controls, the shape of every
-			corner and the material of what floats. They are attributes, set on <code>html</code> or on
-			any element, and CSS does the rest: no script, nothing to render, and the server's HTML
-			already carries them, so a page never shows the default shape first. Off, a flag costs
-			nothing. Overlays (menus, popovers, lists, dialogs, drawers, tooltips, toasts) open at the end
-			of <code>body</code>, so they take the flags of <code>html</code>: set there what they should
+			Four switches change the whole kit at once: the shape of the controls, the shape of every
+			corner, the material of what floats and what is behind a dialog. They are attributes, set on <code
+				>html</code
+			>
+			or on any element, and CSS does the rest: no script, nothing to render, and the server's HTML already
+			carries them, so a page never shows the default shape first. Off, a flag costs nothing. Overlays
+			(menus, popovers, lists, dialogs, drawers, tooltips, toasts) open at the end of
+			<code>body</code>, so they take the flags of <code>html</code>: set there what they should
 			follow.
 		</p>
 		<div class="mt-4 overflow-x-auto">
@@ -228,8 +263,8 @@
 			never goes on a page, a card, a scroller or a row.
 		</p>
 		<p>
-			It is a system sheet: a wide blur and vivid colour, over 72% of the surface, so words behind
-			never show through. It is only values, so any of them can be set again:
+			It is a system sheet: a wide blur and vivid colour, over 72% of the surface (68% in the dark),
+			so words behind never show through. It is only values, so any of them can be set again:
 			<code>--glass-tint</code>, <code>--glass-opacity</code>, <code>--glass-filter</code>,
 			<code>--glass-rim</code> and the words on the pane, <code>--glass-ink-muted</code>,
 			<code>-subtle</code>, <code>-danger</code> and <code>-primary</code>. A button or a field on
@@ -271,8 +306,9 @@
 	<section>
 		<Heading id="press" text="Press" />
 		<p>
-			A button, a toggle, a segmented tab and a drawer's action shrink a little while pressed: in
-			fast on a strong ease-out, back on a spring that runs a hair past its rest. The
+			A button, a toggle, a segmented tab and a drawer's action darken at once and shrink a little
+			while pressed: in fast on a strong ease-out, back on a short spring that runs a hair past its
+			rest. The
 			<code>press</code> utility draws it with CSS alone, so it works before the page hydrates. Rows,
 			fields, checkboxes, switches, links and the toggles of a joined outline group do not move.
 		</p>

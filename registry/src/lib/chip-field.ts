@@ -39,13 +39,15 @@ export const chipFieldVariants = tv({
 		],
 		// With no chips it is first, and its text starts where an input's does: see the sizes.
 		input: [
-			'w-8 min-w-0 flex-1 bg-transparent text-ellipsis text-ink outline-hidden placeholder:text-ink-subtle',
+			// Positioned, so it paints over the chips: what it overlaps of the last one would hide its
+			// caret.
+			'relative w-8 min-w-0 flex-1 bg-transparent text-ellipsis text-ink outline-hidden placeholder:text-ink-subtle',
 			'data-disabled:cursor-not-allowed data-readonly:cursor-default',
 			// The placeholder asks for the first tag; beside the chips it would read as one more.
 			'group-has-[[data-chip]]/chips:placeholder:text-transparent',
 			// Empty beside the chips it takes no room of its own, so a full row opens no blank line
-			// under them: the caret waits after the last chip.
-			'group-has-[[data-chip]]/chips:placeholder-shown:min-w-0.5 group-has-[[data-chip]]/chips:placeholder-shown:-ms-1 group-has-[[data-chip]]/chips:placeholder-shown:px-0!',
+			// under them: the caret waits after the last chip, its 2px taken back on both sides.
+			'group-has-[[data-chip]]/chips:placeholder-shown:min-w-0.5 group-has-[[data-chip]]/chips:placeholder-shown:-mx-0.5 group-has-[[data-chip]]/chips:placeholder-shown:px-0!',
 			// With text in it, the field is as wide as the text, and takes the next line when the
 			// words no longer fit instead of scrolling them in what was left of this one.
 			'group-has-[[data-chip]]/chips:not-placeholder-shown:field-sizing-content group-has-[[data-chip]]/chips:not-placeholder-shown:w-auto group-has-[[data-chip]]/chips:not-placeholder-shown:max-w-full group-has-[[data-chip]]/chips:not-placeholder-shown:basis-auto'
@@ -55,6 +57,7 @@ export const chipFieldVariants = tv({
 		variant: {
 			default: { control: field.looks.within.default, tag: chip.look.default },
 			filled: { control: field.looks.within.filled, tag: chip.look.filled },
+			outline: { control: field.looks.within.outline, tag: chip.look.outline },
 			ghost: { control: field.looks.within.ghost, tag: chip.look.ghost },
 			underline: {
 				control: [
@@ -108,5 +111,5 @@ export const chipFieldVariants = tv({
 		{ variant: 'underline', size: 'default', class: { input: 'first:ps-0 first:touch:ps-2.5' } },
 		{ variant: 'underline', size: 'lg', class: { input: 'first:ps-0 first:touch:ps-3' } }
 	],
-	defaultVariants: { variant: 'default', size: 'default' }
+	defaultVariants: { variant: 'filled', size: 'default' }
 });

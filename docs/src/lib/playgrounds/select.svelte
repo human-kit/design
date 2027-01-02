@@ -10,18 +10,18 @@
 			type: 'choice',
 			name: 'variant',
 			options: fieldVariants,
-			default: 'default'
+			default: 'filled'
 		},
 		{ type: 'choice', name: 'size', options: fieldSizes, default: 'default' },
 		{ type: 'choice', name: 'look', options: ['field', 'button', 'inline'], default: 'field' },
 		{
 			type: 'choice',
 			name: 'presentation',
-			options: ['auto', 'popover', 'sheet'],
+			options: ['auto', 'popover', 'sheet', 'dialog'],
 			default: 'auto'
 		},
 		{ type: 'choice', name: 'native', options: ['off', 'touch', 'always'], default: 'off' },
-		{ type: 'boolean', name: 'invalid', default: false },
+		{ type: 'boolean', name: 'invalid', default: false, own: true },
 		{ type: 'boolean', name: 'disabled', default: false }
 	];
 
@@ -93,7 +93,7 @@
 				look={values.look as 'field' | 'button' | 'inline'}
 				native={off(values.native) as 'touch' | 'always' | undefined}
 			/>
-			<Select.Content presentation={values.presentation as 'auto' | 'popover' | 'sheet'}>
+			<Select.Content presentation={values.presentation as 'auto' | 'popover' | 'sheet' | 'dialog'}>
 				{#each currencies as currency (currency.id)}
 					<Select.Item id={currency.id}>{currency.label}</Select.Item>
 				{/each}

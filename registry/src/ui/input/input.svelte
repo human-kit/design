@@ -10,7 +10,7 @@
 	};
 
 	let {
-		variant = 'default',
+		variant = 'filled',
 		size = 'default',
 		class: className,
 		value = $bindable(),

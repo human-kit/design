@@ -267,7 +267,9 @@ export function createPages() {
 	function rows(page: HTMLElement) {
 		const bar = page.querySelector<HTMLElement>('[data-menu-bar]');
 		const list = page.querySelector<HTMLElement>('[data-menu-rows]');
-		return (bar?.offsetHeight ?? 0) + (list?.scrollHeight ?? 0);
+		// Rows that run under their bar are padded by its height, and pulled up as much.
+		const pulled = parseFloat(list?.style.marginTop || '0');
+		return (bar?.offsetHeight ?? 0) + (list?.scrollHeight ?? 0) + pulled;
 	}
 
 	return { reset, show, hide };

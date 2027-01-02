@@ -42,6 +42,11 @@ export const doc: ComponentDoc = {
 			title: 'A form',
 			description:
 				'Put the fields in `Dialog.Body`: it alone scrolls, so the title and the footer with its save button stay on screen. Bind `open` to close the dialog once the save is done.'
+		},
+		long: {
+			title: 'A long form',
+			description:
+				'Past the height of the screen the body scrolls under the title and the foot, and blurs away there. It does so by itself: `Dialog.Header`, `Dialog.Body` and `Dialog.Footer` are all it takes. While the content fits, there is nothing to see. The second trigger keeps the three apart with `scrollUnder={false}`.'
 		}
 	},
 	guidelines: [
@@ -155,6 +160,12 @@ export const doc: ComponentDoc = {
 						'How the dialog shows: `auto` is a sheet from the bottom of the screen on a phone, which a swipe down closes, and a centred panel elsewhere. With `role="alertdialog"`, `auto` stays centred. `dialog` and `sheet` force one. Decided as it opens.'
 				},
 				{
+					name: 'backdrop',
+					type: "'blur' | 'dim'",
+					description:
+						'What is behind it: the page dimmed, or frosted too. By default the theme’s `data-backdrop` flag says, on <html>.'
+				},
+				{
 					name: 'sheetClass',
 					type: 'string',
 					description: "Classes for the sheet. `class` is the centred panel's."
@@ -175,7 +186,16 @@ export const doc: ComponentDoc = {
 		{
 			part: 'Dialog.Body',
 			note: 'Plus every attribute of a `<div>`. The only part that scrolls.',
-			props: [{ name: 'class', type: 'string', description: 'Classes merged onto the body.' }]
+			props: [
+				{
+					name: 'scrollUnder',
+					type: 'boolean',
+					default: 'true',
+					description:
+						'While it has more than it holds, the body runs under the header and the footer, and blurs away there; the footer drops its ledge. `false` keeps the three one after the other.'
+				},
+				{ name: 'class', type: 'string', description: 'Classes merged onto the body.' }
+			]
 		},
 		{
 			part: 'Dialog.Footer',

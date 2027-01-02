@@ -6,4 +6,4 @@
 	let { class: className, ...restProps }: TableBodyProps = $props();
 </script>
 
-<TablePrimitive.Body class={styles.body({ class: className })} {...restProps} />
+<TablePrimitive.Body role="rowgroup" class={styles.body({ class: className })} {...restProps} />

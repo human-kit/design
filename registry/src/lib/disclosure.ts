@@ -53,14 +53,14 @@ const motion = lines(
  *
  * - `outline`: a white card of its own, the kit's grey under the pointer.
  * - `filled`: one soft grey panel with no edge, the row and its text on the same fill, as a filled
- *   field's; under the pointer the row goes a shade deeper, ink at 4% then 7%, as that field does.
+ *   field's; under the pointer the row goes a shade deeper, 3% of ink more, as that field does.
  */
 /**
  * A boxed trigger sits the panel's room inside its card, its corner the card's less that room,
  * and its text a control's side room in. The content starts where the trigger's text does.
  */
 const inset = lines(
-	'm-[var(--panel-pad,0.25rem)] rounded-[var(--row-radius,0.5rem)]',
+	'm-[var(--panel-pad,0.25rem)] rounded-[var(--row-radius,0.5rem)] corner-control',
 	density.px.default
 );
 const contentInset = 'px-[calc(var(--control-px,0.5rem)+var(--panel-pad,0.25rem))]';

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { comboboxVariants, type ComboboxVariant, type ComboboxSize } from './combobox-variants';
+	import type { Backdrop } from '@registry/lib/overlay-motion';
 	import { useLabels } from '@registry/lib/labels';
 	import { ComboBox as ComboboxPrimitive } from '@human-kit/ui/combobox';
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
@@ -8,7 +9,9 @@
 	import { cn } from '@registry/lib/utils';
 	import { chipFieldVariants } from '@registry/lib/chip-field';
 	import { chipMotion } from '@registry/lib/chip-motion';
-	import ComboboxList from './combobox-list.svelte';
+	import ComboboxContent from './combobox-content.svelte';
+	import type { FieldVariant } from '@registry/lib/field-recipe';
+	import type { PickerPresentation } from '@registry/lib/presentation';
 
 	type Props = Omit<ComponentProps<typeof ComboboxPrimitive.Root>, 'children'> & {
 		/**
@@ -31,6 +34,23 @@
 		'aria-describedby'?: string;
 		/** What the list says when the text matches nothing. */
 		emptyText?: string;
+		/**
+		 * Where the rows show. `auto`, the default, is the popover on every screen: the field stays in
+		 * view. `sheet` opens them from the bottom of the screen and `dialog` in the middle of it, each
+		 * with a search box of its own.
+		 */
+		presentation?: PickerPresentation;
+		/** The name of the sheet and of the dialog. The default is the field's. */
+		sheetTitle?: string;
+		/** The CSS class names of the sheet and of the dialog, as a width. */
+		sheetClass?: string;
+		dialogClass?: string;
+		/** What is behind the sheet and the dialog: the theme's flag (`data-backdrop`) unless said here. */
+		backdrop?: Backdrop;
+		/** The words of the button that closes the sheet, or a dialog of several values. */
+		doneLabel?: string;
+		/** The look of the search box of the sheet and the dialog. Filled, as every search. */
+		searchVariant?: FieldVariant;
 		/** The names of the two buttons and of the list, read aloud. */
 		toggleLabel?: string;
 		clearLabel?: string;
@@ -41,7 +61,7 @@
 		value = $bindable(),
 		inputValue = $bindable(),
 		open = $bindable(),
-		variant = 'default',
+		variant = 'filled',
 		size = 'default',
 		placeholder,
 		selectionMode = 'single',
@@ -54,6 +74,13 @@
 		toggleLabel,
 		clearLabel,
 		listLabel,
+		presentation,
+		sheetTitle,
+		sheetClass,
+		dialogClass,
+		backdrop,
+		doneLabel,
+		searchVariant,
 		items,
 		virtualizer,
 		class: className,
@@ -67,6 +94,14 @@
 	const styles = $derived(comboboxVariants({ variant, size }));
 	const chips = $derived(chipFieldVariants({ variant, size }));
 	const multiple = $derived(selectionMode === 'multiple');
+
+	// A sheet or a dialog does not open on focus alone: tabbing past the field would trap the reader
+	// in it, and the focus that comes back on close would open it again.
+	const trigger = $derived.by(() => {
+		const asked = restProps.trigger ?? 'press';
+		const panel = presentation === 'sheet' || presentation === 'dialog';
+		return asked === 'focus' && panel ? 'press' : asked;
+	});
 
 	// The primitive knows the name of a chosen value only once its row has been drawn or taken: until
 	// then it says the id. `items` has the name from the start, on the server too.
@@ -86,7 +121,7 @@
 		const input = event.currentTarget.querySelector('input');
 		if (!input || input.disabled) return;
 		input.focus();
-		if (!input.readOnly && (restProps.trigger ?? 'press') === 'press') open = true;
+		if (!input.readOnly && trigger === 'press') open = true;
 	}
 </script>
 
@@ -119,6 +154,7 @@
 		? chips.control({ class: [styles.chips(), className] })
 		: styles.root({ class: className })}
 	{...restProps}
+	{trigger}
 >
 	{#if multiple}
 		<!-- svelte-ignore a11y_no_static_element_interactions -->
@@ -148,17 +184,28 @@
 	>
 		<X aria-hidden="true" />
 	</ComboboxPrimitive.Clear>
-	<ComboboxPrimitive.Trigger aria-label={toggleLabel ?? labels.showOptions} class={styles.button()}>
+	<!-- Read-only, it opens nothing: no chevron, and its room stays so the text does not move. -->
+	<ComboboxPrimitive.Trigger
+		aria-label={toggleLabel ?? labels.showOptions}
+		class={styles.button({ class: [styles.toggle(), restProps.readonly && 'invisible'] })}
+	>
 		<ChevronDown aria-hidden="true" class={cn(styles.chevron(), open && 'rotate-180')} />
 	</ComboboxPrimitive.Trigger>
 	<ComboboxPrimitive.Status />
-	<ComboboxPrimitive.Popover offset={4} class={styles.popover()}>
-		<ComboboxList
-			aria-label={listLabel ?? labels.options}
-			emptyPlaceholder={emptyText ?? labels.noResults}
-			class={styles.list()}
-			{virtualizer}
-			{children}
-		/>
-	</ComboboxPrimitive.Popover>
+	<ComboboxContent
+		{presentation}
+		{sheetTitle}
+		{sheetClass}
+		{dialogClass}
+		{backdrop}
+		{doneLabel}
+		{searchVariant}
+		{placeholder}
+		{emptyText}
+		{listLabel}
+		{virtualizer}
+		{children}
+		closeOnSelect={restProps.closeOnSelect}
+		onInputChange={restProps.onInputChange}
+	/>
 </ComboboxPrimitive.Root>

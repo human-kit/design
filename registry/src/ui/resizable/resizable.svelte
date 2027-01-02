@@ -34,6 +34,7 @@
 
 	const styles = resizableVariants();
 	let root = $state<HTMLDivElement | null>(null);
+	let first = $state<HTMLDivElement | null>(null);
 	let dragging = $state(false);
 
 	function set(next: number) {
@@ -43,23 +44,66 @@
 		onSizeChange?.(clamped);
 	}
 
+	// A drag moves the line by what the pointer has moved, from where the line was: pressed
+	// beside the line, as a finger presses, it does not jump under it.
+	let drag: { id: number; from: number; size: number; perPixel: number } | null = null;
+	const along = (event: PointerEvent) =>
+		orientation === 'horizontal' ? event.clientX : event.clientY;
+
+	// The length the shares are of, which is not the container's box: its padding and border hold
+	// no panel. The first panel tells it; closed to nothing, the container's content box does.
+	function shareExtent(horizontal: boolean) {
+		const side = horizontal ? 'width' : 'height';
+		const length = first?.getBoundingClientRect()[side];
+		if (length && size) return (length * 100) / size;
+		const style = getComputedStyle(root!);
+		const edges = horizontal
+			? [style.paddingLeft, style.paddingRight, style.borderLeftWidth, style.borderRightWidth]
+			: [style.paddingTop, style.paddingBottom, style.borderTopWidth, style.borderBottomWidth];
+		return edges.reduce(
+			(left, edge) => left - parseFloat(edge),
+			root!.getBoundingClientRect()[side]
+		);
+	}
+
 	function onPointerDown(event: PointerEvent) {
-		if (event.button !== 0) return;
+		if (event.button !== 0 || drag || !root) return;
 		event.preventDefault();
-		(event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
-		(event.currentTarget as HTMLElement).focus();
+		const handle = event.currentTarget as HTMLElement;
+		handle.setPointerCapture(event.pointerId);
+		handle.focus({ preventScroll: true });
+		const horizontal = orientation === 'horizontal';
+		const back = horizontal && getComputedStyle(root).direction === 'rtl';
+		const extent = shareExtent(horizontal);
+		if (!extent) return;
+		drag = {
+			id: event.pointerId,
+			from: along(event),
+			size,
+			perPixel: (back ? -100 : 100) / extent
+		};
 		dragging = true;
 	}
 
 	function onPointerMove(event: PointerEvent) {
-		if (!dragging || !root) return;
-		const box = root.getBoundingClientRect();
-		const rtl = getComputedStyle(root).direction === 'rtl';
-		const share =
-			orientation === 'horizontal'
-				? ((rtl ? box.right - event.clientX : event.clientX - box.left) / box.width) * 100
-				: ((event.clientY - box.top) / box.height) * 100;
-		set(share);
+		if (event.pointerId !== drag?.id) return;
+		set(drag.size + (along(event) - drag.from) * drag.perPixel);
+	}
+
+	function onPointerEnd(event: PointerEvent) {
+		if (event.pointerId !== drag?.id) return;
+		drag = null;
+		dragging = false;
+	}
+
+	// A drag the system took away was not let go of: the line goes back to where it was pressed.
+	function onPointerCancel(event: PointerEvent) {
+		if (event.pointerId !== drag?.id) return;
+		const pressed = drag.size;
+		onPointerEnd(event);
+		if (size === pressed) return;
+		size = pressed;
+		onSizeChange?.(pressed);
 	}
 
 	function onKeydown(event: KeyboardEvent) {
@@ -80,7 +124,7 @@
 </script>
 
 <div bind:this={root} data-orientation={orientation} class={styles.root({ class: className })}>
-	<div class={styles.panel()} style:flex="0 0 {size}%">
+	<div bind:this={first} class={styles.panel()} style:flex="0 0 {size}%">
 		{@render start()}
 	</div>
 	<!-- A window splitter: its value is the first panel's share. A focusable separator is a
@@ -99,10 +143,13 @@
 		class={styles.handle()}
 		onpointerdown={onPointerDown}
 		onpointermove={onPointerMove}
-		onpointerup={() => (dragging = false)}
-		onpointercancel={() => (dragging = false)}
+		onpointerup={onPointerEnd}
+		onpointercancel={onPointerCancel}
+		onlostpointercapture={onPointerEnd}
 		onkeydown={onKeydown}
-	></div>
+	>
+		<span aria-hidden="true" data-resizable-grip class={styles.grip()}></span>
+	</div>
 	<div class={styles.panel({ class: 'flex-1' })}>
 		{@render end()}
 	</div>

@@ -47,8 +47,7 @@
 	}
 </script>
 
-<!-- A least width for the table: on a phone it scrolls rather than squeezing the patient out. -->
-<Table.Root aria-label="Embryo transfers" frameClass="max-w-xl" class="min-w-130">
+<Table.Root aria-label="Embryo transfers" frameClass="max-w-xl">
 	<Table.Header>
 		<Table.Row>
 			<Table.Head id="patient" rowHeader>Patient</Table.Head>

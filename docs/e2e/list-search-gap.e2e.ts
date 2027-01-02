@@ -62,11 +62,15 @@ for (const touch of [false, true]) {
 				await expect(panel).toBeVisible();
 				await expect(panel).not.toHaveAttribute('data-entering');
 				// On a phone the panel is a sheet, which slides up: measure it at rest.
+				// Only the motions on the clock end: a list's edge fade is an animation on its scroll,
+				// which reads as running for as long as it stands.
 				await expect
 					.poll(() =>
 						panel.evaluate(
 							(node) =>
-								node.getAnimations({ subtree: true }).filter((a) => a.playState === 'running')
+								node
+									.getAnimations({ subtree: true })
+									.filter((a) => a.playState === 'running' && a.timeline === document.timeline)
 									.length
 						)
 					)

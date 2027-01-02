@@ -21,8 +21,8 @@ export const doc: ComponentDoc = {
 		}
 	},
 	guidelines: [
-		'Use `default` in a form, on the page or on a card.',
-		'Use `filled` for a form that should read lighter than a stack of boxes: a soft grey, no edge.',
+		'Use `filled`, the look of a field that says none, in a form, on the page or on a card: a grey box with no edge. `default` is its old name and still works.',
+		'Use `outline` where a field stands on grey or needs an edge: a white box with a hairline, as an outline button.',
 		'Use `ghost` for a value edited in place, in a row that would jump if a box came and went around it.',
 		'Use `underline` on a surface that is already a box, where a boxed field would draw a frame inside a frame.',
 		'Use `sm` in a toolbar or a dense row, and `lg` for the one field a screen is about, such as its search. Match the size of the buttons beside it.',
@@ -33,7 +33,7 @@ export const doc: ComponentDoc = {
 		'It needs a name: a `<label for>`, a `Field.Root`, or `aria-label` when there is no visible label.',
 		'`invalid`, `required` and `readonly` set `aria-invalid`, `aria-required` and `aria-readonly` with the native attributes.',
 		'The focus ring shows on any focus, not only from the keyboard: the caret lands in the field either way.',
-		'A read-only field drops its box but stays in the tab order, so its value can still be read and copied. `disabled` takes it out.'
+		'A read-only field keeps its value in full ink on a fainter box, with no hover, and stays in the tab order, so it can still be read and copied. `disabled` fades it and takes it out.'
 	],
 	api: [
 		{
@@ -43,7 +43,7 @@ export const doc: ComponentDoc = {
 				{
 					name: 'variant',
 					type: fieldVariantType,
-					default: "'default'",
+					default: "'filled'",
 					description: 'The box around the value, or none.'
 				},
 				{
@@ -66,7 +66,8 @@ export const doc: ComponentDoc = {
 				{
 					name: 'readonly',
 					type: 'boolean | null',
-					description: 'Shows the value in a grey box. It can be focused and copied, not changed.'
+					description:
+						'Shows the value on a fainter box with no hover. It can be focused and copied, not changed.'
 				},
 				{
 					name: 'required',

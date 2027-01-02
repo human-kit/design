@@ -64,10 +64,7 @@ const sections: [label: string, names: string[]][] = [
 			'tooltip'
 		]
 	],
-	[
-		'Navigation',
-		['breadcrumbs', 'link', 'nav-list', 'navigation-menu', 'pagination', 'stepper', 'tabs']
-	],
+	['Navigation', ['breadcrumbs', 'link', 'navigation-menu', 'pagination', 'stepper', 'tabs']],
 	[
 		'Layout',
 		[
@@ -124,13 +121,8 @@ const link = (name: string): NavItem | undefined => {
 	);
 };
 
-// Pages kept off the sidebar: they still build and answer at their address.
-const unlisted = new Set(['sidebar']);
-
 const named = new Set(sections.flatMap(([, names]) => names));
-const rest = components
-	.filter((entry) => !named.has(entry.name) && !unlisted.has(entry.name))
-	.map((entry) => entry.name);
+const rest = components.filter((entry) => !named.has(entry.name)).map((entry) => entry.name);
 
 export const nav: NavGroup[] = [
 	{

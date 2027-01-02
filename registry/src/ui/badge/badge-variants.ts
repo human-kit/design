@@ -66,7 +66,7 @@ export const badgeTones = Object.keys(TONES) as BadgeTone[];
 export const badgeVariants = tv({
 	// Aligned on the baseline, so the badge sits on the line of the sentence around it; the
 	// dot centres itself.
-	base: 'inline-flex w-fit shrink-0 items-baseline rounded-[max(calc(0.5rem*var(--corner-scale,1)),var(--pill-radius,0px))] font-medium whitespace-nowrap',
+	base: 'inline-flex w-fit shrink-0 items-baseline rounded-[max(calc(0.5rem*var(--corner-scale,1)),var(--pill-radius,0px))] corner-control font-medium whitespace-nowrap',
 	variants: {
 		variant: {
 			// The tone as a muted tint, Avatar's hue at a light step, with no edge and no shadow. The
@@ -74,7 +74,7 @@ export const badgeVariants = tv({
 			default: 'border border-transparent',
 			// A chip like a button, the words in ink and the tone in a dot. For a list where
 			// many badges sit together: a column of tinted chips is loud.
-			outline: 'bg-control text-ink shadow-control',
+			outline: 'bg-control text-ink shadow-tag',
 			// No chip at all: the dot and the words. For a place that already is a box.
 			text: 'text-ink'
 		},

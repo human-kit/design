@@ -13,6 +13,11 @@ const usage = `<script lang="ts">
 export const doc: ComponentDoc = {
 	usage,
 	examples: {
+		ways: {
+			title: 'Ways to open',
+			description:
+				'`presentation` says where the month shows. `popover`, under the field, is for a mouse; `sheet`, from the bottom of the screen, for a thumb on a phone, with days of 44px; `dialog`, in the middle of a dimmed page, for a phone or a dense screen. Left alone it is `auto`: the popover on every screen. Each opens on the chosen day, a day taken closes it, and the focus goes back to the calendar button. The month follows a finger drawn across the days.'
+		},
 		locale: {
 			title: 'Locale',
 			description:
@@ -27,7 +32,7 @@ export const doc: ComponentDoc = {
 	guidelines: [
 		'Use the date picker for a single day that may be typed or picked: an appointment, a birth date, a due date. For a stretch of days, use the date range picker.',
 		'Typing is often quicker than the calendar for a date far away, such as a birth date. Both stay available: do not make the field read-only to force the calendar.',
-		'Use the `default` variant in a form, `ghost` in a table cell and `underline` in a form drawn with lines.',
+		'Use the `filled` variant in a form, `ghost` in a table cell and `underline` in a form drawn with lines.',
 		'Match the `size` to the buttons beside it, so the row lines up.',
 		'Put the rule that refuses a date in the form, and the error text in a `Field.Root`. The picker marks the date invalid; it does not correct it.'
 	],
@@ -62,7 +67,7 @@ export const doc: ComponentDoc = {
 				{
 					name: 'variant',
 					type: fieldVariantType,
-					default: "'default'",
+					default: "'filled'",
 					description: 'The look of the box, as the input has.'
 				},
 				{
@@ -151,6 +156,42 @@ export const doc: ComponentDoc = {
 					name: 'aria-describedby',
 					type: 'string',
 					description: 'The id of the hint or the error under it.'
+				},
+				{
+					name: 'presentation',
+					type: "'auto' | 'popover' | 'sheet' | 'dialog'",
+					default: "'auto'",
+					description:
+						'Where the calendar shows: `auto` and `popover` are the popover under the field, on a phone too; `sheet` is a sheet from the bottom of the screen and `dialog` a panel in the middle of it. Decided as it opens.'
+				},
+				{
+					name: 'sheetTitle',
+					type: 'string',
+					description:
+						'The title of the sheet and of the dialog. The default is the name of the field.'
+				},
+				{
+					name: 'doneLabel',
+					type: 'string',
+					default: 'labels.done',
+					description:
+						'The words of the button that closes the sheet, and the dialog with `closeOnSelect={false}`.'
+				},
+				{
+					name: 'sheetClass',
+					type: 'string',
+					description: 'The class of the sheet.'
+				},
+				{
+					name: 'dialogClass',
+					type: 'string',
+					description: 'The class of the dialog, as a width of its own.'
+				},
+				{
+					name: 'backdrop',
+					type: "'blur' | 'dim'",
+					description:
+						'What is behind the sheet and the dialog: the page dimmed, or frosted too. By default the theme’s `data-backdrop` flag says, on <html>.'
 				},
 				{
 					name: 'triggerLabel',

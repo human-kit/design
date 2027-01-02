@@ -57,7 +57,7 @@
 
 <Playground {controls} {code}>
 	{#snippet preview(values)}
-		<div class="bg-surface flex h-72 w-80 flex-col rounded-xl shadow-sm">
+		<div class="bg-surface flex h-72 w-80 flex-col rounded-[var(--panel-radius,0.75rem)] shadow-sm">
 			<MessageList.Root class="flex-1">
 				<MessageList.Viewport
 					items={messages}

@@ -8,7 +8,7 @@
 	import { setDialogForm } from './dialog-form-context';
 	import XIcon from '@lucide/svelte/icons/x';
 	import type { ComponentProps } from 'svelte';
-	import { overlayMotion } from '@registry/lib/overlay-motion';
+	import { overlayMotion, type Backdrop } from '@registry/lib/overlay-motion';
 	import { cn } from '@registry/lib/utils';
 	import { buttonVariants } from '@registry/ui/button';
 	import { trackVisualViewport } from '@registry/lib/visual-viewport';
@@ -31,6 +31,8 @@
 		 * squeeze the sheet, which spans the screen.
 		 */
 		sheetClass?: string;
+		/** What is behind: the theme's flag (`data-backdrop`) unless said here. */
+		backdrop?: Backdrop;
 		/**
 		 * What takes the focus when it shows as a sheet, instead of the first control: a field
 		 * focused there brings the phone's keyboard up over a dialog opened to be read.
@@ -47,6 +49,7 @@
 		presentation = 'auto',
 		sheetClass,
 		sheetFocus,
+		backdrop,
 		shouldCloseOnEscape = true,
 		shouldCloseOnInteractOutside,
 		...restProps
@@ -100,6 +103,7 @@
 			size={sheetSize}
 			{showCloseButton}
 			{closeLabel}
+			{backdrop}
 			data-presentation="sheet"
 			{...restProps}
 			aria-labelledby={restProps['aria-labelledby'] ?? dialog.labelledBy}
@@ -112,9 +116,7 @@
 	</DrawerPrimitive.Root>
 {:else}
 	<DialogPrimitive.Portal>
-		<DialogPrimitive.Overlay
-			class={cn('fixed inset-0 bg-black/20 backdrop-blur-sm', overlayMotion.fade)}
-		/>
+		<DialogPrimitive.Overlay data-backdrop={backdrop} class={overlayMotion.backdrop} />
 		<DialogPrimitive.Content
 			data-presentation="dialog"
 			{shouldCloseOnEscape}
@@ -135,7 +137,7 @@
 						// In the corner, as far in as a row sits in a panel, so its corner and the panel's
 						// run parallel. On touch, level with the title.
 						class:
-							'touch:top-4 touch:end-3 absolute end-[var(--panel-pad,0.25rem)] top-[var(--panel-pad,0.25rem)] z-10'
+							'touch:top-4 touch:end-4 absolute end-[var(--panel-pad,0.25rem)] top-[var(--panel-pad,0.25rem)] z-20'
 					})}
 				>
 					<XIcon aria-hidden="true" />

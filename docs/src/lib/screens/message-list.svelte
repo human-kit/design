@@ -193,15 +193,13 @@
 		</MessageList.StickyDate>
 		<MessageList.ScrollToLatest />
 
-		<!-- The kit's filled field, over an opaque surface so it reads with a bubble behind it. -->
+		<!-- The kit's field, over an opaque surface so it reads with a bubble behind it. -->
 		<MessageList.Footer class="px-2 pt-1 pb-2">
 			<form class="bg-surface touch:rounded-[1.25rem] rounded-[1.125rem]" onsubmit={send}>
 				<div
 					class={[
 						field.box.within,
 						field.looks.within.filled,
-						// In dark the field's grey is too faint over content: the incoming bubbles' instead.
-						'dark:bg-hover',
 						'flex min-w-0 items-end gap-1 rounded-[inherit] p-1'
 					]}
 				>

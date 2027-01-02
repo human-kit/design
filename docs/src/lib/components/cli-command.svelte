@@ -32,16 +32,20 @@
 	});
 </script>
 
-<Tabs.Root id={uid} bind:value={pm.value} class="doc-block bg-block overflow-hidden rounded-xl">
-	<!-- The chips and the copy button sit 4px from the edges, so their 8px corners run parallel to
-	     the block's 12px one; the command starts where the labels of the chips do, and its letters
+<Tabs.Root
+	id={uid}
+	bind:value={pm.value}
+	class="doc-block bg-block overflow-hidden rounded-[var(--panel-radius,0.75rem)]"
+>
+	<!-- The chips and the copy button sit 4px from the edges, so their corners run parallel to the
+	     block's, which is a panel's; the command starts where the labels of the chips do, and its letters
 	     stand as far from the bottom edge as from the left. -->
 	<div class="flex items-center gap-1 px-1 pt-1">
 		<!-- Until the fill has measured, the picked chip draws itself (app.css); then the fill does. -->
 		<div class="relative isolate" bind:this={list} data-pm-sliding={indicator.settled || undefined}>
 			<span
 				aria-hidden="true"
-				class="bg-hover pointer-events-none absolute top-0 left-0 -z-10 rounded-lg {indicator.moving
+				class="bg-hover corner-control pointer-events-none absolute top-0 left-0 -z-10 rounded-[var(--control-radius,0.5rem)] {indicator.moving
 					? 'transition-[transform,width] duration-250 ease-(--ease-move) motion-reduce:transition-none'
 					: ''}"
 				style={indicator.style}

@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 
 // The scroll area over the headless parts: the native scroller with the kit's bar over it.
 
@@ -122,4 +122,36 @@ test('on a rounded area the track ends where the corners do', async ({ page }) =
 		});
 	expect(gap.radius).toBeGreaterThan(8);
 	expect(gap.top).toBeGreaterThanOrEqual(gap.radius - 0.5);
+});
+
+test('a faded area that stops overflowing while scrolled drops its fades', async ({ page }) => {
+	const fades = (region: Locator) =>
+		region.evaluate((node) =>
+			['--scroll-fade-start', '--scroll-fade-end'].map(
+				(name) => getComputedStyle(node).getPropertyValue(name) !== '0px'
+			)
+		);
+	// One that scrolls down, and one that scrolls sideways.
+	for (const [path, name, rows] of [
+		['/lab/scroll-area', 'Patients', 'li'],
+		['/docs/components/scroll-area', 'Clinics', '[data-scroll-area-content] > span']
+	]) {
+		await page.goto(path);
+		await page.waitForFunction(
+			() =>
+				'hydrated' in document.documentElement.dataset ||
+				!!document.querySelector('main[data-hydrated]')
+		);
+		const region = viewport(page, name);
+		await region.scrollIntoViewIfNeeded();
+		await region.evaluate((node) => node.scrollTo(60, 60));
+		await expect.poll(() => fades(region)).toEqual([true, true]);
+		await region
+			.locator(rows)
+			.evaluateAll((nodes) =>
+				nodes.slice(2).forEach((node) => ((node as HTMLElement).style.display = 'none'))
+			);
+		await expect(region).toHaveAttribute('data-fits');
+		await expect.poll(() => fades(region)).toEqual([false, false]);
+	}
 });

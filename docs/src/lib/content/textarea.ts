@@ -21,10 +21,10 @@ export const doc: ComponentDoc = {
 	},
 	guidelines: [
 		'Use a textarea for text that can run to more than one line: a note, a reason, a message. For a name or a number, use an `Input.Root`.',
-		'Use `default` in a form, and `underline` where the surface around it already is a box.',
+		'Use `filled` in a form, and `underline` where the surface around it already is a box.',
 		'It starts at three lines, two when `sm`, and grows with what is typed up to twelve, then scrolls. Set `minRows` to how much you expect: one for a comment, more for a report.',
 		'Say in the label or the hint what to write, not in the placeholder alone: the placeholder goes away once the reader types.',
-		'Use `readonly` to show a text that cannot be changed: its box turns grey and loses its hover, and it still takes the focus to be selected and copied.'
+		'Use `readonly` to show a text that cannot be changed: its box takes a faint grey and loses its hover, and it still takes the focus to be selected and copied.'
 	],
 	accessibility: [
 		'It renders a native `<textarea>`, so every key works as the browser has it, `Enter` included.',
@@ -41,8 +41,9 @@ export const doc: ComponentDoc = {
 				{
 					name: 'variant',
 					type: fieldVariantType,
-					default: "'default'",
-					description: 'A white box, or one line under the text.'
+					default: "'filled'",
+					description:
+						'A grey box, a white one with a hairline, none until used, or one line under the text.'
 				},
 				{
 					name: 'size',
@@ -83,7 +84,8 @@ export const doc: ComponentDoc = {
 					name: 'readonly',
 					type: 'boolean',
 					default: 'false',
-					description: 'Shows the text in a grey box. It can be focused and copied, not changed.'
+					description:
+						'Shows the text on a fainter box with no hover. It can be focused and copied, not changed.'
 				},
 				{
 					name: 'disabled',

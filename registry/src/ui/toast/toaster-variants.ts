@@ -1,5 +1,7 @@
+import '@registry/lib/press';
 import { tv } from '@registry/lib/utils';
 import { density } from '@registry/lib/density';
+import { material } from '@registry/lib/material';
 
 /** What a toast may carry besides its words: one button that acts on the message. */
 export type ToastData = { action?: { label: string; onClick: () => void } };
@@ -21,8 +23,10 @@ export const toastVariants = tv({
 			// has panned the page down.
 			'toast-top:top-[calc(var(--visual-viewport-top,0px)+max(1rem,env(safe-area-inset-top)))] toast-top:bottom-auto'
 		],
+		// A toast floats, so it is of the panels' material: lighter than a card in dark.
 		root: [
-			'absolute inset-x-0 flex items-start gap-2.5 rounded-[var(--panel-radius,0.75rem)] bg-surface glass p-3 shadow-lg outline-hidden select-none',
+			material,
+			'absolute inset-x-0 flex items-start gap-2.5 rounded-[var(--panel-radius,0.75rem)] p-3 shadow-lg outline-hidden select-none',
 			'focus-visible:shadow-[var(--shadow-lg),var(--shadow-focus)]',
 			// The place in the stack: behind, 10px up and 5% smaller a step, cut to the front one's
 			// height, its words hidden; spread, the heights in front of it and a gap of 8px each.
@@ -85,7 +89,10 @@ export const toastVariants = tv({
 			'focus-visible:shadow-focus'
 		],
 		close: [
-			'hit-area relative -my-0.5 -me-0.5 grid size-[calc(var(--icon-size-sm,0.875rem)+10px)] shrink-0 cursor-pointer place-items-center rounded-[var(--control-radius,0.5rem)] text-ink-subtle outline-hidden',
+			// As tall in the row as one line of its words, whatever its size, so a toast of one line
+			// has its words, its icon and this on one middle.
+			'my-[calc((var(--label-leading,1.25rem)-var(--icon-size-sm,0.875rem)-10px)/2)]',
+			'hit-area relative -me-0.5 grid size-[calc(var(--icon-size-sm,0.875rem)+10px)] shrink-0 cursor-pointer place-items-center rounded-[var(--control-radius,0.5rem)] corner-control text-ink-subtle outline-hidden',
 			// An icon button: pressed it gives a little, as the kit's buttons do.
 			'press [--press:var(--press-scale-icon)] hover:bg-hover hover:text-ink focus-visible:shadow-focus',
 			density.icons.sm

@@ -75,8 +75,9 @@ export const doc: ComponentDoc = {
 				{
 					name: 'variant',
 					type: fieldVariantType,
-					default: "'default'",
-					description: 'The box: white, filled, none until used, or a line under the tags.'
+					default: "'filled'",
+					description:
+						'The box: grey, white with a hairline, none until used, or a line under the tags.'
 				},
 				{
 					name: 'size',

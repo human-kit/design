@@ -22,7 +22,7 @@
 
 <!-- Three columns, the outer two of one width, so the title stands in the middle of the panel
      whatever the length of the words beside it. -->
-<div class={styles.root({ class: className })} data-drawer-bar {...restProps}>
+<div class={styles.root({ class: className })} data-drawer-bar data-overlay-header {...restProps}>
 	<div class={styles.start()}>{@render start?.()}</div>
 	<div class={styles.title()}>{@render children?.()}</div>
 	<div class={styles.end()}>{@render end?.()}</div>

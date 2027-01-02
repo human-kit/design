@@ -15,6 +15,7 @@
 	import X from '@lucide/svelte/icons/x';
 	import type { ComponentProps, Snippet } from 'svelte';
 	import { buttonVariants } from '@registry/ui/button';
+	import { markFits } from '@registry/lib/mark-fits';
 
 	type RootProps = ComponentProps<typeof TransferListPrimitive.Root<T>>;
 
@@ -86,6 +87,12 @@
 	}
 
 	const targetCount = $derived((value ?? restProps.defaultValue ?? []).length);
+
+	// The primitive passes no attachment on to its list, thus it is found from the panel.
+	function markListFits(panel: HTMLElement) {
+		const list = panel.querySelector<HTMLElement>('[role="listbox"]');
+		return list ? markFits(list) : undefined;
+	}
 </script>
 
 {#snippet rowContent(item: T)}
@@ -148,7 +155,7 @@
 	{...restProps}
 >
 	<div class={styles.layout()}>
-		<div class={styles.panel()}>
+		<div class={styles.panel()} {@attach markListFits}>
 			<div class={styles.header()}>
 				<span class={styles.title()}>{sourceLabel}</span>
 				<span class={styles.count()}>{items.length - targetCount}</span>
@@ -161,7 +168,9 @@
 			{/if}
 			<TransferListPrimitive.Source
 				label={sourceLabel}
-				class={styles.list()}
+				class={styles.list({
+					class: virtualizer && 'has-[[role=option][data-focus-visible]]:mask-none'
+				})}
 				filter={filterBy(sourceQuery)}
 				emptyPlaceholder={emptySource}
 				{virtualizer}
@@ -185,7 +194,7 @@
 			</TransferListPrimitive.MoveSelected>
 		</div>
 
-		<div class={styles.panel()}>
+		<div class={styles.panel()} {@attach markListFits}>
 			<div class={styles.header()}>
 				<span class={styles.title()}>{targetLabel}</span>
 				<span class={styles.count()}>{targetCount}</span>
@@ -210,7 +219,9 @@
 			{/if}
 			<TransferListPrimitive.Target
 				label={targetLabel}
-				class={styles.list()}
+				class={styles.list({
+					class: virtualizer && 'has-[[role=option][data-focus-visible]]:mask-none'
+				})}
 				filter={filterBy(targetQuery)}
 				emptyPlaceholder={emptyTarget}
 				{virtualizer}

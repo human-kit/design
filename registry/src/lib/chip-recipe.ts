@@ -5,11 +5,14 @@
  */
 import { density } from '@registry/lib/density';
 
+/** On the grey field a chip stands out as a light one; on a white box or none it is grey. */
+const onGrey = 'bg-surface shadow-tag dark:bg-ink/12 dark:shadow-none';
+
 /** The chip, by the look of the field it sits in. */
 const look = {
-	default: 'bg-ink/6',
-	// The box is grey already, so the chip stands out of it as a white one.
-	filled: 'bg-surface shadow-control',
+	default: onGrey,
+	filled: onGrey,
+	outline: 'bg-ink/6',
 	ghost: 'bg-ink/6',
 	underline: 'bg-ink/6'
 } as const;
@@ -29,13 +32,16 @@ const base = [
 const size = {
 	sm: [
 		density.inset.sm,
-		'rounded-[calc(var(--control-radius-sm,0.375rem)-2px*var(--corner-scale,1))] text-caption touch:text-label'
+		'rounded-[calc(var(--control-radius-sm,0.375rem)-2px*var(--corner-scale,1))] corner-control text-caption touch:text-label'
 	],
 	default: [
 		density.inset.default,
-		'rounded-[calc(var(--control-radius,0.5rem)-2px*var(--corner-scale,1))]'
+		'rounded-[calc(var(--control-radius,0.5rem)-2px*var(--corner-scale,1))] corner-control'
 	],
-	lg: [density.inset.lg, 'rounded-[calc(var(--control-radius,0.5rem)-2px*var(--corner-scale,1))]']
+	lg: [
+		density.inset.lg,
+		'rounded-[calc(var(--control-radius,0.5rem)-2px*var(--corner-scale,1))] corner-control'
+	]
 } as const;
 
 /** The square button that removes the chip. Its target reaches past it on touch. */
@@ -47,10 +53,10 @@ const remove = [
 ];
 
 const removeSize = {
-	sm: 'size-4 touch:size-6 rounded-[calc(var(--control-radius-sm,0.375rem)-4px*var(--corner-scale,1))] [&_svg]:size-3 touch:[&_svg]:size-3.5',
+	sm: 'size-4 touch:size-6 rounded-[calc(var(--control-radius-sm,0.375rem)-4px*var(--corner-scale,1))] corner-control [&_svg]:size-3 touch:[&_svg]:size-3.5',
 	default:
-		'size-4.5 touch:size-8 rounded-[max(2px,calc(var(--control-radius,0.5rem)-4px*var(--corner-scale,1)))] [&_svg]:size-3 touch:[&_svg]:size-4',
-	lg: 'size-5.5 touch:size-9 rounded-[max(2px,calc(var(--control-radius,0.5rem)-4px*var(--corner-scale,1)))] [&_svg]:size-3.5 touch:[&_svg]:size-4'
+		'size-4.5 touch:size-8 rounded-[max(2px,calc(var(--control-radius,0.5rem)-4px*var(--corner-scale,1)))] corner-control [&_svg]:size-3 touch:[&_svg]:size-4',
+	lg: 'size-5.5 touch:size-9 rounded-[max(2px,calc(var(--control-radius,0.5rem)-4px*var(--corner-scale,1)))] corner-control [&_svg]:size-3.5 touch:[&_svg]:size-4'
 } as const;
 
 /**
@@ -70,7 +76,7 @@ const avatar = {
 		chip: [
 			avatarShared,
 			'[&_[data-avatar-root]]:size-[calc(var(--control-height-sm,1.5rem)-8px)] touch:[&_[data-avatar-root]]:size-[calc(var(--control-height-sm,1.5rem)-12px)]',
-			'[&_[data-avatar-root]]:rounded-[max(2px,calc(var(--control-radius-sm,0.375rem)-4px*var(--corner-scale,1)))] touch:[&_[data-avatar-root]]:rounded-[max(2px,calc(var(--control-radius-sm,0.375rem)-6px*var(--corner-scale,1)))]'
+			'[&_[data-avatar-root]]:rounded-[max(2px,calc(var(--control-radius-sm,0.375rem)-4px*var(--corner-scale,1)))] corner-control touch:[&_[data-avatar-root]]:rounded-[max(2px,calc(var(--control-radius-sm,0.375rem)-6px*var(--corner-scale,1)))]'
 		],
 		text: 'has-[[data-avatar-root]]:leading-[calc(var(--control-height-sm,1.5rem)-8px)] has-[[data-avatar-root]]:touch:leading-[calc(var(--control-height-sm,1.5rem)-12px)]'
 	},
@@ -78,7 +84,7 @@ const avatar = {
 		chip: [
 			avatarShared,
 			'[&_[data-avatar-root]]:size-[calc(var(--control-height,1.625rem)-8px)] touch:[&_[data-avatar-root]]:size-[calc(var(--control-height,1.625rem)-12px)]',
-			'[&_[data-avatar-root]]:rounded-[max(2px,calc(var(--control-radius,0.5rem)-4px*var(--corner-scale,1)))] touch:[&_[data-avatar-root]]:rounded-[max(2px,calc(var(--control-radius,0.5rem)-6px*var(--corner-scale,1)))]'
+			'[&_[data-avatar-root]]:rounded-[max(2px,calc(var(--control-radius,0.5rem)-4px*var(--corner-scale,1)))] corner-control touch:[&_[data-avatar-root]]:rounded-[max(2px,calc(var(--control-radius,0.5rem)-6px*var(--corner-scale,1)))]'
 		],
 		text: 'has-[[data-avatar-root]]:leading-[calc(var(--control-height,1.625rem)-8px)] has-[[data-avatar-root]]:touch:leading-[calc(var(--control-height,1.625rem)-12px)]'
 	},
@@ -86,7 +92,7 @@ const avatar = {
 		chip: [
 			avatarShared,
 			'[&_[data-avatar-root]]:size-[calc(var(--control-height-lg,1.875rem)-8px)] touch:[&_[data-avatar-root]]:size-[calc(var(--control-height-lg,1.875rem)-12px)]',
-			'[&_[data-avatar-root]]:rounded-[max(2px,calc(var(--control-radius,0.5rem)-4px*var(--corner-scale,1)))] touch:[&_[data-avatar-root]]:rounded-[max(2px,calc(var(--control-radius,0.5rem)-6px*var(--corner-scale,1)))]'
+			'[&_[data-avatar-root]]:rounded-[max(2px,calc(var(--control-radius,0.5rem)-4px*var(--corner-scale,1)))] corner-control touch:[&_[data-avatar-root]]:rounded-[max(2px,calc(var(--control-radius,0.5rem)-6px*var(--corner-scale,1)))]'
 		],
 		text: 'has-[[data-avatar-root]]:leading-[calc(var(--control-height-lg,1.875rem)-8px)] has-[[data-avatar-root]]:touch:leading-[calc(var(--control-height-lg,1.875rem)-12px)]'
 	}

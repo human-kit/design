@@ -33,7 +33,7 @@
 	};
 
 	let {
-		variant = 'default',
+		variant = 'filled',
 		size = 'default',
 		invalid = false,
 		docked = false,
@@ -136,7 +136,9 @@
 		'[data-composer-note]',
 		'[data-composer-refused]',
 		'[role=toolbar]',
-		'[role=toolbar] > *'
+		'[role=toolbar] > *',
+		// A set of toggles stands in a box with no box of its own.
+		'[role=toolbar] > .contents > *'
 	].join(', ');
 
 	function keepFocus(event: MouseEvent) {

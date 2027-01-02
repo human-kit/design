@@ -6,7 +6,10 @@
 	let { code, label = 'Code', lang }: { code: string; label?: string; lang?: Lang } = $props();
 </script>
 
-<CodeFrame copy={code.trim()} class="doc-block bg-block overflow-hidden rounded-xl">
+<CodeFrame
+	copy={code.trim()}
+	class="doc-block bg-block overflow-hidden rounded-[var(--panel-radius,0.75rem)]"
+>
 	<!-- A long line scrolls sideways. The block is in the tab order, thus a keyboard user can
 	     scroll it too (WCAG 2.1.1), and the region role gives that tab stop a name. The text sits
 	     as the CLI block's command does: as far from the bottom edge as from the left. -->

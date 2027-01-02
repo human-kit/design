@@ -31,7 +31,8 @@ export type LookSpec = {
 	booleansRow: string;
 };
 
-const block = 'border-line-strong bg-canvas overflow-hidden rounded-xl border';
+const block =
+	'border-line-strong bg-canvas overflow-hidden rounded-[var(--panel-radius,0.75rem)] border';
 const side = 'md:w-64 md:shrink-0';
 
 export const LOOKS: Record<Look, LookSpec> = {

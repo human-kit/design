@@ -4,7 +4,7 @@ import { density } from '@registry/lib/density';
 
 /**
  * A control with a box stands off the page and sinks while it is pressed. In light the shadow
- * says so; in dark, where a shadow does not show, one even line draws it and its fill changes.
+ * says so; in dark, where a shadow does not show, a line of light draws it and its fill changes.
  */
 const lifted = [
 	'bg-control shadow-control',
@@ -31,17 +31,16 @@ export const buttonVariants = tv({
 	variants: {
 		/** The shape: how much the button stands out. */
 		variant: {
-			// The one action the screen is for. Its fill holds: the pointer brings the light along
-			// its top, and a press takes the light and the fall away.
+			// The one action the screen is for: its fill a shade lighter at the top, where a line of
+			// light runs. The pointer lifts it; a press darkens it and takes the light and the fall.
 			default:
-				'bg-primary text-on-primary shadow-primary-rest hovered:not-data-pressed:shadow-primary data-pressed:shadow-primary-pressed data-focus-visible:shadow-primary-focus',
+				'bg-primary bg-linear-to-b from-[color-mix(in_oklab,var(--primary),white_5%)] to-primary text-on-primary shadow-primary-rest hovered:not-data-pressed:shadow-primary data-pressed:from-[color-mix(in_oklab,var(--primary),black_8%)] data-pressed:to-[color-mix(in_oklab,var(--primary),black_8%)] data-pressed:shadow-primary-pressed data-focus-visible:shadow-primary-focus',
 			// Every other action of a toolbar or a form.
-			outline: `text-ink-muted hovered:text-ink ${lifted}`,
-			// A soft grey with no edge, a shade deeper under the pointer and deeper still while
-			// pressed: an action that stays visible without the weight of a box, as a filled field.
-			// On touch it keeps a 1px edge in its own grey, so it stands as tall as a primary beside it.
+			outline: `text-ink ${lifted}`,
+			// A flat even grey, deeper than a field, with no edge and no shadow: an action that stays
+			// visible without the weight of a box. Deeper under the pointer and while pressed.
 			filled:
-				'bg-ink/4 text-ink hovered:not-data-pressed:bg-ink/7 data-pressed:bg-ink/9 touch:not-data-focus-visible:shadow-filled touch:data-pressed:not-data-focus-visible:shadow-filled-pressed',
+				'bg-filled text-ink hovered:not-data-pressed:bg-filled-hover data-pressed:bg-filled-pressed not-data-focus-visible:shadow-filled',
 			// Icons and actions that repeat down a list: no box until the pointer is on it.
 			// Its fill under the pointer is there at once, as a menu item's: only the ink eases.
 			ghost:
@@ -66,7 +65,7 @@ export const buttonVariants = tv({
 			// Below the scale, for a button inside another part: a clear in a chip, a step in a list.
 			'icon-xs': `hit-area size-5.5 [&_svg]:size-3.5 ${press.icon}`,
 			// Its corner follows its size: the 8px corner on an 18px box makes a circle.
-			'icon-2xs': `hit-area size-4.5 rounded-[max(calc(0.375rem*var(--corner-scale,1)),var(--pill-radius,0px))] [&_svg]:size-3 ${press.icon}`
+			'icon-2xs': `hit-area size-4.5 rounded-[max(calc(0.375rem*var(--corner-scale,1)),var(--pill-radius,0px))] corner-control [&_svg]:size-3 ${press.icon}`
 		},
 		/** Set by the component when `icon` leads the label. */
 		iconed: { true: '', false: '' },
@@ -124,7 +123,7 @@ export const buttonCountVariants = tv({
 		variant: {
 			default: 'text-on-primary/70',
 			outline: 'text-ink-subtle',
-			filled: 'text-ink-subtle',
+			filled: 'text-ink-muted',
 			ghost: 'text-ink-subtle',
 			link: 'text-ink-subtle'
 		},
