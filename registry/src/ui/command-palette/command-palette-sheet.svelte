@@ -16,6 +16,7 @@
 	import { cn } from '@registry/lib/utils';
 	import * as Drawer from '@registry/ui/drawer';
 	import * as PickerPanel from '@registry/ui/picker-panel';
+	import type { Backdrop } from '@registry/lib/overlay-motion';
 
 	type Props = {
 		open: boolean;
@@ -23,6 +24,7 @@
 		onClose: () => void;
 		/** The name of the sheet, read aloud. */
 		title: string;
+		backdrop?: Backdrop;
 		class?: string;
 		/** The glass and the search's input. */
 		searchBox: Snippet;
@@ -37,6 +39,7 @@
 		triggerRef,
 		onClose,
 		title,
+		backdrop,
 		class: className,
 		searchBox,
 		searchClass,
@@ -52,6 +55,7 @@
 	{triggerRef}
 	{onClose}
 	{title}
+	{backdrop}
 	sheetClass={cn('h-[100dvh]', className)}
 >
 	{#snippet bar()}

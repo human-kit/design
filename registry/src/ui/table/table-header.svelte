@@ -6,4 +6,4 @@
 	let { class: className, ...restProps }: TableHeaderProps = $props();
 </script>
 
-<TablePrimitive.Header class={styles.header({ class: className })} {...restProps} />
+<TablePrimitive.Header role="rowgroup" class={styles.header({ class: className })} {...restProps} />

@@ -66,6 +66,12 @@ export const doc: ComponentDoc = {
 				},
 				{ name: 'offset', type: 'number', default: '8', description: 'The distance from it.' },
 				{
+					name: 'backdrop',
+					type: "'blur' | 'dim'",
+					description:
+						'What is behind it: the page dimmed, or frosted too. By default the theme’s `data-backdrop` flag says, on <html>.'
+				},
+				{
 					name: 'children',
 					type: 'Snippet<[{ payload }]>',
 					description: 'The card.'

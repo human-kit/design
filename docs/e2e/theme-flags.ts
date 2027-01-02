@@ -29,7 +29,7 @@ export const flagSets = {
 
 export type FlagSet = keyof typeof flagSets;
 
-const flagAttributes = ['data-shape', 'data-corners', 'data-material'];
+const flagAttributes = ['data-shape', 'data-corners', 'data-material', 'data-backdrop'];
 
 /** Puts one set of flags on <html>, taking any other off, and waits for the style to settle. */
 export async function applyFlags(page: Page, set: FlagSet) {

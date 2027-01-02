@@ -17,17 +17,13 @@ const ALLOWED = [
 	// Tailwind's preflight and properties, and the theme's own line colour and corner shape.
 	/^(\*|::?before|::?after|::backdrop)$/,
 	// A stack of choice rows under a finger: its parent is the app's element, any tag, any class.
-	/^:where\(:not\(.*:has\(\s*>\s*\[data-choice-row\]/,
-	// The room a bare Scroll Edge keeps under a float, on the app's element, any tag: it has to
-	// work with no script.
-	/^:where\(:has\(\s*>\s*\[data-scroll-edge\]/
+	/^:where\(:not\(.*:has\(\s*>\s*\[data-choice-row\]/
 ];
 
 /** The `:has()` that stay on an element with no name, each with its reason. */
 const ALLOWED_HAS = [
-	// The two above: their element is the app's.
+	// The one above: its element is the app's.
 	/:has\(\s*>\s*\[data-choice-row\]/,
-	/:where\(:has\(\s*>\s*\[data-scroll-edge\]/,
 	// Only a `form` that is a child of a part is asked, and a page has few.
 	/>\s*form:has\(\s*>\s*\[data-overlay-part\]/
 ];

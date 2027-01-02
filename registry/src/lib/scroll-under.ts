@@ -28,6 +28,8 @@ type Parts = {
 	frame: HTMLElement;
 	header: HTMLElement | null;
 	footer: HTMLElement | null;
+	/** An end with nothing over it fades too, as both do in a menu's sheet. */
+	soft?: boolean;
 };
 
 type Options = {
@@ -59,7 +61,7 @@ function boxIn(node: HTMLElement, frame: HTMLElement) {
  * The room each float takes from its end of the frame: `null` unless it meets the scroller there.
  * `by` is how far the scroller has been pulled already, and is taken back from where it stands.
  */
-function measure(scroller: HTMLElement, { frame, header, footer }: Parts, by: Room): Room {
+function measure(scroller: HTMLElement, { frame, header, footer, soft }: Parts, by: Room): Room {
 	const body = boxIn(scroller, frame);
 	// In a positioned wrapper of the user's the beside edges would stand in it, not in the panel.
 	if (!body || scroller.offsetParent !== frame) return { top: null, bottom: null };
@@ -85,8 +87,8 @@ function measure(scroller: HTMLElement, { frame, header, footer }: Parts, by: Ro
 	// With a float at one end and the panel's own edge at the other, that one fades too: a row cut
 	// flat there would look like another material.
 	const { top, bottom } = room;
-	if (top !== null && !footer && frame.clientHeight - end <= 1) room.bottom = 0;
-	if (bottom !== null && !header && start <= 1) room.top = 0;
+	if ((soft || top !== null) && !footer && frame.clientHeight - end <= 1) room.bottom = 0;
+	if ((soft || bottom !== null) && !header && start <= 1) room.top = 0;
 	return room;
 }
 
@@ -94,6 +96,9 @@ const ENDS = ['top', 'bottom'] as const;
 
 export function scrollUnder(scroller: HTMLElement, { parts, drag, report }: Options) {
 	let floats: { node: HTMLElement; release: () => void }[] = [];
+	let framed: HTMLElement | undefined;
+	// Wrappers between the frame and its parts, as a form around the three.
+	let boxes: HTMLElement[] = [];
 	// Nothing to say until something runs under: a panel that fits mounts no edge.
 	let told = Object.values(NONE).join();
 	let under = NONE;
@@ -117,6 +122,10 @@ export function scrollUnder(scroller: HTMLElement, { parts, drag, report }: Opti
 			delete node.dataset.pass;
 		}
 		floats = [];
+		if (framed) delete framed.dataset.scrollFrame;
+		framed = undefined;
+		for (const node of boxes) delete node.dataset.scrollBox;
+		boxes = [];
 		room = { top: null, bottom: null };
 		applied = '';
 		delete scroller.dataset.scrollUnder;
@@ -172,6 +181,16 @@ export function scrollUnder(scroller: HTMLElement, { parts, drag, report }: Opti
 		}
 		scroller.dataset.scrollUnder = ends.join(' ');
 		scroller.dataset.edges = 'beside';
+		// The box around the scroller and its edges: theme.css asks it to keep their blur's mask.
+		framed = found.frame;
+		framed.dataset.scrollFrame = '';
+		// Marked for theme.css to hand the frame's corner through them.
+		for (const node of [scroller, found.header, found.footer]) {
+			for (let box = node?.parentElement; box && box !== framed; box = box.parentElement) {
+				box.dataset.scrollBox = '';
+				boxes.push(box);
+			}
+		}
 		room = next;
 		applied = key;
 	};
@@ -239,9 +258,17 @@ export function scrollUnder(scroller: HTMLElement, { parts, drag, report }: Opti
 	const listeners = new AbortController();
 	scroller.addEventListener('scroll', () => past(), { passive: true, signal: listeners.signal });
 
+	// A panel that has been dragged says so: its blur comes back after it lands (theme.css).
+	const panel = scroller.closest<HTMLElement>('[data-drawer-content]');
+	const drags = new MutationObserver(() => {
+		if (panel?.hasAttribute('data-swiping')) panel.dataset.swiped = '';
+	});
+	if (panel) drags.observe(panel, { attributeFilter: ['data-swiping'] });
+
 	return () => {
 		cancelAnimationFrame(waiting);
 		listeners.abort();
+		drags.disconnect();
 		mutation.disconnect();
 		resize.disconnect();
 		reset();

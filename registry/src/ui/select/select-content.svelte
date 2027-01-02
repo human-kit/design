@@ -173,8 +173,10 @@
 	// while the keyboard walks it.
 	const listClasses = $derived(
 		cn(
-			'flex flex-col gap-0.5 overflow-y-auto scroll-fade-y scroll-py-6 outline-hidden',
-			virtualizer && 'has-[[role=option][data-focus-visible]]:mask-none'
+			'flex flex-col gap-0.5 overflow-y-auto scroll-py-6 outline-hidden',
+			virtualizer
+				? 'scroll-fade-y has-[[role=option][data-focus-visible]]:mask-none'
+				: 'scroll-blur-y'
 		)
 	);
 </script>

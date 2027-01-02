@@ -236,3 +236,35 @@ test('the rows of a pushed page are whole before the sheet stops', async ({ page
 	expect(held!.x).toBeCloseTo(rest!.x, 1);
 	expect(held!.top - rest!.top).toBeGreaterThan(1);
 });
+
+test.describe('a sheet too short for its rows', () => {
+	test.use({ viewport: { width: 390, height: 400 } });
+
+	test('fades them at its ends, and they pass under the submenu’s bar', async ({ page }) => {
+		await open(page, /Patient/);
+		const dialog = page.getByRole('dialog');
+		const lists = dialog.locator('[data-menu-rows]');
+		// Rows that fit are left as they are.
+		await expect(lists.first()).not.toHaveAttribute('data-scroll-under');
+		await expect(dialog.locator('[data-scroll-edge]')).toHaveCount(0);
+
+		await dialog.getByRole('menuitem', { name: 'Assign to' }).tap();
+		const rows = lists.last();
+		await expect(rows).toHaveAttribute('data-scroll-under', 'top bottom');
+		await expect(dialog.locator('[data-menu-bar]')).toHaveAttribute('data-floats', 'top');
+		await expect(dialog.locator('[data-scroll-edge]')).toHaveCount(2);
+
+		// At rest the first row is clear of the bar, and a scroll takes it under.
+		const bar = dialog.locator('[data-menu-bar]');
+		const header = (await bar.elementHandle())!;
+		const clear = () =>
+			rows.evaluate((list, header) => {
+				const first = list.querySelector('[role^="menuitem"]')!;
+				return first.getBoundingClientRect().top - header.getBoundingClientRect().bottom;
+			}, header);
+		await expect.poll(async () => Math.round(await clear())).toBeGreaterThanOrEqual(0);
+		await rows.evaluate((list) => (list.scrollTop = 100));
+		await expect(rows).toHaveAttribute('data-past', /top/);
+		await expect(dialog.locator('[data-scroll-edge="top"]')).toHaveAttribute('data-more', 'true');
+	});
+});

@@ -56,8 +56,8 @@
 	/>
 	{#if fade}
 		<span hidden {@attach watchEdges}></span>
-		<ScrollEdge.Root side="top" more={above} {wash} blur={14} class={styles.edgeTop()} />
-		<ScrollEdge.Root side="bottom" more={below} {wash} blur={14} class={styles.edgeBottom()} />
+		<ScrollEdge.Root side="top" more={above} {wash} class={styles.edgeTop()} />
+		<ScrollEdge.Root side="bottom" more={below} {wash} class={styles.edgeBottom()} />
 	{/if}
 	<!-- The kit's bar: it shows while the list scrolls, as on a phone. -->
 	<Scrollbar class={styles.bar()} />

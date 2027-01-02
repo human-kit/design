@@ -852,11 +852,13 @@
 }
 
 /*
- * Theme flags: three opt-in switches the whole kit follows, with no script and nothing to render.
+ * Theme flags: four opt-in switches the whole kit follows, with no script and nothing to render.
  *
  *   data-shape="pill"         buttons, fields, toggles, groups, badges, kbd: fully round
  *   data-corners="squircle"   every rounded box takes a superellipse corner (`corner-shape`)
  *   data-material="glass"     the floating surfaces turn to glass (`backdrop-filter`)
+ *   data-backdrop="blur"      the page behind a dialog, a sheet or a held card is frosted, not
+ *                             only dimmed
  *
  * Each one goes on <html> or on any element, and holds for what that element holds: the nearest
  * one wins, thus `data-shape="default"` on a subtree takes it back out. Overlays are not held:
@@ -918,6 +920,47 @@
 [data-material='default'] {
 	--glass-on-touch: 0;
 	--glass-on-desktop: 0;
+}
+
+[data-backdrop='blur'] {
+	--frost-on-touch: 1;
+	--frost-on-desktop: 1;
+}
+[data-backdrop='touch:blur'] {
+	--frost-on-touch: 1;
+	--frost-on-desktop: 0;
+}
+[data-backdrop='desktop:blur'] {
+	--frost-on-touch: 0;
+	--frost-on-desktop: 1;
+}
+[data-backdrop='default'],
+[data-backdrop='dim'] {
+	--frost-on-touch: 0;
+	--frost-on-desktop: 0;
+}
+
+/* Registered, as `--glass` below, and on its own: only the backdrops read it. */
+@property --frost {
+	syntax: '<number>';
+	inherits: true;
+	initial-value: 0;
+}
+:root,
+[data-density],
+[data-backdrop] {
+	--frost: calc(
+		var(--frost-on-touch, 0) * var(--touch, 0) + var(--frost-on-desktop, 0) * (1 - var(--touch, 0))
+	);
+}
+
+/*
+ * What is behind what takes the screen: a dim, and with the backdrop flag frosted too. Either can
+ * be set again after this file.
+ */
+:root {
+	--backdrop: oklch(0 0 0 / 0.25);
+	--backdrop-filter: blur(6px);
 }
 
 /* Registered, so a style query can read it as the number it computes to. */
@@ -2245,6 +2288,195 @@
 	}
 }
 
+/*
+ * A table drawn as cards, one per row, as a list on a phone (Table's `stack`). The row's name is the
+ * title of its card, with its checkbox before it and its buttons after it; under them each value
+ * stands after its column's name (`data-label`, written by the table). The header keeps what can be
+ * pressed, the sortable names and the box that chooses all; the rest of it is left to a screen
+ * reader. Everything here overrides what the table sets on its parts inline, thus `!important`.
+ */
+@utility table-stack {
+	display: block !important;
+	width: 100% !important;
+	min-width: 0 !important;
+	padding: 0.5rem;
+
+	& colgroup {
+		display: none;
+	}
+
+	& :is(thead, tbody, tfoot, caption) {
+		display: block;
+	}
+
+	& tr:not([data-virtual-spacer]) {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		column-gap: 0.625rem;
+	}
+
+	/* A cell of a hidden column stays hidden. */
+	& :is(th, td):not([aria-hidden]) {
+		display: flex !important;
+		position: static !important;
+		width: auto !important;
+		min-width: 0 !important;
+		max-width: none !important;
+		height: auto !important;
+		padding: 0;
+		border: 0;
+		background: none !important;
+		box-shadow: none !important;
+		white-space: normal !important;
+		text-align: start;
+	}
+
+	& tbody tr > * {
+		order: 1;
+		flex: 1 0 100%;
+		justify-content: space-between;
+		align-items: baseline;
+		gap: 0.75rem;
+		min-height: 1.5rem;
+	}
+
+	& tbody tr > :not([data-table-lead], .table-check, .table-actions)::before {
+		content: attr(data-label);
+		content: attr(data-label) / '';
+		flex: none;
+		color: var(--color-ink-muted);
+	}
+
+	& tbody tr > :empty {
+		display: none !important;
+	}
+
+	/* The title line: the box, the name, the buttons. */
+	& tbody tr > [data-table-lead] {
+		order: -1;
+		flex: 1 1 0%;
+		justify-content: flex-start;
+		align-items: center;
+		min-height: 2rem;
+		font-weight: 500;
+		font-size: 1.0625em;
+	}
+
+	& tbody tr > .table-check {
+		order: -2;
+		flex: none;
+		align-items: center;
+	}
+
+	& tbody tr > .table-actions {
+		order: 0;
+		flex: none;
+		align-items: center;
+		margin-block: -0.25rem;
+		margin-inline-end: -0.25rem;
+	}
+
+	& .table-check > [data-table-checkbox] {
+		margin: 0;
+	}
+
+	& tbody tr:not([data-empty]) {
+		padding: 0.625rem 0.75rem;
+		margin-bottom: 0.5rem;
+		row-gap: 0.125rem;
+		border-radius: calc(max(0px, var(--panel-round, 0.75rem) - 0.5rem) * var(--corner-scale, 1));
+		background:
+			linear-gradient(var(--row-fill), var(--row-fill)),
+			color-mix(in oklch, var(--color-ink) 4%, transparent);
+	}
+
+	& tbody tr:last-child {
+		margin-bottom: 0;
+	}
+
+	/* A section's name and the empty message stand on no card. */
+	& tbody tr[data-table-section] {
+		background: none;
+		padding-block: 0.25rem;
+	}
+
+	& tbody tr[data-table-section] > * {
+		justify-content: flex-start;
+	}
+
+	& tbody tr[data-table-section] > *::before {
+		content: none;
+	}
+
+	& tbody tr[data-table-section] > * > * {
+		width: 100%;
+	}
+
+	& tbody tr[data-empty] > td {
+		justify-content: center;
+		min-height: 6rem;
+		text-align: center;
+
+		& > * {
+			width: 100%;
+		}
+
+		&::before {
+			content: none;
+		}
+	}
+
+	/* The footer's values on one line, the first at the start and the last at the end. */
+	& tfoot tr {
+		justify-content: space-between;
+		padding: 0.5rem 0.75rem 0.25rem;
+	}
+
+	/* The names that sort, as a row of chips that scrolls when they do not fit. */
+	& thead tr:not([data-virtual-spacer]) {
+		flex-wrap: nowrap;
+		column-gap: 0.25rem;
+		overflow-x: auto;
+		scrollbar-width: none;
+	}
+
+	/* Out of sight, not out of the tree: a name that cannot be pressed. */
+	& thead th:not([data-sortable], .table-check):not([aria-hidden]) {
+		position: absolute !important;
+		width: 1px !important;
+		height: 1px !important;
+		overflow: hidden !important;
+		clip-path: inset(50%);
+	}
+
+	& thead th:is([data-sortable], .table-check) {
+		flex: none;
+		align-items: center;
+		min-height: 2.75rem;
+	}
+
+	& thead th[data-sortable] > button {
+		margin: 0;
+		padding-inline: 0.5rem;
+		height: 1.75rem;
+		flex-direction: row;
+		background-color: color-mix(in oklch, var(--color-ink) 5%, transparent);
+
+		& svg {
+			opacity: 1;
+		}
+	}
+
+	& thead .table-check {
+		padding-inline: 0.75rem 0.375rem;
+	}
+
+	& thead th[data-sortable] [data-table-column-resizer] {
+		display: none;
+	}
+}
+
 @utility scroll-fade-y {
 	--scroll-fade-size: 1.5rem;
 	mask-image: linear-gradient(
@@ -2263,6 +2495,81 @@
 		animation-range:
 			0 var(--scroll-fade-size),
 			calc(100% - var(--scroll-fade-size)) 100%;
+	}
+}
+
+/*
+ * `scroll-fade-y` as a blur, for the rows of a picker: one pane at each end, drawn while the
+ * scroll goes on past it. The list takes its surface's colour (`--scroll-edge-color`), as a blur
+ * with no ground under it lies over the sharp rows. On glass, and where CSS cannot drive it from
+ * the scroll, it stays the fade.
+ */
+@utility scroll-blur-y {
+	@apply scroll-fade-y;
+
+	@supports (animation-timeline: scroll()) and
+		((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+		@container style(--glass: 0) {
+			mask-image: none;
+			animation: none;
+			background-color: var(--scroll-edge-color, var(--overlay));
+			will-change: opacity;
+
+			/* Past the list's own padding; the margins give back the room and the flex gap. */
+			&::before,
+			&::after {
+				--ground: var(--scroll-edge-color, var(--overlay));
+				content: '';
+				display: block;
+				flex: none;
+				position: sticky;
+				z-index: 1;
+				height: calc(var(--scroll-fade-size) + 0.5rem);
+				pointer-events: none;
+				-webkit-backdrop-filter: blur(3px);
+				backdrop-filter: blur(3px);
+				background-image: linear-gradient(
+					var(--to),
+					color-mix(in srgb, var(--ground) 70%, transparent),
+					transparent
+				);
+				mask-image: linear-gradient(var(--to), black 45%, transparent);
+				animation: scroll-edge-in linear both;
+				animation-timeline: scroll(nearest y);
+			}
+			&::before {
+				--to: to bottom;
+				top: -0.5rem;
+				margin-bottom: calc(
+					-1 * (var(--scroll-fade-size) + 0.5rem + var(--scroll-fade-gap, 0.125rem))
+				);
+				animation-range: 0 var(--scroll-fade-size);
+			}
+			&::after {
+				--to: to top;
+				bottom: -0.5rem;
+				margin-top: calc(
+					-1 * (var(--scroll-fade-size) + 0.5rem + var(--scroll-fade-gap, 0.125rem))
+				);
+				animation-direction: reverse;
+				animation-range: calc(100% - var(--scroll-fade-size)) 100%;
+			}
+		}
+	}
+
+	/* The wash alone while the panel comes or goes, which would draw a blur again on each frame. */
+	:where([data-entering], [data-exiting]) &::before,
+	:where([data-entering], [data-exiting]) &::after {
+		-webkit-backdrop-filter: none;
+		backdrop-filter: none;
+	}
+
+	@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+		&::before,
+		&::after {
+			-webkit-backdrop-filter: none;
+			backdrop-filter: none;
+		}
 	}
 }
 
@@ -2302,7 +2609,7 @@
  * Scroll edge (`ScrollEdge`): content that passes under floating controls blurs more the closer
  * it gets to the edge, under a wash of the surface it stands on.
  *
- * The blur is six panes stacked, each blurring what the ones before it drew and reaching less far
+ * The blur is three panes stacked, each blurring what the ones before it drew and reaching less far
  * than the last, so the sum grows from nothing. A mask eases the end of each, and a clip path ends
  * it at the same place: Chrome on some Android phones ignores the mask of a backdrop blur, and
  * without the clip the whole reach blurs at full strength up to a hard line. Past its clip a pane
@@ -2394,6 +2701,13 @@
 	}
 }
 
+@keyframes scroll-edge-held {
+	from,
+	to {
+		--scroll-panes: none;
+	}
+}
+
 @layer components {
 	[data-scroll-edge='top'] {
 		--scroll-edge-to: to bottom;
@@ -2461,10 +2775,10 @@
 	}
 
 	/* The room kept under a float: 0 where nothing floats, and any class of the scroller's wins.
-	   One selector for both ends, as the holder of a bare edge is the app's element, any tag.
-	   The one `:has()` of the edges: the rest asks `data-edge-holder`, which a script writes, and
-	   an address with an anchor is scrolled to before any runs. */
-	:where(:has(> [data-scroll-edge]:not([data-holds], [data-beside]))),
+	   An address with an anchor is scrolled to before a script runs: `data-scroll-clear`, in the
+	   markup, keeps that one clear too. */
+	:where([data-edge-holder~='mask']),
+	:where([data-scroll-clear]),
 	:where([data-scroll-under]) {
 		scroll-padding-top: calc(
 			var(--scroll-edge-clear-top) +
@@ -2535,7 +2849,9 @@
 	}
 
 	/* The panes: `--rest` is what each leaves clear of the reach, `--over` how far it runs on under
-	   its clip. The blurs add up as squares, to `--scroll-edge-blur` at the edge. */
+	   its clip. The blurs add up as squares, to `--scroll-edge-blur` at the edge. A browser draws
+	   each again on every frame of a scroll, so there are only as many as it takes to show no step:
+	   three, each over a long fade. */
 	[data-scroll-edge-effect] > [data-pane] {
 		/* 0, or past any percentage where something floats over the edge: its `--rest` then falls to
 		   the floor of its `max`, that of an edge that holds. */
@@ -2546,10 +2862,10 @@
 		backdrop-filter: blur(var(--pane-blur));
 		mask-image: linear-gradient(
 			var(--scroll-edge-to),
-			black calc(70% - var(--over)),
-			rgb(0 0 0 / 0.84) calc(77.5% - var(--over)),
-			rgb(0 0 0 / 0.5) calc(85% - var(--over)),
-			rgb(0 0 0 / 0.16) calc(92.5% - var(--over)),
+			black calc(62.5% - var(--over)),
+			rgb(0 0 0 / 0.84) calc(71.875% - var(--over)),
+			rgb(0 0 0 / 0.5) calc(81.25% - var(--over)),
+			rgb(0 0 0 / 0.16) calc(90.625% - var(--over)),
 			transparent calc(100% - var(--over))
 		);
 	}
@@ -2570,91 +2886,28 @@
 		clip-path: inset(0 0 0 var(--over));
 	}
 	[data-scroll-edge-effect] > [data-pane='1'] {
-		--rest: max(2%, 8% - var(--under));
-		--pane-blur: calc(var(--scroll-edge-blur, 8px) * 0.06);
+		--rest: max(1%, 6% - var(--under));
+		--pane-blur: calc(var(--scroll-edge-blur, 8px) * 0.12);
 	}
 	[data-scroll-edge-effect] > [data-pane='2'] {
-		--rest: max(7%, 18% - var(--under));
-		--pane-blur: calc(var(--scroll-edge-blur, 8px) * 0.115);
+		--rest: max(6%, 22% - var(--under));
+		--pane-blur: calc(var(--scroll-edge-blur, 8px) * 0.335);
 	}
 	[data-scroll-edge-effect] > [data-pane='3'] {
-		--rest: max(12%, 28% - var(--under));
-		--pane-blur: calc(var(--scroll-edge-blur, 8px) * 0.202);
-	}
-	[data-scroll-edge-effect] > [data-pane='4'] {
-		--rest: max(19%, 39% - var(--under));
-		--pane-blur: calc(var(--scroll-edge-blur, 8px) * 0.345);
-	}
-	[data-scroll-edge-effect] > [data-pane='5'] {
-		--rest: max(29%, 51% - var(--under));
-		--pane-blur: calc(var(--scroll-edge-blur, 8px) * 0.535);
-	}
-	[data-scroll-edge-effect] > [data-pane='6'] {
-		--rest: max(41%, 63% - var(--under));
-		--pane-blur: calc(var(--scroll-edge-blur, 8px) * 0.733);
+		--rest: max(23%, 48% - var(--under));
+		--pane-blur: calc(var(--scroll-edge-blur, 8px) * 0.934);
 	}
 
 	/* Holding something, the blur reaches further in: a title stands as far as some 70% of the way,
 	   and what passes under it must not be read through it. */
 	[data-scroll-edge][data-holds] > [data-scroll-edge-effect] > [data-pane='1'] {
-		--rest: 2%;
+		--rest: 1%;
 	}
 	[data-scroll-edge][data-holds] > [data-scroll-edge-effect] > [data-pane='2'] {
-		--rest: 7%;
+		--rest: 6%;
 	}
 	[data-scroll-edge][data-holds] > [data-scroll-edge-effect] > [data-pane='3'] {
-		--rest: 12%;
-	}
-	[data-scroll-edge][data-holds] > [data-scroll-edge-effect] > [data-pane='4'] {
-		--rest: 19%;
-	}
-	[data-scroll-edge][data-holds] > [data-scroll-edge-effect] > [data-pane='5'] {
-		--rest: 29%;
-	}
-	[data-scroll-edge][data-holds] > [data-scroll-edge-effect] > [data-pane='6'] {
-		--rest: 41%;
-	}
-
-	/*
-	 * A phone draws each blurred pane again on every frame of a scroll, and six at each edge leave
-	 * it late with the content that comes in. Three do it there, each over a longer fade, fitted
-	 * to look as the six do. Their squares still add up to the blur at the edge.
-	 */
-	@media (pointer: coarse) {
-		[data-scroll-edge-effect] > [data-pane]:is([data-pane='1'], [data-pane='3'], [data-pane='5']) {
-			display: none;
-		}
-		[data-scroll-edge-effect] > [data-pane] {
-			mask-image: linear-gradient(
-				var(--scroll-edge-to),
-				black calc(62.5% - var(--over)),
-				rgb(0 0 0 / 0.84) calc(71.875% - var(--over)),
-				rgb(0 0 0 / 0.5) calc(81.25% - var(--over)),
-				rgb(0 0 0 / 0.16) calc(90.625% - var(--over)),
-				transparent calc(100% - var(--over))
-			);
-		}
-		[data-scroll-edge-effect] > [data-pane='2'] {
-			--rest: max(1%, 6% - var(--under));
-			--pane-blur: calc(var(--scroll-edge-blur, 8px) * 0.12);
-		}
-		[data-scroll-edge-effect] > [data-pane='4'] {
-			--rest: max(6%, 22% - var(--under));
-			--pane-blur: calc(var(--scroll-edge-blur, 8px) * 0.335);
-		}
-		[data-scroll-edge-effect] > [data-pane='6'] {
-			--rest: max(23%, 48% - var(--under));
-			--pane-blur: calc(var(--scroll-edge-blur, 8px) * 0.934);
-		}
-		[data-scroll-edge][data-holds] > [data-scroll-edge-effect] > [data-pane='2'] {
-			--rest: 1%;
-		}
-		[data-scroll-edge][data-holds] > [data-scroll-edge-effect] > [data-pane='4'] {
-			--rest: 6%;
-		}
-		[data-scroll-edge][data-holds] > [data-scroll-edge-effect] > [data-pane='6'] {
-			--rest: 23%;
-		}
+		--rest: 23%;
 	}
 
 	/* `--scroll-edge-wash` thins the wash, for content whose colour should reach the edge. */
@@ -2796,10 +3049,48 @@
 		visibility: visible;
 	}
 
+	/* A message list takes the corners of the box it fills, square on a side where something else
+	   stands in it: an edge must not round there. Of no weight, so a class of the app's wins. */
+	:where([data-message-list-root]) {
+		border-radius: inherit;
+	}
+	:where([data-message-list-root]:not(:first-child)) {
+		border-top-left-radius: 0;
+		border-top-right-radius: 0;
+	}
+	:where([data-message-list-root]:not(:last-child)) {
+		border-bottom-right-radius: 0;
+		border-bottom-left-radius: 0;
+	}
+
 	/* A panel on its way in draws its blur again on each frame: the panes come when it is there.
 	   Not drawn rather than see-through, so that they appear with nothing to ease. */
 	[data-entering] [data-scroll-edge][data-beside] > [data-scroll-edge-effect] > [data-pane] {
 		display: none;
+	}
+
+	/* A panel dragged draws its blur again on each frame: the panes stand down, the wash stays.
+	   Let go, they wait for the landing and their blur eases in, where the lift would pop them. A
+	   pane leaving `display: none` is drawn at once, so the wait is an animation on the box around
+	   them, and `--scroll-panes` what it holds. */
+	:where([data-scroll-edge-effect] > [data-pane]) {
+		display: var(--scroll-panes, block);
+	}
+	[data-drawer-content][data-swiping] [data-scroll-edge-effect] {
+		--scroll-panes: none;
+	}
+	[data-drawer-content][data-swiped]:not([data-swiping]) [data-scroll-edge-effect] {
+		animation: scroll-edge-held 260ms;
+	}
+	:where([data-drawer-content][data-swiped]) [data-scroll-edge-effect] > [data-pane] {
+		transition:
+			backdrop-filter 150ms linear,
+			-webkit-backdrop-filter 150ms linear;
+
+		@starting-style {
+			-webkit-backdrop-filter: blur(0px);
+			backdrop-filter: blur(0px);
+		}
 	}
 
 	/* The wash alone, held further in, where there is no blur to keep the controls readable. */
@@ -2908,7 +3199,7 @@
 	/* On glass a wash is a band of flat colour over what shows through: the mask instead. */
 	@container style(--glass: 1) {
 		.glass :where([data-edge-holder~='mask']),
-		.glass :where([data-scroll-under]) {
+		:is(.glass, .glass-behind) :where([data-scroll-under]) {
 			mask-image: var(--scroll-edge-mask);
 			/* In full: a minifier drops a shorthand with no name, and its fill with it. */
 			animation-timing-function: linear;
@@ -2926,27 +3217,42 @@
 				[data-scroll-edge='top'],
 				[data-scroll-edge='bottom']
 			)[data-show='scroll'][data-position='sticky']:not([data-holds])
-			> [data-scroll-edge-effect] {
+			> [data-scroll-edge-effect],
+		/* The card of a menu's sheet has its glass behind its rows, not around them. */
+		.glass-behind [data-scroll-edge][data-beside] > [data-scroll-edge-effect] {
 			display: none;
 		}
 	}
-	/* Beside its scroller, as a drawer's, a blur loses its soft end under a squircle clip (Chrome
-	   drops its mask): the mask there too. */
+	/* Under a squircle clip Chrome drops the mask of a backdrop blur. Beside its scroller, as in a
+	   drawer, the box around the two (`data-scroll-frame`) stops clipping and the scroller cuts its
+	   own corners. The rows of a menu's sheet are clipped further out, for its pages: there the box
+	   around them is made the backdrop root, with its card's colour. */
 	@container style(--squircle: 1) and style(--glass: 0) {
-		:where([data-scroll-under][data-edges='beside']) {
-			mask-image: var(--scroll-edge-mask);
-			animation-timing-function: linear;
-			animation-fill-mode: both;
-			animation-name: var(--above, none), var(--below, none);
-			animation-timeline: scroll(self y), scroll(self y);
-			/* 2rem of scroll; 0.5rem under something that floats, so a row is gone before it gets
-		   there. */
-			animation-range:
-				0 calc(2rem - min(var(--scroll-edge-clear-top) * 999, 1.5rem)),
-				calc(100% - 2rem + min(var(--scroll-edge-clear-bottom) * 999, 1.5rem)) 100%;
+		:where([data-scroll-frame]) {
+			overflow: visible !important;
 		}
-		[data-scroll-edge][data-beside] > [data-scroll-edge-effect] {
-			display: none;
+		:where([data-scroll-under][data-edges='beside']),
+		:where([data-scroll-box]) {
+			border-radius: inherit;
+			corner-shape: inherit;
+		}
+		/* So do the title and the foot, each on its side: a picture across one would pass them. */
+		:where([data-scroll-frame]) :where([data-overlay-header]) {
+			overflow: clip;
+			border-top-left-radius: inherit;
+			border-top-right-radius: inherit;
+			corner-shape: inherit;
+		}
+		:where([data-scroll-frame]) :where([data-overlay-footer]) {
+			overflow: clip;
+			border-bottom-right-radius: inherit;
+			border-bottom-left-radius: inherit;
+			corner-shape: inherit;
+		}
+		/* Over the `will-change` of its class, which alone makes no root. */
+		[data-menu-body][data-scroll-frame] {
+			will-change: translate, opacity !important;
+			background-color: var(--overlay);
 		}
 	}
 	/* No scroll-driven animations: what is past each end is said. */
@@ -2993,6 +3299,32 @@
 		content: '';
 		position: absolute;
 		inset: min(var(--hit-area-inset, 0px), 50% - var(--tap-target, 0px) / 2);
+	}
+}
+
+/*
+ * The box behind a dialog, a sheet, the command palette or a held card. Frosted where the backdrop
+ * flag is on, which is read where the box inherits it, or where the box says `data-backdrop`
+ * itself; off, it has no `backdrop-filter` at all. Its part fades the whole box, thus the radius
+ * stays the same on every frame. A browser with no `backdrop-filter` keeps the dim.
+ */
+@utility overlay-backdrop {
+	background-color: var(--backdrop);
+	@container style(--frost: 1) {
+		&:is(.overlay-backdrop):not([data-backdrop='dim']) {
+			-webkit-backdrop-filter: var(--backdrop-filter);
+			backdrop-filter: var(--backdrop-filter);
+		}
+	}
+	&:is([data-backdrop='blur']) {
+		-webkit-backdrop-filter: var(--backdrop-filter);
+		backdrop-filter: var(--backdrop-filter);
+	}
+	@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+		&:is(.overlay-backdrop.overlay-backdrop) {
+			-webkit-backdrop-filter: none;
+			backdrop-filter: none;
+		}
 	}
 }
 
