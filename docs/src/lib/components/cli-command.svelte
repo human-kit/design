@@ -45,7 +45,7 @@
 		<div class="relative isolate" bind:this={list} data-pm-sliding={indicator.settled || undefined}>
 			<span
 				aria-hidden="true"
-				class="bg-hover pointer-events-none absolute top-0 left-0 -z-10 rounded-[var(--control-radius,0.5rem)] {indicator.moving
+				class="bg-hover corner-control pointer-events-none absolute top-0 left-0 -z-10 rounded-[var(--control-radius,0.5rem)] {indicator.moving
 					? 'transition-[transform,width] duration-250 ease-(--ease-move) motion-reduce:transition-none'
 					: ''}"
 				style={indicator.style}

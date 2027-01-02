@@ -39,7 +39,7 @@
 <dl class="mb-1 grid w-full shrink-0 grid-cols-2 gap-1" data-range-ends="">
 	{#each ends as end (end.part)}
 		<div
-			class="bg-ink/4 data-active:inset-ring-primary flex min-w-0 flex-col rounded-[var(--row-radius,0.5rem)] px-[var(--row-px,0.375rem)] py-1 data-active:inset-ring"
+			class="bg-ink/4 data-active:inset-ring-primary corner-control flex min-w-0 flex-col rounded-[var(--row-radius,0.5rem)] px-[var(--row-px,0.375rem)] py-1 data-active:inset-ring"
 			data-active={active === end.part || undefined}
 		>
 			<dt class="text-caption text-ink-muted">{end.label}</dt>

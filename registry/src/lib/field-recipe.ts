@@ -181,7 +181,7 @@ const looks = {
 const listSearchBox = lines(
 	'mx-[var(--panel-pad,0.25rem)] mt-[var(--panel-pad,0.25rem)] mb-[var(--panel-pad,0.25rem)] flex shrink-0 items-center gap-[calc(var(--row-gap,0.5rem)-2px)] touch:text-heading',
 	// Under the pill flag a full pill, as every field: a row's corner stops short of its height.
-	'rounded-[max(var(--row-radius,0.5rem),var(--pill-radius,0px))] px-[var(--row-px,0.375rem)]',
+	'rounded-[max(var(--row-radius,0.5rem),var(--pill-radius,0px))] corner-control px-[var(--row-px,0.375rem)]',
 	density.control.default,
 	box.within
 );
@@ -194,7 +194,7 @@ const listSearch = lines(listSearchBox, looks.within.filled);
  * field's less that room, so the two run parallel.
  */
 const segment = lines(
-	'rounded-[max(calc(3px*var(--corner-scale,1)),var(--pill-radius,0px))] touch:rounded-[max(1px,calc(var(--control-radius,0.5rem)-0.5rem*var(--corner-scale,1)))] px-0.5 outline-hidden',
+	'rounded-[max(calc(3px*var(--corner-scale,1)),var(--pill-radius,0px))] corner-control touch:rounded-[max(1px,calc(var(--control-radius,0.5rem)-0.5rem*var(--corner-scale,1)))] px-0.5 outline-hidden',
 	'data-placeholder:text-ink-subtle data-[type=literal]:px-0 data-[type=literal]:text-ink-subtle',
 	'data-focused:bg-primary data-focused:text-on-primary data-placeholder:data-focused:text-on-primary'
 );
@@ -213,10 +213,10 @@ export type FieldVariant = keyof typeof looks.self;
  * page into the field when it takes the focus. The inset and the parts inside grow with the box.
  */
 const face = {
-	sm: 'rounded-[var(--control-radius-sm,0.375rem)] text-small tracking-[var(--row-tracking,normal)] touch:text-heading',
+	sm: 'rounded-[var(--control-radius-sm,0.375rem)] corner-control text-small tracking-[var(--row-tracking,normal)] touch:text-heading',
 	default:
-		'rounded-[var(--control-radius,0.5rem)] text-body tracking-[var(--row-tracking,normal)] touch:text-heading',
-	lg: 'rounded-[var(--control-radius,0.5rem)] text-heading tracking-[var(--row-tracking,normal)]'
+		'rounded-[var(--control-radius,0.5rem)] corner-control text-body tracking-[var(--row-tracking,normal)] touch:text-heading',
+	lg: 'rounded-[var(--control-radius,0.5rem)] corner-control text-heading tracking-[var(--row-tracking,normal)]'
 } as const;
 
 /**
@@ -225,10 +225,10 @@ const face = {
  * too. Apart from its size, for a button whose fill is drawn on a part of its own.
  */
 const addonFace = {
-	sm: 'rounded-[calc(var(--control-radius-sm,0.375rem)-2px*var(--corner-scale,1))] [&_svg]:size-3 touch:[&_svg]:size-4',
+	sm: 'rounded-[calc(var(--control-radius-sm,0.375rem)-2px*var(--corner-scale,1))] corner-control [&_svg]:size-3 touch:[&_svg]:size-4',
 	default:
-		'rounded-[calc(var(--control-radius,0.5rem)-2px*var(--corner-scale,1))] [&_svg]:size-3.5 touch:[&_svg]:size-[var(--icon-size,1rem)]',
-	lg: 'rounded-[calc(var(--control-radius,0.5rem)-2px*var(--corner-scale,1))] [&_svg]:size-4 touch:[&_svg]:size-[var(--icon-size,1rem)]'
+		'rounded-[calc(var(--control-radius,0.5rem)-2px*var(--corner-scale,1))] corner-control [&_svg]:size-3.5 touch:[&_svg]:size-[var(--icon-size,1rem)]',
+	lg: 'rounded-[calc(var(--control-radius,0.5rem)-2px*var(--corner-scale,1))] corner-control [&_svg]:size-4 touch:[&_svg]:size-[var(--icon-size,1rem)]'
 } as const;
 
 export const fieldSize = {

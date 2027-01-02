@@ -21,7 +21,7 @@
 	class={cn(
 		density.row,
 		optionCheck.row,
-		'group/item relative shrink-0 cursor-default rounded-[var(--row-radius,0.5rem)]',
+		'group/item corner-control relative shrink-0 cursor-default rounded-[var(--row-radius,0.5rem)]',
 		density.text.row,
 		'text-ink transition-ink outline-hidden select-none',
 		'hovered:bg-hover in-data-focus-within:data-focused:bg-hover',

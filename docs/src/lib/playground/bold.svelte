@@ -441,7 +441,7 @@
 							<Input.Root
 								variant="ghost"
 								size="sm"
-								class="field-sizing-content h-6.5 max-w-72 min-w-20 rounded-lg px-2"
+								class="corner-theme field-sizing-content h-6.5 max-w-72 min-w-20 rounded-lg px-2"
 								aria-label={title(t.name)}
 								autocomplete="off"
 								bind:value={() => values[t.name] as string, (v) => (values[t.name] = v ?? '')}
@@ -475,7 +475,9 @@
 								     dock's end. Its word then starts under the caption's, as a pick's value
 								     does. Only the last: wrapped on a narrow screen, the others keep their
 								     place instead of spreading over the line. -->
-								<ToggleGroup.Item value={f.name} class="justify-start rounded-lg last:grow"
+								<ToggleGroup.Item
+									value={f.name}
+									class="corner-theme justify-start rounded-lg last:grow"
 									>{title(f.name)}</ToggleGroup.Item
 								>
 							{/each}

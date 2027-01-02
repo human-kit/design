@@ -61,8 +61,7 @@ const composerInset = '[--composer-inset:0.25rem]';
  * The frame's corner is a button's corner plus that room, so the two run parallel. In the pill look
  * a button is a circle, thus the frame takes its radius (half of a control less the 2px it gives up
  * on each side) plus the room, and not a field's half height. `--composer-radius` is that corner.
- * The control's radius is copied first: a class that reads it as a radius is kept round under the
- * pill flag, and a box that holds lines takes the squircle, as a textarea does.
+ * A box that holds lines takes the squircle, as a textarea does, and not a control's round corner.
  */
 const composerRadius = {
 	sm: '[--composer-corner:var(--control-radius-sm,0.375rem)] [--composer-radius:min(var(--composer-corner),calc((var(--control-height-sm,1.5rem)/2_-_2px_+_var(--composer-inset))*var(--corner-scale,1)))]',
@@ -230,7 +229,7 @@ export const composerVariants = tv({
 			sm: {
 				root: [
 					fieldSize.face.sm,
-					'rounded-[var(--composer-radius)]',
+					'corner-theme rounded-[var(--composer-radius)]',
 					composerInset,
 					composerRadius.sm
 				],
@@ -245,7 +244,7 @@ export const composerVariants = tv({
 			default: {
 				root: [
 					fieldSize.face.default,
-					'rounded-[var(--composer-radius)]',
+					'corner-theme rounded-[var(--composer-radius)]',
 					composerInset,
 					composerRadius.default
 				],
@@ -260,7 +259,7 @@ export const composerVariants = tv({
 			lg: {
 				root: [
 					fieldSize.face.lg,
-					'rounded-[var(--composer-radius)]',
+					'corner-theme rounded-[var(--composer-radius)]',
 					composerInset,
 					composerRadius.lg
 				],
@@ -282,10 +281,10 @@ export type ComposerSize = NonNullable<VariantProps<typeof composerVariants>['si
 
 /** The corner of a button inside the frame: the frame's less the room it sits in by. */
 const composerCorner = {
-	sm: 'rounded-[calc(var(--control-radius-sm,0.375rem)-var(--composer-inset)*var(--corner-scale,1))]',
+	sm: 'rounded-[calc(var(--control-radius-sm,0.375rem)-var(--composer-inset)*var(--corner-scale,1))] corner-control',
 	default:
-		'rounded-[calc(var(--control-radius,0.5rem)-var(--composer-inset)*var(--corner-scale,1))]',
-	lg: 'rounded-[calc(var(--control-radius,0.5rem)-var(--composer-inset)*var(--corner-scale,1))]'
+		'rounded-[calc(var(--control-radius,0.5rem)-var(--composer-inset)*var(--corner-scale,1))] corner-control',
+	lg: 'rounded-[calc(var(--control-radius,0.5rem)-var(--composer-inset)*var(--corner-scale,1))] corner-control'
 } as const;
 
 /**

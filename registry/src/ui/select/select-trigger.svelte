@@ -94,7 +94,7 @@
 	const triggerClass = $derived(
 		inline
 			? cn(
-					'relative inline-flex max-w-full min-w-0 cursor-pointer items-center gap-1 rounded-[var(--control-radius-sm,0.375rem)] text-start align-baseline',
+					'relative inline-flex max-w-full min-w-0 cursor-pointer items-center gap-1 rounded-[var(--control-radius-sm,0.375rem)] corner-control text-start align-baseline',
 					// As tall as its line to the eye; a finger or a pointer has more to meet.
 					'after:absolute after:inset-x-0 after:-inset-y-0.5 touch:after:-inset-y-2.5',
 					inlineText[size],

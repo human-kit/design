@@ -71,7 +71,7 @@ export const colorPickerVariants = tv({
 			'in-data-invalid:shadow-invalid in-data-invalid:focus-within:shadow-invalid-focus'
 		],
 		preview: cn(
-			'relative size-4 shrink-0 overflow-hidden rounded-[calc(var(--control-radius-sm,0.375rem)-0.25rem*var(--corner-scale,1))] inset-ring inset-ring-ink/10',
+			'relative size-4 shrink-0 overflow-hidden rounded-[calc(var(--control-radius-sm,0.375rem)-0.25rem*var(--corner-scale,1))] corner-control inset-ring inset-ring-ink/10',
 			checker
 		),
 		previewFill:

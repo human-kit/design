@@ -17,7 +17,7 @@
 </script>
 
 <div
-	class="bg-surface shadow-field touch:ps-3.5 touch:pe-1 flex h-(--control-height-lg) max-w-full min-w-0 items-center gap-2 rounded-(--control-radius) ps-2.5 pe-0.5"
+	class="bg-surface shadow-field touch:ps-3.5 touch:pe-1 corner-control flex h-(--control-height-lg) max-w-full min-w-0 items-center gap-2 rounded-(--control-radius) ps-2.5 pe-0.5"
 >
 	{#each commands as command (command.id)}
 		<!-- A long line scrolls sideways; the line is in the tab order for a keyboard to do so. -->
@@ -34,6 +34,6 @@
 	{/each}
 	<CopyButton
 		text={active.code}
-		class="touch:size-9 touch:rounded-[calc(var(--control-radius)-0.25rem*var(--corner-scale,1))] size-6.5 rounded-[calc(var(--control-radius)-2px*var(--corner-scale,1))]"
+		class="touch:size-9 touch:rounded-[calc(var(--control-radius)-0.25rem*var(--corner-scale,1))] corner-control size-6.5 rounded-[calc(var(--control-radius)-2px*var(--corner-scale,1))]"
 	/>
 </div>

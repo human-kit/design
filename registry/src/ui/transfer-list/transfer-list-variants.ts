@@ -55,7 +55,7 @@ export const transferListVariants = tv({
 			density.row,
 			density.text.row,
 			optionCheck.row,
-			'group/item relative shrink-0 cursor-default rounded-[var(--row-radius,0.5rem)]',
+			'group/item relative shrink-0 cursor-default rounded-[var(--row-radius,0.5rem)] corner-control',
 			'text-ink transition-ink outline-hidden select-none',
 			'hovered:bg-hover in-focus-within:data-focused:bg-hover',
 			'data-disabled:pointer-events-none data-disabled:opacity-45',
