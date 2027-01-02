@@ -30,7 +30,8 @@ export const doc: ComponentDoc = {
 		'Use `minValue` and `maxValue` for a window, and `isDateUnavailable` for single days that are taken or closed.',
 		'Show two months with `visibleMonths={2}` for a range that often crosses a month’s end.',
 		'The month names, the weekdays and the first day of the week come from the locale: wrap the app in a `LocaleProvider`, or set `firstDayOfWeek`.',
-		'On a touch screen a swipe across the days turns the month, as the arrows do.'
+		'On a touch screen the month follows a finger drawn across the days, and lands on the side it was thrown to. A short swipe turns back.',
+		'The ends of a chosen range are dragged to another day, by a finger or the mouse.'
 	],
 	accessibility: [
 		'Each month is a `grid` named by its heading. Today carries `aria-current="date"`, and the weekday over each column is named in full.',

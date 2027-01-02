@@ -16,7 +16,7 @@ export const clockVariants = tv({
 			'relative isolate flex items-center',
 			'mask-[linear-gradient(to_bottom,transparent,black_30%,black_70%,transparent)]'
 		],
-		band: [density.row, '-z-1 rounded-[var(--row-radius,0.5rem)] bg-hover'],
+		band: [density.row, '-z-1 rounded-[var(--row-radius,0.5rem)] corner-control bg-hover'],
 		separator: 'text-ink-subtle',
 		// Seven rows of the kit's 24px, the chosen one in the middle and three on each side; five of
 		// its 36px on a touch device.
@@ -36,7 +36,7 @@ export const clockVariants = tv({
 			'hover:text-ink data-selected:font-medium data-selected:text-ink',
 			// The keyboard focus of a column: the kit's focus drawn inward on the chosen row, as one
 			// outside it would be cut by the scroll.
-			'rounded-[var(--row-radius,0.5rem)] in-data-focus-visible:data-selected:shadow-focus-inset',
+			'rounded-[var(--row-radius,0.5rem)] corner-control in-data-focus-visible:data-selected:shadow-focus-inset',
 			'data-disabled:cursor-not-allowed data-disabled:opacity-45'
 		]
 	},

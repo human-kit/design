@@ -16,6 +16,8 @@
 	import { trackVisualViewport } from '@registry/lib/visual-viewport';
 	import { cn } from '@registry/lib/utils';
 	import * as Drawer from '@registry/ui/drawer';
+	import * as ScrollEdge from '@registry/ui/scroll-edge';
+	import { scrollUnder, type Under } from '@registry/lib/scroll-under';
 	import { menuItemVariants } from './menu-item-variants';
 	import { createPages, pageTiming } from './menu-pages';
 	import { getMenuForm, setMenuForm } from './menu-sheet-context';
@@ -191,6 +193,19 @@
 		window.addEventListener('pointercancel', out);
 	}
 
+	// The rows of a sheet that holds more than it shows fade at its ends, and a submenu's pass
+	// under its bar (`lib/scroll-under`).
+	let under = $state<Under>();
+	const runUnder = (list: HTMLElement) =>
+		scrollUnder(list, {
+			parts: () => {
+				const frame = list.parentElement!;
+				const header = frame.querySelector<HTMLElement>(':scope > [data-menu-bar]');
+				return { frame, header, footer: null, soft: true };
+			},
+			report: (next) => (under = next)
+		});
+
 	const rows = menuItemVariants();
 	const bar = sheetBarVariants();
 	// No pointer rests on a row of a sheet, thus no row waits quiet for one: each is in full ink,
@@ -208,14 +223,16 @@
 	<div
 		role="none"
 		data-menu-body
-		class="flex min-h-0 flex-col will-change-[translate]"
+		class="relative flex min-h-0 flex-col rounded-[var(--panel-radius,0.75rem)] will-change-[translate]"
 		onpointerdown={light}
 	>
 		{#if isSubmenu}
 			<div
 				role="none"
 				data-menu-bar
-				class={bar.root({ class: 'border-line shrink-0 border-b pt-1.5 pb-1.5' })}
+				class={bar.root({
+					class: 'border-line shrink-0 border-b pt-1.5 pb-1.5 data-floats:border-transparent'
+				})}
 			>
 				<div role="none" class={bar.start()}>
 					<MenuPrimitive.Item
@@ -248,13 +265,15 @@
 			role="none"
 			data-menu-rows
 			class={cn(
-				'flex min-h-0 flex-col gap-0.5 overflow-y-auto overscroll-contain rounded-[var(--panel-radius,0.75rem)]',
+				'flex min-h-0 grow flex-col gap-0.5 overflow-y-auto overscroll-contain rounded-[var(--panel-radius,0.75rem)]',
 				!flush && 'p-[var(--panel-pad,0.25rem)]'
 			)}
 			onpointerentercapture={holdHover}
+			{@attach runUnder}
 		>
 			{@render children?.()}
 		</div>
+		{#if under}<ScrollEdge.Beside {under} />{/if}
 	</div>
 {/snippet}
 

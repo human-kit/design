@@ -22,7 +22,12 @@
 	aria-label={ariaLabel ?? labels.options}
 	class={styles.list({
 		// A virtual list scrolls a row flush with its edge: under the keyboard it would sit in the fade.
-		class: [restProps.virtualizer && 'has-[[role=option][data-focus-visible]]:mask-none', className]
+		class: [
+			restProps.virtualizer
+				? 'scroll-fade-y has-[[role=option][data-focus-visible]]:mask-none'
+				: 'scroll-blur-y',
+			className
+		]
 	})}
 	{...restProps}
 />

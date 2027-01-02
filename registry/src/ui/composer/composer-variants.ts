@@ -45,10 +45,10 @@ const prose = [
  * (4px) from the frame's edge, as the buttons and the files do: the text's inset less that room.
  */
 const proseSize = {
-	sm: '[&_pre]:-mx-0.5 touch:[&_pre]:-mx-1 [&_pre]:px-1.5 touch:[&_pre]:px-2.5 [&_pre]:rounded-[calc(var(--stack-radius-sm,0.375rem)-4px*var(--corner-scale,1))] [&_img:not(.ProseMirror-separator)]:-ms-0.5 touch:[&_img:not(.ProseMirror-separator)]:-ms-1 [&_img:not(.ProseMirror-separator)]:max-w-[calc(100%+0.25rem)] touch:[&_img:not(.ProseMirror-separator)]:max-w-[calc(100%+0.5rem)] [&_img:not(.ProseMirror-separator)]:rounded-[calc(var(--stack-radius-sm,0.375rem)-4px*var(--corner-scale,1))]',
+	sm: '[&_pre]:-mx-0.5 touch:[&_pre]:-mx-1 [&_pre]:px-1.5 touch:[&_pre]:px-2.5 [&_pre]:rounded-[calc(var(--composer-radius,var(--stack-radius-sm,0.375rem))-4px*var(--corner-scale,1))] [&_img:not(.ProseMirror-separator)]:-ms-0.5 touch:[&_img:not(.ProseMirror-separator)]:-ms-1 [&_img:not(.ProseMirror-separator)]:max-w-[calc(100%+0.25rem)] touch:[&_img:not(.ProseMirror-separator)]:max-w-[calc(100%+0.5rem)] [&_img:not(.ProseMirror-separator)]:rounded-[calc(var(--composer-radius,var(--stack-radius-sm,0.375rem))-4px*var(--corner-scale,1))]',
 	default:
-		'[&_pre]:-mx-1 touch:[&_pre]:-mx-1.5 [&_pre]:px-2 touch:[&_pre]:px-3 [&_pre]:rounded-[calc(var(--stack-radius,0.5rem)-4px*var(--corner-scale,1))] [&_img:not(.ProseMirror-separator)]:-ms-1 touch:[&_img:not(.ProseMirror-separator)]:-ms-1.5 [&_img:not(.ProseMirror-separator)]:max-w-[calc(100%+0.5rem)] touch:[&_img:not(.ProseMirror-separator)]:max-w-[calc(100%+0.75rem)] [&_img:not(.ProseMirror-separator)]:rounded-[calc(var(--stack-radius,0.5rem)-4px*var(--corner-scale,1))]',
-	lg: '[&_pre]:-mx-1.5 touch:[&_pre]:-mx-2 [&_pre]:px-2.5 touch:[&_pre]:px-3.5 [&_pre]:rounded-[calc(var(--stack-radius,0.5rem)-4px*var(--corner-scale,1))] [&_img:not(.ProseMirror-separator)]:-ms-1.5 touch:[&_img:not(.ProseMirror-separator)]:-ms-2 [&_img:not(.ProseMirror-separator)]:max-w-[calc(100%+0.75rem)] touch:[&_img:not(.ProseMirror-separator)]:max-w-[calc(100%+1rem)] [&_img:not(.ProseMirror-separator)]:rounded-[calc(var(--stack-radius,0.5rem)-4px*var(--corner-scale,1))]'
+		'[&_pre]:-mx-1 touch:[&_pre]:-mx-1.5 [&_pre]:px-2 touch:[&_pre]:px-3 [&_pre]:rounded-[calc(var(--composer-radius,var(--stack-radius,0.5rem))-4px*var(--corner-scale,1))] [&_img:not(.ProseMirror-separator)]:-ms-1 touch:[&_img:not(.ProseMirror-separator)]:-ms-1.5 [&_img:not(.ProseMirror-separator)]:max-w-[calc(100%+0.5rem)] touch:[&_img:not(.ProseMirror-separator)]:max-w-[calc(100%+0.75rem)] [&_img:not(.ProseMirror-separator)]:rounded-[calc(var(--composer-radius,var(--stack-radius,0.5rem))-4px*var(--corner-scale,1))]',
+	lg: '[&_pre]:-mx-1.5 touch:[&_pre]:-mx-2 [&_pre]:px-2.5 touch:[&_pre]:px-3.5 [&_pre]:rounded-[calc(var(--composer-radius,var(--stack-radius,0.5rem))-4px*var(--corner-scale,1))] [&_img:not(.ProseMirror-separator)]:-ms-1.5 touch:[&_img:not(.ProseMirror-separator)]:-ms-2 [&_img:not(.ProseMirror-separator)]:max-w-[calc(100%+0.75rem)] touch:[&_img:not(.ProseMirror-separator)]:max-w-[calc(100%+1rem)] [&_img:not(.ProseMirror-separator)]:rounded-[calc(var(--composer-radius,var(--stack-radius,0.5rem))-4px*var(--corner-scale,1))]'
 } as const;
 
 /**
@@ -56,6 +56,19 @@ const proseSize = {
  * leaves around its rows, at every size and density. The text's own inset is the field's.
  */
 const composerInset = '[--composer-inset:0.25rem]';
+
+/**
+ * The frame's corner is a button's corner plus that room, so the two run parallel. In the pill look
+ * a button is a circle, thus the frame takes its radius (half of a control less the 2px it gives up
+ * on each side) plus the room, and not a field's half height. `--composer-radius` is that corner.
+ * A box that holds lines takes the squircle, as a textarea does, and not a control's round corner.
+ */
+const composerRadius = {
+	sm: '[--composer-corner:var(--control-radius-sm,0.375rem)] [--composer-radius:min(var(--composer-corner),calc((var(--control-height-sm,1.5rem)/2_-_2px_+_var(--composer-inset))*var(--corner-scale,1)))]',
+	default:
+		'[--composer-corner:var(--control-radius,0.5rem)] [--composer-radius:min(var(--composer-corner),calc((var(--control-height,1.625rem)/2_-_2px_+_var(--composer-inset))*var(--corner-scale,1)))]',
+	lg: '[--composer-corner:var(--control-radius,0.5rem)] [--composer-radius:min(var(--composer-corner),calc((var(--control-height-lg,1.875rem)/2_-_2px_+_var(--composer-inset))*var(--corner-scale,1)))]'
+} as const;
 
 /**
  * A row with more past an edge fades out there (`data-cut-start`, `data-cut-end`, set by
@@ -214,33 +227,48 @@ export const composerVariants = tv({
 		},
 		size: {
 			sm: {
-				root: [fieldSize.face.sm, 'rounded-[var(--stack-radius-sm,0.375rem)]', composerInset],
+				root: [
+					fieldSize.face.sm,
+					'corner-theme rounded-[var(--composer-radius)]',
+					composerInset,
+					composerRadius.sm
+				],
 				content: [fieldSize.inline.sm, fieldSize.block.sm, proseSize.sm],
 				note: fieldSize.inline.sm,
 				attachment:
-					'rounded-[calc(var(--stack-radius-sm,0.375rem)-var(--composer-inset)*var(--corner-scale,1))]',
+					'rounded-[calc(var(--composer-radius)-var(--composer-inset)*var(--corner-scale,1))]',
 				thumb:
-					'rounded-[calc(var(--stack-radius-sm,0.375rem)-(var(--composer-inset)+2px)*var(--corner-scale,1))]',
+					'rounded-[calc(var(--composer-radius)-(var(--composer-inset)+2px)*var(--corner-scale,1))]',
 				prose: ['text-small leading-4 touch:text-heading touch:leading-5', proseSize.sm]
 			},
 			default: {
-				root: [fieldSize.face.default, 'rounded-[var(--stack-radius,0.5rem)]', composerInset],
+				root: [
+					fieldSize.face.default,
+					'corner-theme rounded-[var(--composer-radius)]',
+					composerInset,
+					composerRadius.default
+				],
 				content: [fieldSize.inline.default, fieldSize.block.default, proseSize.default],
 				note: fieldSize.inline.default,
 				attachment:
-					'rounded-[calc(var(--stack-radius,0.5rem)-var(--composer-inset)*var(--corner-scale,1))]',
+					'rounded-[calc(var(--composer-radius)-var(--composer-inset)*var(--corner-scale,1))]',
 				thumb:
-					'rounded-[calc(var(--stack-radius,0.5rem)-(var(--composer-inset)+2px)*var(--corner-scale,1))]',
+					'rounded-[calc(var(--composer-radius)-(var(--composer-inset)+2px)*var(--corner-scale,1))]',
 				prose: ['text-body leading-5 touch:text-heading', proseSize.default]
 			},
 			lg: {
-				root: [fieldSize.face.lg, 'rounded-[var(--stack-radius,0.5rem)]', composerInset],
+				root: [
+					fieldSize.face.lg,
+					'corner-theme rounded-[var(--composer-radius)]',
+					composerInset,
+					composerRadius.lg
+				],
 				content: [fieldSize.inline.lg, fieldSize.block.lg, proseSize.lg],
 				note: fieldSize.inline.lg,
 				attachment:
-					'rounded-[calc(var(--stack-radius,0.5rem)-var(--composer-inset)*var(--corner-scale,1))]',
+					'rounded-[calc(var(--composer-radius)-var(--composer-inset)*var(--corner-scale,1))]',
 				thumb:
-					'rounded-[calc(var(--stack-radius,0.5rem)-(var(--composer-inset)+2px)*var(--corner-scale,1))]',
+					'rounded-[calc(var(--composer-radius)-(var(--composer-inset)+2px)*var(--corner-scale,1))]',
 				prose: ['text-heading leading-6', proseSize.lg]
 			}
 		}
@@ -253,10 +281,10 @@ export type ComposerSize = NonNullable<VariantProps<typeof composerVariants>['si
 
 /** The corner of a button inside the frame: the frame's less the room it sits in by. */
 const composerCorner = {
-	sm: 'rounded-[calc(var(--control-radius-sm,0.375rem)-var(--composer-inset)*var(--corner-scale,1))]',
+	sm: 'rounded-[calc(var(--control-radius-sm,0.375rem)-var(--composer-inset)*var(--corner-scale,1))] corner-control',
 	default:
-		'rounded-[calc(var(--control-radius,0.5rem)-var(--composer-inset)*var(--corner-scale,1))]',
-	lg: 'rounded-[calc(var(--control-radius,0.5rem)-var(--composer-inset)*var(--corner-scale,1))]'
+		'rounded-[calc(var(--control-radius,0.5rem)-var(--composer-inset)*var(--corner-scale,1))] corner-control',
+	lg: 'rounded-[calc(var(--control-radius,0.5rem)-var(--composer-inset)*var(--corner-scale,1))] corner-control'
 } as const;
 
 /**

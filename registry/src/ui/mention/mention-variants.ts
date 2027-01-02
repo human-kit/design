@@ -97,11 +97,15 @@ export const mentionVariants = tv({
 			class: { root: fieldSize.face.lg, control: [fieldSize.inline.lg, fieldSize.block.lg] }
 		},
 		// Several lines, thus no pill: the corner of a one-line field, as the textarea's.
-		{ multiline: true, size: 'sm', class: { root: 'rounded-[var(--stack-radius-sm,0.375rem)]' } },
+		{
+			multiline: true,
+			size: 'sm',
+			class: { root: 'corner-theme rounded-[var(--stack-radius-sm,0.375rem)]' }
+		},
 		{
 			multiline: true,
 			size: ['default', 'lg'],
-			class: { root: 'rounded-[var(--stack-radius,0.5rem)]' }
+			class: { root: 'corner-theme rounded-[var(--stack-radius,0.5rem)]' }
 		},
 		// The text of a line starts where the line does.
 		{ variant: 'underline', class: { control: 'px-0' } }
@@ -184,7 +188,7 @@ const TOKEN_MASK = [
  * cut close to the first and last glyphs, thus it reaches a little further (0.11em).
  */
 export function mentionTokenClass(tone: MentionTone) {
-	return `-mx-[var(--token-reach)] rounded-[max(2px,var(--pill-radius,0px))] [--token-radius:min(max(2px,var(--pill-radius,0px)),calc((1lh-4px)/2))] [--token-reach:calc(0.08em+min(var(--pill-radius,0px),0.03em))] px-[var(--token-reach)] py-0 box-decoration-clone ${TOKEN_MASK} transition-[background-color] duration-100 ${TONES[tone]}`;
+	return `-mx-[var(--token-reach)] rounded-[max(2px,var(--pill-radius,0px))] corner-control [--token-radius:min(max(2px,var(--pill-radius,0px)),calc((1lh-4px)/2))] [--token-reach:calc(0.08em+min(var(--pill-radius,0px),0.03em))] px-[var(--token-reach)] py-0 box-decoration-clone ${TOKEN_MASK} transition-[background-color] duration-100 ${TONES[tone]}`;
 }
 
 export const mentionTones = Object.keys(TONES) as MentionTone[];
@@ -212,11 +216,11 @@ export const mentionPopupVariants = tv({
 			'has-[[role=option]]:[&>[data-mention-loading]:not([data-error])]:hidden',
 			'data-loading:[&>[data-mention-list]]:opacity-55 data-loading:[&>[data-mention-list]]:delay-150'
 		],
-		list: 'flex min-h-0 flex-col gap-0.5 overflow-y-auto overscroll-contain scroll-fade-y scroll-py-6 outline-hidden transition-opacity duration-150',
+		list: 'flex min-h-0 flex-col gap-0.5 overflow-y-auto overscroll-contain scroll-blur-y scroll-py-6 outline-hidden transition-opacity duration-150',
 		item: [
 			density.row,
 			density.text.row,
-			'relative flex shrink-0 cursor-default items-center gap-[var(--row-gap,0.5rem)] rounded-[var(--row-radius,0.5rem)] px-[var(--row-px,0.375rem)]',
+			'relative flex shrink-0 cursor-default items-center gap-[var(--row-gap,0.5rem)] rounded-[var(--row-radius,0.5rem)] corner-control px-[var(--row-px,0.375rem)]',
 			'text-ink transition-ink outline-hidden select-none',
 			'data-focused:bg-hover',
 			'data-disabled:pointer-events-none data-disabled:opacity-45',

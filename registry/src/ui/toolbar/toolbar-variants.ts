@@ -57,7 +57,7 @@ export const toolbarVariants = tv({
 		collapsibleRow:
 			'flex min-w-0 items-center gap-0.5 overflow-clip [overflow-clip-margin:2px] [&_button]:max-w-none',
 		// The fill of the one toggle that is on in a group, which travels to the next one.
-		pill: 'pointer-events-none absolute top-0 left-0 -z-10 rounded-[var(--control-radius,0.5rem)] bg-ink/9 opacity-0 data-shown:opacity-100',
+		pill: 'pointer-events-none absolute top-0 left-0 -z-10 rounded-[var(--control-radius,0.5rem)] corner-control bg-ink/9 opacity-0 data-shown:opacity-100',
 		separator: [
 			'shrink-0 bg-line',
 			'data-[orientation=vertical]:mx-1 data-[orientation=vertical]:h-4 data-[orientation=vertical]:w-px touch:data-[orientation=vertical]:h-5',

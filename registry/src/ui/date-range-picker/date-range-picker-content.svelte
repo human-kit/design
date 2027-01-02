@@ -1,6 +1,9 @@
 <!--
 	Where the months of a date range picker show: the popover under the field, or a panel, a sheet
 	or a dialog in the middle of the screen, with the two dates at its head.
+
+	A panel and a popover under a finger stay open at the last day, so the ends can still be dragged,
+	and close by `Done`. A popover under a mouse closes there, as a desktop picker does.
 -->
 <script lang="ts">
 	import {
@@ -21,6 +24,7 @@
 	} from '@registry/ui/picker-panel';
 	import { presentationLatch, type PickerPresentation } from '@registry/lib/presentation';
 	import { useLabels } from '@registry/lib/labels';
+	import { sheetActionVariants } from '@registry/lib/sheet-bar';
 	import { cn } from '@registry/lib/utils';
 	import DateRangeEnds from './date-range-ends.svelte';
 
@@ -40,6 +44,8 @@
 		endLabel?: string;
 		previousLabel?: string;
 		nextLabel?: string;
+		/** Told while an end of the range is dragged, which is not a day that closes. */
+		onadjust?: (anchor: string | null) => void;
 	};
 
 	let {
@@ -56,7 +62,8 @@
 		startLabel,
 		endLabel,
 		previousLabel,
-		nextLabel
+		nextLabel,
+		onadjust
 	}: Props = $props();
 
 	const ctx = useDateRangePickerContext();
@@ -90,6 +97,15 @@
 		return window.matchMedia('(pointer: coarse) and (width < 40rem)').matches ? 1 : 2;
 	}
 
+	let anchored = $state<string | null>(null);
+	function adjust(anchor: string | null) {
+		anchored = anchor;
+		onadjust?.(anchor);
+	}
+
+	// Read as the panel opens: it is drawn only in the browser.
+	const finger = () => window.matchMedia('(pointer: coarse)').matches;
+
 	const activeDay = (panel: HTMLElement) =>
 		panel.querySelector<HTMLElement>('[role="button"][tabindex="0"][data-date]');
 </script>
@@ -105,6 +121,7 @@
 				startLabel={startLabel ?? labels.startDate}
 				endLabel={endLabel ?? labels.endDate}
 				locale={ctx.locale}
+				anchor={anchored}
 			/>
 		{/if}
 		<div class={month.header()}>
@@ -138,13 +155,25 @@
 				{/snippet}
 			</DateRangePickerPrimitive.GridBody>
 		</DateRangePickerPrimitive.Grid>
-		<Calendar.Motion />
+		<Calendar.Motion onadjust={adjust} />
 	</DateRangePickerPrimitive.Calendar>
 {/snippet}
 
 {#if mode === 'popover'}
 	<DateRangePickerPrimitive.Popover anchorRef={anchor} offset={4} class={popoverClass}>
 		{@render calendar(false)}
+		{#if !closeOnSelect && finger()}
+			<div class="flex justify-end">
+				<button
+					type="button"
+					data-picker-done=""
+					class={sheetActionVariants({ tone: 'confirm' })}
+					onclick={() => ctx.onOpenChange(false, { reason: 'close-press' } as never)}
+				>
+					{doneLabel ?? labels.done}
+				</button>
+			</div>
+		{/if}
 	</DateRangePickerPrimitive.Popover>
 {:else}
 	<PickerPanel.Root

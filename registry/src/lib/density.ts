@@ -133,11 +133,12 @@ export const density = {
 	/** Between a control's icon and its label. 6 on both. */
 	gap: 'gap-[var(--control-gap,0.375rem)]',
 	/** A control's corner. 8, touch 9. */
-	radius: 'rounded-[var(--control-radius,0.5rem)]',
+	radius: 'rounded-[var(--control-radius,0.5rem)] corner-control',
 	/** A chip set 2px inside a control (a segment's): the control's corner less those 2px. */
-	chipRadius: 'rounded-[calc(var(--control-radius,0.5rem)-2px*var(--corner-scale,1))]',
+	chipRadius:
+		'rounded-[calc(var(--control-radius,0.5rem)-2px*var(--corner-scale,1))] corner-control',
 	/** A row of a list: its corner, its side room and the gap after its check or icon. */
-	rowRadius: 'rounded-[var(--row-radius,0.5rem)]',
+	rowRadius: 'rounded-[var(--row-radius,0.5rem)] corner-control',
 	rowPx: 'px-[var(--row-px,0.375rem)]',
 	rowGap: 'gap-[var(--row-gap,0.5rem)]',
 	/** A floating panel or a card that holds rows: its corner and the room around its rows. */

@@ -13,7 +13,6 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import { useLabels } from '@registry/lib/labels';
-	import { searchHead } from '@registry/lib/search-head';
 	import { cn } from '@registry/lib/utils';
 	import * as Drawer from '@registry/ui/drawer';
 	import * as PickerPanel from '@registry/ui/picker-panel';
@@ -27,11 +26,22 @@
 		class?: string;
 		/** The glass and the search's input. */
 		searchBox: Snippet;
+		/** The box around them. */
+		searchClass: string;
 		/** The list and what stands in for it. */
 		children: Snippet;
 	};
 
-	let { open, triggerRef, onClose, title, class: className, searchBox, children }: Props = $props();
+	let {
+		open,
+		triggerRef,
+		onClose,
+		title,
+		class: className,
+		searchBox,
+		searchClass,
+		children
+	}: Props = $props();
 
 	const labels = useLabels();
 </script>
@@ -49,7 +59,7 @@
 	{/snippet}
 	{#snippet search()}
 		<div class="flex shrink-0 items-center pe-2">
-			<label class={cn(searchHead.row, 'min-w-0 flex-1')}>{@render searchBox()}</label>
+			<label class={cn(searchClass, 'me-0 min-w-0 flex-1 pe-1')}>{@render searchBox()}</label>
 			<Drawer.Action tone="cancel" close>{labels.cancel}</Drawer.Action>
 		</div>
 	{/snippet}

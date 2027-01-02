@@ -21,7 +21,7 @@
 	class={cn(
 		density.row,
 		optionCheck.row,
-		'relative shrink-0 cursor-default rounded-[var(--row-radius,0.5rem)]',
+		'corner-control relative shrink-0 cursor-default rounded-[var(--row-radius,0.5rem)]',
 		density.text.row,
 		'text-ink transition-ink outline-hidden select-none',
 		// The highlight shows only while one types or points: the list keeps a highlighted row

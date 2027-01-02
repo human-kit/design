@@ -25,6 +25,7 @@
 	import { Command as CommandPrimitive } from '@human-kit/ui/command';
 	import { overlayMotion } from '@registry/lib/overlay-motion';
 	import { isPhone, presentationLatch, type Presentation } from '@registry/lib/presentation';
+	import type { FieldVariant } from '@registry/lib/field-recipe';
 	import { searchHead } from '@registry/lib/search-head';
 	import { cn } from '@registry/lib/utils';
 	import { trackVisualViewport, viewportFit } from '@registry/lib/visual-viewport';
@@ -35,7 +36,11 @@
 
 	type Props = {
 		open?: boolean;
+		/** What is typed in the search. Bindable, to look the items up somewhere else. */
+		query?: string;
 		items: CommandPaletteItem[];
+		/** `false` lists `items` as they are, for results already found and put in order. */
+		filter?: boolean;
 		/** Opens it with Ctrl K, or ⌘ K on a Mac, from anywhere on the page. */
 		hotkey?: boolean;
 		/** The dialog's name and the search's, read aloud. */
@@ -64,12 +69,16 @@
 		 * patient, every record. The search and the keys still cover all of them.
 		 */
 		virtualized?: boolean;
+		/** The look of the search box. Filled, as every search. */
+		searchVariant?: FieldVariant;
 		class?: string;
 	};
 
 	let {
 		open = $bindable(false),
+		query = $bindable(''),
 		items,
+		filter = true,
 		hotkey = true,
 		label: labelProp,
 		placeholder: placeholderProp,
@@ -81,10 +90,12 @@
 		hints = true,
 		hintLabels,
 		virtualized = false,
+		searchVariant,
 		class: className
 	}: Props = $props();
 
 	const labels = useLabels();
+	const head = $derived(searchHead(searchVariant));
 	const label = $derived(labelProp ?? labels.commandPalette);
 	const placeholder = $derived(placeholderProp ?? labels.commandPlaceholder);
 	const emptyText = $derived(emptyTextProp ?? labels.nothingMatches);
@@ -95,8 +106,6 @@
 
 	const form = presentationLatch('dialog');
 	const mode = $derived(form(open, presentation));
-
-	let query = $state('');
 
 	// The phone's form brings the drawer with it, fetched only where it may be drawn: as the
 	// palette mounts on a phone, so that it opens with no wait.
@@ -191,14 +200,14 @@
 
 	const rowClass = cn(
 		'flex shrink-0 cursor-default items-center gap-2.5 outline-hidden select-none',
-		'rounded-[var(--row-radius,0.5rem)] text-body text-ink transition-ink',
+		'rounded-[var(--row-radius,0.5rem)] corner-control text-body text-ink transition-ink',
 		'h-9 px-2.5 touch:h-11 touch:text-emphasis',
 		'data-disabled:pointer-events-none data-disabled:opacity-45',
 		'[&>svg]:text-ink-muted [&>svg]:size-4 [&>svg]:shrink-0 touch:[&>svg]:size-5'
 	);
 	// The rows fade at an edge they go on past, and a row brought into view lands clear of the fade.
 	const listClass =
-		'flex min-h-0 flex-1 flex-col gap-px overflow-y-auto overscroll-contain px-1.5 pb-1.5 scroll-fade-y scroll-py-6 outline-hidden data-empty:hidden';
+		'flex min-h-0 flex-1 flex-col gap-px overflow-y-auto overscroll-contain px-1.5 pb-1.5 scroll-blur-y [--scroll-fade-gap:1px] scroll-py-6 outline-hidden data-empty:hidden';
 </script>
 
 {#snippet rows()}
@@ -239,16 +248,23 @@
 
 {#snippet searchBox()}
 	{#if loading}
-		<Spinner.Root class={searchHead.icon} aria-hidden="true" />
+		<Spinner.Root class={head.icon} aria-hidden="true" />
 	{:else}
-		<Search class={searchHead.icon} aria-hidden="true" />
+		<Search class={head.icon} aria-hidden="true" />
 	{/if}
-	<CommandPrimitive.Input aria-label={label} {placeholder} class={searchHead.input} />
+	<CommandPrimitive.Input aria-label={label} {placeholder} class={head.input} />
 {/snippet}
 
 <svelte:window onkeydown={onKeydown} />
 
-<CommandPrimitive.Root items={listed} {loading} bind:query bind:open escape="close">
+<CommandPrimitive.Root
+	items={listed}
+	filter={filter ? undefined : null}
+	{loading}
+	bind:query
+	bind:open
+	escape="close"
+>
 	{#if mode === 'sheet'}
 		{#if Sheet}
 			<Sheet
@@ -258,6 +274,7 @@
 				title={label}
 				class={className}
 				{searchBox}
+				searchClass={head.box}
 			>
 				{@render rows()}
 			</Sheet>
@@ -281,7 +298,7 @@
 						className
 					)}
 				>
-					<label class={searchHead.row}>{@render searchBox()}</label>
+					<label class={head.box}>{@render searchBox()}</label>
 					{@render rows()}
 					{#if hints}
 						<div

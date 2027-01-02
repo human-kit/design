@@ -58,7 +58,9 @@
 				parseFloat(style.paddingRight) +
 				parseFloat(style.borderLeftWidth) +
 				parseFloat(style.borderRightWidth);
-			for (const child of bar.children) {
+			for (const held of bar.children) {
+				// A set of tabs or toggles stands in a box with no box of its own.
+				const child = getComputedStyle(held).display === 'contents' ? held.firstElementChild : held;
 				if (!(child instanceof HTMLElement) || child.contains(row)) continue;
 				if (child.hasAttribute('data-collapsed') || !child.offsetParent) continue;
 				const inside = child.hasAttribute('data-toolbar-collapsible')

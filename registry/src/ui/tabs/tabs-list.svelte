@@ -31,22 +31,17 @@
 </script>
 
 <!-- Name the list with `aria-label` when nothing on the page already says what the tabs split. -->
-<!-- A segmented set has a box round it for the rail. A line strip has none: a parent that
-	measures its children, as a toolbar does, must find the list itself. -->
-{#snippet list(listClass: string)}
+<!-- A segmented set has a box round it for the rail. A line strip has that box too, with no box
+	of its own: the list must not mount again when the variant changes, as the new tabs would
+	register before the old ones leave, and take the new ones with them. -->
+<div class={variant === 'segment' ? styles.rail({ class: className }) : 'contents'}>
 	<TabsPrimitive.List
 		bind:element
-		class={listClass}
+		class={variant === 'segment' ? styles.list() : styles.list({ class: className })}
 		data-indicator-ready={ready || undefined}
 		{...restProps}
 	>
 		<TabsPrimitive.Indicator class={styles.indicator()} />
 		{@render children?.()}
 	</TabsPrimitive.List>
-{/snippet}
-
-{#if variant === 'segment'}
-	<div class={styles.rail({ class: className })}>{@render list(styles.list())}</div>
-{:else}
-	{@render list(styles.list({ class: className }))}
-{/if}
+</div>

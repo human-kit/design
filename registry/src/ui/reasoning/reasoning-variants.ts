@@ -111,7 +111,7 @@ export const reasoningVariants = tv({
 			// As tall as a row, and taller for a label of two lines, its first line level with the mark.
 			'group/reasoning-step row-start-1 flex min-h-(--reasoning-row) min-w-0 cursor-pointer items-center gap-2 text-start',
 			'py-[calc((var(--reasoning-row)-1lh)/2)]',
-			'-mx-[var(--row-px,0.375rem)] rounded-[var(--row-radius,0.5rem)] px-[var(--row-px,0.375rem)]',
+			'-mx-[var(--row-px,0.375rem)] rounded-[var(--row-radius,0.5rem)] corner-control px-[var(--row-px,0.375rem)]',
 			'text-ink-muted outline-hidden transition-[box-shadow] duration-150',
 			'hovered:bg-hover data-pressed:bg-hover data-focus-visible:shadow-focus',
 			'data-disabled:cursor-not-allowed data-disabled:opacity-45',
@@ -150,7 +150,7 @@ export const reasoningVariants = tv({
 		retryCell: 'col-span-1! col-start-2 justify-self-start',
 		retry: [
 			...quietButton,
-			'hit-area ms-2 gap-1 rounded-[var(--control-radius,0.5rem)] px-1.5',
+			'hit-area ms-2 gap-1 rounded-[var(--control-radius,0.5rem)] corner-control px-1.5',
 			'h-(--reasoning-row) [&_svg]:size-[0.9em]'
 		],
 		stepContent: [
@@ -204,7 +204,7 @@ export const reasoningVariants = tv({
 		domain: 'min-w-0 truncate',
 		sourcesList: 'flex flex-col pt-1',
 		source: [
-			'group/source -mx-[var(--row-px,0.375rem)] flex min-w-0 items-start gap-2 rounded-[var(--row-radius,0.5rem)] px-[var(--row-px,0.375rem)] py-1',
+			'group/source -mx-[var(--row-px,0.375rem)] flex min-w-0 items-start gap-2 rounded-[var(--row-radius,0.5rem)] corner-control px-[var(--row-px,0.375rem)] py-1',
 			'text-ink-muted outline-hidden hover:bg-hover focus-visible:shadow-focus'
 		],
 		sourceFavicon:
@@ -232,7 +232,7 @@ export const reasoningVariants = tv({
 			outline: {
 				root: disclosure.boxed.outline.box,
 				trigger: [
-					'm-[var(--panel-pad,0.25rem)] flex-1 rounded-[var(--row-radius,0.5rem)]',
+					'm-[var(--panel-pad,0.25rem)] flex-1 rounded-[var(--row-radius,0.5rem)] corner-control',
 					density.px.default,
 					'hovered:bg-hover data-pressed:bg-hover'
 				],
@@ -243,7 +243,7 @@ export const reasoningVariants = tv({
 			filled: {
 				root: disclosure.boxed.filled.box,
 				trigger: [
-					'm-[var(--panel-pad,0.25rem)] flex-1 rounded-[var(--row-radius,0.5rem)]',
+					'm-[var(--panel-pad,0.25rem)] flex-1 rounded-[var(--row-radius,0.5rem)] corner-control',
 					density.px.default,
 					'hovered:bg-ink/3 data-pressed:bg-ink/3'
 				],

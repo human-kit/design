@@ -91,7 +91,7 @@ export const kanbanVariants = tv({
 			// parallel. It still covers the first line.
 			'[&_[data-sortable-move-targets]]:absolute [&_[data-sortable-move-targets]]:end-[var(--panel-pad,0.25rem)]',
 			'[&_[data-sortable-move-targets]]:top-[var(--panel-pad,0.25rem)]',
-			'[&_[data-sortable-move-targets]]:rounded-[max(calc(var(--box-radius,0.5rem)-var(--panel-pad,0.25rem)*var(--corner-scale,1)),var(--pill-radius,0px))]',
+			'[&_[data-sortable-move-targets]]:rounded-[max(calc(var(--box-radius,0.5rem)-var(--panel-pad,0.25rem)*var(--corner-scale,1)),var(--pill-radius,0px))] corner-control',
 			'has-[[data-sortable-move-targets]]:pe-8',
 			drag.shiftY,
 			drag.carried,
@@ -105,7 +105,7 @@ export const kanbanVariants = tv({
 		// card's less that room.
 		handle: [
 			drag.handle,
-			'rounded-[max(calc(var(--row-radius,0.5rem)-var(--panel-pad,0.25rem)*var(--corner-scale,1)),var(--pill-radius,0px))]'
+			'rounded-[max(calc(var(--row-radius,0.5rem)-var(--panel-pad,0.25rem)*var(--corner-scale,1)),var(--pill-radius,0px))] corner-control'
 		],
 		overlay: ''
 	}

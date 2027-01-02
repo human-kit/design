@@ -63,7 +63,7 @@ export const tabsVariants = tv({
 					'transition-[color,box-shadow] duration-150',
 					// The label takes its ink at the touch: the line follows with the click.
 					'data-pressed:text-ink',
-					'h-9 rounded-[max(calc(0.5rem*var(--corner-scale,1)),var(--pill-radius,0px))] px-1',
+					'h-9 rounded-[max(calc(0.5rem*var(--corner-scale,1)),var(--pill-radius,0px))] corner-control px-1',
 					'after:absolute after:inset-x-1 after:bottom-0 after:h-0.5 after:rounded-full after:bg-primary',
 					'after:opacity-0 data-selected:after:opacity-100'
 				],
@@ -83,7 +83,7 @@ export const tabsVariants = tv({
 				// the rail. On a phone the set takes its column's width and the tabs share it.
 				rail: [segment.rail, 'flex w-fit max-w-full min-w-0 p-0 touch:w-full'],
 				list: [
-					'min-w-0 flex-1 gap-0.5 rounded-[var(--control-radius,0.5rem)] p-0.5',
+					'min-w-0 flex-1 gap-0.5 rounded-[var(--control-radius,0.5rem)] corner-control p-0.5',
 					'overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
 					'scroll-fade-x data-fits:overflow-visible data-fits:mask-none data-fits:touch-pan-y',
 					segment.handedOver,

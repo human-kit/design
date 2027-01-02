@@ -10,3 +10,4 @@
 - A `Rating` dragged with a finger or a mouse magnifies the star under it, as in `@human-kit/ui`, and no longer shrinks a star on a press. The hover preview ends when the pointer leaves the stars.
 - On a phone a horizontal `Stepper` shows its marks in one row and names the current step under them, and a vertical one wraps long names.
 - Segmented `Tabs` and `ToggleGroup` with more options than fit scroll inside their rail instead of widening the page, with a fade at the ends and the picked one in view; on a phone their options share the width.
+- The chip of segmented `Tabs` and `ToggleGroup` no longer goes missing, nor do the arrow keys stop, when `variant` changes on a set already on screen.

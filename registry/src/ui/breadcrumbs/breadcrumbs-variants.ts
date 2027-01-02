@@ -20,7 +20,7 @@ export const breadcrumbsVariants = tv({
 		],
 		separator: ['inline-flex shrink-0 text-ink-subtle', density.icons.sm],
 		ellipsis: [
-			'grid size-5 cursor-pointer place-items-center rounded-[max(calc(0.375rem*var(--corner-scale,1)),var(--pill-radius,0px))] text-ink-muted outline-hidden',
+			'grid size-5 cursor-pointer place-items-center rounded-[max(calc(0.375rem*var(--corner-scale,1)),var(--pill-radius,0px))] corner-control text-ink-muted outline-hidden',
 			'transition-ink hovered:bg-hover hovered:text-ink',
 			'data-focus-visible:shadow-focus [&_svg]:size-4'
 		]

@@ -60,7 +60,7 @@ export const navigationMenuVariants = tv({
 			'in-data-switching:starting:translate-y-0 in-data-switching:starting:opacity-100'
 		],
 		// The tile of a row's icon.
-		icon: 'grid size-8 shrink-0 place-items-center rounded-[calc(var(--control-radius,0.5rem)-2px)] bg-ink/6 text-ink [&_svg]:size-4',
+		icon: 'grid size-8 shrink-0 place-items-center rounded-[calc(var(--control-radius,0.5rem)-2px)] corner-control bg-ink/6 text-ink [&_svg]:size-4',
 		// A link drawn as a card of its own: the one thing of a panel to notice.
 		featured:
 			'h-full flex-col items-stretch justify-end gap-0.5 bg-ink/4 p-3 touch:p-3 hover:bg-ink/7 active:bg-ink/9 data-active:bg-ink/7',

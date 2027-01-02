@@ -25,8 +25,8 @@
 		position?: ScrollEdgePosition;
 		/**
 		 * How far the effect reaches from the edge, a CSS length or a percentage of the box of what
-		 * it holds. Unset: that box (`100%`), or `2.5rem` with no children, where a longer one
-		 * would hide rows for nothing.
+		 * it holds. Unset: that box (`100%`), or with no children a tenth of what scrolls, from
+		 * `1.25rem` to `2.5rem`: a longer one would hide rows for nothing.
 		 */
 		size?: string;
 		/** The blur at the edge, in px, with `variant="blur"`. */
@@ -66,11 +66,22 @@
 	// Whether the content goes on past the edge (theme.css). Where CSS reads the scroll, only whether
 	// there is anything to scroll. Unset on the server, where the look is that of a page at its start.
 	let watched = $state<boolean>();
+	// How long what scrolls is, along the edge's axis: a small box gets a short edge.
+	let room = $state<number>();
 
 	$effect(() => {
 		if (!element || show === 'always' || told !== undefined) return;
 		const follow = !CSS.supports('animation-timeline: scroll()');
-		return watchScrollEdge(element, side, position, (next) => (watched = next), follow);
+		return watchScrollEdge(
+			element,
+			side,
+			position,
+			(next, length) => {
+				watched = next;
+				room = length;
+			},
+			follow
+		);
 	});
 
 	// Beside its scroller or around what it holds, an edge asks less of its parent.
@@ -108,6 +119,7 @@
 	data-more={told ?? watched}
 	data-told={told !== undefined || undefined}
 	style:--scroll-edge-size={size}
+	style:--scroll-edge-room={room === undefined ? undefined : `${room}px`}
 	style:--scroll-edge-blur={blur === undefined ? undefined : `${blur}px`}
 	class={styles.root({ class: className })}
 	{...restProps}
@@ -118,9 +130,6 @@
 			<div data-pane="1"></div>
 			<div data-pane="2"></div>
 			<div data-pane="3"></div>
-			<div data-pane="4"></div>
-			<div data-pane="5"></div>
-			<div data-pane="6"></div>
 		{/if}
 		<div data-wash></div>
 	</div>

@@ -1,7 +1,8 @@
 /**
  * A thumb that a finger, a pen or the mouse drags, as on iOS: the switch's, and the chip of a
- * segmented set. It follows 1:1 from where it was grabbed, gives less past the ends, and let go it
- * goes where the throw points, on the kit's spring with the speed of the hand.
+ * segmented set. It follows 1:1 from where it was grabbed, stops dead at both ends, and let go it
+ * goes where the throw points, on the kit's spring with the speed of the hand, inside the same
+ * ends. A move writes the thumb's `translate` and nothing else that would lay the page out.
  *
  * The value is set once, by a click on the control itself: `disabled`, a controlled value that
  * refuses, the form and the events are the primitive's, as for a tap.
@@ -10,7 +11,6 @@ import { tick } from 'svelte';
 import {
 	project,
 	reducedMotion,
-	rubberband,
 	springEasing,
 	springOf,
 	springTo,
@@ -19,8 +19,6 @@ import {
 
 /** How far a pointer moves before it is a drag and not a tap. */
 const SLACK = { mouse: 4, touch: 6 };
-/** The most a chip goes past the end of its rail. */
-const GIVE = 8;
 /** How far inside a strip that scrolls the chip is held: the length of its fade. */
 const EDGE = 12;
 /** What a hand throws stops sooner than what it scrolls. */
@@ -126,11 +124,7 @@ async function choose(control: HTMLElement | undefined) {
 	await tick();
 }
 
-/** The distance along the line, with less and less past `min` and `max`. */
-function within(value: number, min: number, max: number, give: number) {
-	const held = Math.min(Math.max(value, min), max);
-	return held === value ? value : held + rubberband(value - held, give);
-}
+const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max);
 
 /** Lets the styles of `node` jump to where they are now, with none of its transitions. */
 function jump(node: HTMLElement, properties: string[]) {
@@ -143,15 +137,19 @@ function jump(node: HTMLElement, properties: string[]) {
 
 /**
  * The way from `from` to where `node` now rests, on the spring, as a `transform`: the rest stays
- * the stylesheet's, and a change on the way moves the rest under it.
+ * the stylesheet's, and a change on the way moves the rest under it. `min` and `max` are the ends,
+ * off that rest: the spring's overshoot and the speed of the hand stop there.
  */
-function land(node: HTMLElement, from: number, velocity: number) {
+function land(node: HTMLElement, from: number, velocity: number, min: number, max: number) {
 	springTo(node, {
 		from,
 		to: 0,
 		velocity,
 		spring: 'throw',
-		style: (x) => ({ transform: x ? `translateX(${x}px)` : 'none' })
+		style: (value) => {
+			const x = clamp(value, Math.min(min, 0), Math.max(max, 0));
+			return { transform: x ? `translateX(${x}px)` : 'none' };
+		}
 	});
 }
 
@@ -185,31 +183,41 @@ export function draggableSwitch(root: HTMLElement) {
 				thumb.getBoundingClientRect().left - root.getBoundingClientRect().left - thumb.offsetLeft;
 			caught(thumb);
 			thumb.style.transitionProperty = 'width';
-			root.style.transitionProperty = 'box-shadow, opacity';
-			// Its gap round the thumb is the same on every side; pressed, the thumb is wider.
-			const travel = () => root.clientWidth - thumb.offsetWidth - 2 * thumb.offsetTop;
+			// Its gap round the thumb is the same on every side: from end to end of the inside.
+			const inside = root.clientWidth - 2 * thumb.offsetTop;
+			const travel = () => inside - thumb.offsetWidth;
 			let at = drawn * sign;
+			let lit: boolean | undefined;
 
 			const put = () => {
-				thumb.style.translate = `${at * sign}px`;
-				const on = Math.min(Math.max(at / travel(), 0), 1);
-				root.style.backgroundColor = `color-mix(in oklab, var(--primary) ${on * 100}%, var(--track-strong))`;
+				// A pressed thumb grows while it is held: `100%` is its width as drawn, thus the far end
+				// stays an end with nothing more written.
+				thumb.style.translate =
+					sign > 0
+						? `min(${at}px, calc(${inside}px - 100%))`
+						: `max(${-at}px, calc(100% - ${inside}px))`;
+				// The track takes the side's colour as the thumb passes the middle, once, on its own ease.
+				const on = at > travel() / 2;
+				if (on === lit) return;
+				lit = on;
+				root.style.backgroundColor = on ? 'var(--primary)' : 'var(--track-strong)';
 			};
 			const settle = async (control: HTMLElement | undefined, velocity: number) => {
 				await choose(control);
 				// Where the thumb rests now: the new side, or the old one when the value was refused.
 				jump(thumb, ['translate']);
 				const rest = thumb.getBoundingClientRect().left - root.getBoundingClientRect().left;
-				// The track eases from the colour it was left with.
-				root.style.removeProperty('transition-property');
 				root.style.removeProperty('background-color');
-				land(thumb, at * sign + thumb.offsetLeft - rest, velocity);
+				// The off side is where the thumb sits with no translation.
+				const ends = [thumb.offsetLeft, thumb.offsetLeft + travel() * sign].sort((a, b) => a - b);
+				const from = at * sign + thumb.offsetLeft - rest;
+				land(thumb, from, velocity, ends[0] - rest, ends[1] - rest);
 			};
 			put();
 
 			return {
 				move: (dx) => {
-					at = within(drawn * sign + dx * sign, 0, travel(), 2 * thumb.offsetTop);
+					at = clamp(drawn * sign + dx * sign, 0, travel());
 					put();
 				},
 				release: (velocity) => {
@@ -224,8 +232,8 @@ export function draggableSwitch(root: HTMLElement) {
 }
 
 /**
- * The chip of a segmented set in a row: `chip` slides under the `segments` of `list`, and takes
- * the width of the one it is over. A drag begins on the chosen segment alone; a disabled one is
+ * The chip of a segmented set in a row: `chip` slides under the `segments` of `list`, at the width
+ * it was grabbed at, and takes the width of its new place as it lands. A drag begins on the chosen segment alone; a disabled one is
  * passed over. In a strip that scrolls, the chip stops at the edge of what shows and the strip
  * goes on under it.
  */
@@ -250,9 +258,14 @@ export function draggableChip(list: HTMLElement, chipSelector: string, segments:
 			const last = stops[stops.length - 1];
 			let at = chip.offsetLeft + caught(chip);
 			const start = at;
-			let width = chip.offsetWidth;
 			for (const animation of chip.getAnimations()) animation.cancel();
 			chip.style.transitionProperty = 'scale, opacity';
+			// What it is translated from, and its width until it lands.
+			const base = chip.offsetLeft;
+			const width = chip.offsetWidth;
+			// The ends of the rail.
+			const head = first.offsetLeft;
+			const tail = last.offsetLeft + last.offsetWidth;
 			// Held, it stays a little smaller, as on iOS.
 			if (!reducedMotion()) chip.style.scale = 'var(--press-scale)';
 
@@ -265,10 +278,6 @@ export function draggableChip(list: HTMLElement, chipSelector: string, segments:
 			let asked = seen;
 			let frame = 0;
 
-			const put = () => {
-				chip.style.left = `${at}px`;
-				chip.style.width = `${width}px`;
-			};
 			/** Draws the chip, and says how far past an edge of the strip the finger asks for it. */
 			const place = () => {
 				let shown = asked;
@@ -277,15 +286,8 @@ export function draggableChip(list: HTMLElement, chipSelector: string, segments:
 					const max = list.clientWidth - width - Math.min(EDGE, most - list.scrollLeft);
 					shown = Math.min(Math.max(asked, min), max);
 				}
-				at = within(shown + list.scrollLeft, first.offsetLeft, last.offsetLeft, GIVE);
-				// The width of the place: between two segments, some of each.
-				const next = stops.findIndex((stop) => stop.offsetLeft >= at);
-				const after = stops[next < 0 ? stops.length - 1 : next];
-				const before = stops[Math.max(0, (next < 0 ? stops.length : next) - 1)];
-				const way = after.offsetLeft - before.offsetLeft;
-				const part = way ? Math.min(Math.max((at - before.offsetLeft) / way, 0), 1) : 1;
-				width = before.offsetWidth + (after.offsetWidth - before.offsetWidth) * part;
-				put();
+				at = clamp(shown + list.scrollLeft, head, Math.max(head, tail - width));
+				chip.style.translate = `${at - base}px`;
 				return asked - shown;
 			};
 			// Held past an edge, the strip scrolls, faster the further the finger goes.
@@ -306,7 +308,7 @@ export function draggableChip(list: HTMLElement, chipSelector: string, segments:
 				// The chip is measured again in the next frame.
 				await new Promise(requestAnimationFrame);
 				await tick();
-				jump(chip, ['left', 'width']);
+				jump(chip, ['translate']);
 				chip.style.removeProperty('scale');
 				// Where the chip rests now: the new segment, or the old one when the value was refused.
 				const { offsetLeft, offsetWidth } = chip;
@@ -314,13 +316,14 @@ export function draggableChip(list: HTMLElement, chipSelector: string, segments:
 					const widths = [{ width: `${width}px` }, { width: `${offsetWidth}px` }];
 					chip.animate(widths, springEasing('snappy'));
 				}
-				land(chip, at - offsetLeft, velocity);
+				const widest = Math.max(width, offsetWidth);
+				land(chip, at - offsetLeft, velocity, head - offsetLeft, tail - widest - offsetLeft);
 				reveal(
 					list,
 					all.find((segment) => segment.hasAttribute('data-selected'))
 				);
 			};
-			put();
+			place();
 
 			return {
 				move: (dx) => {

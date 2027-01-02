@@ -16,7 +16,7 @@ export const doc: ComponentDoc = {
 		ways: {
 			title: 'Ways to open',
 			description:
-				'`presentation` says where the months show. `popover`, under the field, is for a mouse. `sheet`, from the bottom of the screen, and `dialog`, in the middle of it, head the calendar with the start and the end, the one being picked ringed; a phone shows one month there, with the arrows or a swipe to the next. Left alone it is `auto`: the popover on every screen. The end taken closes it.'
+				'`presentation` says where the months show. `popover`, under the field, is for a mouse. `sheet`, from the bottom of the screen, and `dialog`, in the middle of it, head the calendar with the start and the end, the one being picked ringed; a phone shows one month there, with the arrows or a swipe to the next. Left alone it is `auto`: the popover on every screen. The ends of the range are dragged to other days. A sheet, a dialog and a popover under a finger stay open at the second day and close by `Done`; a popover under a mouse closes there.'
 		},
 		locale: {
 			title: 'Locale',
@@ -112,8 +112,8 @@ export const doc: ComponentDoc = {
 				{
 					name: 'closeOnSelect',
 					type: 'boolean',
-					default: 'true',
-					description: 'Closes the calendar once the range is complete.'
+					description:
+						'Closes the calendar once the range is complete. Left alone, only a popover under a mouse does: a sheet, a dialog and a popover under a finger stay open and show `Done`. Dragging an end never closes it.'
 				},
 				{
 					name: 'invalid',
@@ -183,7 +183,7 @@ export const doc: ComponentDoc = {
 					type: 'string',
 					default: 'labels.done',
 					description:
-						'The words of the button that closes the sheet, and the dialog with `closeOnSelect={false}`.'
+						'The words of the button that closes the sheet, the dialog and a popover that stays open.'
 				},
 				{
 					name: 'sheetClass',
