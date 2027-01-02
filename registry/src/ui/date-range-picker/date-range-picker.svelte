@@ -75,6 +75,18 @@
 
 	const styles = $derived(dateRangePickerVariants({ variant, size }));
 
+	// A panel and a finger's popover stay open at the last day, and a mouse's popover closes there.
+	// `closeOnSelect` says otherwise. A dragged end is no new choice, and closes nothing.
+	let adjusting = $state(false);
+	const closesAtLast = () =>
+		restProps.closeOnSelect ??
+		!(
+			presentation === 'sheet' ||
+			presentation === 'dialog' ||
+			(typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches)
+		);
+	const closes = () => !adjusting && closesAtLast();
+
 	// The panel hangs from the whole box: the input the primitive anchors it to sits inside its inset.
 	// The box is the trigger's parent; the root hands out no element of its own.
 	let trigger = $state<HTMLButtonElement | null>(null);
@@ -86,6 +98,7 @@
 	bind:open
 	class={styles.root({ class: className })}
 	{...restProps}
+	closeOnSelect={closes()}
 >
 	<DateRangePickerPrimitive.Input
 		part="start"
@@ -126,7 +139,8 @@
 		{sheetClass}
 		{dialogClass}
 		{doneLabel}
-		closeOnSelect={restProps.closeOnSelect}
+		closeOnSelect={closesAtLast()}
+		onadjust={(anchor) => (adjusting = anchor !== null)}
 		aria-label={restProps['aria-label']}
 		anchor={trigger?.parentElement}
 		popoverClass={styles.popover()}
