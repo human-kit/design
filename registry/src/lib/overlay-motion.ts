@@ -6,6 +6,32 @@
 const panel =
 	'transition-[opacity,scale] [transition-duration:90ms,160ms] [transition-timing-function:ease-out,var(--ease-open)] data-entering:starting:opacity-0 data-entering:starting:scale-93 data-exiting:opacity-0 data-exiting:scale-93 data-exiting:[transition-duration:80ms,100ms] data-exiting:[transition-timing-function:ease-out,ease-in]';
 
+/** What a panel holds shows once its surface is there, through a wrapper with no box of its own.
+ * At no specificity: a part with an animation of its own, as a list that fades as it scrolls, keeps
+ * it. */
+const rise = [
+	'[:where(&)>:where(*),:where(&>.contents)>:where(*)]:animate-in [:where(&)>:where(*),:where(&>.contents)>:where(*)]:fade-in-0',
+	'[:where(&)>:where(*),:where(&>.contents)>:where(*)]:fill-mode-backwards',
+	'[:where(&)>:where(*),:where(&>.contents)>:where(*)]:[animation-delay:50ms]',
+	'[:where(&)>:where(*),:where(&>.contents)>:where(*)]:animation-duration-[140ms]',
+	'motion-reduce:[:where(&)>:where(*),:where(&>.contents)>:where(*)]:animate-none'
+].join(' ');
+
+/**
+ * How what takes the screen comes and goes, one for a dialog, a confirmation, a picker's dialog,
+ * the command palette and a preview card: it grows on the snappy spring while it shows almost at
+ * once, its words just after, and leaves quicker.
+ */
+const dialog = [
+	'transition-[opacity,scale]',
+	'[transition-duration:60ms,var(--duration-spring-snappy)] [transition-timing-function:ease-out,var(--ease-spring-snappy)]',
+	'data-entering:starting:scale-[0.86] data-entering:starting:opacity-0',
+	'data-exiting:scale-[0.94] data-exiting:opacity-0',
+	'data-exiting:[transition-duration:120ms] data-exiting:[transition-timing-function:ease-out]',
+	'motion-reduce:scale-100!',
+	rise
+].join(' ');
+
 /**
  * How a floating surface comes and goes: a menu, a popover, a dialog, a tooltip.
  *
@@ -32,7 +58,6 @@ export const overlayMotion = {
 	panel,
 	/** A menu moves as every panel. */
 	menu: panel,
-	/** A dialog, in the middle of the screen: it grows from 95%. */
-	dialog:
-		'transition-[opacity,scale] duration-100 ease-out data-entering:starting:opacity-0 data-entering:starting:scale-95 data-exiting:opacity-0 data-exiting:scale-95'
+	/** A dialog, a confirmation, the command palette, a preview card. */
+	dialog
 } as const;

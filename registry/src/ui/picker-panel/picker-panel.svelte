@@ -234,9 +234,8 @@
 								'[--picker-cap:calc(var(--visual-viewport-height,100dvh)*0.7)]'
 							],
 					'max-h-(--picker-cap)',
-					// It grows on the kit's short spring from the direction of its trigger, and leaves quicker.
-					overlayMotion.panel,
-					'data-exiting:scale-95 data-entering:starting:scale-90',
+					// As every dialog, and from the direction of its trigger (`fromTrigger`).
+					overlayMotion.dialog,
 					rows,
 					// Row text starts on the line of the search head and of the title, 16px in.
 					'[--row-px:0.75rem]',

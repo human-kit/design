@@ -1,7 +1,8 @@
 <script lang="ts" generics="Payload = unknown">
 	import { getPreviewCardKit } from './context';
 	import { dragAway } from './motion';
-	import { grow, material, rise, springBox } from '@registry/lib/material';
+	import { material, springBox } from '@registry/lib/material';
+	import { overlayMotion } from '@registry/lib/overlay-motion';
 	import { floatingPanel } from '@registry/lib/floating';
 	import { reducedMotion, springOf, springTo } from '@registry/lib/motion';
 	import { cn } from '@registry/lib/utils';
@@ -128,7 +129,7 @@
 {/if}
 
 <!--
-	A translucent card that grows out of its link, from soft to sharp. Between the links of one
+	A translucent card that grows out of its link. Between the links of one
 	text it does not close and open again: it travels to the next one and its words cross over.
 -->
 <PreviewCardPrimitive.Content
@@ -138,8 +139,8 @@
 	class={cn(
 		'text-body text-ink z-50 w-72 overflow-hidden rounded-[calc(var(--panel-radius,0.75rem)+0.5rem)] p-[var(--overlay-px,0.75rem)] shadow-xl outline-hidden [--panel-max-width:calc(100vw-1rem)]',
 		material,
-		grow,
-		rise,
+		'origin-(--transform-origin)',
+		overlayMotion.dialog,
 		// A held card is carried by the finger, on a layer of its own so that nothing is repainted.
 		kit?.peek && 'touch-none will-change-[translate,transform,scale] select-none',
 		floatingPanel,

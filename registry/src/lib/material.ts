@@ -23,13 +23,6 @@ export const grow = [
 	'motion-reduce:scale-100!'
 ].join(' ');
 
-/** What a panel holds shows once its surface is there. Animations: the rows keep their own
- * transitions. */
-export const rise = [
-	'[&>*]:animate-in [&>*]:fade-in-0 [&>*]:fill-mode-backwards',
-	'[&>*]:[animation-delay:50ms] [&>*]:animation-duration-[140ms] motion-reduce:[&>*]:animate-none'
-].join(' ');
-
 const fades = new WeakMap<Element, Animation>();
 
 /** Gives an element back its own place and look. */
