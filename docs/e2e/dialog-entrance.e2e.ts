@@ -61,9 +61,12 @@ test('the dialog, the palette, a picker and a card come in the same way', async 
 });
 
 test('what a dialog holds shows just after its surface', async ({ page }) => {
+	await slow(page);
 	await load(page, '/docs/components/dialog');
 	await openDialog(page);
 	const first = page.getByRole('dialog').locator(':scope > *').first();
-	await expect(first).toHaveCSS('animation-name', 'enter');
-	await expect(first).toHaveCSS('animation-delay', '0.05s');
+	await expect(first).toHaveCSS('transition-property', 'opacity');
+	await expect(first).toHaveCSS('transition-delay', '0.05s');
+	// Not an animation: that is the part's own to use, and stays so once the panel is in.
+	await expect(first).toHaveCSS('animation-name', 'none');
 });

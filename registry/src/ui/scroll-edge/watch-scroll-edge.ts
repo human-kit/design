@@ -1,3 +1,4 @@
+import { renderedChildren } from '@registry/lib/rendered-children';
 import type { ScrollEdgePosition, ScrollEdgeSide } from './scroll-edge-variants';
 
 /**
@@ -37,7 +38,7 @@ export function watchScrollEdge(
 		resize.disconnect();
 		const box = scroller === page ? document.body : scroller;
 		resize.observe(box);
-		for (const child of box.children) resize.observe(child);
+		for (const child of renderedChildren(box)) resize.observe(child);
 		update();
 	};
 	const mutation = new MutationObserver(observe);

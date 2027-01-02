@@ -7,14 +7,16 @@ const panel =
 	'transition-[opacity,scale] [transition-duration:90ms,160ms] [transition-timing-function:ease-out,var(--ease-open)] data-entering:starting:opacity-0 data-entering:starting:scale-93 data-exiting:opacity-0 data-exiting:scale-93 data-exiting:[transition-duration:80ms,100ms] data-exiting:[transition-timing-function:ease-out,ease-in]';
 
 /** What a panel holds shows once its surface is there, through a wrapper with no box of its own.
- * At no specificity: a part with an animation of its own, as a list that fades as it scrolls, keeps
- * it. */
+ * A transition, and only while the panel comes in: an animation would take the place of the one a
+ * part has in a lower layer, as the mask of a body that scrolls under its title. At no specificity:
+ * a part with a transition of its own keeps it. */
 const rise = [
-	'[:where(&)>:where(*),:where(&>.contents)>:where(*)]:animate-in [:where(&)>:where(*),:where(&>.contents)>:where(*)]:fade-in-0',
-	'[:where(&)>:where(*),:where(&>.contents)>:where(*)]:fill-mode-backwards',
-	'[:where(&)>:where(*),:where(&>.contents)>:where(*)]:[animation-delay:50ms]',
-	'[:where(&)>:where(*),:where(&>.contents)>:where(*)]:animation-duration-[140ms]',
-	'motion-reduce:[:where(&)>:where(*),:where(&>.contents)>:where(*)]:animate-none'
+	'data-entering:[:where(&)>:where(*),:where(&>.contents)>:where(*)]:transition-opacity',
+	'data-entering:[:where(&)>:where(*),:where(&>.contents)>:where(*)]:duration-140',
+	'data-entering:[:where(&)>:where(*),:where(&>.contents)>:where(*)]:delay-50',
+	'data-entering:[:where(&)>:where(*),:where(&>.contents)>:where(*)]:ease-out',
+	'data-entering:[:where(&)>:where(*),:where(&>.contents)>:where(*)]:starting:opacity-0',
+	'motion-reduce:[:where(&)>:where(*),:where(&>.contents)>:where(*)]:transition-none'
 ].join(' ');
 
 /**

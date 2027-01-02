@@ -484,6 +484,11 @@
 			"title": "Thumb Drag",
 			"description": "A thumb that follows a finger or the mouse and goes where it is thrown, as on iOS. Shared by Switch and the segmented Tabs and Toggle Group."
 		},
+		"rendered-children": {
+			"type": "registry:lib",
+			"title": "Rendered Children",
+			"description": "The boxes an element lays out, looking through a child with no box of its own. Shared by what measures a bar or a scroller: Toolbar, Scroll Edge and the scroll under an overlay's title."
+		},
 		"motion": {
 			"type": "registry:lib",
 			"title": "Motion",
