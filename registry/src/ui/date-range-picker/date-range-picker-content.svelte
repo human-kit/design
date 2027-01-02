@@ -141,7 +141,9 @@
 				</DateRangePickerPrimitive.TriggerNext>
 			</div>
 		</div>
-		<DateRangePickerPrimitive.Grid class={cn(month.grid(), inPanel && panelCalendar.grid)}>
+		<DateRangePickerPrimitive.Grid
+			class={cn(month.grid(), inPanel ? panelCalendar.grid : panelCalendar.popover)}
+		>
 			<DateRangePickerPrimitive.GridHeader>
 				{#snippet children(day, longDay)}
 					<DateRangePickerPrimitive.HeaderCell class={month.headerCell()} aria-label={longDay}>

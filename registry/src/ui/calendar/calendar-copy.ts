@@ -117,10 +117,5 @@ export function monthCopy(
 	});
 	body.replaceChildren(...rows);
 
-	// A week that the month that shows has no room for waits until the box has made it.
-	const floor = group.parentElement!.getBoundingClientRect().bottom;
-	for (const line of rows) {
-		if (line.getBoundingClientRect().bottom > floor + 1) line.style.visibility = 'hidden';
-	}
 	return copy;
 }
