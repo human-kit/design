@@ -1,9 +1,11 @@
 <script lang="ts">
 	import { useCalendarContext } from '@human-kit/ui/calendar';
+	import { monthSwipe } from './calendar-swipe';
 
 	/**
-	 * How a month turns. A finger swiped across the days turns it, as the arrows do. The days
-	 * slide in from the side the month came from, so the step reads as one through time and not
+	 * How a month moves. A finger draws it across the days and it follows. Turned by an arrow or a
+	 * key, the days slide in from the side the month came from, so the step reads as one through
+	 * time and not
 	 * as a grid that blinks, and the month's height eases when it gains or loses a week, so what
 	 * sits under it does not jump. Drawn inside the month's root, by the calendar and by the
 	 * pickers' popovers alike; it finds the days from a hidden mark.
@@ -21,41 +23,27 @@
 	// one is short, and nothing reports when the scale ends, so the first step eased from there.
 	let known: number | null = null;
 
-	// A swipe goes the way the month comes in: to the left for the next one, mirrored right to
-	// left. Only a finger or a pen: a mouse has the arrows, and drags to select text elsewhere.
+	// A swipe has its own motion: the arrows' slide is not drawn over it.
+	let swiped = false;
+
 	$effect(() => {
 		const root = mark?.parentElement;
 		if (!root) return;
 		// Up and down still scroll the page, and two fingers still zoom it.
 		root.style.touchAction = 'pan-y pinch-zoom';
-		let from: { id: number; x: number; y: number } | null = null;
+		const swipe = monthSwipe(root, calendar, (turn) => {
+			swiped = true;
+			turn();
+			swiped = false;
+		});
 		const down = (event: PointerEvent) => {
-			const onDays = (event.target as Element).closest('[data-calendar-grid]');
-			from =
-				onDays && event.isPrimary && event.pointerType !== 'mouse'
-					? { id: event.pointerId, x: event.clientX, y: event.clientY }
-					: null;
+			if (!event.isPrimary || event.button !== 0) return;
+			if (!(event.target as Element).closest('[data-calendar-grid]')) return;
+			// The mouse has the arrows, and does not draw a month about.
+			if (event.pointerType !== 'mouse' && !calendar.isDisabled) swipe(event);
 		};
-		const up = (event: PointerEvent) => {
-			if (from?.id !== event.pointerId) return;
-			const across = event.clientX - from.x;
-			const along = event.clientY - from.y;
-			from = null;
-			if (calendar.isDisabled || Math.abs(across) < 40) return;
-			if (Math.abs(across) < Math.abs(along) * 1.5) return;
-			const rtl = getComputedStyle(root).direction === 'rtl';
-			if (across < 0 !== rtl) calendar.goToNextPage();
-			else calendar.goToPreviousPage();
-		};
-		const cancel = () => (from = null);
 		root.addEventListener('pointerdown', down);
-		root.addEventListener('pointerup', up);
-		root.addEventListener('pointercancel', cancel);
-		return () => {
-			root.removeEventListener('pointerdown', down);
-			root.removeEventListener('pointerup', up);
-			root.removeEventListener('pointercancel', cancel);
-		};
+		return () => root.removeEventListener('pointerdown', down);
 	});
 
 	$effect(() => {
@@ -85,7 +73,7 @@
 		const next = root.offsetHeight;
 		const dir = getComputedStyle(root).direction === 'rtl' ? -1 : 1;
 		const side = (now > previous ? 1 : -1) * dir;
-		for (const body of root.querySelectorAll('tbody')) {
+		for (const body of swiped ? [] : root.querySelectorAll('tbody')) {
 			// A step taken while the last one still fades in carries on from there: the days keep
 			// the opacity they had reached, and come the part of the way that is left. Started over
 			// from nothing, an arrow pressed twice made the grid blink.
@@ -107,7 +95,8 @@
 			// first change, and a clip on the box took its border, a shadow, along.
 			const edge = root.getBoundingClientRect().bottom - (next - from);
 			const unseen = { visibility: 'hidden', color: 'transparent' };
-			for (const week of next > from ? root.querySelectorAll('tbody tr') : []) {
+			const weeks = 'table:not([data-calendar-copy]) > tbody > tr';
+			for (const week of next > from ? root.querySelectorAll(weeks) : []) {
 				if (week.getBoundingClientRect().bottom <= edge) continue;
 				for (const day of week.querySelectorAll('*')) {
 					if (day.childElementCount > 0) continue;

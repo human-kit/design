@@ -16,7 +16,7 @@ export const doc: ComponentDoc = {
 		ways: {
 			title: 'Ways to open',
 			description:
-				'`presentation` says where the month shows. `popover`, under the field, is for a mouse; `sheet`, from the bottom of the screen, for a thumb on a phone, with days of 44px; `dialog`, in the middle of a dimmed page, for a phone or a dense screen. Left alone it is `auto`: the popover on every screen. Each opens on the chosen day, a day taken closes it, and the focus goes back to the calendar button. A swipe across the days turns the month.'
+				'`presentation` says where the month shows. `popover`, under the field, is for a mouse; `sheet`, from the bottom of the screen, for a thumb on a phone, with days of 44px; `dialog`, in the middle of a dimmed page, for a phone or a dense screen. Left alone it is `auto`: the popover on every screen. Each opens on the chosen day, a day taken closes it, and the focus goes back to the calendar button. The month follows a finger drawn across the days.'
 		},
 		locale: {
 			title: 'Locale',
