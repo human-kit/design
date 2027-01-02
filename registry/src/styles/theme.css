@@ -2514,6 +2514,8 @@
 			animation: none;
 			background-color: var(--scroll-edge-color, var(--overlay));
 			will-change: opacity;
+			/* For the query below. */
+			container-type: scroll-state;
 
 			/* Past the list's own padding; the margins give back the room and the flex gap. */
 			&::before,
@@ -2534,15 +2536,19 @@
 					transparent
 				);
 				mask-image: linear-gradient(var(--to), black 45%, transparent);
+				/* At rest: a list that fits has no timeline to say so. */
+				opacity: 0;
+				visibility: hidden;
 				animation: scroll-edge-in linear both;
 				animation-timeline: scroll(nearest y);
 			}
 			&::before {
 				--to: to bottom;
 				top: -0.5rem;
-				margin-bottom: calc(
-					-1 * (var(--scroll-fade-size) + 0.5rem + var(--scroll-fade-gap, 0.125rem))
-				);
+				/* Raised in the flow too: in a list of one row it would stick out at the foot, and the
+				   list would scroll for the pane alone. */
+				margin-top: -0.5rem;
+				margin-bottom: calc(-1 * (var(--scroll-fade-size) + var(--scroll-fade-gap, 0.125rem)));
 				animation-range: 0 var(--scroll-fade-size);
 			}
 			&::after {
@@ -2553,6 +2559,15 @@
 				);
 				animation-direction: reverse;
 				animation-range: calc(100% - var(--scroll-fade-size)) 100%;
+			}
+
+			/* And one that stops overflowing, as a list filtered down, keeps the last value of its
+			   timeline in Chrome: the animation goes with the overflow. */
+			@container not scroll-state(scrollable: block) {
+				&::before,
+				&::after {
+					animation-name: none;
+				}
 			}
 		}
 	}

@@ -65,3 +65,24 @@ test.describe('on a phone', () => {
 		await expect(page.getByText('Ran: Patients')).toBeVisible();
 	});
 });
+
+test('blurs the ends of its list only while there is more past them', async ({ page }) => {
+	// Short enough that the commands do not fit.
+	await page.setViewportSize({ width: 1000, height: 420 });
+	const { panel } = await open(page);
+	const list = panel.locator('.scroll-blur-y');
+	const panes = () =>
+		list.evaluate((node) =>
+			['::before', '::after'].map((pane) => {
+				const style = getComputedStyle(node, pane);
+				return style.visibility === 'visible' && Number(style.opacity) > 0;
+			})
+		);
+	await expect.poll(panes).toEqual([false, true]);
+	await list.evaluate((node) => (node.scrollTop = 60));
+	await expect.poll(panes).toEqual([true, true]);
+	await panel.getByRole('combobox').fill('appoint');
+	await expect.poll(panes).toEqual([false, false]);
+	await panel.getByRole('combobox').fill('');
+	await expect.poll(async () => (await panes())[1]).toBe(true);
+});
