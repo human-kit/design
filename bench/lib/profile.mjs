@@ -114,7 +114,10 @@ export function attribute(profile, fileOf) {
 /** Maps the URL of a script served by one of the apps to its file in the build output. */
 export function fileResolver(appDir, framework) {
 	const root =
-		framework === 'svelte' ? path.join(appDir, 'build/client') : path.join(appDir, 'dist/client');
+		// adapter-node leaves the hidden source maps behind, in SvelteKit's own output.
+		framework === 'svelte'
+			? path.join(appDir, '.svelte-kit/output/client')
+			: path.join(appDir, 'dist/client');
 	return (url) => {
 		try {
 			const { pathname } = new URL(url);

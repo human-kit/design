@@ -45,7 +45,7 @@ const CSS = `body{font:13px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",san
 
 // A gap of factor f means the faster side takes 1/f of the time: its margin is 1 - 1/f.
 const marginOf = (factor) => 1 - 1 / factor;
-const kb = (bytes) => bytes / 1024;
+const kb = (bytes) => (bytes == null ? null : bytes / 1024);
 const fmtNum = (value) =>
 	value == null || Number.isNaN(value)
 		? '–'
@@ -75,11 +75,13 @@ function areas(report, extras) {
 		return tailwind ? tailwind[route].brotli : page.css.brotli + page.inlineCss.brotli;
 	};
 	const marginal = (app, route, kind) => {
-		const pages = weight[app].pages;
-		if (kind === 'js') return pages[route].js.brotli - pages['/'].js.brotli;
+		if (!pages(app, route)) return null;
+		if (kind === 'js') return pages(app, route).js.brotli - pages(app, '/').js.brotli;
 		if (weight[app].tailwind) return weight[app].tailwind[route].brotli - weight[app].tailwind['/'].brotli;
-		return pages[route].inlineCss.brotli - pages['/'].inlineCss.brotli;
+		return pages(app, route).inlineCss.brotli - pages(app, '/').inlineCss.brotli;
 	};
+	// A library left out of the run, or without the component, has no page.
+	const pages = (app, route) => weight[app]?.pages[route] ?? null;
 	const weightRows = [
 		{ id: 'baseline page', route: '/', whole: true },
 		{ id: 'kitchen sink', route: '/kitchen-sink', whole: true },
@@ -108,9 +110,9 @@ function areas(report, extras) {
 					label: 'page',
 					rows: weightRows.map((row) => row.id),
 					metrics: [
-						{ title: 'JS', unit: 'kB brotli', deterministic: true, get: (app, id) => { const row = weightRows.find((r) => r.id === id); return kb(row.whole ? weight[app].pages[row.route].js.brotli : marginal(app, row.route, 'js')); } },
-						{ title: 'CSS', unit: 'kB brotli', deterministic: true, get: (app, id) => { const row = weightRows.find((r) => r.id === id); return kb(row.whole ? ownCss(app, row.route) : marginal(app, row.route, 'css')); } },
-						{ title: 'JS + CSS', unit: 'kB brotli', deterministic: true, get: (app, id) => { const row = weightRows.find((r) => r.id === id); return kb(row.whole ? weight[app].pages[row.route].js.brotli + ownCss(app, row.route) : marginal(app, row.route, 'js') + marginal(app, row.route, 'css')); } }
+						{ title: 'JS', unit: 'kB brotli', deterministic: true, get: (app, id) => { const row = weightRows.find((r) => r.id === id); return kb(row.whole ? pages(app, row.route)?.js.brotli : marginal(app, row.route, 'js')); } },
+						{ title: 'CSS', unit: 'kB brotli', deterministic: true, get: (app, id) => { const row = weightRows.find((r) => r.id === id); return kb(row.whole ? pages(app, row.route) && ownCss(app, row.route) : marginal(app, row.route, 'css')); } },
+						{ title: 'JS + CSS', unit: 'kB brotli', deterministic: true, get: (app, id) => { const row = weightRows.find((r) => r.id === id); return kb(row.whole ? pages(app, row.route) && pages(app, row.route).js.brotli + ownCss(app, row.route) : pages(app, row.route) && marginal(app, row.route, 'js') + marginal(app, row.route, 'css')); } }
 					]
 				}
 			]
@@ -199,10 +201,10 @@ function areas(report, extras) {
 			tables: [
 				{
 					label: 'pages',
-					rows: ['kitchen sink', '21 component pages'],
+					rows: ['kitchen sink', 'component pages'],
 					metrics: [
-						{ title: 'axe nodes', unit: 'count', deterministic: true, int: true, get: (app, id) => { const axe = report.axe[app]; if (!axe) return null; return id === 'kitchen sink' ? axeNodes(axe['/kitchen-sink']) : COMPONENTS.reduce((sum, name) => sum + axeNodes(axe[`/c/${name}`]), 0); } },
-						{ title: 'axe rules', unit: 'count', deterministic: true, int: true, get: (app, id) => { const axe = report.axe[app]; if (!axe) return null; return id === 'kitchen sink' ? axe['/kitchen-sink'].length : COMPONENTS.reduce((sum, name) => sum + axe[`/c/${name}`].length, 0); } }
+						{ title: 'axe nodes', unit: 'count', deterministic: true, int: true, get: (app, id) => { const axe = report.axe[app]; if (!axe) return null; return id === 'kitchen sink' ? axeNodes(axe['/kitchen-sink']) : COMPONENTS.reduce((sum, name) => sum + axeNodes(axe[`/c/${name}`] ?? []), 0); } },
+						{ title: 'axe rules', unit: 'count', deterministic: true, int: true, get: (app, id) => { const axe = report.axe[app]; if (!axe) return null; return id === 'kitchen sink' ? axe['/kitchen-sink'].length : COMPONENTS.reduce((sum, name) => sum + (axe[`/c/${name}`]?.length ?? 0), 0); } }
 					]
 				}
 			]
@@ -309,7 +311,7 @@ function extrasNote(lists) {
 
 function caveat(report) {
 	const machine = report.machine;
-	return `<p class="w"><b>Noisy machine.</b> Run ${report.label} on ${machine.cpus.trim()}, ${machine.platform}, ${machine.browser}, ${report.runs} runs, ${report.throttle}x CPU throttle. The run shared the machine with work that was not the bench's (two Vite dev servers, one spinning a core for days, an emulator and Windows Defender), so many load timings vary by 100% or more between runs. A gap inside the larger spread of the two is marked <b>inconclusive</b>, never a win; the median's lean is shown as a hint only. Byte sizes, DOM counts, axe counts and CPU-profile attribution are not affected.</p>`;
+	return `<p class="w">Run ${report.label} on ${machine.cpus?.trim()}, ${machine.platform}, ${machine.browser}, ${report.runs} runs, ${report.throttle}x CPU throttle. A gap inside the larger spread of the two is marked <b>inconclusive</b>, never a win; the median's lean is shown as a hint only. Byte sizes, DOM counts, axe counts and CPU-profile attribution do not depend on how busy the machine was.</p>`;
 }
 
 const page = (title, body) => `<!doctype html><html><head><meta charset="utf-8"><title>${title}</title><style>${CSS}</style></head><body>${body}</body></html>\n`;
