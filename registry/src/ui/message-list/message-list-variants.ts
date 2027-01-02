@@ -8,7 +8,7 @@ import { tv, type VariantProps } from '@registry/lib/utils';
 export const messageListVariants = tv({
 	slots: {
 		root: [
-			'relative flex min-h-0 min-w-0 flex-col rounded-[inherit]',
+			'relative flex min-h-0 min-w-0 flex-col',
 			// Before the footer is measured: the height of a composer of one line.
 			'has-[>[data-message-list-footer]]:[--message-list-footer:3.25rem]'
 		],

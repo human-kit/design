@@ -2810,6 +2810,20 @@
 		visibility: visible;
 	}
 
+	/* A message list takes the corners of the box it fills, square on a side where something else
+	   stands in it: an edge must not round there. Of no weight, so a class of the app's wins. */
+	:where([data-message-list-root]) {
+		border-radius: inherit;
+	}
+	:where([data-message-list-root]:not(:first-child)) {
+		border-top-left-radius: 0;
+		border-top-right-radius: 0;
+	}
+	:where([data-message-list-root]:not(:last-child)) {
+		border-bottom-right-radius: 0;
+		border-bottom-left-radius: 0;
+	}
+
 	/* A panel on its way in draws its blur again on each frame: the panes come when it is there.
 	   Not drawn rather than see-through, so that they appear with nothing to ease. */
 	[data-entering] [data-scroll-edge][data-beside] > [data-scroll-edge-effect] > [data-pane] {
