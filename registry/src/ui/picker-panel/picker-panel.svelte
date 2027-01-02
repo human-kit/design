@@ -11,7 +11,7 @@
 	import * as Drawer from '@registry/ui/drawer';
 	import { useLabels } from '@registry/lib/labels';
 	import { density } from '@registry/lib/density';
-	import { overlayMotion } from '@registry/lib/overlay-motion';
+	import { overlayMotion, type Backdrop } from '@registry/lib/overlay-motion';
 	import { sheetActionVariants } from '@registry/lib/sheet-bar';
 	import { trackVisualViewport } from '@registry/lib/visual-viewport';
 	import { cn } from '@registry/lib/utils';
@@ -37,6 +37,8 @@
 		/** The class of the dialog. */
 		class?: string;
 		sheetClass?: string;
+		/** What is behind: the theme's flag (`data-backdrop`) unless said here. */
+		backdrop?: Backdrop;
 		/** Attributes of the sheet. */
 		sheetProps?: HTMLAttributes<HTMLDivElement> & Record<`data-${string}`, string | boolean>;
 		/** The list: it takes the room left and scrolls. */
@@ -57,6 +59,7 @@
 		class: className,
 		sheetClass,
 		sheetProps,
+		backdrop,
 		children
 	}: Props = $props();
 
@@ -185,6 +188,7 @@
 			)}
 			initialFocus={search || focus ? inSheet : undefined}
 			showCloseButton={!bar}
+			{backdrop}
 		>
 			{#if bar}
 				{@render bar()}
@@ -206,9 +210,7 @@
 {:else}
 	<DialogPrimitive.Root open={shown} controlledOpen {triggerRef} onOpenChange={change}>
 		<DialogPrimitive.Portal>
-			<!-- Dimmed and not blurred: a phone draws the blur of the whole page again on each frame
-			     of the fade, and drops frames by it. -->
-			<DialogPrimitive.Overlay class={cn('fixed inset-0 bg-black/25', overlayMotion.fade)} />
+			<DialogPrimitive.Overlay data-backdrop={backdrop} class={overlayMotion.backdrop} />
 			<!--
 				As wide as its rows ask, between 18 and 22rem, and at most 70% of what is visible. With a
 				search box its width is fixed and its top stays put: centred when the list is full, and on
@@ -234,9 +236,8 @@
 								'[--picker-cap:calc(var(--visual-viewport-height,100dvh)*0.7)]'
 							],
 					'max-h-(--picker-cap)',
-					// It grows on the kit's short spring from the direction of its trigger, and leaves quicker.
-					overlayMotion.panel,
-					'data-exiting:scale-95 data-entering:starting:scale-90',
+					// As every dialog, and from the direction of its trigger (`fromTrigger`).
+					overlayMotion.dialog,
 					rows,
 					// Row text starts on the line of the search head and of the title, 16px in.
 					'[--row-px:0.75rem]',

@@ -13,7 +13,7 @@ export const override = `:root {
 }`;
 
 export const flagsHtml = `<!-- src/app.html: pill and squircle everywhere, glass on a phone only -->
-<html lang="en" data-shape="pill" data-corners="squircle" data-material="touch:glass">`;
+<html lang="en" data-shape="pill" data-corners="squircle" data-material="touch:glass" data-backdrop="blur">`;
 
 export const glassCss = `/* The glass is only token values: set any of them again, after the theme. */
 :root {
@@ -29,6 +29,8 @@ export const flagsCss = `/* The same, in CSS alone: one switch per flag and per 
 	--squircle-on-desktop: 1;
 	--glass-on-touch: 1;
 	--glass-on-desktop: 0;
+	--frost-on-touch: 1;
+	--frost-on-desktop: 1;
 }`;
 
 export const flagsSubtree = `<!-- A subtree takes a flag of its own, or takes it back out. -->

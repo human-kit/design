@@ -25,7 +25,8 @@
 				for (const [name, on] of [
 					['shape', 'pill'],
 					['corners', 'squircle'],
-					['material', 'glass']
+					['material', 'glass'],
+					['backdrop', 'blur']
 				]) {
 					const value = flags[name];
 					if ([on, 'touch:' + on, 'desktop:' + on].includes(value)) {

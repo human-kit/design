@@ -49,6 +49,10 @@
 		[
 			'data-material="glass"',
 			'Menus, popovers, select and combobox lists, dialogs, drawers, tooltips, toasts and the command palette turn to glass: they keep part of their fill, blur what is behind and catch light along the rim. Pages, cards, scrollers and rows never do.'
+		],
+		[
+			'data-backdrop="blur"',
+			'What is behind a dialog, a sheet, the command palette and a held preview card is frosted, not only dimmed. One of them says otherwise with its `backdrop` prop. `--backdrop` is the dim and `--backdrop-filter` the blur. A browser with no `backdrop-filter`, and a system that asks for less transparency, keep the dim.'
 		]
 	];
 
@@ -158,12 +162,14 @@
 	<section>
 		<Heading id="theme-flags" text="Theme flags" />
 		<p>
-			Three switches change the whole kit at once: the shape of the controls, the shape of every
-			corner and the material of what floats. They are attributes, set on <code>html</code> or on
-			any element, and CSS does the rest: no script, nothing to render, and the server's HTML
-			already carries them, so a page never shows the default shape first. Off, a flag costs
-			nothing. Overlays (menus, popovers, lists, dialogs, drawers, tooltips, toasts) open at the end
-			of <code>body</code>, so they take the flags of <code>html</code>: set there what they should
+			Four switches change the whole kit at once: the shape of the controls, the shape of every
+			corner, the material of what floats and what is behind a dialog. They are attributes, set on <code
+				>html</code
+			>
+			or on any element, and CSS does the rest: no script, nothing to render, and the server's HTML already
+			carries them, so a page never shows the default shape first. Off, a flag costs nothing. Overlays
+			(menus, popovers, lists, dialogs, drawers, tooltips, toasts) open at the end of
+			<code>body</code>, so they take the flags of <code>html</code>: set there what they should
 			follow.
 		</p>
 		<div class="mt-4 overflow-x-auto">

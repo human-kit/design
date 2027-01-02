@@ -1,12 +1,13 @@
 /**
- * The theme flags of the docs: the three switches of the kit's theme, each off, always on, or on
+ * The theme flags of the docs: the four switches of the kit's theme, each off, always on, or on
  * one density only. They live as attributes on <html>, set before the first paint by app.html
  * from the same storage key, so a page never shows the default shape first.
  */
 export const themeFlags = [
 	{ name: 'shape', label: 'Shape', value: 'pill', on: 'Pill' },
 	{ name: 'corners', label: 'Corners', value: 'squircle', on: 'Squircle' },
-	{ name: 'material', label: 'Material', value: 'glass', on: 'Glass' }
+	{ name: 'material', label: 'Material', value: 'glass', on: 'Glass' },
+	{ name: 'backdrop', label: 'Backdrop', value: 'blur', on: 'Blur' }
 ] as const;
 
 export type ThemeFlag = (typeof themeFlags)[number];

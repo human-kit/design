@@ -1,7 +1,8 @@
 <script lang="ts" generics="Payload = unknown">
 	import { getPreviewCardKit } from './context';
 	import { dragAway } from './motion';
-	import { grow, material, rise, springBox } from '@registry/lib/material';
+	import { material, springBox } from '@registry/lib/material';
+	import { backdropTime, overlayMotion, type Backdrop } from '@registry/lib/overlay-motion';
 	import { floatingPanel } from '@registry/lib/floating';
 	import { reducedMotion, springOf, springTo } from '@registry/lib/motion';
 	import { cn } from '@registry/lib/utils';
@@ -13,6 +14,8 @@
 
 	type Props = Omit<ComponentProps<typeof PreviewCardPrimitive.Content>, 'class' | 'children'> & {
 		class?: string;
+		/** What is behind a held card: the theme's flag unless said here. */
+		backdrop?: Backdrop;
 		/** The card. The snippet gets the `payload` of the link that opened it. */
 		children?: Snippet<[{ payload: Payload }]>;
 	};
@@ -22,6 +25,7 @@
 		placement: placed,
 		offset = 8,
 		element = $bindable(null),
+		backdrop,
 		children: content,
 		...restProps
 	}: Props = $props();
@@ -108,16 +112,16 @@
 </script>
 
 {#if kit?.peek && kit.open}
-	<!-- Behind a peeked card the page steps back. A press on it lets the card go. It leaves with
-	     the card, and without its blur: a phone would draw the blur of the whole page again on every
-	     frame of the fade. -->
+	<!-- Behind a peeked card the page steps back, as behind a dialog. A press on it lets the card
+	     go. It leaves with the card. -->
 	<Portal>
 		<div
 			aria-hidden="true"
 			data-preview-card-curtain
-			class="fixed inset-0 z-40 bg-black/25 backdrop-blur-[6px] inert:backdrop-filter-none"
-			in:fade|global={{ duration: reducedMotion() ? 0 : 200 }}
-			out:fade|global={{ duration: reducedMotion() ? 0 : 120 }}
+			data-backdrop={backdrop}
+			class="overlay-backdrop fixed inset-0 z-40"
+			in:fade|global={{ duration: reducedMotion() ? 0 : backdropTime.in }}
+			out:fade|global={{ duration: reducedMotion() ? 0 : backdropTime.out }}
 			onpointerdown={() => (pressed = true)}
 			onclick={() => {
 				if (pressed) kit.open = false;
@@ -128,7 +132,7 @@
 {/if}
 
 <!--
-	A translucent card that grows out of its link, from soft to sharp. Between the links of one
+	A translucent card that grows out of its link. Between the links of one
 	text it does not close and open again: it travels to the next one and its words cross over.
 -->
 <PreviewCardPrimitive.Content
@@ -138,8 +142,8 @@
 	class={cn(
 		'text-body text-ink z-50 w-72 overflow-hidden rounded-[calc(var(--panel-radius,0.75rem)+0.5rem)] p-[var(--overlay-px,0.75rem)] shadow-xl outline-hidden [--panel-max-width:calc(100vw-1rem)]',
 		material,
-		grow,
-		rise,
+		'origin-(--transform-origin)',
+		overlayMotion.dialog,
 		// A held card is carried by the finger, on a layer of its own so that nothing is repainted.
 		kit?.peek && 'touch-none will-change-[translate,transform,scale] select-none',
 		floatingPanel,

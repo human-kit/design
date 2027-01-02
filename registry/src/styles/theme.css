@@ -852,11 +852,13 @@
 }
 
 /*
- * Theme flags: three opt-in switches the whole kit follows, with no script and nothing to render.
+ * Theme flags: four opt-in switches the whole kit follows, with no script and nothing to render.
  *
  *   data-shape="pill"         buttons, fields, toggles, groups, badges, kbd: fully round
  *   data-corners="squircle"   every rounded box takes a superellipse corner (`corner-shape`)
  *   data-material="glass"     the floating surfaces turn to glass (`backdrop-filter`)
+ *   data-backdrop="blur"      the page behind a dialog, a sheet or a held card is frosted, not
+ *                             only dimmed
  *
  * Each one goes on <html> or on any element, and holds for what that element holds: the nearest
  * one wins, thus `data-shape="default"` on a subtree takes it back out. Overlays are not held:
@@ -918,6 +920,47 @@
 [data-material='default'] {
 	--glass-on-touch: 0;
 	--glass-on-desktop: 0;
+}
+
+[data-backdrop='blur'] {
+	--frost-on-touch: 1;
+	--frost-on-desktop: 1;
+}
+[data-backdrop='touch:blur'] {
+	--frost-on-touch: 1;
+	--frost-on-desktop: 0;
+}
+[data-backdrop='desktop:blur'] {
+	--frost-on-touch: 0;
+	--frost-on-desktop: 1;
+}
+[data-backdrop='default'],
+[data-backdrop='dim'] {
+	--frost-on-touch: 0;
+	--frost-on-desktop: 0;
+}
+
+/* Registered, as `--glass` below, and on its own: only the backdrops read it. */
+@property --frost {
+	syntax: '<number>';
+	inherits: true;
+	initial-value: 0;
+}
+:root,
+[data-density],
+[data-backdrop] {
+	--frost: calc(
+		var(--frost-on-touch, 0) * var(--touch, 0) + var(--frost-on-desktop, 0) * (1 - var(--touch, 0))
+	);
+}
+
+/*
+ * What is behind what takes the screen: a dim, and with the backdrop flag frosted too. Either can
+ * be set again after this file.
+ */
+:root {
+	--backdrop: oklch(0 0 0 / 0.25);
+	--backdrop-filter: blur(6px);
 }
 
 /* Registered, so a style query can read it as the number it computes to. */
@@ -3067,6 +3110,32 @@
 		content: '';
 		position: absolute;
 		inset: min(var(--hit-area-inset, 0px), 50% - var(--tap-target, 0px) / 2);
+	}
+}
+
+/*
+ * The box behind a dialog, a sheet, the command palette or a held card. Frosted where the backdrop
+ * flag is on, which is read where the box inherits it, or where the box says `data-backdrop`
+ * itself; off, it has no `backdrop-filter` at all. Its part fades the whole box, thus the radius
+ * stays the same on every frame. A browser with no `backdrop-filter` keeps the dim.
+ */
+@utility overlay-backdrop {
+	background-color: var(--backdrop);
+	@container style(--frost: 1) {
+		&:is(.overlay-backdrop):not([data-backdrop='dim']) {
+			-webkit-backdrop-filter: var(--backdrop-filter);
+			backdrop-filter: var(--backdrop-filter);
+		}
+	}
+	&:is([data-backdrop='blur']) {
+		-webkit-backdrop-filter: var(--backdrop-filter);
+		backdrop-filter: var(--backdrop-filter);
+	}
+	@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+		&:is(.overlay-backdrop.overlay-backdrop) {
+			-webkit-backdrop-filter: none;
+			backdrop-filter: none;
+		}
 	}
 }
 

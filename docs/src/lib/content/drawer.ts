@@ -217,6 +217,12 @@ export const doc: ComponentDoc = {
 						'No surface of its own: no fill, shadow, corners or glass. For content that draws its own cards, as the menu’s action sheet does.'
 				},
 				{
+					name: 'backdrop',
+					type: "'blur' | 'dim'",
+					description:
+						'What is behind it: the page dimmed, or frosted too. By default the theme’s `data-backdrop` flag says, on <html>.'
+				},
+				{
 					name: 'curtain',
 					type: 'boolean',
 					default: 'true',

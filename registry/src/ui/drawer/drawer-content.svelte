@@ -14,6 +14,7 @@
 	import { dropSecondTap } from './drop-second-tap';
 	import { trackVisualViewport } from '@registry/lib/visual-viewport';
 	import { sheetFrame } from '@registry/lib/presentation';
+	import type { Backdrop } from '@registry/lib/overlay-motion';
 
 	type Props = ComponentProps<typeof DrawerPrimitive.Content> & {
 		/** The edge it hangs on. Give the root the same `side`: the root owns the gesture. */
@@ -35,6 +36,8 @@
 		 * it, on a root with `modal={false}` and `shouldCloseOnInteractOutside={false}`.
 		 */
 		curtain?: boolean;
+		/** What is behind: the theme's flag (`data-backdrop`) unless said here. */
+		backdrop?: Backdrop;
 	};
 
 	let {
@@ -47,6 +50,7 @@
 		grabBar = true,
 		bare = false,
 		curtain = true,
+		backdrop,
 		...restProps
 	}: Props = $props();
 
@@ -123,11 +127,11 @@
 
 <DrawerPrimitive.Portal>
 	{#if curtain}
-		<!-- A light curtain, lighter than a dialog's: the page stays in view beside the panel. It is
-		     the shade of a shadow, so it darkens the page in the dark theme too. It fades with the
-		     panel, and the curtain of a drawer opened over another stands down. -->
+		<!-- The backdrop of everything that takes the screen. It fades with the panel, and the
+		     curtain of a drawer opened over another stands down. -->
 		<DrawerPrimitive.Overlay
 			{@attach shadeAlone}
+			data-backdrop={backdrop}
 			class={cn(
 				'fixed inset-0',
 				sheetFrame.curtain,
@@ -136,7 +140,7 @@
 				// On its way out it takes no press: a tap meant for the page is not lost in the fade. The
 				// second tap of a double tap is dropped by the panel (`dropSecondTap`).
 				'data-exiting:pointer-events-none',
-				'data-alone:block! not-data-alone:data-nested:bg-transparent data-swiping:transition-none',
+				'data-alone:block! not-data-alone:data-nested:bg-transparent not-data-alone:data-nested:backdrop-filter-none! data-swiping:transition-none',
 				// In step with a panel that travels the whole way, which takes longer: a sheet, and on
 				// touch the side panels too.
 				side === 'top' || side === 'bottom'

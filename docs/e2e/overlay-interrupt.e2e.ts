@@ -54,10 +54,11 @@ for (const panel of panels) {
 		await page.waitForFunction(() => 'hydrated' in document.documentElement.dataset);
 		const trigger = page.locator(`article .doc-block ${panel.trigger}`).first();
 		await trigger.scrollIntoViewIfNeeded();
-		await slow(page, 0.1);
+		// A dialog shows within 60ms: slowed this far that is three seconds, room for the key.
+		await slow(page, 0.02);
 		await record(page);
 		await trigger.click();
-		// Part of the way in: the enter takes a second at this rate.
+		// Part of the way in.
 		await page.waitForFunction(() => {
 			const seen = (window as unknown as { overlayFrames: number[] }).overlayFrames;
 			return seen.length > 0 && seen[seen.length - 1] > 0.15;
