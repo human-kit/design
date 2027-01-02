@@ -14,9 +14,11 @@ export const messageListVariants = tv({
 		],
 		area: 'relative flex min-h-0 flex-1 flex-col rounded-[inherit]',
 		// Over the scroller, under what floats on them: the date, the button and the footer.
-		edgeTop: 'absolute inset-x-0 top-0 [--scroll-edge-size:3rem] [--scroll-edge-wash:0.3]',
+		// The edges stand the height of the list, so that their reach follows it: about a line.
+		edgeTop:
+			'absolute inset-x-0 top-0 h-full [--scroll-edge-size:clamp(1.25rem,10%,2.5rem)] [--scroll-edge-wash:0.3]',
 		edgeBottom:
-			'absolute inset-x-0 bottom-0 [--scroll-edge-size:calc(var(--message-list-footer,0px)+2.5rem)] [--scroll-edge-wash:0.3]',
+			'absolute inset-x-0 bottom-0 h-full [--scroll-edge-size:calc(var(--message-list-footer,0px)+clamp(1.25rem,10%,2.5rem))] [--scroll-edge-wash:0.3]',
 		// A message brought to the top, the anchored question too, rests below the edge and not
 		// under it.
 		edged: 'scroll-pt-12',

@@ -36,7 +36,7 @@ test('only a slide really cut at a side is blurred, inside its own shape', async
 	await page.mouse.down();
 	await page.mouse.move(x + 60, y, { steps: 6 });
 	await expect(edge('left')).toHaveAttribute('data-more', 'true');
-	await expect(edge('left').locator('[data-pane="4"]')).toHaveCSS('clip-path', /^inset\(.*round/);
+	await expect(edge('left').locator('[data-pane="2"]')).toHaveCSS('clip-path', /^inset\(.*round/);
 });
 
 test('the arrows and the dots move the slides', async ({ page }) => {

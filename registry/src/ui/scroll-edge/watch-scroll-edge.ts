@@ -2,8 +2,8 @@ import type { ScrollEdgePosition, ScrollEdgeSide } from './scroll-edge-variants'
 
 /**
  * Says whether the content goes on past one edge of what scrolls around `node`. It reports when the
- * content or the box changes size; the caller keeps a boolean, so nothing is drawn until the answer
- * turns.
+ * content or the box changes size, with the box's own length along that edge; the caller keeps a
+ * boolean and that length, so nothing is drawn until one turns.
  *
  * With `follow`, it also reads the scroll, for the browsers that cannot drive the effect from it in
  * CSS. Without, it only says whether there is anything to scroll: Chrome leaves the animations of a
@@ -13,7 +13,7 @@ export function watchScrollEdge(
 	node: HTMLElement,
 	side: ScrollEdgeSide,
 	position: ScrollEdgePosition,
-	report: (more: boolean) => void,
+	report: (more: boolean, room: number) => void,
 	follow: boolean
 ) {
 	const horizontal = side === 'left' || side === 'right';
@@ -24,12 +24,12 @@ export function watchScrollEdge(
 	const update = () => {
 		const room = horizontal ? scroller.clientWidth : scroller.clientHeight;
 		const total = horizontal ? scroller.scrollWidth : scroller.scrollHeight;
-		if (!follow) return report(total > room);
+		if (!follow) return report(total > room, room);
 		const offset = Math.abs(horizontal ? scroller.scrollLeft : scroller.scrollTop);
 		let start = side === 'top' || side === 'left';
 		// The start of a sideways scroll is its right edge in a right-to-left page.
 		if (horizontal && getComputedStyle(scroller).direction === 'rtl') start = !start;
-		report(start ? offset > 1 : offset + room < total - 1);
+		report(start ? offset > 1 : offset + room < total - 1, room);
 	};
 
 	const resize = new ResizeObserver(update);

@@ -615,7 +615,7 @@ describe('registry dependencies', () => {
 
 	// What floats over a scroller is handled by one lib file and drawn by Scroll Edge: a part that
 	// does it copies both.
-	for (const name of ['drawer', 'dialog', 'scroll-area']) {
+	for (const name of ['drawer', 'dialog', 'scroll-area', 'menu']) {
 		it(`copies what ${name} floats its header and footer with`, async () => {
 			await init();
 			await add(name);
@@ -628,10 +628,8 @@ describe('registry dependencies', () => {
 			}
 			const theme = await read('src/human-kit-theme.css');
 			expect(theme).toContain('[data-scroll-under]');
-			const source =
-				name === 'scroll-area'
-					? await read('src/lib/components/ui/scroll-area/scroll-area.svelte')
-					: await read(`src/lib/components/ui/${name}/${name}-body.svelte`);
+			const part = { 'scroll-area': 'scroll-area', menu: 'menu-content' }[name] ?? `${name}-body`;
+			const source = await read(`src/lib/components/ui/${name}/${part}.svelte`);
 			expect(source).toContain("from '$lib/scroll-under'");
 		});
 	}
