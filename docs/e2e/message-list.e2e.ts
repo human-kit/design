@@ -175,6 +175,20 @@ test('the edges blur only where the messages go on', async ({ page }) => {
 	await expect(edge('bottom').locator('[data-wash]')).toHaveCSS('opacity', '1');
 });
 
+test('the edges are square on the side where something else stands in the box', async ({
+	page
+}) => {
+	await page.goto('/docs/components/message-list');
+	const root = page
+		.getByRole('button', { name: 'Send a reply' })
+		.first()
+		.locator('xpath=ancestor::div[contains(@class,"bg-surface")][1]/*[@data-message-list-root]');
+	await expect(root).toHaveCSS('border-bottom-left-radius', '0px');
+	await expect(root).not.toHaveCSS('border-top-left-radius', '0px');
+	const bottom = root.locator('[data-scroll-edge="bottom"] [data-wash]');
+	await expect(bottom).toHaveCSS('border-bottom-right-radius', '0px');
+});
+
 test('the question just asked rests below the top edge, not under it', async ({ page }) => {
 	await page.goto('/docs/components/message-list');
 	const card = page

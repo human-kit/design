@@ -195,11 +195,79 @@ test.describe('a dialog, by itself', () => {
 		await noInk(page, body, [header, footer.getByRole('button', { name: 'Cancel' })]);
 	});
 
-	test('under squircle corners the content fades itself', async ({ page }) => {
-		const { body, dialog } = await open(page, 'Patient record', '{"corners":"squircle"}');
-		await expect(body).not.toHaveCSS('mask-image', 'none');
-		for (const effect of await dialog.locator('[data-scroll-edge-effect]').all())
-			await expect(effect).toBeHidden();
+	test('under squircle corners it blurs, and a picture across the title is still cut', async ({
+		page
+	}) => {
+		const { body, header, dialog } = await open(page, 'Patient record', '{"corners":"squircle"}');
+		await expect(body).toHaveCSS('mask-image', 'none');
+		await expect(dialog.locator('[data-scroll-edge="bottom"] [data-pane="3"]')).toHaveCSS(
+			'backdrop-filter',
+			/^blur/
+		);
+		// A picture from side to side at the very head, where the panel rounds.
+		await header.evaluate((node) => {
+			const picture = document.createElement('div');
+			picture.dataset.picture = '';
+			const style = getComputedStyle(node);
+			picture.style.cssText = `height: 5rem; flex: none; background: red; margin:
+				-${style.paddingTop} -${style.paddingRight} 0 -${style.paddingLeft}`;
+			node.prepend(picture);
+		});
+		// By the pixels: hit testing does not follow the shape of this clip.
+		const at = await box(dialog);
+		const red = async (x: number) => {
+			const png = await page.screenshot({ clip: { x, y: at.y + 1, width: 1, height: 1 } });
+			return page.evaluate(async (source) => {
+				const image = new Image();
+				image.src = `data:image/png;base64,${source}`;
+				await image.decode();
+				const context = new OffscreenCanvas(1, 1).getContext('2d')!;
+				context.drawImage(image, 0, 0);
+				const [r, g, b] = context.getImageData(0, 0, 1, 1).data;
+				return r > 200 && g < 60 && b < 60;
+			}, png.toString('base64'));
+		};
+		// The picture is there, and gone at both corners.
+		await expect.poll(() => red(at.x + 60)).toBe(true);
+		expect(await red(at.x + 1)).toBe(false);
+		expect(await red(at.x + at.width - 2)).toBe(false);
+	});
+});
+
+test.describe('a drawer under a finger', () => {
+	test.use({ viewport: { width: 390, height: 740 }, hasTouch: true, isMobile: true });
+
+	test('its panes stand down while it is dragged, and ease back once it has landed', async ({
+		page
+	}) => {
+		await visit(page, '/docs/components/scroll-edge');
+		await page.getByRole('button', { name: 'Open the navigation' }).click();
+		const dialog = page.getByRole('dialog');
+		const body = dialog.locator('[data-overlay-part]').filter({ has: page.locator('nav') });
+		await expect(body).toHaveAttribute('data-scroll-under');
+		await body.evaluate((node) => (node.scrollTop = 190));
+		const pane = dialog.locator('[data-scroll-edge="top"] [data-pane="3"]');
+		await expect(pane).toHaveCSS('backdrop-filter', /^blur\([1-9]/);
+		const cdp = await page.context().newCDPSession(page);
+		const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', x?: number) =>
+			cdp.send('Input.dispatchTouchEvent', {
+				type,
+				touchPoints: x === undefined ? [] : [{ x, y: 370 }]
+			});
+		await touch('touchStart', 240);
+		for (const x of [225, 205, 190]) await touch('touchMove', x);
+		await expect(dialog).toHaveAttribute('data-swiping');
+		await expect(pane).toHaveCSS('display', 'none');
+		await expect(dialog.locator('[data-scroll-edge="top"] [data-wash]')).toHaveCSS(
+			'display',
+			'block'
+		);
+		for (const x of [210, 240]) await touch('touchMove', x);
+		await touch('touchEnd');
+		// Still out at the lift, while the panel lands.
+		expect(await pane.evaluate((node) => getComputedStyle(node).display)).toBe('none');
+		await expect(pane).toHaveCSS('display', 'block');
+		await expect(pane).toHaveCSS('backdrop-filter', /^blur\([1-9]/);
 	});
 });
 

@@ -2469,6 +2469,13 @@
 	}
 }
 
+@keyframes scroll-edge-held {
+	from,
+	to {
+		--scroll-panes: none;
+	}
+}
+
 @layer components {
 	[data-scroll-edge='top'] {
 		--scroll-edge-to: to bottom;
@@ -2810,10 +2817,48 @@
 		visibility: visible;
 	}
 
+	/* A message list takes the corners of the box it fills, square on a side where something else
+	   stands in it: an edge must not round there. Of no weight, so a class of the app's wins. */
+	:where([data-message-list-root]) {
+		border-radius: inherit;
+	}
+	:where([data-message-list-root]:not(:first-child)) {
+		border-top-left-radius: 0;
+		border-top-right-radius: 0;
+	}
+	:where([data-message-list-root]:not(:last-child)) {
+		border-bottom-right-radius: 0;
+		border-bottom-left-radius: 0;
+	}
+
 	/* A panel on its way in draws its blur again on each frame: the panes come when it is there.
 	   Not drawn rather than see-through, so that they appear with nothing to ease. */
 	[data-entering] [data-scroll-edge][data-beside] > [data-scroll-edge-effect] > [data-pane] {
 		display: none;
+	}
+
+	/* A panel dragged draws its blur again on each frame: the panes stand down, the wash stays.
+	   Let go, they wait for the landing and their blur eases in, where the lift would pop them. A
+	   pane leaving `display: none` is drawn at once, so the wait is an animation on the box around
+	   them, and `--scroll-panes` what it holds. */
+	:where([data-scroll-edge-effect] > [data-pane]) {
+		display: var(--scroll-panes, block);
+	}
+	[data-drawer-content][data-swiping] [data-scroll-edge-effect] {
+		--scroll-panes: none;
+	}
+	[data-drawer-content][data-swiped]:not([data-swiping]) [data-scroll-edge-effect] {
+		animation: scroll-edge-held 260ms;
+	}
+	:where([data-drawer-content][data-swiped]) [data-scroll-edge-effect] > [data-pane] {
+		transition:
+			backdrop-filter 150ms linear,
+			-webkit-backdrop-filter 150ms linear;
+
+		@starting-style {
+			-webkit-backdrop-filter: blur(0px);
+			backdrop-filter: blur(0px);
+		}
 	}
 
 	/* The wash alone, held further in, where there is no blur to keep the controls readable. */
@@ -2954,8 +2999,22 @@
 		:where([data-scroll-frame]) {
 			overflow: visible !important;
 		}
-		:where([data-scroll-under][data-edges='beside']) {
+		:where([data-scroll-under][data-edges='beside']),
+		:where([data-scroll-box]) {
 			border-radius: inherit;
+			corner-shape: inherit;
+		}
+		/* So do the title and the foot, each on its side: a picture across one would pass them. */
+		:where([data-scroll-frame]) :where([data-overlay-header]) {
+			overflow: clip;
+			border-top-left-radius: inherit;
+			border-top-right-radius: inherit;
+			corner-shape: inherit;
+		}
+		:where([data-scroll-frame]) :where([data-overlay-footer]) {
+			overflow: clip;
+			border-bottom-right-radius: inherit;
+			border-bottom-left-radius: inherit;
 			corner-shape: inherit;
 		}
 		/* Over the `will-change` of its class, which alone makes no root. */
