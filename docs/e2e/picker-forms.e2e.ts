@@ -679,3 +679,60 @@ test.describe('the back gesture of Android', () => {
 		});
 	}
 });
+
+/** Whether the pane at each end of a list that blurs is drawn. */
+const panes = (list: Locator) =>
+	list.evaluate((node) =>
+		['::before', '::after'].map((pane) => {
+			const style = getComputedStyle(node, pane);
+			return (
+				style.content !== 'none' && style.visibility === 'visible' && Number(style.opacity) > 0
+			);
+		})
+	);
+
+test.describe('the blur at the ends of a list', () => {
+	for (const form of forms) {
+		test(`is not there in a ${form} that fits`, async ({ page }) => {
+			await load(page);
+			for (const trigger of [
+				select(page, `Short list ${form}`),
+				combobox(page, `Short cities ${form}`)
+			]) {
+				await trigger.click();
+				const list = (await settled(page, form)).locator('.scroll-blur-y');
+				await expect(list).toBeVisible();
+				expect(await list.evaluate((node) => node.scrollHeight - node.clientHeight)).toBe(0);
+				expect(await panes(list)).toEqual([false, false]);
+				await page.keyboard.press('Escape');
+				await gone(page);
+			}
+		});
+
+		test(`goes as a filter makes a ${form} fit, and comes back with the list`, async ({ page }) => {
+			await load(page);
+			const field = combobox(page, `City ${form}`);
+			await field.click();
+			const open = await settled(page, form);
+			const list = open.locator('.scroll-blur-y');
+			const typed = form === 'popover' ? field : search(open);
+			await expect.poll(() => panes(list)).toEqual([false, true]);
+			// Filtered from the middle, where Chrome would keep the last value.
+			await list.evaluate((node) => (node.scrollTop = 100));
+			await expect.poll(() => panes(list)).toEqual([true, true]);
+			// One row, then none: the panes are taller than either, and must not make it scroll.
+			// The line that says there is none stands as a row too.
+			for (const [text, row] of [
+				['chu', 'Chubut'],
+				['zzz', 'No results']
+			]) {
+				await typed.fill(text);
+				await expect(page.getByRole('option')).toHaveText([row]);
+				await expect.poll(() => panes(list)).toEqual([false, false]);
+				expect(await list.evaluate((node) => node.scrollHeight - node.clientHeight)).toBe(0);
+			}
+			await typed.fill('');
+			await expect.poll(async () => (await panes(list))[1]).toBe(true);
+		});
+	}
+});

@@ -230,5 +230,26 @@
 		</Autocomplete.Root>
 	</div>
 
+	<!-- Lists that fit whole. -->
+	<div class="flex flex-wrap gap-2">
+		{#each forms as form (form)}
+			<Select.Root items={few} placeholder="Choose" class="w-40">
+				<Select.Label>Short list {form}</Select.Label>
+				<Select.Trigger />
+				<Select.Content presentation={form}>
+					{#each few as option (option.id)}
+						<Select.Item id={option.id}>{option.label}</Select.Item>
+					{/each}
+				</Select.Content>
+			</Select.Root>
+
+			<Combobox.Root class="w-40" aria-label="Short cities {form}" items={few} presentation={form}>
+				{#each few as option (option.id)}
+					<Combobox.Item id={option.id}>{option.label}</Combobox.Item>
+				{/each}
+			</Combobox.Root>
+		{/each}
+	</div>
+
 	<Button.Root variant="outline">After the fields</Button.Root>
 </main>
