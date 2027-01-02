@@ -68,12 +68,12 @@ export const doc: ComponentDoc = {
 		stacked: {
 			title: 'Cards on a phone',
 			description:
-				'`stack="narrow"` draws each row as a card while the frame is under 30rem: the `rowHeader` cell is its title, the checkbox before it and the row’s buttons after it, and every other value stands after its column’s name. The sortable names stay above the cards, and a screen reader still reads a table. `stack` alone does it at every width.'
+				'`stack="narrow"` draws the table as one list while the frame is under 30rem: the `rowHeader` cell is each row’s title, the checkbox before it and the row’s buttons after it, and every other value stands after its column’s name. An inset line divides the rows. The sortable names stay above, after “Sort by”, and a screen reader still reads a table. `stack` alone does it at every width.'
 		},
 		resizing: {
 			title: 'Column widths',
 			description:
-				'`width` fixes a column, `defaultWidth` starts it, and `resizable` adds a grip at its end, by pointer or by keyboard, within `minWidth` and `maxWidth`. A cell with `truncate` ends its text in an ellipsis; put the whole text in its `title`.'
+				'`width` fixes a column, `defaultWidth` starts it, and `resizable` adds a grip at its end, by pointer or by keyboard, within `minWidth` and `maxWidth`. A column takes the width of its words, up to 16rem, and they wrap past that; a cell with `truncate` ends its text in an ellipsis instead, so put the whole text in its `title`.'
 		},
 		pinned: {
 			title: 'Pinned columns',
@@ -125,7 +125,7 @@ export const doc: ComponentDoc = {
 		'Make a column `sortable` when its order helps the task; then sort the rows from `sortDescriptor`.',
 		'Use `onRowAction` for a row that opens its record, and `selectionMode` for rows the user acts on together. What is done to the chosen rows goes in a bar that shows while there are any.',
 		'Print an instant with its time zone written out, as `timeZone` in `Intl.DateTimeFormat`: without it, the reader guesses the hour.',
-		'A table wider than its frame scrolls sideways: it fades at the end while there is more, and the `rowHeader` column stays at the start, unless the table pins columns of its own. On a phone, `stack="narrow"` suits a list read row by row; keep the columns when rows are compared.'
+		'A table wider than its frame scrolls sideways: it blurs at the side where it goes on, and the `rowHeader` column stays at the start, unless the table pins columns of its own. On a phone, `stack="narrow"` suits a list read row by row; keep the columns when rows are compared.'
 	],
 	accessibility: [
 		'The table is an interactive `grid` over native table markup. Name it with `aria-label` or `aria-labelledby`.',
@@ -160,7 +160,13 @@ export const doc: ComponentDoc = {
 					type: "boolean | 'narrow'",
 					default: 'false',
 					description:
-						'Draws each row as a card of names and values: always, or while the frame is under 30rem. Not for a virtualized body.'
+						'Draws each row as a block of names and values: always, or while the frame is under 30rem. Not for a virtualized body.'
+				},
+				{
+					name: 'sortLabel',
+					type: 'string',
+					default: "'Sort by'",
+					description: 'Said before the names that sort, on a stacked table.'
 				},
 				{
 					name: 'selectionMode',

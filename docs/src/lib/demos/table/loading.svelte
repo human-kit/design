@@ -24,7 +24,7 @@
 			Reload
 		</Button.Root>
 	</div>
-	<Table.Root aria-label="Lab results today" aria-busy={loading} class="min-w-90">
+	<Table.Root aria-label="Lab results today" aria-busy={loading}>
 		<Table.Header>
 			<Table.Row>
 				<Table.Head id="test" rowHeader>Test</Table.Head>

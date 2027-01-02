@@ -1,9 +1,10 @@
 <script lang="ts">
 	import { Table as TablePrimitive } from '@human-kit/ui/table';
 	import type { TableRootProps, TableSortDescriptor } from '@human-kit/ui/table';
+	import * as ScrollEdge from '@registry/ui/scroll-edge';
+	import { setColumnNames } from './column-names';
 	import { foldRows } from './fold-rows';
 	import { scrollCue } from './scroll-cue';
-	import { stackLabels } from './stack-labels';
 	import { tableVariants } from './styles';
 
 	type Props = TableRootProps & {
@@ -15,12 +16,15 @@
 		 * `'narrow'` while the frame is under 30rem, as on a phone. Not for a virtualized body.
 		 */
 		stack?: boolean | 'narrow';
+		/** Said before the names that sort, on a stacked table. */
+		sortLabel?: string;
 	};
 
 	let {
 		variant = 'outline',
 		frameClass,
 		stack = false,
+		sortLabel = 'Sort by',
 		sortDescriptor = $bindable(),
 		onSortChange,
 		class: className,
@@ -49,18 +53,26 @@
 		if (frame) return foldRows(frame);
 	});
 
+	setColumnNames(() => !!stack);
+
 	// Where the table goes on, and the column that stays: see scroll-cue.ts.
+	let overflows = $state(false);
 	$effect(() => {
-		if (frame) return scrollCue(frame);
-	});
-	$effect(() => {
-		if (frame && stack) return stackLabels(frame);
+		if (frame) return scrollCue(frame, (next) => (overflows = next));
 	});
 </script>
 
-<!-- The box scrolls, so a wide table keeps its columns and the page keeps its width. The track is
-	as wide as the table, so the fade at the end can stand at the edge of what shows. -->
-<div bind:this={frame} data-table-frame class={styles.frame({ class: frameClass })}>
+<!-- The box scrolls, so a wide table keeps its columns and the page keeps its width. It is a row:
+	a Scroll Edge stands at each side of the table, sticky, and softens what goes on past it. -->
+<div
+	bind:this={frame}
+	data-table-frame
+	class={styles.frame({ class: frameClass })}
+	style:--table-sort-label={stack ? JSON.stringify(sortLabel) : undefined}
+>
+	{#if overflows}
+		<ScrollEdge.Root side="left" wash="surface" class={styles.edgeLeft()} />
+	{/if}
 	<div class={styles.track()}>
 		<TablePrimitive.Root
 			sortDescriptor={forwardedSort}
@@ -71,6 +83,8 @@
 			class={styles.table({ class: className })}
 			{...restProps}
 		/>
-		<span data-table-more class={styles.more()} aria-hidden="true"></span>
 	</div>
+	{#if overflows}
+		<ScrollEdge.Root side="right" wash="surface" class={styles.edgeRight()} />
+	{/if}
 </div>

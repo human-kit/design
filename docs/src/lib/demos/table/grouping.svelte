@@ -54,7 +54,7 @@
 	A section row heads each group: a press, `Enter` or `Space` folds it. It says how many rows
 	it holds and their total, under the column it adds up.
 -->
-<Table.Root aria-label="Cycles by doctor" frameClass="max-w-xl" class="min-w-100">
+<Table.Root aria-label="Cycles by doctor" frameClass="max-w-xl">
 	<Table.Header>
 		<Table.Row>
 			<Table.Head id="patient" rowHeader>Patient</Table.Head>

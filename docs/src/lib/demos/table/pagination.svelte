@@ -18,7 +18,7 @@
 
 <!-- Every page keeps five rows, so the pager under it does not move as it turns. -->
 <div class="flex w-full max-w-lg flex-col gap-3">
-	<Table.Root aria-label="Invoices" class="min-w-90" stack="narrow">
+	<Table.Root aria-label="Invoices" stack="narrow">
 		<Table.Header>
 			<Table.Row>
 				<Table.Head id="id" rowHeader width={104}>Invoice</Table.Head>
