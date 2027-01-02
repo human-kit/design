@@ -65,6 +65,11 @@ export const doc: ComponentDoc = {
 			description:
 				'`hiddenColumns` names the columns to leave out: they leave the layout, the keyboard and the column count, and keep their width for when they come back. Here a checkbox group in a popover sets it. The column that names the row always stays.'
 		},
+		stacked: {
+			title: 'Cards on a phone',
+			description:
+				'`stack="narrow"` draws each row as a card while the frame is under 30rem: the `rowHeader` cell is its title, the checkbox before it and the row’s buttons after it, and every other value stands after its column’s name. The sortable names stay above the cards, and a screen reader still reads a table. `stack` alone does it at every width.'
+		},
 		resizing: {
 			title: 'Column widths',
 			description:
@@ -73,7 +78,7 @@ export const doc: ComponentDoc = {
 		pinned: {
 			title: 'Pinned columns',
 			description:
-				'`pin="left"` or `pin="right"` keeps a column at an edge while the frame scrolls sideways, with a rule on the side the rest passes under. The header always stays on top: give the frame a height with `frameClass` and it scrolls under it.'
+				'`pin="left"` or `pin="right"` keeps a column at an edge while the frame scrolls sideways, with a rule on the side the rest passes under. On a frame under 30rem, a column pinned at the end, and a pinned checkbox, go back into their places, so there is room to scroll in. The header always stays on top: give the frame a height with `frameClass` and it scrolls under it.'
 		},
 		grouping: {
 			title: 'Groups',
@@ -113,16 +118,18 @@ export const doc: ComponentDoc = {
 	},
 	guidelines: [
 		'Use a table for records the user compares across the same fields. For a list read one item at a time, use a list.',
+		'Tint a row with `--row-fill`, not a background class: the column that stays at the start paints the same tint.',
 		'Use `outline` on the page, where the table is a card of its own, and `ghost` inside a card or a panel. A `ghost` table paints nothing at rest; with rows under its header, or columns under a pinned one, these two paint `--table-surface`, the card’s white: on another ground, set it to that one. The rules stop where the text of the first and last column does; `--table-rule-inset: 0px` runs them edge to edge.',
 		'Mark the column that names each row with `rowHeader`, as the patient or the invoice number.',
 		'Align numbers to the end, with `text-end tabular-nums`, so their digits line up.',
 		'Make a column `sortable` when its order helps the task; then sort the rows from `sortDescriptor`.',
 		'Use `onRowAction` for a row that opens its record, and `selectionMode` for rows the user acts on together. What is done to the chosen rows goes in a bar that shows while there are any.',
 		'Print an instant with its time zone written out, as `timeZone` in `Intl.DateTimeFormat`: without it, the reader guesses the hour.',
-		'Pin the column that names the row on a table wider than its frame, so each row stays recognisable while it scrolls.'
+		'A table wider than its frame scrolls sideways: it fades at the end while there is more, and the `rowHeader` column stays at the start, unless the table pins columns of its own. On a phone, `stack="narrow"` suits a list read row by row; keep the columns when rows are compared.'
 	],
 	accessibility: [
 		'The table is an interactive `grid` over native table markup. Name it with `aria-label` or `aria-labelledby`.',
+		'Stacked, it is read as the same table: rows, column and row headers stay, and the names drawn before each value are not read twice.',
 		'One tab stop enters the table; the arrows move from cell to cell, header included. `keyboardNavigation="row"` moves by row instead, and `"none"` leaves the body out.',
 		'On a `Table.InteractiveCell` the arrows move as on any cell; once the focus is on a control inside it, that control takes the keys and the pointer.',
 		'`Space` chooses the focused row. `Enter` runs its action, or chooses it when there is no action. Disabled rows are skipped.',
@@ -147,6 +154,13 @@ export const doc: ComponentDoc = {
 					type: 'string',
 					description:
 						'The class of the box around the table, which scrolls. Give it a height and the header stays on top of the rows.'
+				},
+				{
+					name: 'stack',
+					type: "boolean | 'narrow'",
+					default: 'false',
+					description:
+						'Draws each row as a card of names and values: always, or while the frame is under 30rem. Not for a virtualized body.'
 				},
 				{
 					name: 'selectionMode',

@@ -2,24 +2,34 @@
 	import { Table as TablePrimitive } from '@human-kit/ui/table';
 	import type { TableRootProps, TableSortDescriptor } from '@human-kit/ui/table';
 	import { foldRows } from './fold-rows';
+	import { scrollCue } from './scroll-cue';
+	import { stackLabels } from './stack-labels';
 	import { tableVariants } from './styles';
 
 	type Props = TableRootProps & {
 		variant?: 'outline' | 'filled' | 'ghost';
 		/** The class of the box around the table, which scrolls. */
 		frameClass?: string;
+		/**
+		 * Draws each row as a card of names and values instead of a line of columns: `true` always,
+		 * `'narrow'` while the frame is under 30rem, as on a phone. Not for a virtualized body.
+		 */
+		stack?: boolean | 'narrow';
 	};
 
 	let {
 		variant = 'outline',
 		frameClass,
+		stack = false,
 		sortDescriptor = $bindable(),
 		onSortChange,
 		class: className,
 		...restProps
 	}: Props = $props();
 
-	const styles = $derived(tableVariants({ variant }));
+	const styles = $derived(
+		tableVariants({ variant, stack: stack === true ? 'always' : stack || 'never' })
+	);
 
 	// The primitive keeps the sort in a deep `$state` and compares the next one with what it
 	// holds: handed a plain object twice, it compares its own proxy of the object with the object,
@@ -39,37 +49,28 @@
 		if (frame) return foldRows(frame);
 	});
 
-	// A ghost paints no ground of its own: it marks when rows have scrolled under its header, and
-	// when its columns overflow, so the two paint one only then.
+	// Where the table goes on, and the column that stays: see scroll-cue.ts.
 	$effect(() => {
-		const box = frame;
-		if (!box || variant !== 'ghost') return;
-		const mark = () => {
-			box.toggleAttribute('data-stuck', box.scrollTop > 0);
-			box.toggleAttribute('data-overflow-x', box.scrollWidth > box.clientWidth);
-		};
-		const sizes = new ResizeObserver(mark);
-		sizes.observe(box);
-		if (box.firstElementChild) sizes.observe(box.firstElementChild);
-		box.addEventListener('scroll', mark, { passive: true });
-		return () => {
-			sizes.disconnect();
-			box.removeEventListener('scroll', mark);
-			box.removeAttribute('data-stuck');
-			box.removeAttribute('data-overflow-x');
-		};
+		if (frame) return scrollCue(frame);
+	});
+	$effect(() => {
+		if (frame && stack) return stackLabels(frame);
 	});
 </script>
 
-<!-- The box scrolls, so a wide table keeps its columns and the page keeps its width. -->
-<div bind:this={frame} class={styles.frame({ class: frameClass })}>
-	<TablePrimitive.Root
-		sortDescriptor={forwardedSort}
-		onSortChange={(next) => {
-			sortDescriptor = next;
-			onSortChange?.(next);
-		}}
-		class={styles.table({ class: className })}
-		{...restProps}
-	/>
+<!-- The box scrolls, so a wide table keeps its columns and the page keeps its width. The track is
+	as wide as the table, so the fade at the end can stand at the edge of what shows. -->
+<div bind:this={frame} data-table-frame class={styles.frame({ class: frameClass })}>
+	<div class={styles.track()}>
+		<TablePrimitive.Root
+			sortDescriptor={forwardedSort}
+			onSortChange={(next) => {
+				sortDescriptor = next;
+				onSortChange?.(next);
+			}}
+			class={styles.table({ class: className })}
+			{...restProps}
+		/>
+		<span data-table-more class={styles.more()} aria-hidden="true"></span>
+	</div>
 </div>

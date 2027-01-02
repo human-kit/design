@@ -3,8 +3,14 @@
 	import type { TableSectionRowProps } from '@human-kit/ui/table';
 	import { tableStyles as styles } from './styles';
 
-	let { class: className, ...restProps }: TableSectionRowProps = $props();
+	let { class: className, children, ...restProps }: TableSectionRowProps = $props();
 </script>
 
 <!-- A full-width heading row between groups of rows. -->
-<TablePrimitive.SectionRow class={styles.section({ class: className })} {...restProps} />
+<TablePrimitive.SectionRow
+	data-table-section=""
+	class={styles.section({ class: className })}
+	{...restProps}
+>
+	<div class={styles.sectionContent()}>{@render children?.()}</div>
+</TablePrimitive.SectionRow>
