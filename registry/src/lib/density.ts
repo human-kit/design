@@ -49,7 +49,7 @@ export const density = {
 	section: 'h-[var(--section-height,2rem)]',
 	/** The same row set 2px inside its slot, as the ghost accordion's. */
 	sectionInset: 'h-[calc(var(--section-height,2rem)-4px)]',
-	/** An item of a sidebar. 26, touch 36. */
+	/** @deprecated For the copies of Sidebar and Nav List in an app: the kit has neither. */
 	nav: 'h-[var(--nav-height,1.625rem)]',
 	/**
 	 * A day of a calendar, square. 28, touch 32. Under a large text size it stops at a seventh of

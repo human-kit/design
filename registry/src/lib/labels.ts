@@ -78,12 +78,13 @@ export type Labels = {
 	previousPage: string;
 	nextPage: string;
 	page: (page: number) => string;
-	/** The navigation landmark of a sidebar. */
+	/** @deprecated For the copies of Sidebar and Nav List in an app: the kit has neither. */
 	mainNavigation: string;
 	/** The handle between two resizable panels. */
 	resizePanels: string;
-	/** The sidebar's toggle. */
+	/** @deprecated As above. */
 	collapseSidebar: string;
+	/** @deprecated As above. */
 	expandSidebar: string;
 	/** What a spinner says to a screen reader. */
 	loading: string;

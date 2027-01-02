@@ -22,7 +22,6 @@
 	import RatingBasic from '$lib/demos/rating/basic.svelte';
 	import SearchFieldBasic from '$lib/demos/search-field/basic.svelte';
 	import SelectBasic from '$lib/demos/select/basic.svelte';
-	import SidebarBasic from '$lib/demos/sidebar/basic.svelte';
 	import SliderBasic from '$lib/demos/slider/basic.svelte';
 	import SwitchBasic from '$lib/demos/switch/basic.svelte';
 	import TableSelection from '$lib/demos/table/selection.svelte';
@@ -264,7 +263,6 @@
 	{@render section('accordion', accordion)}
 
 	{#snippet navigation()}
-		<SidebarBasic />
 		<PaginationBasic />
 	{/snippet}
 	{@render section('navigation', navigation)}

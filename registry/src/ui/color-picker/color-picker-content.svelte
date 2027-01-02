@@ -7,7 +7,7 @@
 	import { ColorPicker as ColorPickerPrimitive } from '@human-kit/ui/color-picker';
 	import ChevronsUpDown from '@lucide/svelte/icons/chevrons-up-down';
 	import type { Snippet } from 'svelte';
-	import { fieldName } from '@registry/ui/picker-panel';
+	import { fieldName, preload } from '@registry/ui/picker-panel';
 	import { field, fieldSize } from '@registry/lib/field-recipe';
 	import { presentationLatch, type PickerPresentation } from '@registry/lib/presentation';
 	import { useLabels } from '@registry/lib/labels';
@@ -60,6 +60,9 @@
 	let Panels = $state.raw<typeof ColorPickerPanels>();
 	$effect(() => {
 		void import('./color-picker-panels.svelte').then((module) => (Panels = module.default));
+	});
+	$effect(() => {
+		preload(presentation);
 	});
 
 	// A `Field` names the picker on its root, the button's parent: the button takes that name and

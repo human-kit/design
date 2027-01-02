@@ -2,4 +2,4 @@
 '@human-kit/design': minor
 ---
 
-`nav-list` is removed. Its links are parts of `sidebar` now: run `add sidebar`, use `Sidebar.Nav`, `Sidebar.Group` and `Sidebar.Item` where you had `NavList.Root`, `NavList.Group` and `NavList.Item` (the props are the same), and delete your `nav-list` folder. A copy you keep still works and gets no more updates. The parts work outside a sidebar too.
+`sidebar` and `nav-list` are removed: the kit has no sidebar component. A copy in your app is your own, keeps working and gets no more updates. What it reads from `lib/density` and `lib/labels` (`density.nav`, `mainNavigation`, `collapseSidebar` and `expandSidebar`) stays there for now, marked as deprecated, and goes in a later version: move those entries into your copy before then.

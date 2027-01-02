@@ -14,7 +14,7 @@ const config = {
 			'@registry': '../registry/src'
 		},
 		prerender: {
-			// A component's demos link to places that are not there, `#inbox` in a sidebar: they show
+			// A component's demos link to places that are not there, `#inbox` in a menu: they show
 			// a link, they do not lead anywhere. The lab fixtures reuse the demos. Anywhere else a
 			// missing anchor is a broken link.
 			handleMissingId: ({ path, message }) => {

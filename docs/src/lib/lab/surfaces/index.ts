@@ -50,16 +50,7 @@ export const groups = [
 	{
 		id: 'navigation',
 		title: 'Navigation',
-		pieces: [
-			'tabs',
-			'breadcrumbs',
-			'pagination',
-			'stepper',
-			'sidebar',
-			'navigation-menu',
-			'menubar',
-			'link'
-		]
+		pieces: ['tabs', 'breadcrumbs', 'pagination', 'stepper', 'navigation-menu', 'menubar', 'link']
 	},
 	{
 		id: 'lists',
