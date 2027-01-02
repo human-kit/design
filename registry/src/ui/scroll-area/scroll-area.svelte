@@ -12,6 +12,7 @@
 	import type { ComponentProps, Snippet } from 'svelte';
 	import type { Attachment } from 'svelte/attachments';
 	import type { HTMLAttributes } from 'svelte/elements';
+	import { markFits } from '@registry/lib/mark-fits';
 
 	type Props = Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'style'> & {
 		style?: string;
@@ -124,6 +125,7 @@
 		</div>
 	{/if}
 	<ScrollAreaPrimitive.Viewport
+		{@attach fade && !edged && orientation !== 'both' && markFits}
 		bind:element
 		aria-label={label}
 		data-more-start={moreStart || undefined}

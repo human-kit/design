@@ -3,6 +3,7 @@
 	import type { ComponentProps } from 'svelte';
 	import { useLabels } from '@registry/lib/labels';
 	import { autocompleteStyles as styles } from './styles';
+	import { markFits } from '@registry/lib/mark-fits';
 
 	let {
 		selectionMode = 'single',
@@ -17,6 +18,7 @@
 </script>
 
 <AutocompletePrimitive.List
+	{@attach markFits}
 	{selectionMode}
 	{selectionBehavior}
 	aria-label={ariaLabel ?? labels.options}

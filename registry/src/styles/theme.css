@@ -2495,6 +2495,11 @@
 		animation-range:
 			0 var(--scroll-fade-size),
 			calc(100% - var(--scroll-fade-size)) 100%;
+
+		/* `data-fits`: what stops overflowing would keep its fade (lib/mark-fits). */
+		&[data-fits] {
+			animation-name: none;
+		}
 	}
 }
 
@@ -2514,9 +2519,6 @@
 			animation: none;
 			background-color: var(--scroll-edge-color, var(--overlay));
 			will-change: opacity;
-			/* For the query below. */
-			container-type: scroll-state;
-
 			/* Past the list's own padding; the margins give back the room and the flex gap. */
 			&::before,
 			&::after {
@@ -2561,13 +2563,11 @@
 				animation-range: calc(100% - var(--scroll-fade-size)) 100%;
 			}
 
-			/* And one that stops overflowing, as a list filtered down, keeps the last value of its
-			   timeline in Chrome: the animation goes with the overflow. */
-			@container not scroll-state(scrollable: block) {
-				&::before,
-				&::after {
-					animation-name: none;
-				}
+			/* One that stops overflowing, as a list filtered down, keeps the last value of its
+			   timeline: the animation goes with the overflow (`data-fits`, lib/mark-fits). */
+			&[data-fits]::before,
+			&[data-fits]::after {
+				animation-name: none;
 			}
 		}
 	}
@@ -2617,6 +2617,11 @@
 		animation-range:
 			0 var(--scroll-fade-size),
 			calc(100% - var(--scroll-fade-size)) 100%;
+
+		/* `data-fits`: what stops overflowing would keep its fade (lib/mark-fits). */
+		&[data-fits] {
+			animation-name: none;
+		}
 	}
 }
 
