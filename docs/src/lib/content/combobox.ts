@@ -174,6 +174,12 @@ export const doc: ComponentDoc = {
 						'The words of the button that closes a sheet, or a dialog with several values.'
 				},
 				{
+					name: 'searchVariant',
+					type: "'filled' | 'outline' | 'ghost' | 'underline'",
+					default: "'filled'",
+					description: 'The look of the search box at the head of the sheet and of the dialog.'
+				},
+				{
 					name: 'sheetClass',
 					type: 'string',
 					description: 'The class of the sheet.'

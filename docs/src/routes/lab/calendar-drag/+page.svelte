@@ -55,7 +55,6 @@
 			aria-label="Stay {form}"
 			presentation={form}
 			defaultValue={stay}
-			firstDayOfWeek="mon"
 			onChange={report(form)}
 		/>
 	{/each}
