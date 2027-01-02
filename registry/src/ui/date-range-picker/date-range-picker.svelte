@@ -4,6 +4,7 @@
 		type DateRangePickerVariant,
 		type DateRangePickerSize
 	} from './date-range-picker-variants';
+	import type { Backdrop } from '@registry/lib/overlay-motion';
 	import { useLabels } from '@registry/lib/labels';
 	import { DateRangePicker as DateRangePickerPrimitive } from '@human-kit/ui/daterangepicker';
 	import CalendarIcon from '@lucide/svelte/icons/calendar';
@@ -43,6 +44,8 @@
 		/** The CSS class names of the sheet and of the dialog. */
 		sheetClass?: string;
 		dialogClass?: string;
+		/** What is behind the sheet and the dialog: the theme's flag (`data-backdrop`) unless said here. */
+		backdrop?: Backdrop;
 		/** The words of the button that closes the sheet. */
 		doneLabel?: string;
 	};
@@ -66,6 +69,7 @@
 		sheetTitle,
 		sheetClass,
 		dialogClass,
+		backdrop,
 		doneLabel,
 		class: className,
 		...restProps
@@ -138,6 +142,7 @@
 		{sheetTitle}
 		{sheetClass}
 		{dialogClass}
+		{backdrop}
 		{doneLabel}
 		closeOnSelect={closesAtLast()}
 		onadjust={(anchor) => (adjusting = anchor !== null)}

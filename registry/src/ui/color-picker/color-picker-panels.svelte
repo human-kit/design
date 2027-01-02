@@ -4,6 +4,7 @@
 	import type { Snippet } from 'svelte';
 	import * as PickerPanel from '@registry/ui/picker-panel';
 	import * as Popover from '@registry/ui/popover';
+	import type { Backdrop } from '@registry/lib/overlay-motion';
 	import { cn } from '@registry/lib/utils';
 
 	type Props = {
@@ -14,12 +15,24 @@
 		title: string;
 		done: string;
 		dialogClass?: string;
+		/** What is behind the sheet and the dialog: the theme's flag (`data-backdrop`) unless said here. */
+		backdrop?: Backdrop;
 		sheetClass?: string;
 		body: Snippet;
 	};
 
-	let { mode, open, onOpenChange, trigger, title, done, dialogClass, sheetClass, body }: Props =
-		$props();
+	let {
+		mode,
+		open,
+		onOpenChange,
+		trigger,
+		title,
+		done,
+		dialogClass,
+		sheetClass,
+		backdrop,
+		body
+	}: Props = $props();
 </script>
 
 {#if mode === 'popover'}
@@ -38,6 +51,7 @@
 		{done}
 		class={cn('w-[min(20rem,calc(100vw-3rem))]', dialogClass)}
 		{sheetClass}
+		{backdrop}
 		sheetProps={{ 'data-color-sheet': '' }}
 	>
 		<div class="min-h-0 overflow-y-auto px-3 pt-1 pb-3">

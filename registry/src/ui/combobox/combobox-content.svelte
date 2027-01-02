@@ -8,6 +8,7 @@
 	import Search from '@lucide/svelte/icons/search';
 	import { untrack, type ComponentProps } from 'svelte';
 	import * as PickerPanel from '@registry/ui/picker-panel';
+	import type { Backdrop } from '@registry/lib/overlay-motion';
 	import { presentationLatch, type PickerPresentation } from '@registry/lib/presentation';
 	import type { FieldVariant } from '@registry/lib/field-recipe';
 	import { searchHead } from '@registry/lib/search-head';
@@ -21,6 +22,8 @@
 		sheetTitle?: string;
 		sheetClass?: string;
 		dialogClass?: string;
+		/** What is behind the sheet and the dialog: the theme's flag (`data-backdrop`) unless said here. */
+		backdrop?: Backdrop;
 		doneLabel?: string;
 		searchVariant?: FieldVariant;
 		placeholder?: string;
@@ -37,6 +40,7 @@
 		sheetTitle,
 		sheetClass,
 		dialogClass,
+		backdrop,
 		doneLabel,
 		searchVariant,
 		placeholder,
@@ -197,6 +201,7 @@
 		{search}
 		class={dialogClass}
 		{sheetClass}
+		{backdrop}
 		sheetProps={{ 'data-combobox-sheet': '' }}
 	>
 		<!-- svelte-ignore a11y_no_static_element_interactions -->

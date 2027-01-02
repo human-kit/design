@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { comboboxVariants, type ComboboxVariant, type ComboboxSize } from './combobox-variants';
+	import type { Backdrop } from '@registry/lib/overlay-motion';
 	import { useLabels } from '@registry/lib/labels';
 	import { ComboBox as ComboboxPrimitive } from '@human-kit/ui/combobox';
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
@@ -44,6 +45,8 @@
 		/** The CSS class names of the sheet and of the dialog, as a width. */
 		sheetClass?: string;
 		dialogClass?: string;
+		/** What is behind the sheet and the dialog: the theme's flag (`data-backdrop`) unless said here. */
+		backdrop?: Backdrop;
 		/** The words of the button that closes the sheet, or a dialog of several values. */
 		doneLabel?: string;
 		/** The look of the search box of the sheet and the dialog. Filled, as every search. */
@@ -75,6 +78,7 @@
 		sheetTitle,
 		sheetClass,
 		dialogClass,
+		backdrop,
 		doneLabel,
 		searchVariant,
 		items,
@@ -193,6 +197,7 @@
 		{sheetTitle}
 		{sheetClass}
 		{dialogClass}
+		{backdrop}
 		{doneLabel}
 		{searchVariant}
 		{placeholder}

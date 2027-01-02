@@ -4,6 +4,7 @@
 	Several: it stays until `Done`.
 -->
 <script lang="ts">
+	import type { Backdrop } from '@registry/lib/overlay-motion';
 	import type { FieldVariant } from '@registry/lib/field-recipe';
 	import { useAutocompleteContext } from '@human-kit/ui/autocomplete';
 	import type { Snippet } from 'svelte';
@@ -36,6 +37,8 @@
 		class?: string;
 		sheetClass?: string;
 		dialogClass?: string;
+		/** What is behind the sheet and the dialog: the theme's flag (`data-backdrop`) unless said here. */
+		backdrop?: Backdrop;
 		doneLabel?: string;
 		/** The look of the search box, in every form. Filled, as every search. */
 		searchVariant?: FieldVariant;
@@ -52,6 +55,7 @@
 		class: className,
 		sheetClass,
 		dialogClass,
+		backdrop,
 		doneLabel,
 		searchVariant,
 		children
@@ -129,6 +133,7 @@
 		class={className}
 		{sheetClass}
 		{dialogClass}
+		{backdrop}
 		{takes}
 		{children}
 	/>

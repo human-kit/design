@@ -5,7 +5,7 @@
 		type SelectKey
 	} from '@human-kit/ui/select';
 	import { untrack, type ComponentProps, type Snippet } from 'svelte';
-	import { overlayMotion } from '@registry/lib/overlay-motion';
+	import { overlayMotion, type Backdrop } from '@registry/lib/overlay-motion';
 	import { cn } from '@registry/lib/utils';
 	import { isPhone, presentationLatch, type PickerPresentation } from '@registry/lib/presentation';
 	import { useLabels } from '@registry/lib/labels';
@@ -57,6 +57,8 @@
 		sheetClass?: string;
 		/** The CSS class names of the dialog, as its width. */
 		dialogClass?: string;
+		/** What is behind the sheet and the dialog: the theme's flag (`data-backdrop`) unless said here. */
+		backdrop?: Backdrop;
 		/**
 		 * The words of the button that closes the sheet, or a dialog of several values. A
 		 * `Select.SheetBar` replaces the sheet's.
@@ -83,6 +85,7 @@
 		sheetTitle,
 		sheetClass,
 		dialogClass,
+		backdrop,
 		doneLabel,
 		children,
 		...restProps
@@ -224,6 +227,7 @@
 		footer={mode === 'sheet' ? (parts.footer ?? undefined) : undefined}
 		class={dialogClass}
 		{sheetClass}
+		{backdrop}
 		sheetProps={{ 'data-select-sheet': '' }}
 	>
 		<SelectPrimitive.List

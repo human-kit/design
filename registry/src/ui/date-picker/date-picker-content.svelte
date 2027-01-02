@@ -19,6 +19,7 @@
 		labelledByOf,
 		panelCalendar
 	} from '@registry/ui/picker-panel';
+	import type { Backdrop } from '@registry/lib/overlay-motion';
 	import { presentationLatch, type PickerPresentation } from '@registry/lib/presentation';
 	import { useLabels } from '@registry/lib/labels';
 	import { cn } from '@registry/lib/utils';
@@ -28,6 +29,8 @@
 		sheetTitle?: string;
 		sheetClass?: string;
 		dialogClass?: string;
+		/** What is behind the sheet and the dialog: the theme's flag (`data-backdrop`) unless said here. */
+		backdrop?: Backdrop;
 		doneLabel?: string;
 		closeOnSelect?: boolean;
 		'aria-label'?: string;
@@ -44,6 +47,7 @@
 		sheetTitle,
 		sheetClass,
 		dialogClass,
+		backdrop,
 		doneLabel,
 		closeOnSelect = true,
 		'aria-label': ariaLabel,
@@ -137,6 +141,7 @@
 		focus={activeDay}
 		class={dialogClass}
 		{sheetClass}
+		{backdrop}
 		sheetProps={{ 'data-date-sheet': '' }}
 	>
 		<div class={panelCalendar.frame}>

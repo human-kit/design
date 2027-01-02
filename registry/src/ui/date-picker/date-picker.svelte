@@ -4,6 +4,7 @@
 		type DatePickerVariant,
 		type DatePickerSize
 	} from './date-picker-variants';
+	import type { Backdrop } from '@registry/lib/overlay-motion';
 	import { useLabels } from '@registry/lib/labels';
 	import { DatePicker as DatePickerPrimitive } from '@human-kit/ui/datepicker';
 	import CalendarIcon from '@lucide/svelte/icons/calendar';
@@ -35,6 +36,8 @@
 		/** The CSS class names of the sheet and of the dialog. */
 		sheetClass?: string;
 		dialogClass?: string;
+		/** What is behind the sheet and the dialog: the theme's flag (`data-backdrop`) unless said here. */
+		backdrop?: Backdrop;
 		/** The words of the button that closes the sheet. */
 		doneLabel?: string;
 	};
@@ -57,6 +60,7 @@
 		sheetTitle,
 		sheetClass,
 		dialogClass,
+		backdrop,
 		doneLabel,
 		class: className,
 		...restProps
@@ -107,6 +111,7 @@
 		{sheetTitle}
 		{sheetClass}
 		{dialogClass}
+		{backdrop}
 		{doneLabel}
 		closeOnSelect={restProps.closeOnSelect}
 		aria-label={ariaLabel}
