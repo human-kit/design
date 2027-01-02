@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { type ToastData, toastVariants } from './toaster-variants';
+	import { swap } from './swap';
 	import { useLabels } from '@registry/lib/labels';
 	import { phoneQuery } from '@registry/lib/presentation';
 	import { trackVisualViewport } from '@registry/lib/visual-viewport';
@@ -65,11 +66,19 @@
 		{#snippet children(toast: ToastItem)}
 			{@const mark = toast.type ? marks[toast.type] : undefined}
 			{@const action = (toast.data as ToastData | undefined)?.action}
-			<ToastPrimitive.Root {toast} class={styles.root()} swipeDirection={[...swipeDirection]}>
+			{@const said = `${toast.type} ${toast.title} ${toast.description}`}
+			<ToastPrimitive.Root
+				{toast}
+				class={styles.root()}
+				swipeDirection={[...swipeDirection]}
+				{@attach swap(said)}
+			>
 				{#if mark}
-					<span class={styles.icon({ class: mark.class })} aria-hidden="true"><mark.icon /></span>
+					<span data-toast-mark class={styles.icon({ class: mark.class })} aria-hidden="true">
+						<mark.icon />
+					</span>
 				{/if}
-				<div class="flex min-w-0 flex-1 flex-col">
+				<div data-toast-words class="flex min-w-0 flex-1 flex-col">
 					<ToastPrimitive.Content class={styles.content()}>
 						{#if toast.title}<ToastPrimitive.Title class={styles.title()} />{/if}
 						{#if toast.description}<ToastPrimitive.Description class={styles.description()} />{/if}
