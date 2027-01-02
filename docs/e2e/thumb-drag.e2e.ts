@@ -34,6 +34,24 @@ async function drag(page: Page, part: Locator, dx: number) {
 
 const switchOf = (page: Page, name: string) => page.getByRole('switch', { name, exact: true });
 
+/**
+ * Watches `part` inside `box`, frame by frame: the answer is how far it ever stuck out at a side.
+ */
+async function sticksOut(box: Locator, part: string) {
+	const worst = await box.evaluateHandle((node, part) => {
+		const seen = { out: 0 };
+		const look = () => {
+			const outer = node.getBoundingClientRect();
+			const inner = node.querySelector(part)!.getBoundingClientRect();
+			seen.out = Math.max(seen.out, outer.left - inner.left, inner.right - outer.right);
+			requestAnimationFrame(look);
+		};
+		look();
+		return seen;
+	}, part);
+	return async () => (await worst.jsonValue()).out;
+}
+
 /** Where the thumb is drawn, from the left edge of its switch. */
 const thumbAt = async (root: Locator) => {
 	const thumb = await root.locator('[data-switch-thumb]').boundingBox();
@@ -53,13 +71,61 @@ test.describe('a switch', () => {
 		await expect(page.getByTestId('switch-state')).toHaveText('on, 1 changes');
 		await expect.poll(() => thumbAt(wifi)).toBeCloseTo(rest + 16, 0);
 
-		// Past the end it gives less than the pointer goes.
+		// Past the end it stays at the end.
 		await dragTo(page, wifi, -60);
-		const past = await thumbAt(wifi);
-		expect(past).toBeLessThan(rest);
-		expect(past).toBeGreaterThan(rest - 4);
+		expect(await thumbAt(wifi)).toBeCloseTo(rest, 0);
 		await page.mouse.up();
 		await expect(page.getByTestId('switch-state')).toHaveText('off, 2 changes');
+	});
+
+	for (const name of ['Small', 'Wi-Fi', 'Large', 'From the right']) {
+		test(`never leaves its track, dragged or thrown: ${name}`, async ({ page }) => {
+			await load(page);
+			const root = switchOf(page, name);
+			await root.scrollIntoViewIfNeeded();
+			const watch = await sticksOut(root, '[data-switch-thumb]');
+			const { x, y } = await middle(root);
+			await page.mouse.move(x, y);
+			await page.mouse.down();
+			// Past one end and past the other, slowly, then thrown at each.
+			for (const to of [80, -80, 80]) {
+				await page.mouse.move(x + to, y, { steps: 8 });
+				await page.waitForTimeout(80);
+			}
+			await page.mouse.up();
+			await page.waitForTimeout(600);
+			for (const to of [-60, 60]) {
+				await page.mouse.move(x, y);
+				await page.mouse.down();
+				await page.mouse.move(x + to, y, { steps: 3 });
+				await page.mouse.up();
+				await page.waitForTimeout(600);
+			}
+			expect(await watch()).toBeLessThan(0.5);
+		});
+	}
+
+	test('writes only where the thumb is while it moves', async ({ page }) => {
+		await load(page);
+		const wifi = switchOf(page, 'Wi-Fi');
+		const { x, y } = await middle(wifi);
+		await page.mouse.move(x, y);
+		await page.mouse.down();
+		await page.mouse.move(x + 7, y, { steps: 2 });
+		const writes = await wifi.evaluateHandle((node) => {
+			const seen: string[] = [];
+			new MutationObserver((records) => {
+				for (const record of records) {
+					const part = record.target === node ? 'track' : 'thumb';
+					seen.push(`${part} ${record.attributeName}`);
+				}
+			}).observe(node, { attributes: true, subtree: true });
+			return seen;
+		});
+		await page.mouse.move(x + 9, y, { steps: 2 });
+		await page.waitForTimeout(100);
+		expect([...new Set(await writes.jsonValue())]).toEqual(['thumb style']);
+		await page.mouse.up();
 	});
 
 	test('takes a move of a few pixels as the tap it is', async ({ page }) => {
@@ -122,6 +188,25 @@ test.describe('segmented tabs', () => {
 		await page.mouse.up();
 		await expect(page.getByTestId('tabs-state')).toHaveText('year, 1 changes');
 		await expect.poll(() => chipOff(list(page), chip)).toBeLessThan(0.6);
+	});
+
+	test('keep the chip in the rail, dragged or thrown past an end', async ({ page }) => {
+		await load(page);
+		const watch = await sticksOut(list(page), chip);
+		for (const [from, dx] of [
+			['day', 600],
+			['year', -600],
+			['day', -200],
+			['day', 600]
+		] as const) {
+			const { x, y } = await middle(tab(page, from));
+			await page.mouse.move(x, y);
+			await page.mouse.down();
+			await page.mouse.move(x + dx, y, { steps: 3 });
+			await page.mouse.up();
+			await page.waitForTimeout(700);
+		}
+		expect(await watch()).toBeLessThan(0.5);
 	});
 
 	test('pass over a disabled tab', async ({ page }) => {

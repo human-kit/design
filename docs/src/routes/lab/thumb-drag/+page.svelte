@@ -31,6 +31,8 @@
 <main id="main" class="flex flex-col items-start gap-6 p-6" data-hydrated={hydrated || undefined}>
 	<div class="flex flex-col gap-3">
 		<Switch.Root label="Wi-Fi" bind:checked={wifi} onCheckedChange={() => changes++} />
+		<Switch.Root label="Small" size="sm" />
+		<Switch.Root label="Large" size="lg" />
 		<Switch.Root label="Locked" disabled />
 		<Switch.Root label="Read only" readonly checked />
 		<!-- A parent that refuses: it never sends the new value down. -->
